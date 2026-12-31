@@ -17,16 +17,16 @@ Item {
     property string folderPath: ""
     property string selectedEncryption: "none"
     property var encryptionOptions: [
-        "none",
-        "128-bit AES encryption (recommended)",
-        "256-bit AES encryption (more secure, but slower)"
+        { text: qsTr("none"), value: "none" },
+        { text: qsTr("128-bit AES encryption (recommended)"), value: "128-bit AES encryption (recommended)" },
+        { text: qsTr("256-bit AES encryption (more secure, but slower)"), value: "256-bit AES encryption (more secure, but slower)" }
     ]
     property string selectedImageFormat: "read-only"
     property var imageFormatOptions: [
-        "read-only",
-        "compressed",
-        "read/write",
-        "DVD/CD master"
+        { text: qsTr("read-only"), value: "read-only" },
+        { text: qsTr("compressed"), value: "compressed" },
+        { text: qsTr("read/write"), value: "read/write" },
+        { text: qsTr("DVD/CD master"), value: "DVD/CD master" }
     ]
     property var onSave: null
 
@@ -39,8 +39,8 @@ Item {
 
     function open(path, cb) {
         folderPath = path || "";
-        selectedEncryption = encryptionOptions[0];
-        selectedImageFormat = imageFormatOptions[0];
+        selectedEncryption = "none";
+        selectedImageFormat = "read-only";
         onSave = cb || null;
         visible = true;
     }
@@ -132,7 +132,7 @@ Item {
                 y: 23
                 width: 95
                 height: 14
-                text: "Encryption:"
+                text: qsTr("Encryption:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -157,7 +157,7 @@ Item {
                 y: 51
                 width: 95
                 height: 14
-                text: "Image Format:"
+                text: qsTr("Image Format:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -195,7 +195,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Cancel"
+                    text: qsTr("Cancel")
                     color: sheet.btnInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -221,7 +221,7 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Save"
+                    text: qsTr("Save")
                     color: "#ffffff"
                     font.family: Theme.uiFont
                     font.pixelSize: 13

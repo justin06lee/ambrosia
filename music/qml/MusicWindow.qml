@@ -269,7 +269,7 @@ Window {
     }
     function renameSmartPlaylistPrompt(id, currentName) {
         if (!id) return;
-        promptShortStringSheet.open("Smart Playlist Name:", currentName || "", val => {
+        promptShortStringSheet.open(qsTr("Smart Playlist Name:"), currentName || "", val => {
             const trimmed = String(val || "").trim();
             if (trimmed !== "")
                 saveSmartPlaylists(smartPlaylists.map(s => s.id === id ? Object.assign({}, s, { name: trimmed }) : s));
@@ -375,11 +375,11 @@ Window {
     function openOrganizeLibrary() { organizeLibrarySheet.open(); }
     function openPlaylistDescription() {
         const pl = Library.playlists.find(p => p.id === selectedPlaylist);
-        playlistDescSheet.open(pl ? pl.name : "Playlist Description", playlistDescription(selectedPlaylist));
+        playlistDescSheet.open(pl ? pl.name : qsTr("Playlist Description"), playlistDescription(selectedPlaylist));
     }
     function renamePlaylistPrompt(plId, currentName) {
         if (!plId) return;
-        promptShortStringSheet.open("Playlist Name:", currentName || "", val => {
+        promptShortStringSheet.open(qsTr("Playlist Name:"), currentName || "", val => {
             const trimmed = String(val || "").trim();
             if (trimmed !== "")
                 Library.renamePlaylist(plId, trimmed);
@@ -409,7 +409,7 @@ Window {
         if (typeof saved.copyTvShows === "boolean") homeSharingSheet.copyTvShows = saved.copyTvShows;
         if (typeof saved.copyAudiobooks === "boolean") homeSharingSheet.copyAudiobooks = saved.copyAudiobooks;
         if (typeof saved.copyApps === "boolean") homeSharingSheet.copyApps = saved.copyApps;
-        homeSharingSheet.open("My Library");
+        homeSharingSheet.open(qsTr("My Library"));
     }
     function openStoreAuth() { storeAuthSheet.open(); }
     function printableTracks() {
@@ -995,7 +995,7 @@ Window {
                     anchors.verticalCenter: parent.verticalCenter
                 }
                 Text {
-                    text: win.dragTrackTitle || "Track"
+                    text: win.dragTrackTitle || qsTr("Track")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.ink
@@ -1492,7 +1492,7 @@ Window {
                         Text {
                             y: 170; width: 164
                             elide: Text.ElideRight
-                            text: albumCard.modelData.album || "Unknown Album"
+                            text: albumCard.modelData.album || qsTr("Unknown Album")
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium
                             color: Look.ink
@@ -1501,7 +1501,7 @@ Window {
                         Text {
                             y: 187; width: 164
                             elide: Text.ElideRight
-                            text: albumCard.modelData.artist || "Unknown Artist"
+                            text: albumCard.modelData.artist || qsTr("Unknown Artist")
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: Look.secondary
@@ -1618,7 +1618,7 @@ Window {
                                 width: tRowCols.titleW
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
-                                text: tRow.modelData.title || "Untitled"
+                                text: tRow.modelData.title || qsTr("Untitled")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: trackList.titleFontSize; font.weight: tRow.isPlayingRow ? Font.DemiBold : Font.Normal
                                 color: tRow.isPlayingRow ? Look.accent : Look.ink
@@ -1708,7 +1708,7 @@ Window {
                                 if (p === "") return;
                                 if (win.dragTrackPath === "" && Math.abs(mouse.x - pressX) + Math.abs(mouse.y - pressY) > 6) {
                                     win.dragTrackPath = p;
-                                    win.dragTrackTitle = String(tRow.modelData.title || "Track");
+                                    win.dragTrackTitle = String(tRow.modelData.title || qsTr("Track"));
                                 }
                                 if (win.dragTrackPath === p)
                                     win.updateTrackDrag(rowHover, mouse.x, mouse.y);
@@ -1859,7 +1859,7 @@ Window {
                                     Image { id: arImg; anchors.fill: parent; source: modelData.art || ""; sourceSize: Qt.size(56, 56); fillMode: Image.PreserveAspectCrop; asynchronous: true }
                                 }
                                 Text {
-                                    text: modelData.artist || "Unknown Artist"; textFormat: Text.PlainText; width: 155; elide: Text.ElideRight
+                                    text: modelData.artist || qsTr("Unknown Artist"); textFormat: Text.PlainText; width: 155; elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sel ? Font.DemiBold : Font.Normal
                                     color: sel ? Look.accent : Look.ink
                                     anchors.verticalCenter: parent.verticalCenter
@@ -2668,7 +2668,7 @@ Window {
                         spacing: 2
                         Text {
                             width: parent.width
-                            text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Not Playing"
+                            text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : qsTr("Not Playing")
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
@@ -2676,7 +2676,7 @@ Window {
                         }
                         Text {
                             width: parent.width
-                            text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : "Choose a song to begin"
+                            text: (Library.currentTrack && Library.currentTrack.artist) ? Library.currentTrack.artist : qsTr("Choose a song to begin")
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
                             font.family: Theme.uiFont; font.pixelSize: 11
@@ -2875,7 +2875,7 @@ Window {
                         spacing: 4
                         Repeater {
                             model: [
-                                { key: "lyrics", label: "Lyrics" },
+                                { key: "lyrics", label: qsTr("Lyrics") },
                                 { key: "queue", label: qsTr("Playing Next") }
                             ]
                             Rectangle {
@@ -2966,7 +2966,7 @@ Window {
                             spacing: 2
                             Text {
                                 width: parent.width
-                                text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : "Not Playing"
+                                text: (Library.currentTrack && Library.currentTrack.title) ? Library.currentTrack.title : qsTr("Not Playing")
                                 textFormat: Text.PlainText
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont; font.pixelSize: 18; font.weight: Font.Bold
@@ -2976,7 +2976,7 @@ Window {
                                 width: parent.width
                                 text: {
                                     const t = Library.currentTrack;
-                                    if (!t || !t.artist) return "Choose a song to play";
+                                    if (!t || !t.artist) return qsTr("Choose a song to play");
                                     return t.album ? (t.artist + " — " + t.album) : t.artist;
                                 }
                                 textFormat: Text.PlainText

@@ -195,7 +195,7 @@ Item {
             x: 107; y: 20; width: 658
             elide: Text.ElideRight
             textFormat: Text.PlainText
-            text: "Partition device “" + sheet.deviceName + "”?"
+            text: qsTr("Partition device “%1”?").arg(sheet.deviceName)
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
@@ -634,10 +634,10 @@ Item {
             lineHeight: 14
             text: sheet.usedNote !== ""
                 ? sheet.usedNote
-                : ("This volume has " + (sheet.sizeUnit === "MB"
+                : (qsTr("This volume has %1 used space.").arg(sheet.sizeUnit === "MB"
                     ? ((sheet.currentPart.usedGB || 0) * 1000).toFixed(1) + " MB"
                     : Number(sheet.currentPart.usedGB || 0).toFixed(1) + " GB")
-                   + " used space." + (sheet.canResize ? "" : "\nThis volume can’t be resized."))
+                   + (sheet.canResize ? "" : ("\n" + qsTr("This volume can’t be resized."))))
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.variableAxes: ({ "opsz": 11 }); color: sheet.bodyInk; renderType: Text.NativeRendering
         }
 

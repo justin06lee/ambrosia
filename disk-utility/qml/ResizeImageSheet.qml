@@ -124,7 +124,7 @@ Item {
         // "New Size:" label (x=20, y=25, 13 pt Regular)
         Text {
             x: 20; y: 25
-            text: "New Size:"
+            text: qsTr("New Size:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
@@ -136,7 +136,7 @@ Item {
         Text {
             visible: !sheet.matchNib && sheet.tooSmall
             x: 88; y: 49
-            text: "Must be larger than current size."
+            text: qsTr("Must be larger than current size.")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.variableAxes: Theme.axesFor(11, sheet.dark)
@@ -345,7 +345,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -372,7 +372,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Resize"
+                text: qsTr("Resize")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canSubmit) ? 500 : 400

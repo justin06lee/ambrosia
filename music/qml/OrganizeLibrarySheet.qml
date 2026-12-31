@@ -17,8 +17,8 @@ Item {
     implicitHeight: 225
     property bool consolidate: false
     property bool reorganize: false
-    property string consolidateDesc: "Copy all media files used by your library into the Media folder. Original files will remain in their current locations."
-    property string reorganizeDesc: "Place music, movies, and other media into folders inside your Media folder."
+    property string consolidateDesc: qsTr("Copy all media files used by your library into the Media folder. Original files will remain in their current locations.")
+    property string reorganizeDesc: qsTr("Place music, movies, and other media into folders inside your Media folder.")
     signal confirmed(bool consolidateFiles, bool reorganizeFiles)
 
     readonly property bool canConfirm: consolidate || reorganize
@@ -145,7 +145,7 @@ Item {
         // Consolidate files (x=20, y=13)
         CheckRow {
             x: 20; y: 13
-            label: "Consolidate files"
+            label: qsTr("Consolidate files")
             checked: sheet.consolidate
             onToggled: sheet.consolidate = !sheet.consolidate
         }
@@ -166,7 +166,7 @@ Item {
         // Upgrade to iTunes Media organization (x=20, y=89)
         CheckRow {
             x: 20; y: 89
-            label: "Upgrade to iTunes Media organization"
+            label: qsTr("Upgrade to iTunes Media organization")
             checked: sheet.reorganize
             onToggled: sheet.reorganize = !sheet.reorganize
         }
@@ -191,7 +191,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -209,7 +209,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: (sheet.activeControls && (sheet.canConfirm || sheet.matchNib)) ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })

@@ -18,11 +18,16 @@ Item {
     property bool nameSelected: false
     property alias cardItem: card
 
-    property string headingText: "Add APFS volume to container?"
-    property string bodyText: "APFS volumes share storage space within their container."
-    property string volumeName: "Untitled"
+    property string headingText: qsTr("Add APFS volume to container?")
+    property string bodyText: qsTr("APFS volumes share storage space within their container.")
+    property string volumeName: qsTr("Untitled")
     property string selectedFormat: ""
-    property var formatOptions: ["APFS", "APFS (Encrypted)", "APFS (Case-sensitive)", "APFS (Case-sensitive, Encrypted)"]
+    property var formatOptions: [
+        { text: "APFS", value: "APFS" },
+        { text: qsTr("APFS (Encrypted)"), value: "APFS (Encrypted)" },
+        { text: qsTr("APFS (Case-sensitive)"), value: "APFS (Case-sensitive)" },
+        { text: qsTr("APFS (Case-sensitive, Encrypted)"), value: "APFS (Case-sensitive, Encrypted)" }
+    ]
     property string reserveSize: ""
     property string reserveUnit: "MB"
     property string quotaSize: ""
@@ -47,9 +52,9 @@ Item {
     readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 
     function open(containerName, cb) {
-        headingText = containerName ? ("Add APFS volume to " + containerName + "?") : "Add APFS volume to container?";
-        volumeName = "Untitled";
-        selectedFormat = formatOptions[0];
+        headingText = containerName ? qsTr("Add APFS volume to %1?").arg(containerName) : qsTr("Add APFS volume to container?");
+        volumeName = qsTr("Untitled");
+        selectedFormat = "APFS";
         reserveSize = "";
         reserveUnit = "MB";
         quotaSize = "";
@@ -67,7 +72,7 @@ Item {
 
     function submit() {
         const cb = onConfirm;
-        const name = volumeName.trim() || "Untitled";
+        const name = volumeName.trim() || qsTr("Untitled");
         const fmt = selectedFormat || "APFS";
         const res = reserveSize.trim();
         const resU = reserveUnit;
@@ -161,7 +166,7 @@ Item {
             y: 108.5
             width: 59
             height: 16
-            text: "Name:"
+            text: qsTr("Name:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -268,7 +273,7 @@ Item {
             y: 140.5
             width: 59
             height: 16
-            text: "Format:"
+            text: qsTr("Format:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -311,7 +316,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Size Options..."
+                text: qsTr("Size Options…")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -347,7 +352,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -379,7 +384,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
-                text: "Add"
+                text: qsTr("Add")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

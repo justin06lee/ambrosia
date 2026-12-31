@@ -23,7 +23,7 @@ Item {
     readonly property color labelInk: dark ? "#fbfbfb" : "#050505"
 
     function open(name) {
-        folderName = name || "Folder";
+        folderName = name || qsTr("Folder");
         progress = 0.0;
         visible = true;
     }
@@ -102,7 +102,7 @@ Item {
         // 11pt status text (NSTextField x=55 + 2pt = 57, y=6, w=348, h=14)
         Text {
             x: 57; y: 6; width: 348; height: 14
-            text: "Applying privileges to “" + sheet.folderName + "”"
+            text: qsTr("Applying privileges to “%1”").arg(sheet.folderName)
             textFormat: Text.PlainText
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11

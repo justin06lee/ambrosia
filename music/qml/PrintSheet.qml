@@ -17,7 +17,13 @@ Item {
     // -1 = unselected (nib default), 0 = CD jewel case insert, 1 = Song list, 2 = Album list
     property int printMode: 1
     property string selectedTheme: "Single cover"
-    property var themeOptions: ["Single cover", "Mosaic", "Text only", "Songs", "Albums"]
+    property var themeOptions: [
+        { text: qsTr("Single cover"), value: "Single cover" },
+        { text: qsTr("Mosaic"), value: "Mosaic" },
+        { text: qsTr("Text only"), value: "Text only" },
+        { text: qsTr("Songs"), value: "Songs" },
+        { text: qsTr("Albums"), value: "Albums" }
+    ]
     property var onPrint: null
     property var onPageSetup: null
 
@@ -34,7 +40,7 @@ Item {
 
     function open(cb) {
         printMode = 1;
-        selectedTheme = themeOptions[0];
+        selectedTheme = "Single cover";
         onPrint = cb || null;
         visible = true;
     }
@@ -81,7 +87,7 @@ Item {
         // "Print:" label (x=18, y=20.5, w=47, AlignRight)
         Text {
             x: 18; y: 20.5; width: 47; height: 16
-            text: "Print:"
+            text: qsTr("Print:")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
@@ -90,9 +96,9 @@ Item {
         // 3 radio options (x=75.5, y=20 / 41 / 62)
         Repeater {
             model: [
-                { idx: 0, y: 20, label: "CD jewel case insert" },
-                { idx: 1, y: 41, label: "Song list" },
-                { idx: 2, y: 62, label: "Album list" },
+                { idx: 0, y: 20, label: qsTr("CD jewel case insert") },
+                { idx: 1, y: 41, label: qsTr("Song list") },
+                { idx: 2, y: 62, label: qsTr("Album list") },
             ]
             Item {
                 required property var modelData
@@ -117,7 +123,7 @@ Item {
         // "Theme:" label (x=18, y=98.5, w=47.5, AlignRight)
         Text {
             x: 18; y: 98.5; width: 47.5; height: 16
-            text: "Theme:"
+            text: qsTr("Theme:")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
@@ -145,9 +151,9 @@ Item {
             Text {
                 visible: !sheet.matchNib
                 anchors.fill: parent; anchors.margins: 10
-                text: sheet.printMode === 0 ? "Prints front and back jewel case inserts."
-                    : sheet.printMode === 2 ? "Prints a list of albums with artwork."
-                    : "Prints all songs in the current playlist."
+                text: sheet.printMode === 0 ? qsTr("Prints front and back jewel case inserts.")
+                    : sheet.printMode === 2 ? qsTr("Prints a list of albums with artwork.")
+                    : qsTr("Prints all songs in the current playlist.")
                 color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 11
                 verticalAlignment: Text.AlignVCenter
             }
@@ -160,9 +166,9 @@ Item {
             color: "#ffffff"; border.width: 1; border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
             Text {
                 anchors.centerIn: parent
-                text: sheet.printMode === 0 ? "CD Insert Preview"
-                    : sheet.printMode === 2 ? "Album List Preview"
-                    : "Song List Preview"
+                text: sheet.printMode === 0 ? qsTr("CD Insert Preview")
+                    : sheet.printMode === 2 ? qsTr("Album List Preview")
+                    : qsTr("Song List Preview")
                 color: "#555555"; font.family: Theme.uiFont; font.pixelSize: 12
             }
         }
@@ -171,7 +177,7 @@ Item {
         Rectangle {
             x: 20; y: 260; width: 104; height: 24; radius: 7
             color: setupA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Page Setup..." : "Page Setup…"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Page Setup..." : qsTr("Page Setup…"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: setupA; anchors.fill: parent; onClicked: { if (sheet.onPageSetup) sheet.onPageSetup(); } }
         }
 
@@ -179,7 +185,7 @@ Item {
         Rectangle {
             x: 450; y: 260; width: 70; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -187,7 +193,7 @@ Item {
         Rectangle {
             x: 532; y: 260; width: 70; height: 24; radius: 7
             color: printA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Print..." : "Print…"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Print..." : qsTr("Print…"); color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 id: printA; anchors.fill: parent
                 onClicked: {

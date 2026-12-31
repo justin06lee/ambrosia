@@ -108,7 +108,7 @@ Item {
             y: 20.5
             width: 357
             height: 16
-            text: "Choose a password for the archive."
+            text: qsTr("Choose a password for the archive.")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -124,7 +124,7 @@ Item {
             y: 60.5
             width: 120.5
             height: 16
-            text: "Password:"
+            text: qsTr("Password:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -176,7 +176,7 @@ Item {
             y: 94.5
             width: 120.5
             height: 16
-            text: "Verify password:"
+            text: qsTr("Verify password:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -234,7 +234,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -262,7 +262,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Compress"
+                text: qsTr("Compress")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

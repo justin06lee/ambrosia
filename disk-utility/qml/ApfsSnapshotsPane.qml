@@ -9,7 +9,7 @@ Item {
     property bool dark: Theme.dark
     property var snapshots: []
     property int selectedIndex: -1
-    property string statusText: snapshots.length === 0 ? "No snapshots on this volume" : (snapshots.length === 1 ? "1 snapshot" : (snapshots.length + " snapshots"))
+    property string statusText: snapshots.length === 0 ? qsTr("No snapshots on this volume") : (snapshots.length === 1 ? qsTr("1 snapshot") : qsTr("%1 snapshots").arg(snapshots.length))
 
     signal addSnapshotRequested()
     signal removeSnapshotRequested()
@@ -36,7 +36,7 @@ Item {
 
         Text {
             x: 0; y: 0
-            text: "APFS Snapshots"
+            text: qsTr("APFS Snapshots")
             color: root.titleInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -59,11 +59,11 @@ Item {
             readonly property real cKind: Math.round(width * 0.7694)
             readonly property real cEnd: Math.round(width * 0.9393)
 
-            Text { x: 11; y: 8; text: "Name"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cDate + 9; y: 8; text: "Date Created"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cTide + 9; y: 8; text: "Tidemark"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cSize + 9; y: 8; text: "Size"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: tableBox.cKind + 9; y: 8; text: "Kind"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: 11; y: 8; text: qsTr("Name"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cDate + 9; y: 8; text: qsTr("Date Created"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cTide + 9; y: 8; text: qsTr("Tidemark"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cSize + 9; y: 8; text: qsTr("Size"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { x: tableBox.cKind + 9; y: 8; text: qsTr("Kind"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             Repeater {
                 model: [tableBox.cDate, tableBox.cTide, tableBox.cSize, tableBox.cKind, tableBox.cEnd]

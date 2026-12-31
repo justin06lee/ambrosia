@@ -15,7 +15,7 @@ Item {
     implicitWidth: 354
     implicitHeight: 297
 
-    property string heading: "Multiline Label"
+    property string heading: qsTr("Multiline Label")
     property var items: []
     property int selectedIndex: -1
     property var onSelect: null
@@ -31,7 +31,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, list, cb) {
-        heading = title || "Select an item:";
+        heading = title || qsTr("Select an item:");
         items = list || [];
         selectedIndex = items.length > 0 ? 0 : -1;
         onSelect = cb || null;
@@ -165,7 +165,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -192,7 +192,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

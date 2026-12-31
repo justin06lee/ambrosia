@@ -324,7 +324,7 @@ Rectangle {
                                 width: parent.width - (overview.tabItems.length > 1 ? 68 : 52)
                                 anchors.verticalCenter: parent.verticalCenter
                                 textFormat: Text.PlainText
-                                text: tabCardWrap.modelData.name || "Folder"
+                                text: tabCardWrap.modelData.name || qsTr("Folder")
                                 elide: Text.ElideRight
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
@@ -658,7 +658,7 @@ Rectangle {
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: "New Tab"
+                        text: qsTr("New Tab")
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                         color: overview.inkSecondary

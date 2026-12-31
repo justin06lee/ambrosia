@@ -1741,4 +1741,44 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src, `${rel} wraps undo kind in qsTr()`).not.toMatch(/push\w*Undo\s*\(\s*\{[^}]*\bkind\s*:\s*qsTr\(/);
         }
     });
+
+    test("Round AHX: remaining reachable visible UI localized in Files, Disk Utility & Music + GoToCard RTL anchors", () => {
+        const goTo = readFileSync(join(ROOT, "files/qml/GoToCard.qml"), "utf8");
+        expect(goTo).toContain('text: qsTr("Go to Folder")');
+        expect(goTo).toContain('text: qsTr("Go to:")');
+        expect(goTo).toContain("anchors.left: parent.left");
+        expect(goTo).not.toContain('text: "Go to Folder"');
+        const ql = readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8");
+        expect(ql).toContain('qsTr("Copy Subject")');
+        expect(ql).toContain('qsTr("Live Text")');
+        expect(ql).toContain('qsTr("Last modified %1")');
+        const sf = readFileSync(join(ROOT, "files/qml/SearchField.qml"), "utf8");
+        expect(sf).toContain('qsTr("Filenames")');
+        expect(sf).toContain('qsTr("Name Contains “%1”")');
+        expect(sf).toContain('qsTr("CONTENTS")');
+
+        const duSec = readFileSync(join(ROOT, "disk-utility/qml/EraseSecurityOptionsSheet.qml"), "utf8");
+        expect(duSec).toContain('text: qsTr("Security Options")');
+        expect(duSec).toContain('text: qsTr("Fastest")');
+        expect(duSec).toContain('text: qsTr("Zero-fill")');
+        const duSheets = readFileSync(join(ROOT, "disk-utility/qml/Sheets.qml"), "utf8");
+        expect(duSheets).toContain('qsTr("Add APFS volume to container?")');
+        expect(duSheets).toContain('qsTr("Erase “%1”?")');
+        expect(duSheets).toContain('qsTr("Hide Details")');
+        expect(duSheets).toContain('qsTr("Show Details")');
+
+        const musWin = readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8");
+        expect(musWin).toContain('qsTr("Not Playing")');
+        expect(musWin).toContain('qsTr("Choose a song to begin")');
+        expect(musWin).toContain('{ key: "lyrics", label: qsTr("Lyrics") }');
+        expect(musWin).not.toContain(': "Not Playing"');
+        const musOrg = readFileSync(join(ROOT, "music/qml/OrganizeLibrarySheet.qml"), "utf8");
+        expect(musOrg).toContain('label: qsTr("Consolidate files")');
+        const musPrint = readFileSync(join(ROOT, "music/qml/PrintSheet.qml"), "utf8");
+        expect(musPrint).toContain('qsTr("CD jewel case insert")');
+        expect(musPrint).toContain('qsTr("Page Setup…")');
+        const musSet = readFileSync(join(ROOT, "music/qml/SettingsWindow.qml"), "utf8");
+        expect(musSet).toContain('qsTr("Library Rescanned")');
+        expect(musSet).toContain('qsTr("Reset Cache")');
+    });
 });

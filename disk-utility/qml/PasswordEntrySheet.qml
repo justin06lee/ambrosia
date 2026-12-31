@@ -58,11 +58,11 @@ Item {
 
     function submit() {
         if (pwInput.text.length === 0) {
-            errorText = "Password cannot be empty.";
+            errorText = qsTr("Password cannot be empty.");
             return;
         }
         if (pwInput.text !== verInput.text) {
-            errorText = "Passwords do not match.";
+            errorText = qsTr("Passwords do not match.");
             return;
         }
         const cb = onDone;
@@ -141,7 +141,7 @@ Item {
             x: 12; y: 15; width: 99.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Password:"
+            text: qsTr("Password:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -181,7 +181,7 @@ Item {
             x: 12; y: 49; width: 99.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Verify:"
+            text: qsTr("Verify:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -272,7 +272,7 @@ Item {
         Text {
             x: 12; y: 108.5; width: 99.5
             horizontalAlignment: Text.AlignRight
-            text: "Password hint:"
+            text: qsTr("Password hint:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -280,7 +280,7 @@ Item {
         Text {
             x: 12; y: 133.5; width: 99.5
             horizontalAlignment: Text.AlignRight
-            text: "(recommended)"
+            text: qsTr("(recommended)")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 })
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -321,7 +321,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
@@ -337,7 +337,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Choose"
+                text: qsTr("Choose")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.primaryInk
                 renderType: Text.NativeRendering

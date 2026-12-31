@@ -611,7 +611,7 @@ Window {
                     Label {
                         id: qlSubLbl
                         anchors.centerIn: parent
-                        text: qlSubjectPill.feedback !== "" ? qlSubjectPill.feedback : "Copy Subject"
+                        text: qlSubjectPill.feedback !== "" ? qlSubjectPill.feedback : qsTr("Copy Subject")
                         font.pixelSize: 12
                         font.weight: Font.Medium
                         color: "#ffffff"
@@ -623,7 +623,7 @@ Window {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             const ok = FileOps.copySubject(info.url);
-                            qlSubjectPill.feedback = ok ? "Copied Subject" : "Subject Failed";
+                            qlSubjectPill.feedback = ok ? qsTr("Copied Subject") : qsTr("Subject Failed");
                             qlSubjectReset.restart();
                         }
                     }
@@ -646,7 +646,7 @@ Window {
                     Label {
                         id: qlLtLbl
                         anchors.centerIn: parent
-                        text: qlLiveTextPill.feedback !== "" ? qlLiveTextPill.feedback : "Live Text"
+                        text: qlLiveTextPill.feedback !== "" ? qlLiveTextPill.feedback : qsTr("Live Text")
                         font.pixelSize: 12
                         font.weight: Font.Medium
                         color: "#ffffff"
@@ -658,7 +658,7 @@ Window {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             const extracted = FileOps.copyLiveText(info.url);
-                            qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
+                            qlLiveTextPill.feedback = extracted !== "" ? qsTr("Copied Live Text") : qsTr("No Text Found");
                             qlLiveTextReset.restart();
                         }
                     }
@@ -695,7 +695,7 @@ Window {
                 text: qsTr("Copy Subject")
                 onTriggered: {
                     const ok = FileOps.copySubject(info.url);
-                    qlSubjectPill.feedback = ok ? "Copied Subject" : "Subject Failed";
+                    qlSubjectPill.feedback = ok ? qsTr("Copied Subject") : qsTr("Subject Failed");
                     qlSubjectReset.restart();
                 }
             }
@@ -704,7 +704,7 @@ Window {
                 text: qsTr("Copy Live Text")
                 onTriggered: {
                     const extracted = FileOps.copyLiveText(info.url);
-                    qlLiveTextPill.feedback = extracted !== "" ? "Copied Live Text" : "No Text Found";
+                    qlLiveTextPill.feedback = extracted !== "" ? qsTr("Copied Live Text") : qsTr("No Text Found");
                     qlLiveTextReset.restart();
                 }
             }
@@ -946,7 +946,7 @@ Window {
                         }
                         Label {
                             width: parent.width
-                            text: qlPlayer.playbackState === MediaPlayer.PlayingState ? "Playing" : "Paused"
+                            text: qlPlayer.playbackState === MediaPlayer.PlayingState ? qsTr("Playing") : qsTr("Paused")
                             font.pixelSize: 12
                             color: Theme.accent.bg
                         }
@@ -1104,7 +1104,7 @@ Window {
                 x: bigName.x
                 y: 199.5 - baselineOffset
                 font.pixelSize: 13
-                text: "Last modified " + info.modifiedSeconds
+                text: qsTr("Last modified %1").arg(info.modifiedSeconds)
                 color: look.full ? "#9a9a9a" : Theme.color.label.secondary
             }
         }

@@ -97,7 +97,7 @@ Item {
             y: 20.5
             width: 302
             height: 16
-            text: "Size Options"
+            text: qsTr("Size Options")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -113,7 +113,7 @@ Item {
             x: 20
             y: 44.5
             width: 312
-            text: "APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate."
+            text: qsTr("APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
@@ -132,7 +132,7 @@ Item {
             y: 124.5
             width: 85.5
             height: 16
-            text: "Reserve Size:"
+            text: qsTr("Reserve Size:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -174,7 +174,7 @@ Item {
                     width: parent.width - 14
                     height: parent.height
                     visible: reserveInput.text === ""
-                    text: "None"
+                    text: qsTr("None")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -233,7 +233,7 @@ Item {
             y: 156.5
             width: 85.5
             height: 16
-            text: "Quota Size:"
+            text: qsTr("Quota Size:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -275,7 +275,7 @@ Item {
                     width: parent.width - 14
                     height: parent.height
                     visible: quotaInput.text === ""
-                    text: "None"
+                    text: qsTr("None")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -348,7 +348,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

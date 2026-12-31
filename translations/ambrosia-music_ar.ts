@@ -1016,5 +1016,59 @@
         <source>Correct song information that may have been stored as Unicode in an incorrect format.</source>
         <translation>يصحّح معلومات الأغاني التي قد تكون محفوظة بتنسيق Unicode غير صحيح.</translation>
     </message>
+    <message><source>%1 errors</source><translation>%1 أخطاء</translation></message>
+    <message><source>1 error</source><translation>خطأ واحد</translation></message>
+    <message><source>Add a description for this playlist…</source><translation>أضف وصفًا لقائمة التشغيل هذه…</translation></message>
+    <message><source>Adjust Crossfade Songs, Sound Enhancer, Sound Check loudness normalization, and Audio Quality settings for local playback.</source><translation>اضبط التداخل بين الأغاني ومحسن الصوت وتوحيد مستوى الصوت وإعدادات جودة الصوت للتشغيل المحلي.</translation></message>
+    <message><source>Album List Preview</source><translation>معاينة قائمة الألبومات</translation></message>
+    <message><source>Album list</source><translation>قائمة الألبومات</translation></message>
+    <message><source>Apps</source><translation>التطبيقات</translation></message>
+    <message><source>Audiobooks</source><translation>الكتب الصوتية</translation></message>
+    <message><source>Auto</source><translation>تلقائي</translation></message>
+    <message><source>Automatically copy new purchases from “%1” for:</source><translation>نسخ المشتريات الجديدة تلقائيًا من “%1” لـ:</translation></message>
+    <message><source>CD Insert Preview</source><translation>معاينة غلاف القرص</translation></message>
+    <message><source>CD jewel case insert</source><translation>غلاف علبة قرص CD</translation></message>
+    <message><source>Choose a song to begin</source><translation>اختر أغنية للبدء</translation></message>
+    <message><source>Choose a song to play</source><translation>اختر أغنية لتشغيلها</translation></message>
+    <message><source>Choose where your Music Media folder lives, whether Music keeps imported tracks organized, and configure import encoding options.</source><translation>اختر موقع مجلد وسائط الموسيقى وما إذا كان التطبيق ينظم المقاطع المستوردة، واضبط خيارات ترميز الاستيراد.</translation></message>
+    <message><source>Configure your Music library name, automatic downloads, star ratings, and library sync options. Use File ▸ Library to import or export M3U/M3U8 playlists.</source><translation>اضبط اسم مكتبة الموسيقى والتنزيلات التلقائية وتقييمات النجوم وخيارات مزامنة المكتبة. استخدم ملف ▸ المكتبة لاستيراد أو تصدير قوائم التشغيل M3U/M3U8.</translation></message>
+    <message><source>Consolidate files</source><translation>دمج الملفات</translation></message>
+    <message><source>Control MiniPlayer and video floating window behavior, animated artwork, and dialog warnings.</source><translation>تحكم في سلوك المشغل المصغر ونافذة الفيديو العائمة والغلاف المتحرك وتحذيرات مربعات الحوار.</translation></message>
+    <message><source>Copy all media files used by your library into the Media folder. Original files will remain in their current locations.</source><translation>انسخ جميع ملفات الوسائط المستخدمة في مكتبتك إلى مجلد الوسائط. ستبقى الملفات الأصلية في مواقعها الحالية.</translation></message>
+    <message><source>Do not warn me again</source><translation>عدم تحذيري مرة أخرى</translation></message>
+    <message><source>Library Rescanned</source><translation>تمت إعادة فحص المكتبة</translation></message>
+    <message><source>Loading Apple Music…</source><translation>جارٍ تحميل Apple Music…</translation></message>
+    <message><source>Mosaic</source><translation>فسيفساء</translation></message>
+    <message><source>Movies</source><translation>الأفلام</translation></message>
+    <message><source>Multiline Label</source><translation>تسمية متعددة الأسطر</translation></message>
+    <message><source>Music</source><translation>الموسيقى</translation></message>
+    <message><source>My Library</source><translation>مكتبتي</translation></message>
+    <message><source>Page Setup…</source><translation>إعداد الصفحة…</translation></message>
+    <message><source>Place music, movies, and other media into folders inside your Media folder.</source><translation>ضع الموسيقى والأفلام والوسائط الأخرى في مجلدات داخل مجلد الوسائط.</translation></message>
+    <message><source>Playlist Description</source><translation>وصف قائمة التشغيل</translation></message>
+    <message><source>Playlist Name:</source><translation>اسم قائمة التشغيل:</translation></message>
+    <message><source>Print:</source><translation>طباعة:</translation></message>
+    <message><source>Prints a list of albums with artwork.</source><translation>طباعة قائمة بالألبومات مع الأغلفة الفنية.</translation></message>
+    <message><source>Prints all songs in the current playlist.</source><translation>طباعة جميع الأغاني في قائمة التشغيل الحالية.</translation></message>
+    <message><source>Prints front and back jewel case inserts.</source><translation>طباعة غلاف أمامي وخلفي لعلبة القرص.</translation></message>
+    <message><source>Prompt:</source><translation>مطالبة:</translation></message>
+    <message><source>Reset Cache</source><translation>إعادة تعيين ذاكرة التخزين المؤقت</translation></message>
+    <message><source>Sample Size:</source><translation>حجم العينة:</translation></message>
+    <message><source>Save</source><translation>حفظ</translation></message>
+    <message><source>See the list below for details.</source><translation>راجع القائمة أدناه للحصول على التفاصيل.</translation></message>
+    <message><source>Select an item:</source><translation>اختر عنصرًا:</translation></message>
+    <message><source>Sign In / Account</source><translation>تسجيل الدخول / الحساب</translation></message>
+    <message><source>Single cover</source><translation>غلاف واحد</translation></message>
+    <message><source>Smart Playlist Name:</source><translation>اسم قائمة التشغيل الذكية:</translation></message>
+    <message><source>Some items could not be processed.</source><translation>تعذرت معالجة بعض العناصر.</translation></message>
+    <message><source>Some tracks could not be imported.</source><translation>تعذر استيراد بعض المقاطع.</translation></message>
+    <message><source>Song List Preview</source><translation>معاينة قائمة الأغاني</translation></message>
+    <message><source>Song list</source><translation>قائمة الأغاني</translation></message>
+    <message><source>Stop</source><translation>إيقاف</translation></message>
+    <message><source>TV Shows</source><translation>البرامج التلفزيونية</translation></message>
+    <message><source>Text only</source><translation>نص فقط</translation></message>
+    <message><source>Theme:</source><translation>السمة:</translation></message>
+    <message><source>Upgrade to iTunes Media organization</source><translation>الترقية إلى تنظيم مجلد الوسائط</translation></message>
+    <message><source>total errors</source><translation>إجمالي الأخطاء</translation></message>
 </context>
 </TS>

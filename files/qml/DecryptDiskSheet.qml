@@ -34,7 +34,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(name, cb) {
-        diskName = name || "Volume";
+        diskName = name || qsTr("Volume");
         password = "";
         onDecrypt = cb || null;
         visible = true;
@@ -121,7 +121,7 @@ Item {
             y: 20.5
             width: 309
             height: 16
-            text: "A password is required to turn off encryption."
+            text: qsTr("A password is required to turn off encryption.")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -138,7 +138,7 @@ Item {
             y: 44
             width: 309
             height: 14
-            text: "Please enter the password for “" + sheet.diskName + "”."
+            text: qsTr("Please enter the password for “%1”.").arg(sheet.diskName)
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -154,7 +154,7 @@ Item {
             y: 77.5
             width: 64
             height: 16
-            text: "Password:"
+            text: qsTr("Password:")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -252,7 +252,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -281,7 +281,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
-                text: "Turn Off Encryption"
+                text: qsTr("Turn Off Encryption")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

@@ -92,7 +92,7 @@ Item {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: web.loading ? "Loading Apple Music…" : "Apple Music"
+                text: web.loading ? qsTr("Loading Apple Music…") : "Apple Music"
                 font.family: Theme.uiFont; font.pixelSize: 14; font.weight: Font.DemiBold
                 color: Look.ink
                 renderType: Text.NativeRendering
@@ -121,7 +121,7 @@ Item {
             Text {
                 id: openLbl
                 anchors.centerIn: parent
-                text: "Sign In / Account"
+                text: qsTr("Sign In / Account")
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
                 color: "#ffffff"
                 renderType: Text.NativeRendering

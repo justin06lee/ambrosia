@@ -14,10 +14,10 @@ Item {
     implicitWidth: 460
     implicitHeight: 348
 
-    property string mainText: "Some tracks could not be imported."
-    property string otherText: "See the list below for details."
+    property string mainText: qsTr("Some tracks could not be imported.")
+    property string otherText: qsTr("See the list below for details.")
     property bool doNotWarnAgain: false
-    property string summaryText: "total errors"
+    property string summaryText: qsTr("total errors")
     property bool expanded: true
     property var errors: []
     property var onSave: null
@@ -36,10 +36,10 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(main, other, list) {
-        mainText = main || "Some items could not be processed.";
+        mainText = main || qsTr("Some items could not be processed.");
         otherText = other || "";
         errors = list || [];
-        summaryText = errors.length + (errors.length === 1 ? " error" : " errors");
+        summaryText = errors.length === 1 ? qsTr("1 error") : qsTr("%1 errors").arg(errors.length);
         doNotWarnAgain = false;
         expanded = true;
         visible = true;
@@ -122,7 +122,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: "Do not warn me again"
+                x: 22; y: 0.5; height: 16; text: qsTr("Do not warn me again")
                 color: sheet.chkInk; font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -179,7 +179,7 @@ Item {
         Rectangle {
             x: 20; y: parent.height - 44; width: 53.5; height: 24; radius: 7
             color: saveA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Save"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Save"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: saveA; anchors.fill: parent; onClicked: { if (sheet.onSave) sheet.onSave(); } }
         }
 
@@ -187,7 +187,7 @@ Item {
         Rectangle {
             x: 288; y: parent.height - 44; width: 70; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Cancel"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
 
@@ -195,7 +195,7 @@ Item {
         Rectangle {
             x: 370; y: parent.height - 44; width: 70; height: 24; radius: 7
             color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "OK"; color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
     }

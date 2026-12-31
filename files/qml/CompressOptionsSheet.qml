@@ -22,7 +22,14 @@ Item {
 
     property string selectedFormat: "Zip archive"
     property var formatOptions: ["Zip archive", "Zstandard archive (.tar.zst)", "CPIO archive", "CPGZ archive"]
-    property string optionText: matchNib ? "<<do not localize>>" : "Encrypt with password"
+    function formatLabel(fmt) {
+        if (fmt === "Zip archive") return qsTr("Zip archive");
+        if (fmt === "Zstandard archive (.tar.zst)") return qsTr("Zstandard archive (.tar.zst)");
+        if (fmt === "CPIO archive") return qsTr("CPIO archive");
+        if (fmt === "CPGZ archive") return qsTr("CPGZ archive");
+        return String(fmt ?? "");
+    }
+    property string optionText: matchNib ? "<<do not localize>>" : qsTr("Encrypt with password")
     property bool optionChecked: false
     property var targetUrls: []
     property var onCompress: null
@@ -75,7 +82,7 @@ Item {
             model: root.formatOptions
             delegate: Platform.MenuItem {
                 required property string modelData
-                text: String(modelData ?? "").replace(/&/g, "&&")
+                text: root.formatLabel(modelData).replace(/&/g, "&&")
                 checkable: true
                 checked: root.selectedFormat === modelData
                 onTriggered: {
@@ -147,7 +154,7 @@ Item {
         y: 24.5
         width: 131
         height: 16
-        text: "Compression format:"
+        text: qsTr("Compression format:")
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.variableAxes: ({ "opsz": 13 })
@@ -172,7 +179,7 @@ Item {
             anchors.rightMargin: 22
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
-            text: root.selectedFormat
+            text: root.formatLabel(root.selectedFormat)
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -283,7 +290,7 @@ Item {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Cancel"
+            text: qsTr("Cancel")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })
@@ -311,7 +318,7 @@ Item {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Compress"
+            text: qsTr("Compress")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.variableAxes: ({ "opsz": 13 })

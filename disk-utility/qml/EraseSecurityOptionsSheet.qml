@@ -17,8 +17,8 @@ Item {
     property var onDone: null
 
     readonly property var descriptions: [
-        "This option does not securely erase the files on the disk. A disk recovery application may be able to recover the files.",
-        "This option writes a single pass of zeros over the entire disk before formatting. Multi-pass random, DOE, and DoD overwrites are not available."
+        qsTr("This option does not securely erase the files on the disk. A disk recovery application may be able to recover the files."),
+        qsTr("This option writes a single pass of zeros over the entire disk before formatting. Multi-pass random, DOE, and DoD overwrites are not available.")
     ]
 
     readonly property color ground: dark ? "#272727" : "#ffffff"
@@ -90,7 +90,7 @@ Item {
             y: 20.5
             width: 394
             height: 16
-            text: "Security Options"
+            text: qsTr("Security Options")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -106,7 +106,7 @@ Item {
             x: 20
             y: 44.5
             width: 394
-            text: "These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data."
+            text: qsTr("These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
@@ -182,7 +182,7 @@ Item {
             y: 104
             width: 60
             height: 14
-            text: "Fastest"
+            text: qsTr("Fastest")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -198,7 +198,7 @@ Item {
             y: 104
             width: 70
             height: 14
-            text: "Zero-fill"
+            text: qsTr("Zero-fill")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
@@ -249,7 +249,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
