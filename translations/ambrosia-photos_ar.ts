@@ -557,5 +557,13 @@
   <message><source>File Name:</source><translation>اسم الملف:</translation></message>
   <message><source>Sequential Prefix:</source><translation>بادئة تسلسلية:</translation></message>
   <message><source>Subfolder Format:</source><translation>تنسيق المجلد الفرعي:</translation></message>
+  <message><source>1 Photo</source><translation>صورة واحدة</translation></message>
+  <message><source>%1 Photos</source><translation>%1 صور</translation></message>
+  <message><source>1 Video</source><translation>فيديو واحد</translation></message>
+  <message><source>%1 Videos</source><translation>%1 فيديوهات</translation></message>
+  <message><source>%1, %2</source><translation>%1، %2</translation></message>
+  <message><source>%1 Selected</source><translation>تم تحديد %1</translation></message>
+  <message><source>%1 at %2</source><translation>%1 الساعة %2</translation></message>
+  <message><source>%1 Items</source><translation>%1 عناصر</translation></message>
 </context>
 </TS>

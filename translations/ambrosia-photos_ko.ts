@@ -557,5 +557,13 @@
   <message><source>File Name:</source><translation>파일 이름:</translation></message>
   <message><source>Sequential Prefix:</source><translation>순차 접두사:</translation></message>
   <message><source>Subfolder Format:</source><translation>하위 폴더 포맷:</translation></message>
+  <message><source>1 Photo</source><translation>사진 1장</translation></message>
+  <message><source>%1 Photos</source><translation>사진 %1장</translation></message>
+  <message><source>1 Video</source><translation>비디오 1개</translation></message>
+  <message><source>%1 Videos</source><translation>비디오 %1개</translation></message>
+  <message><source>%1, %2</source><translation>%1, %2</translation></message>
+  <message><source>%1 Selected</source><translation>%1 선택됨</translation></message>
+  <message><source>%1 at %2</source><translation>%1 %2</translation></message>
+  <message><source>%1 Items</source><translation>항목 %1개</translation></message>
 </context>
 </TS>

@@ -331,14 +331,14 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             width: Math.min(implicitWidth, parent.width)
             elide: Text.ElideRight
-            text: parent.photo.stamp !== undefined ? Logic.dayTitle(parent.photo.stamp) : ""
+            text: parent.photo.stamp !== undefined ? Logic.localeDayTitle(parent.photo.stamp) : ""
             font.weight: 700
             color: toolbar.front ? Look.title : Look.textInactive
         }
         Label {
             id: time
             anchors.horizontalCenter: parent.horizontalCenter
-            text: parent.photo.stamp !== undefined ? Logic.timeText(parent.photo.stamp, App.hour24) : ""
+            text: parent.photo.stamp !== undefined ? Logic.localeTimeText(parent.photo.stamp, App.hour24) : ""
             font.pixelSize: 11
             color: toolbar.front ? Look.second : Look.faint
         }

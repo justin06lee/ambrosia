@@ -123,7 +123,7 @@ Item {
         reuseItems: true
         Controls.ScrollBar.vertical: ScrollThumb {
             parent: pane
-            x: pane.width - width
+            anchors.right: parent.right
             y: Look.toolbar
             height: pane.height - Look.toolbar
         }
@@ -168,7 +168,8 @@ Item {
                 // A favorite's heart, in its corner (plus star rating badge when Prefs.showRatings is on).
                 Glyph {
                     visible: cell.favorite && parent.width >= 40
-                    x: 5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 5
                     y: parent.height - height - 5
                     name: "heartFill"
                     size: 14
@@ -176,7 +177,8 @@ Item {
                 }
                 Label {
                     visible: Prefs.showRatings && cell.favorite && parent.width >= 56
-                    x: 23
+                    anchors.left: parent.left
+                    anchors.leftMargin: 23
                     y: parent.height - height - 4
                     text: "★"
                     font.pixelSize: 12
@@ -223,7 +225,7 @@ Item {
             Label {
                 visible: grid.count > 0 && !pane.window.searching
                 anchors.centerIn: parent
-                text: { pane.shelf.revision; return Logic.countText(grid.count, pane.shelf.videos); }
+                text: { pane.shelf.revision; return pane.window.formatCounts(grid.count, pane.shelf.videos); }
                 font.weight: 600
                 color: Look.second
             }
