@@ -37,8 +37,10 @@ Rectangle {
     readonly property color pillInk: dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 10; y: 9; height: 15
-        text: "Search:"
+        anchors.left: parent.left
+        anchors.leftMargin: 10
+        y: 9; height: 15
+        text: qsTr("Search:")
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 12
@@ -51,14 +53,18 @@ Rectangle {
     // Standalone single-scope mode (pixel-matched nib layout)
     Rectangle {
         visible: !Array.isArray(root.scopes) || root.scopes.length === 0
-        x: 60.5; y: 6
+        anchors.left: parent.left
+        anchors.leftMargin: 60.5
+        y: 6
         width: Math.max(48, Math.min(root.width - 150.5, scopeText.implicitWidth + 12))
         height: 20; radius: 5
         color: root.scopeSelected ? root.pillFill : "transparent"
 
         Text {
             id: scopeText
-            x: 6; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
             text: root.scopeLabel
             color: root.scopeInk
             font.family: Theme.uiFont
@@ -78,7 +84,9 @@ Rectangle {
     // Multi-scope mode (This Computer / “Folder”)
     Row {
         visible: Array.isArray(root.scopes) && root.scopes.length > 0
-        x: 60.5; y: 6
+        anchors.left: parent.left
+        anchors.leftMargin: 60.5
+        y: 6
         height: 20
         spacing: 6
         Repeater {
@@ -129,7 +137,8 @@ Rectangle {
         id: saveBtn
         objectName: "searchScopeSaveBtn"
         visible: root.showSave
-        x: root.showAdd ? (root.width - 91) : (root.width - 62)
+        anchors.right: parent.right
+        anchors.rightMargin: root.showAdd ? 41 : 12
         y: 6; width: 50; height: 20; radius: 6
         color: saveMa.pressed ? Theme.accent.bg : root.pillFill
         activeFocusOnTab: visible
@@ -174,7 +183,9 @@ Rectangle {
         id: plusBtn
         objectName: "searchScopeAddBtn"
         visible: root.showAdd
-        x: root.width - 41; y: 6; width: 30; height: 20; radius: 6
+        anchors.right: parent.right
+        anchors.rightMargin: 11
+        y: 6; width: 30; height: 20; radius: 6
         color: root.addActive ? Theme.accent.bg : root.pillFill
         activeFocusOnTab: visible
         Accessible.role: Accessible.Button

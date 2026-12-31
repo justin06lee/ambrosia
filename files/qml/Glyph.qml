@@ -17,6 +17,7 @@ Item {
     readonly property bool flipRtl: LayoutMirroring.enabled
         && (name === "chevronLeft" || name === "chevronRight"
             || name === "back" || name === "forward"
+            || name === "columnDisclosure" || name === "pathSeparator"
             || name === "chevron.left" || name === "chevron.right")
 
     implicitWidth: size

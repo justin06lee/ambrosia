@@ -93,11 +93,23 @@ FocusScope {
         for (let i = 0; i < columns.count; ++i)
             end += columns.get(i).preview ? previewWidth(end, columns.get(i).w) : columns.get(i).w;
         let to = strip.contentX;
-        if (end - to > strip.width)
-            to = end - strip.width;
-        if (x < to)
-            to = x;
-        to = Math.max(0, Math.min(to, end - strip.width));
+        if (pane.LayoutMirroring.enabled) {
+            // In RTL, column 0 is on the physical right and the deepest column is on the physical left (x = 0).
+            const maxX = Math.max(0, end - strip.width);
+            const focusLeft = Math.max(0, end - (x + (focusIndex < columns.count ? columns.get(focusIndex).w : 0)));
+            const focusRight = Math.max(0, end - x);
+            if (focusLeft < to)
+                to = focusLeft;
+            if (focusRight - to > strip.width)
+                to = focusRight - strip.width;
+            to = Math.max(0, Math.min(to, maxX));
+        } else {
+            if (end - to > strip.width)
+                to = end - strip.width;
+            if (x < to)
+                to = x;
+            to = Math.max(0, Math.min(to, end - strip.width));
+        }
         if (Math.abs(to - strip.contentX) > 0.5) {
             scroll.to = to;
             scroll.restart();
@@ -157,6 +169,7 @@ FocusScope {
 
             Row {
                 id: lane
+                x: pane.LayoutMirroring.enabled ? Math.max(0, strip.width - width) : 0
                 height: strip.height
                 Repeater {
                     id: repeater
@@ -197,7 +210,7 @@ FocusScope {
                             id: colGutter
                             z: -1
                             visible: !slot.preview
-                            x: parent.width - 11
+                            anchors.right: parent.right
                             y: Finder.columnTop + 3
                             width: 11
                             height: Math.max(24, parent.height - y - 16)
@@ -214,7 +227,8 @@ FocusScope {
                         }
                         Item {
                             visible: !slot.preview
-                            x: parent.width - 13
+                            anchors.right: parent.right
+                            anchors.rightMargin: -1
                             y: Finder.columnTop
                             width: 14
                             height: parent.height - y - 16
@@ -228,7 +242,8 @@ FocusScope {
                                 onTranslationChanged: {
                                     if (!active)
                                         return;
-                                    const w = Math.max(Finder.columnMin, from + translation.x);
+                                    const dx = pane.LayoutMirroring.enabled ? -translation.x : translation.x;
+                                    const w = Math.max(Finder.columnMin, from + dx);
                                     if (centroid.modifiers & Qt.AltModifier) {
                                         for (let i = 0; i < columns.count; ++i)
                                             columns.setProperty(i, "w", w);
@@ -469,7 +484,8 @@ FocusScope {
                 height: Finder.columnRow
 
                 Rectangle {
-                    x: Finder.columnInset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.columnInset
                     width: parent.width - 11 - 2 * Finder.columnInset
                     height: parent.height
                     radius: Finder.rowRadius
@@ -481,7 +497,8 @@ FocusScope {
                 FileIcon {
                     visible: owner.finder.colShowIcons
                     opacity: rowItem.isDimmed ? 0.45 : 1
-                    x: Finder.columnIconX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.columnIconX
                     anchors.verticalCenter: parent.verticalCenter
                     size: Finder.columnIcon
                     kind: rowItem.isDir ? "folder" : "document"
@@ -492,7 +509,8 @@ FocusScope {
                 // Its tags, before the chevron.
                 TagDots {
                     id: dots
-                    x: parent.width - Finder.columnChevron - 24 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Finder.columnChevron + 24
                     anchors.verticalCenter: parent.verticalCenter
                     colors: rowItem.tags
                     ring: rowItem.lit ? Finder.listSelection : rowItem.chosen ? Finder.selectionInactive : Finder.columnGround
@@ -501,8 +519,12 @@ FocusScope {
                     id: nameLabel
                     visible: !rowItem.renaming
                     opacity: rowItem.isDimmed ? 0.45 : 1
-                    x: owner.finder.colShowIcons ? Finder.columnText : Finder.columnIconX
-                    width: parent.width - x - Finder.columnChevron - 14 - (dots.width > 0 ? dots.width + 8 : 0)
+                    readonly property real textStart: owner.finder.colShowIcons ? Finder.columnText : Finder.columnIconX
+                    anchors.left: parent.left
+                    anchors.leftMargin: textStart
+                    anchors.right: parent.right
+                    anchors.rightMargin: Finder.columnChevron + 14 + (dots.width > 0 ? dots.width + 8 : 0)
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -0.5
                     font.pixelSize: owner.finder.colTextSize !== undefined ? owner.finder.colTextSize : 13
@@ -513,8 +535,9 @@ FocusScope {
                 }
                 Loader {
                     active: rowItem.renaming
-                    x: nameLabel.x - 5
-                    width: Math.min(item ? item.implicitWidth : 0, parent.width - x - Finder.columnInset - 2)
+                    anchors.left: nameLabel.left
+                    anchors.leftMargin: -5
+                    width: Math.min(item ? item.implicitWidth : 0, Math.max(24, parent.width - nameLabel.textStart + 5 - Finder.columnInset - 2))
                     height: Finder.columnRow - 4
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: RenameField {
@@ -525,7 +548,8 @@ FocusScope {
                 }
                 Glyph {
                     visible: rowItem.isDir
-                    x: parent.width - Finder.columnChevron - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Finder.columnChevron
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -0.5
                     name: "columnDisclosure"
@@ -642,7 +666,8 @@ FocusScope {
         Rectangle {
             id: previewGutter
             visible: (Theme.scrollBars === "always" || previewVBar.active) && preview.scrolls
-            x: parent.width - 14
+            anchors.right: parent.right
+            anchors.rightMargin: 3
             y: Finder.columnTop + 3
             width: 11
             height: Math.max(24, preview.foot - y - 20.5)

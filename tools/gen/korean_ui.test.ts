@@ -871,4 +871,25 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AGT: Files Glyph flips columnDisclosure/pathSeparator, ColumnPane/TabBar/ProgressView/SearchScopeSlice/ContextMenu use RTL anchors, and ProgressWindow mirrors in RTL", () => {
+        const glyph = readFileSync(join(ROOT, "files/qml/Glyph.qml"), "utf8");
+        expect(glyph).toContain('"columnDisclosure"');
+        expect(glyph).toContain('"pathSeparator"');
+        const col = readFileSync(join(ROOT, "files/qml/ColumnPane.qml"), "utf8");
+        expect(col).toContain("anchors.rightMargin: Finder.columnChevron");
+        expect(col).toContain("pane.LayoutMirroring.enabled ? -translation.x : translation.x");
+        expect(col).not.toContain("x: parent.width - Finder.columnChevron");
+        const progWin = readFileSync(join(ROOT, "files/qml/ProgressWindow.qml"), "utf8");
+        expect(progWin).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        const progView = readFileSync(join(ROOT, "files/qml/ProgressView.qml"), "utf8");
+        expect(progView).toContain("anchors.right: stop.left");
+        expect(progView).not.toContain("x: parent.width - 13 - width");
+        const tabBar = readFileSync(join(ROOT, "files/qml/TabBar.qml"), "utf8");
+        expect(tabBar).not.toContain("x: bar.width - 8 - 28");
+        const scope = readFileSync(join(ROOT, "files/qml/SearchScopeSlice.qml"), "utf8");
+        expect(scope).not.toContain("x: root.width - 41");
+        const ctx = readFileSync(join(ROOT, "files/qml/ContextMenu.qml"), "utf8");
+        expect(ctx).not.toContain("x: parent.width - 20");
+    });
 });

@@ -323,7 +323,8 @@ Item {
 
     Rectangle {
         id: plusBtn
-        x: bar.width - 8 - 28
+        anchors.right: parent.right
+        anchors.rightMargin: 8
         width: 28
         height: 28
         radius: 14
