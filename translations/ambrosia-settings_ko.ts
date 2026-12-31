@@ -1164,5 +1164,220 @@ You can show and hide Notification Center by clicking the clock in the menu bar.
     <message><source>Banners appear briefly; Alerts stay on screen until dismissed.</source><translation>배너는 잠시 표시되며, 알림은 닫을 때까지 화면에 유지됩니다.</translation></message>
     <message><source>Badge application icon</source><translation>응용 프로그램 아이콘에 배지 표시</translation></message>
     <message><source>Play sound for notification</source><translation>알림 사운드 재생</translation></message>
+    <message><source>Use keyboard shortcuts to zoom</source><translation>키보드 단축키를 사용하여 확대/축소</translation></message>
+    <message><source>Toggle zoom: ⌥⌘8
+Zoom in: %1
+Zoom out: %2</source><translation>확대/축소 전환: ⌥⌘8
+확대: %1
+축소: %2</translation></message>
+    <message><source>Toggle zoom: ⌥⌘8
+Zoom in: ⌥⌘=
+Zoom out: ⌥⌘-</source><translation>확대/축소 전환: ⌥⌘8
+확대: ⌥⌘=
+축소: ⌥⌘-</translation></message>
+    <message><source>Use trackpad gesture to zoom</source><translation>트랙패드 제스처를 사용하여 확대/축소</translation></message>
+    <message><source>Double-tap three fingers to toggle zoom
+Double-tap three fingers and drag to change zoom</source><translation>세 손가락으로 이중 탭하여 확대/축소 전환
+세 손가락으로 이중 탭한 채 드래그하여 배율 변경</translation></message>
+    <message><source>Use scroll gesture with modifier keys to zoom</source><translation>보조 키와 함께 스크롤 제스처를 사용하여 확대/축소</translation></message>
+    <message><source>Modifier key for scroll gesture</source><translation>스크롤 제스처 보조 키</translation></message>
+    <message><source>⌃ Control</source><translation>⌃ Control</translation></message>
+    <message><source>⌥ Option</source><translation>⌥ Option</translation></message>
+    <message><source>⌘ Command</source><translation>⌘ Command</translation></message>
+    <message><source>Modifier key for scroll gesture: </source><translation>스크롤 제스처 보조 키: </translation></message>
+    <message><source>Zoom style</source><translation>확대/축소 스타일</translation></message>
+    <message><source>Full Screen</source><translation>전체 화면</translation></message>
+    <message><source>Picture-in-Picture</source><translation>화면 속 화면</translation></message>
+    <message><source>Choose Display…</source><translation>디스플레이 선택…</translation></message>
+    <message><source>Invert colors mode</source><translation>색상 반전 모드</translation></message>
+    <message><source>Classic only</source><translation>클래식만</translation></message>
+    <message><source>Dim flashing lights</source><translation>깜박이는 빛 흐리게 하기</translation></message>
+    <message><source>Video content that depicts repeated flashing or strobing lights will be automatically dimmed.</source><translation>반복적으로 깜박이거나 번쩍이는 빛이 포함된 비디오 콘텐츠를 자동으로 어둡게 조절합니다.</translation></message>
+    <message><source>Show window title icons</source><translation>윈도우 제목 아이콘 보기</translation></message>
+    <message><source>Display contrast</source><translation>디스플레이 대비</translation></message>
+    <message><source>Text</source><translation>텍스트</translation></message>
+    <message><source>Text size</source><translation>텍스트 크기</translation></message>
+    <message><source>Set your preferred reading size for supported apps and system features.</source><translation>지원되는 앱 및 시스템 기능에서 선호하는 읽기 크기를 설정합니다.</translation></message>
+    <message><source>Menu bar size</source><translation>메뉴 막대 크기</translation></message>
+    <message><source>Some apps or system features may need a log out for the changes to menu bar font size to take effect.</source><translation>일부 앱이나 시스템 기능은 메뉴 막대 서체 크기 변경사항을 적용하려면 로그아웃해야 할 수 있습니다.</translation></message>
+    <message><source>Pointer</source><translation>포인터</translation></message>
+    <message><source>Shake mouse pointer to locate</source><translation>마우스 포인터를 흔들어 위치 찾기</translation></message>
+    <message><source>Quickly move the mouse pointer back and forth to make it bigger.</source><translation>마우스 포인터를 빠르게 앞뒤로 움직이면 포인터가 커집니다.</translation></message>
+    <message><source>Pointer size</source><translation>포인터 크기</translation></message>
+    <message><source>Color Filters</source><translation>색상 필터</translation></message>
+    <message><source>Color filters</source><translation>색상 필터</translation></message>
+    <message><source>Filter type</source><translation>필터 유형</translation></message>
+    <message><source>Red/Green filter (Protanopia)</source><translation>적록 필터(제1색각 이상)</translation></message>
+    <message><source>Green/Red filter (Deuteranopia)</source><translation>녹적 필터(제2색각 이상)</translation></message>
+    <message><source>Blue/Yellow filter (Tritanopia)</source><translation>청황 필터(제3색각 이상)</translation></message>
+    <message><source>Auto-play animated images</source><translation>움직이는 이미지 자동 재생</translation></message>
+    <message><source>Prefer non-blinking cursor</source><translation>깜박이지 않는 커서 선호</translation></message>
+    <message><source>Flash the screen when an alert sound occurs</source><translation>알림 사운드가 날 때 화면 깜박이기</translation></message>
+    <message><source>Preview alert screen flash</source><translation>알림 화면 깜박임 미리보기</translation></message>
+    <message><source>Test Screen Flash…</source><translation>화면 깜박임 테스트…</translation></message>
+    <message><source>Play stereo audio as mono</source><translation>스테레오 오디오를 모노로 재생</translation></message>
+    <message><source>Background Sounds</source><translation>배경 사운드</translation></message>
+    <message><source>Background sounds</source><translation>배경 사운드</translation></message>
+    <message><source>Plays background sounds to mask unwanted environmental noise. These sounds can minimize distractions, increase sense of focus, and help you cope with symptoms related to tinnitus.</source><translation>원치 않는 주변 소음을 가리기 위해 배경 사운드를 재생합니다. 이러한 사운드는 방해 요소를 줄이고 집중력을 높이며 이명 관련 증상을 완화하는 데 도움이 될 수 있습니다.</translation></message>
+    <message><source>Background sound</source><translation>배경 사운드</translation></message>
+    <message><source>Rain</source><translation>비</translation></message>
+    <message><source>Choose…</source><translation>선택…</translation></message>
+    <message><source>Background sounds volume</source><translation>배경 사운드 음량</translation></message>
+    <message><source>Equalizer</source><translation>이퀄라이저</translation></message>
+    <message><source>Personalize your listening experience to minimize distractions.</source><translation>방해 요소를 최소화하도록 청취 환경을 개인화합니다.</translation></message>
+    <message><source>Timer</source><translation>타이머</translation></message>
+    <message><source>Turn off background sounds when your computer is not in use</source><translation>컴퓨터를 사용하지 않을 때 배경 사운드 끄기</translation></message>
+    <message><source>Turn off background sounds automatically with lock screen and screen saver modes.</source><translation>잠금 화면 및 화면 보호기 모드에서 배경 사운드를 자동으로 끕니다.</translation></message>
+    <message><source>System volume can be adjusted in Sound settings.</source><translation>시스템 음량은 사운드 설정에서 조절할 수 있습니다.</translation></message>
+    <message><source>Sound Settings…</source><translation>사운드 설정…</translation></message>
+    <message><source>Headphone Accommodations</source><translation>오디오 조정</translation></message>
+    <message><source>Customize audio for supported headphones.</source><translation>지원되는 헤드폰의 오디오를 사용자화합니다.</translation></message>
+    <message><source>Full Keyboard Access</source><translation>전체 키보드 접근</translation></message>
+    <message><source>Full Keyboard Access allows the computer to be controlled with a keyboard. Use keyboard shortcuts to navigate through all controls and perform actions.</source><translation>전체 키보드 접근을 사용하면 키보드로 컴퓨터를 제어할 수 있습니다. 키보드 단축키를 사용하여 모든 제어기를 탐색하고 동작을 수행하십시오.</translation></message>
+    <message><source>• To show help: Tab H
+• To move forward: Tab
+• To move backward: ⇧ Tab
+• To activate: Space
+• To move inside groups: ↑, ↓, ←, and →
+• To move to next item: ⌃ Tab
+• To move to previous item: ⌃ ⇧ Tab</source><translation>• 도움말 보기: Tab H
+• 앞으로 이동: Tab
+• 뒤로 이동: ⇧ Tab
+• 활성화: Space
+• 그룹 내 이동: ↑, ↓, ← 및 →
+• 다음 항목으로 이동: ⌃ Tab
+• 이전 항목으로 이동: ⌃ ⇧ Tab</translation></message>
+    <message><source>Additional keyboard shortcuts can be set in Keyboard settings.</source><translation>추가 키보드 단축키는 키보드 설정에서 설정할 수 있습니다.</translation></message>
+    <message><source>Sticky Keys</source><translation>고정 키</translation></message>
+    <message><source>Sticky Keys allows modifier keys to be set without having to hold the key down.</source><translation>고정 키를 사용하면 보조 키를 계속 누르고 있지 않아도 보조 키를 설정할 수 있습니다.</translation></message>
+    <message><source>Slow Keys</source><translation>느린 키</translation></message>
+    <message><source>Slow Keys adjusts the amount of time between when a key is pressed and when it is activated.</source><translation>느린 키는 키를 누른 시점과 키가 활성화된 시점 사이의 시간 간격을 조절합니다.</translation></message>
+    <message><source>Accessibility Keyboard</source><translation>손쉬운 사용 키보드</translation></message>
+    <message><source>The Accessibility Keyboard lets you type and interact with Ambrosia without using a hardware keyboard.</source><translation>손쉬운 사용 키보드를 사용하면 하드웨어 키보드 없이도 Ambrosia에서 입력하고 상호작용할 수 있습니다.</translation></message>
+    <message><source>The Panel Editor allows you to customize the panels shown by Accessibility Keyboard.</source><translation>패널 편집기를 사용하면 손쉬운 사용 키보드에 표시되는 패널을 사용자화할 수 있습니다.</translation></message>
+    <message><source>Mouse &amp; Trackpad</source><translation>마우스 및 트랙패드</translation></message>
+    <message><source>Double-click speed</source><translation>이중 클릭 속도</translation></message>
+    <message><source>Spring-loading</source><translation>스프링 로드</translation></message>
+    <message><source>Spring-loading speed</source><translation>스프링 로드 속도</translation></message>
+    <message><source>Mouse Options…</source><translation>마우스 옵션…</translation></message>
+    <message><source>Alternate Control Methods</source><translation>대체 제어 방법</translation></message>
+    <message><source>Mouse Keys</source><translation>마우스 키</translation></message>
+    <message><source>Allows the pointer to be controlled using the keyboard keys or number pad.</source><translation>키보드 키 또는 숫자 키패드를 사용하여 포인터를 제어할 수 있습니다.</translation></message>
+    <message><source>Alternate pointer actions</source><translation>대체 포인터 동작</translation></message>
+    <message><source>Allows a switch or facial expression to be used in place of mouse buttons or pointer actions like left-click and right-click.</source><translation>마우스 버튼이나 왼쪽 클릭 및 오른쪽 클릭 같은 포인터 동작 대신 스위치나 얼굴 표정을 사용할 수 있습니다.</translation></message>
+    <message><source>Head pointer</source><translation>헤드 포인터</translation></message>
+    <message><source>Allows the pointer to be controlled using the movement of your head captured by a camera; requires an available camera.</source><translation>카메라로 인식한 머리 움직임을 사용하여 포인터를 제어할 수 있습니다. 사용 가능한 카메라가 필요합니다.</translation></message>
+    <message><source>Use trackpad for dragging</source><translation>트랙패드를 사용하여 드래그하기</translation></message>
+    <message><source>Tap, then touch again and move to drag. Needs Tap to click, in Trackpad.</source><translation>탭한 다음 다시 터치하고 이동하여 드래그합니다. 트랙패드에서 탭하여 클릭하기가 필요합니다.</translation></message>
+    <message><source>Dragging style</source><translation>드래그 스타일</translation></message>
+    <message><source>Without Drag Lock</source><translation>드래그 잠금 없음</translation></message>
+    <message><source>With Drag Lock</source><translation>드래그 잠금 사용</translation></message>
+    <message><source>Zoom Options</source><translation>확대/축소 옵션</translation></message>
+    <message><source>Smooth images</source><translation>이미지 다듬기</translation></message>
+    <message><source>Zoom follows keyboard focus</source><translation>확대/축소가 키보드 초점 따라가기</translation></message>
+    <message><source>Ocean</source><translation>바다</translation></message>
+    <message><source>Stream</source><translation>시냇물</translation></message>
+    <message><source>Fire</source><translation>불</translation></message>
+    <message><source>Night</source><translation>밤</translation></message>
+    <message><source>Balanced Noise</source><translation>밸런스 노이즈</translation></message>
+    <message><source>Bright Noise</source><translation>브라이트 노이즈</translation></message>
+    <message><source>Dark Noise</source><translation>다크 노이즈</translation></message>
+    <message><source>Balanced</source><translation>밸런스</translation></message>
+    <message><source>Warm</source><translation>따뜻하게</translation></message>
+    <message><source>Soft</source><translation>부드럽게</translation></message>
+    <message><source>Crisp</source><translation>선명하게</translation></message>
+    <message><source>15 minutes</source><translation>15분</translation></message>
+    <message><source>1 hour</source><translation>1시간</translation></message>
+    <message><source>2 hours</source><translation>2시간</translation></message>
+    <message><source>Keyboard Options</source><translation>키보드 옵션</translation></message>
+    <message><source>Beep when a modifier key is set</source><translation>보조 키가 설정될 때 경고음 울리기</translation></message>
+    <message><source>Display pressed keys on screen</source><translation>눌린 키를 화면에 표시</translation></message>
+    <message><source>Invert Colors</source><translation>색상 반전</translation></message>
+    <message><source>Increase Contrast</source><translation>대비 증가</translation></message>
+    <message><source>Reduce Transparency</source><translation>투명도 줄이기</translation></message>
+    <message><source>Reduce Motion</source><translation>동작 줄이기</translation></message>
+    <message><source>Vision</source><translation>시각</translation></message>
+    <message><source>VoiceOver</source><translation>VoiceOver</translation></message>
+    <message><source>Hear descriptions of every item on the screen and control this computer using your keyboard or gestures.</source><translation>화면에 있는 모든 항목의 설명을 듣고 키보드나 제스처로 이 컴퓨터를 제어합니다.</translation></message>
+    <message><source>Hover Text</source><translation>텍스트 커서 올리기</translation></message>
+    <message><source>Display a larger, high-resolution version of text under the pointer when pressing the activation key.</source><translation>활성화 키를 누를 때 포인터 아래 텍스트를 더 크고 선명한 고해상도로 표시합니다.</translation></message>
+    <message><source>Read &amp; Speak</source><translation>읽기 및 말하기</translation></message>
+    <message><source>Speak selected text, items under the pointer, or announcements aloud.</source><translation>선택한 텍스트, 포인터 아래 항목 또는 알림을 소리 내어 말합니다.</translation></message>
+    <message><source>Audio Descriptions</source><translation>화면 해설</translation></message>
+    <message><source>Play audio descriptions of visual content in media when available.</source><translation>가능한 경우 미디어의 시각적 콘텐츠에 대한 화면 해설을 재생합니다.</translation></message>
+    <message><source>Physical and Motor</source><translation>신체 및 동작</translation></message>
+    <message><source>Voice Control</source><translation>음성 명령</translation></message>
+    <message><source>Navigate and interact with this computer using spoken commands.</source><translation>음성 명령을 사용하여 이 컴퓨터를 탐색하고 상호작용합니다.</translation></message>
+    <message><source>Switch Control</source><translation>스위치 제어</translation></message>
+    <message><source>Control this computer using adaptive switches and scanning.</source><translation>적응형 스위치와 스캔 기능을 사용하여 이 컴퓨터를 제어합니다.</translation></message>
+    <message><source>Touch</source><translation>터치</translation></message>
+    <message><source>Adjust touch and gesture accommodations for connected touch input devices.</source><translation>연결된 터치 입력 기기의 터치 및 제스처 조정 옵션을 설정합니다.</translation></message>
+    <message><source>Hearing</source><translation>청각</translation></message>
+    <message><source>Hearing Devices</source><translation>보청기</translation></message>
+    <message><source>Pair and configure compatible Bluetooth hearing devices.</source><translation>호환되는 Bluetooth 보청기를 페어링하고 구성합니다.</translation></message>
+    <message><source>RTT</source><translation>RTT</translation></message>
+    <message><source>Enable Real-Time Text (RTT) during voice calls.</source><translation>음성 통화 중 실시간 텍스트(RTT)를 활성화합니다.</translation></message>
+    <message><source>Subtitles and Captioning</source><translation>자막 및 청각 장애인용 자막</translation></message>
+    <message><source>Prefer closed captions and SDH subtitles when available in media.</source><translation>미디어에서 사용할 수 있는 경우 청각 장애인용 자막 및 SDH 자막을 우선 사용합니다.</translation></message>
+    <message><source>Live Captions</source><translation>실시간 자막</translation></message>
+    <message><source>Generate real-time captions for spoken audio on this computer.</source><translation>이 컴퓨터에서 재생되는 음성 오디오의 실시간 자막을 생성합니다.</translation></message>
+    <message><source>Name Recognition</source><translation>이름 인식</translation></message>
+    <message><source>Listen continuously for your name and alert you when it is spoken.</source><translation>사용자의 이름이 불리는지 계속 듣고 이름이 불리면 알림을 표시합니다.</translation></message>
+    <message><source>Speech</source><translation>말하기</translation></message>
+    <message><source>Live Speech</source><translation>실시간 말하기</translation></message>
+    <message><source>Type phrases to have them spoken aloud during calls or in-person conversations.</source><translation>통화 중이나 대면 대화 중에 소리 내어 말할 문구를 입력합니다.</translation></message>
+    <message><source>Personal Voice</source><translation>개인 음성</translation></message>
+    <message><source>Create a synthesized voice stored locally on this computer for Live Speech.</source><translation>실시간 말하기용으로 이 컴퓨터에 로컬로 저장되는 합성 음성을 생성합니다.</translation></message>
+    <message><source>Vocal Shortcuts</source><translation>음성 단축어</translation></message>
+    <message><source>Assign custom spoken phrases to trigger actions and shortcuts.</source><translation>사용자 지정 음성 문구를 할당하여 동작과 단축어를 실행합니다.</translation></message>
+    <message><source>Voice Assistant</source><translation>음성 어시스턴트</translation></message>
+    <message><source>Type requests instead of speaking and configure accessibility feedback.</source><translation>말하는 대신 요청을 입력하고 손쉬운 사용 피드백을 구성합니다.</translation></message>
+    <message><source>Choose accessibility features toggled by pressing Option-Command-F5.</source><translation>Option-Command-F5를 눌러 전환할 손쉬운 사용 기능을 선택합니다.</translation></message>
+    <message><source>Personalize this computer in ways that work best for you with accessibility features for vision, hearing, motor, speech, and cognition.</source><translation>시각, 청각, 동작, 말하기 및 인지용 손쉬운 사용 기능으로 자신에게 가장 알맞게 이 컴퓨터를 개인화합니다.</translation></message>
+    <message><source>Speaking rate</source><translation>말하기 속도</translation></message>
+    <message><source>System Voice</source><translation>시스템 음성</translation></message>
+    <message><source>Customize…</source><translation>사용자화…</translation></message>
+    <message><source>Hello, this is Ambrosia system speech.</source><translation>안녕하세요, Ambrosia 시스템 음성입니다.</translation></message>
+    <message><source>Allow the applications below to access your calendars.</source><translation>아래의 응용 프로그램이 캘린더에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access your contacts.</source><translation>아래의 응용 프로그램이 연락처에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access files and folders in different locations.</source><translation>아래의 응용 프로그램이 여러 위치의 파일 및 폴더에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to administer your computer and access all files.</source><translation>아래의 응용 프로그램이 컴퓨터를 관리하고 모든 파일에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access your Home data.</source><translation>아래의 응용 프로그램이 홈 데이터에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access Music, your video and music activity, and your media library.</source><translation>아래의 응용 프로그램이 음악, 비디오 및 음악 활동, 미디어 보관함에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the web browsers below to use passkeys stored on this computer.</source><translation>아래의 웹 브라우저가 이 컴퓨터에 저장된 패스키를 사용하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access your photos.</source><translation>아래의 응용 프로그램이 사진에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access your camera.</source><translation>아래의 응용 프로그램이 카메라에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access your microphone.</source><translation>아래의 응용 프로그램이 마이크에 접근하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to record the content of your screen and audio, even while using other apps.</source><translation>다른 앱을 사용하는 동안에도 아래의 응용 프로그램이 화면 콘텐츠 및 오디오를 기록하도록 허용합니다.</translation></message>
+    <message><source>Allow the applications below to access this resource.</source><translation>아래의 응용 프로그램이 이 리소스에 접근하도록 허용합니다.</translation></message>
+    <message><source>No Items</source><translation>항목 없음</translation></message>
+    <message><source>1 app</source><translation>앱 1개</translation></message>
+    <message><source>%1 apps</source><translation>앱 %1개</translation></message>
+    <message><source>Privacy</source><translation>개인정보 보호</translation></message>
+    <message><source>Control which apps can access your data, location, camera, and microphone, and manage safety protections.</source><translation>데이터, 위치, 카메라 및 마이크에 접근할 수 있는 앱을 제어하고 안전 보호 기능을 관리합니다.</translation></message>
+    <message><source>Location Services: Not available</source><translation>위치 서비스: 사용할 수 없음</translation></message>
+    <message><source>Location Services</source><translation>위치 서비스</translation></message>
+    <message><source>%1: Not available</source><translation>%1: 사용할 수 없음</translation></message>
+    <message><source>Analytics &amp; Improvements: Not available</source><translation>분석 및 향상: 사용할 수 없음</translation></message>
+    <message><source>Analytics &amp; Improvements</source><translation>분석 및 향상</translation></message>
+    <message><source>Advertising: Not available</source><translation>광고: 사용할 수 없음</translation></message>
+    <message><source>Advertising</source><translation>광고</translation></message>
+    <message><source>App Privacy Report: Not available</source><translation>앱 개인정보 보호 리포트: 사용할 수 없음</translation></message>
+    <message><source>App Privacy Report</source><translation>앱 개인정보 보호 리포트</translation></message>
+    <message><source>Location Access Report: Not available</source><translation>위치 접근 리포트: 사용할 수 없음</translation></message>
+    <message><source>Location Access Report</source><translation>위치 접근 리포트</translation></message>
+    <message><source>Allow applications from</source><translation>다음에서 다운로드한 앱 허용</translation></message>
+    <message><source>Disk Encryption</source><translation>디스크 암호화</translation></message>
+    <message><source>Background Security Improvements: Not available</source><translation>백그라운드 보안 개선: 사용할 수 없음</translation></message>
+    <message><source>Background Security Improvements</source><translation>백그라운드 보안 개선</translation></message>
+    <message><source>Lockdown Mode: Not available</source><translation>차단 모드: 사용할 수 없음</translation></message>
+    <message><source>Lockdown Mode</source><translation>차단 모드</translation></message>
+    <message><source>Lockdown Mode is not available on this system. No additional app or feature restrictions are applied by this setting.</source><translation>이 시스템에서는 차단 모드를 사용할 수 없습니다. 이 설정으로 인해 추가 앱이나 기능 제한이 적용되지 않습니다.</translation></message>
+    <message><source>Disk encryption</source><translation>디스크 암호화</translation></message>
+    <message><source>Whether the disk this system starts from is encrypted.</source><translation>이 시스템이 시동되는 디스크가 암호화되어 있는지 여부입니다.</translation></message>
+    <message><source>Active (%1)</source><translation>활성(%1)</translation></message>
+    <message><source>Inactive (%1)</source><translation>비활성(%1)</translation></message>
+    <message><source>Not available (no firewall service installed)</source><translation>사용할 수 없음(설치된 방화벽 서비스 없음)</translation></message>
+    <message><source>Require administrator password for system-wide settings</source><translation>시스템 전체 설정에 관리자 암호 요구</translation></message>
 </context>
 </TS>

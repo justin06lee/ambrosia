@@ -33,22 +33,28 @@ Page {
             width: parent.width
             height: 79.5
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 glyph: "spotlight"
                 tint: "blue"
                 size: 26
             }
             Column {
-                x: 46
+                anchors.left: parent.left
+                anchors.leftMargin: 46
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10.5
-                width: parent.width - x - Look.boxPadding
                 spacing: 2
                 Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Spotlight")
                 }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     style: Theme.text.caption
                     color: Theme.color.label.secondary

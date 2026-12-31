@@ -69,22 +69,28 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 glyph: "accessibility"
                 tint: "blue"
                 size: 26
             }
             Column {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10.5
-                width: parent.width - x - Look.boxPadding
                 spacing: 0.5
                 Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Accessibility")
                 }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
@@ -145,18 +151,25 @@ Page {
                             border.color: Look.focusRing
                         }
                         PaneIcon {
-                            x: 10
+                            anchors.left: parent.left
+                            anchors.leftMargin: 10
                             anchors.verticalCenter: parent.verticalCenter
                             glyph: row.modelData.glyph
                             tint: row.modelData.tint
                         }
                         Label {
-                            x: 40
+                            anchors.left: parent.left
+                            anchors.leftMargin: 40
+                            anchors.right: a11yChevron.left
+                            anchors.rightMargin: 8
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: row.modelData.name
                         }
                         Glyph {
+                            id: a11yChevron
                             anchors.right: parent.right
                             anchors.rightMargin: Look.chevronRight - 3
                             anchors.verticalCenter: parent.verticalCenter

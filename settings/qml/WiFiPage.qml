@@ -28,22 +28,30 @@ Page {
             width: parent.width
             height: 65.5
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 12
                 size: 26
                 glyph: "wifi"
                 tint: "blue"
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: wifiMainSwitch.left
+                anchors.rightMargin: 12
+                horizontalAlignment: Text.AlignLeft
                 y: 10
                 text: qsTr("Wi‑Fi")
                 font.weight: 600
             }
             Label {
-                x: 48
+                anchors.left: parent.left
+                anchors.leftMargin: 48
+                anchors.right: wifiMainSwitch.left
+                anchors.rightMargin: 12
+                horizontalAlignment: Text.AlignLeft
                 y: 28
-                width: 342
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
@@ -52,6 +60,7 @@ Page {
                 text: qsTr("Set up Wi‑Fi to wirelessly connect your computer to the internet. Turn on Wi‑Fi, then choose a network to join.")
             }
             Switch {
+                id: wifiMainSwitch
                 anchors.right: parent.right
                 anchors.rightMargin: Look.boxPadding
                 y: 9
@@ -72,11 +81,14 @@ Page {
                 anchors.leftMargin: Look.boxPadding
                 y: 10
                 width: 300
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: WiFi.current.ssid ?? ""
             }
             Rectangle {
-                x: 12.5
+                id: wifiStatusDot
+                anchors.left: parent.left
+                anchors.leftMargin: 12.5
                 y: 31
                 width: 10
                 height: 10
@@ -84,7 +96,9 @@ Page {
                 color: WiFi.current.state === "connected" ? Look.connected : Theme.color.label.tertiary
             }
             Label {
-                x: 28.5
+                id: wifiStatusText
+                anchors.left: wifiStatusDot.right
+                anchors.leftMargin: 6
                 y: 28
                 color: Theme.color.label.secondary
                 text: WiFi.current.state === "connected" ? qsTr("Connected") : qsTr("Connecting…")
@@ -92,7 +106,8 @@ Page {
             PushButton {
                 objectName: "wifiWeakSecurityBtn"
                 visible: WiFi.current.ssid !== undefined && !(WiFi.current.secure ?? true)
-                x: 112
+                anchors.left: wifiStatusText.right
+                anchors.leftMargin: 10
                 y: 25
                 text: qsTr("Weak Security")
                 onClicked: wifiNoticeSheet.open = true
