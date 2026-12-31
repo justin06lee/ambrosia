@@ -293,5 +293,163 @@ Command-Option-Escape.</source><translation>Command-Option-Escape를 눌러
   <message><source>System Settings</source><translation>시스템 설정</translation></message>
   <message><source>No events today</source><translation>오늘 이벤트 없음</translation></message>
   <message><source>No events</source><translation>이벤트 없음</translation></message>
+  <!-- Round AFJ: Shell RTL, Widgets, Spotlight, Notifications, ForceQuit, Emoji, Welcome, Installer -->
+  <message><source>Widget</source><translation>위젯</translation></message>
+  <message><source>Open Calendar</source><translation>Calendar 열기</translation></message>
+  <message><source>Open Reminders</source><translation>Reminders 열기</translation></message>
+  <message><source>Cities (4 Shown)</source><translation>도시(4개 표시됨)</translation></message>
+  <message><source>Reset Default Cities</source><translation>기본 도시 재설정</translation></message>
+  <message><source>Date &amp; Time Settings…</source><translation>날짜 및 시간 설정…</translation></message>
+  <message><source>Open Notes</source><translation>Notes 열기</translation></message>
+  <message><source>Mark All Inbox Read</source><translation>받은 편지함 모두 읽음으로 표시</translation></message>
+  <message><source>Open Mail</source><translation>Mail 열기</translation></message>
+  <message><source>Next Featured Photo</source><translation>다음 추천 사진</translation></message>
+  <message><source>Set Desktop Picture</source><translation>데스크탑 사진 설정</translation></message>
+  <message><source>Open Photos</source><translation>Photos 열기</translation></message>
+  <message><source>Open Music</source><translation>Music 열기</translation></message>
+  <message><source>Location</source><translation>위치</translation></message>
+  <message><source>Current Location</source><translation>현재 위치</translation></message>
+  <message><source>Custom Location…</source><translation>사용자 지정 위치…</translation></message>
+  <message><source>Weather Location</source><translation>날씨 위치</translation></message>
+  <message><source>Enter a city name or postal code. Leave blank to use your current location.</source><translation>도시 이름 또는 우편번호를 입력하십시오. 현재 위치를 사용하려면 비워 두십시오.</translation></message>
+  <message><source>City name (e.g. Seoul)</source><translation>도시 이름(예: 서울)</translation></message>
+  <message><source>Set Location</source><translation>위치 설정</translation></message>
+  <message><source>Switch to Celsius (°C)</source><translation>섭씨(°C)로 전환</translation></message>
+  <message><source>Switch to Fahrenheit (°F)</source><translation>화씨(°F)로 전환</translation></message>
+  <message><source>Refresh Weather</source><translation>날씨 새로고침</translation></message>
+  <message><source>Language &amp; Region Settings…</source><translation>언어 및 지역 설정…</translation></message>
+  <message><source>Move Up</source><translation>위로 이동</translation></message>
+  <message><source>Move Down</source><translation>아래로 이동</translation></message>
+  <message><source>Reset Widget Order</source><translation>위젯 순서 재설정</translation></message>
+  <message><source>Remove “%1”</source><translation>‘%1’ 제거</translation></message>
+  <message><source>Timer</source><translation>타이머</translation></message>
+  <message><source>Paused</source><translation>일시 정지됨</translation></message>
+  <message><source>%1 · Until %2</source><translation>%1 · %2까지</translation></message>
+  <message><source>%1 On</source><translation>%1 켬</translation></message>
+  <message><source>Add</source><translation>추가</translation></message>
+  <message><source>+%1 more</source><translation>+%1개 더</translation></message>
+  <message><source>Feels %1</source><translation>체감 %1</translation></message>
+  <message><source>Rain %1</source><translation>강수 %1</translation></message>
+  <message><source>Humidity %1</source><translation>습도 %1</translation></message>
+  <message><source>UV %1</source><translation>자외선 %1</translation></message>
+  <message><source>Sunset %1</source><translation>일몰 %1</translation></message>
+  <message><source>+%1 more reminders</source><translation>미리 알림 +%1개 더</translation></message>
+  <message><source>%1 Note</source><translation>메모 %1개</translation></message>
+  <message><source>%1 Notes</source><translation>메모 %1개</translation></message>
+  <message><source>Untitled Note</source><translation>제목 없는 메모</translation></message>
+  <message><source>%1 Unread</source><translation>읽지 않음 %1개</translation></message>
+  <message><source>%1 Message</source><translation>메시지 %1개</translation></message>
+  <message><source>%1 Messages</source><translation>메시지 %1개</translation></message>
+  <message><source>Unknown Sender</source><translation>알 수 없는 보낸 사람</translation></message>
+  <message><source>(No Subject)</source><translation>(제목 없음)</translation></message>
+  <message><source>Open Music to play a song</source><translation>노래를 재생하려면 Music을 여십시오</translation></message>
+  <message><source>NOW PLAYING</source><translation>지금 재생 중</translation></message>
+  <message><source>MUSIC</source><translation>음악</translation></message>
+  <message><source>%1 notifications: %2</source><translation>알림 %1개: %2</translation></message>
+  <message><source>Copy Notification Text</source><translation>알림 텍스트 복사</translation></message>
+  <message><source>Clear All from “%1”</source><translation>‘%1’의 모든 알림 지우기</translation></message>
+  <message><source>Clear</source><translation>지우기</translation></message>
+  <message><source>Notification Settings…</source><translation>알림 설정…</translation></message>
+  <message><source>Notification</source><translation>알림</translation></message>
+  <message><source>Dismiss</source><translation>닫기</translation></message>
+  <message><source>Clear All Banners</source><translation>모든 배너 지우기</translation></message>
+  <message><source>Unmute “%1”</source><translation>‘%1’ 소리 켬</translation></message>
+  <message><source>Mute for 1 Hour</source><translation>1시간 동안 소리 끔</translation></message>
+  <message><source>Mute for Today</source><translation>오늘 하루 소리 끔</translation></message>
+  <message><source>Deliver Prominently</source><translation>눈에 띄게 전달</translation></message>
+  <message><source>Deliver Quietly</source><translation>조용히 전달</translation></message>
+  <message><source>Turn Off Notifications from “%1”</source><translation>‘%1’의 알림 끄기</translation></message>
+  <message><source>Apps</source><translation>응용 프로그램</translation></message>
+  <message><source>Actions</source><translation>동작</translation></message>
+  <message><source>Clipboard</source><translation>클립보드</translation></message>
+  <message><source>Top Hit</source><translation>최고 인기 검색 결과</translation></message>
+  <message><source>Calculator</source><translation>계산기</translation></message>
+  <message><source>Conversion</source><translation>변환</translation></message>
+  <message><source>Definition</source><translation>정의</translation></message>
+  <message><source>Websites</source><translation>웹사이트</translation></message>
+  <message><source>Contacts</source><translation>연락처</translation></message>
+  <message><source>Events</source><translation>이벤트</translation></message>
+  <message><source>Folders</source><translation>폴더</translation></message>
+  <message><source>PDF Documents</source><translation>PDF 문서</translation></message>
+  <message><source>Images</source><translation>이미지</translation></message>
+  <message><source>Developer</source><translation>개발자</translation></message>
+  <message><source>Web Search</source><translation>웹 검색</translation></message>
+  <message><source>Search the Web</source><translation>웹에서 검색</translation></message>
+  <message><source>Application</source><translation>응용 프로그램</translation></message>
+  <message><source>Other</source><translation>기타</translation></message>
+  <message><source>%1 · ↩ Copy</source><translation>%1 · ↩ 복사</translation></message>
+  <message><source>Copy Result</source><translation>결과 복사</translation></message>
+  <message><source>Quick Look</source><translation>훑어보기</translation></message>
+  <message><source>Share</source><translation>공유</translation></message>
+  <message><source>Quick Actions</source><translation>빠른 동작</translation></message>
+  <message><source>Copy Pathname</source><translation>경로 이름 복사</translation></message>
+  <message><source>Do you want to force “%1” to quit?</source><translation>‘%1’을(를) 강제로 종료하겠습니까?</translation></message>
+  <message><source>Do you want to force %1 apps to quit?</source><translation>%1개의 응용 프로그램을 강제로 종료하겠습니까?</translation></message>
+  <message><source>Copied</source><translation>복사됨</translation></message>
+  <message><source>Copied %1</source><translation>%1 복사됨</translation></message>
+  <message><source>Search Symbols</source><translation>기호 검색</translation></message>
+  <message><source>No Symbols Found</source><translation>기호를 찾을 수 없음</translation></message>
+  <message><source>No Emoji Found</source><translation>이모티콘을 찾을 수 없음</translation></message>
+  <message><source>Favorites</source><translation>즐겨찾기</translation></message>
+  <message><source>Frequently Used</source><translation>자주 사용됨</translation></message>
+  <message><source>Technical</source><translation>기술 기호</translation></message>
+  <message><source>Arrows</source><translation>화살표</translation></message>
+  <message><source>Math Symbols</source><translation>수학 기호</translation></message>
+  <message><source>Punctuation &amp; Currency</source><translation>구두점 및 통화</translation></message>
+  <message><source>Bullets &amp; Stars</source><translation>글머리 기호 및 별</translation></message>
+  <message><source>Greek</source><translation>그리스 문자</translation></message>
+  <message><source>Blue</source><translation>파란색</translation></message>
+  <message><source>Purple</source><translation>보라색</translation></message>
+  <message><source>Pink</source><translation>분홍색</translation></message>
+  <message><source>Red</source><translation>빨간색</translation></message>
+  <message><source>Orange</source><translation>주황색</translation></message>
+  <message><source>Yellow</source><translation>노란색</translation></message>
+  <message><source>Green</source><translation>초록색</translation></message>
+  <message><source>Graphite</source><translation>그래파이트</translation></message>
+  <message><source>Accent Color</source><translation>강조 색상</translation></message>
+  <message><source>Liquid Glass &amp; Dock</source><translation>Liquid Glass 및 Dock</translation></message>
+  <message><source>Choose your glass translucency and where the Dock sits on your screen.</source><translation>유리 반투명도와 화면에서 Dock이 놓일 위치를 선택하십시오.</translation></message>
+  <message><source>Liquid Glass</source><translation>Liquid Glass</translation></message>
+  <message><source>Luminous &amp; translucent</source><translation>밝고 반투명함</translation></message>
+  <message><source>Tinted</source><translation>색조 적용</translation></message>
+  <message><source>Increased contrast</source><translation>대비 증가</translation></message>
+  <message><source>Dock Position</source><translation>Dock 위치</translation></message>
+  <message><source>Getting ready…</source><translation>준비 중…</translation></message>
+  <message><source>Install Ambrosia</source><translation>Ambrosia 설치</translation></message>
+  <message><source>Ambrosia will be installed on this computer. You’ll choose a disk and set up your account; the rest is automatic.</source><translation>이 컴퓨터에 Ambrosia를 설치합니다. 디스크를 선택하고 계정을 설정하면 나머지는 자동으로 진행됩니다.</translation></message>
+  <message><source>Connect to the Internet</source><translation>인터넷에 연결</translation></message>
+  <message><source>This computer is connected.</source><translation>이 컴퓨터가 연결되었습니다.</translation></message>
+  <message><source>Ambrosia is downloaded as it installs. Choose your Wi-Fi network, or plug in a network cable.</source><translation>Ambrosia는 설치하는 동안 다운로드됩니다. Wi-Fi 네트워크를 선택하거나 네트워크 케이블을 연결하십시오.</translation></message>
+  <message><source>Ambrosia is downloaded as it installs. Plug in a network cable; this computer has no Wi-Fi to join with.</source><translation>Ambrosia는 설치하는 동안 다운로드됩니다. 이 컴퓨터에는 연결할 Wi-Fi가 없으므로 네트워크 케이블을 연결하십시오.</translation></message>
+  <message><source>Looking for networks…</source><translation>네트워크 찾는 중…</translation></message>
+  <message><source>That didn’t work. Try the password again</source><translation>연결되지 않았습니다. 암호를 다시 입력하십시오</translation></message>
+  <message><source>Joining…</source><translation>연결 중…</translation></message>
+  <message><source>Join</source><translation>연결</translation></message>
+  <message><source>Choose a Disk</source><translation>디스크 선택</translation></message>
+  <message><source>Ambrosia takes the whole disk. Everything on the disk you choose will be erased.</source><translation>Ambrosia는 디스크 전체를 사용합니다. 선택한 디스크의 모든 내용이 지워집니다.</translation></message>
+  <message><source>There’s no disk here to install Ambrosia on.</source><translation>Ambrosia를 설치할 수 있는 디스크가 없습니다.</translation></message>
+  <message><source>Create Your Account</source><translation>계정 생성</translation></message>
+  <message><source>Your name and a password, to log in with and to change settings.</source><translation>로그인하고 설정을 변경하는 데 사용할 이름과 암호를 입력하십시오.</translation></message>
+  <message><source>Full name</source><translation>전체 이름</translation></message>
+  <message><source>Account name</source><translation>계정 이름</translation></message>
+  <message><source>Lowercase letters, digits, - and _, starting with a letter.</source><translation>영문 소문자, 숫자, - 및 _만 사용할 수 있으며 문자로 시작해야 합니다.</translation></message>
+  <message><source>The name of your home folder.</source><translation>홈 폴더의 이름입니다.</translation></message>
+  <message><source>Verify</source><translation>확인</translation></message>
+  <message><source>The passwords don’t match.</source><translation>암호가 일치하지 않습니다.</translation></message>
+  <message><source>Select Your Time Zone</source><translation>시간대 선택</translation></message>
+  <message><source>The clock follows the city you choose.</source><translation>선택한 도시에 따라 시계가 설정됩니다.</translation></message>
+  <message><source>Ready to Install</source><translation>설치 준비 완료</translation></message>
+  <message><source>“%1” (%2) will be erased, and Ambrosia installed on it for %3.
+This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %3님을 위해 Ambrosia가 설치됩니다.
+이 동작은 취소할 수 없습니다.</translation></message>
+  <message><source>Installing Ambrosia</source><translation>Ambrosia 설치 중</translation></message>
+  <message><source>The Installation Couldn’t Finish</source><translation>설치를 완료할 수 없음</translation></message>
+  <message><source>Ambrosia Is Installed</source><translation>Ambrosia가 설치되었습니다</translation></message>
+  <message><source>The disk may already have been erased. What went wrong is written in /tmp/ambrosia-install.log.</source><translation>디스크가 이미 지워졌을 수 있습니다. 오류 세부 내용은 /tmp/ambrosia-install.log에 기록되어 있습니다.</translation></message>
+  <message><source>Restart to start using it, and remove the USB drive when the screen goes dark.</source><translation>사용을 시작하려면 재시동하고 화면이 어두워지면 USB 드라이브를 분리하십시오.</translation></message>
+  <message><source>Show Log</source><translation>로그 보기</translation></message>
+  <message><source>Later</source><translation>나중에</translation></message>
+  <message><source>Erase and Install</source><translation>지우고 설치</translation></message>
+  <message><source>Close</source><translation>닫기</translation></message>
 </context>
 </TS>

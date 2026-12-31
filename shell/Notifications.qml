@@ -126,18 +126,18 @@ Scope {
                         const copyBody = [banner.summary, banner.body].filter(s => s && s.trim() !== "").join("\n");
                         if (copyBody !== "") {
                             items.push({
-                                text: "Copy Notification Text",
+                                text: Tr.t("Copy Notification Text"),
                                 action: () => Session.copyText(copyBody)
                             });
                             items.push({ separator: true });
                         }
                         for (const entry of NotificationStore.appMenuEntries(app, () => NotificationStore.bannerDone(banner.nid)))
                             items.push(entry);
-                        items.push({ text: "Notification Settings…", action: () => Session.settings("notifications") });
+                        items.push({ text: Tr.t("Notification Settings…"), action: () => Session.settings("notifications") });
                         items.push({ separator: true });
-                        items.push({ text: "Dismiss", action: () => banner.notification?.dismiss() });
+                        items.push({ text: Tr.t("Dismiss"), action: () => banner.notification?.dismiss() });
                         if (NotificationStore.banners.count > 1)
-                            items.push({ text: "Clear All Banners", action: () => NotificationStore.clearBanners() });
+                            items.push({ text: Tr.t("Clear All Banners"), action: () => NotificationStore.clearBanners() });
                         const sx = banners.modelData.width - banners.implicitWidth + gx;
                         Popups.openMenu(banners.modelData, "notif-banner", items, Math.max(8, sx - 200), Math.max(8, gy));
                     }

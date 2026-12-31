@@ -21,19 +21,19 @@ PanelWindow {
     // 0 the welcome, 1 appearance & accent, 2 Liquid Glass & Dock.
     property int page: 0
     readonly property var accents: [
-        { key: "blue", name: "Blue" },
-        { key: "purple", name: "Purple" },
-        { key: "pink", name: "Pink" },
-        { key: "red", name: "Red" },
-        { key: "orange", name: "Orange" },
-        { key: "honey", name: "Yellow" },
-        { key: "green", name: "Green" },
-        { key: "graphite", name: "Graphite" },
+        { key: "blue", name: Tr.t("Blue") },
+        { key: "purple", name: Tr.t("Purple") },
+        { key: "pink", name: Tr.t("Pink") },
+        { key: "red", name: Tr.t("Red") },
+        { key: "orange", name: Tr.t("Orange") },
+        { key: "honey", name: Tr.t("Yellow") },
+        { key: "green", name: Tr.t("Green") },
+        { key: "graphite", name: Tr.t("Graphite") },
     ]
     readonly property var dockPositions: [
-        { key: "left", name: "Left" },
-        { key: "bottom", name: "Bottom" },
-        { key: "right", name: "Right" },
+        { key: "left", name: Tr.t("Left") },
+        { key: "bottom", name: Tr.t("Bottom") },
+        { key: "right", name: Tr.t("Right") },
     ]
     readonly property var greetings: [
         "hello", "bonjour", "hola", "ciao", "こんにちは", "안녕하세요", "你好", "hallo", "olá", "salut"
@@ -221,6 +221,8 @@ PanelWindow {
 
         Item {
             id: panel
+            LayoutMirroring.enabled: Tr.isRtl
+            LayoutMirroring.childrenInherit: true
             anchors.centerIn: parent
             width: welcome.size.width
             height: welcome.size.height
@@ -368,7 +370,7 @@ PanelWindow {
                 Item { width: 1; height: Theme.space.s5 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Accent Color"
+                    text: Tr.t("Accent Color")
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
                 }
@@ -428,20 +430,20 @@ PanelWindow {
 
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Liquid Glass & Dock"
+                    text: Tr.t("Liquid Glass & Dock")
                     style: Theme.text.largeTitle
                 }
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.WordWrap
-                    text: "Choose your glass translucency and where the Dock sits on your screen."
+                    text: Tr.t("Choose your glass translucency and where the Dock sits on your screen.")
                     color: Theme.color.label.secondary
                 }
                 Item { width: 1; height: Theme.space.s6 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Liquid Glass"
+                    text: Tr.t("Liquid Glass")
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
                 }
@@ -450,8 +452,8 @@ PanelWindow {
                     spacing: 14
                     Repeater {
                         model: [
-                            { label: "Clear", detail: "Luminous & translucent", value: 0.0 },
-                            { label: "Tinted", detail: "Increased contrast", value: 1.0 },
+                            { label: Tr.t("Clear"), detail: Tr.t("Luminous & translucent"), value: 0.0 },
+                            { label: Tr.t("Tinted"), detail: Tr.t("Increased contrast"), value: 1.0 },
                         ]
                         Rectangle {
                             required property var modelData
@@ -488,7 +490,7 @@ PanelWindow {
                 Item { width: 1; height: Theme.space.s6 }
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: "Dock Position"
+                    text: Tr.t("Dock Position")
                     style: Theme.text.caption
                     color: Theme.color.label.secondary
                 }
@@ -521,7 +523,7 @@ PanelWindow {
             PushButton {
                 id: backBtn
                 anchors { left: parent.left; bottom: parent.bottom; margins: Theme.space.s6 }
-                text: "Back"
+                text: Tr.t("Back")
                 visible: welcome.page > 0
                 onClicked: welcome.back()
             }
@@ -541,7 +543,7 @@ PanelWindow {
             PushButton {
                 id: nextBtn
                 anchors { right: parent.right; bottom: parent.bottom; margins: Theme.space.s6 }
-                text: welcome.page === 2 ? "Get Started" : "Continue"
+                text: welcome.page === 2 ? Tr.t("Get Started") : Tr.t("Continue")
                 primary: true
                 onClicked: welcome.next()
             }
@@ -553,6 +555,8 @@ PanelWindow {
     // (Auto shows half of each); `full` is the whole picture's width.
     component Mini: Item {
         id: mini
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
 
         property bool night
         property real full: width

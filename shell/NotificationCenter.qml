@@ -165,19 +165,19 @@ Item {
 
     function openWidgetMenu(widgetId, globalY) {
         const meta = widgetCatalog.find(w => w.id === widgetId);
-        const name = meta ? meta.name : "Widget";
+        const name = meta ? meta.name : Tr.t("Widget");
         const items = [];
         if (widgetId === "calendar") {
-            items.push({ text: "New Event", action: () => { Popups.close(); Session.run(["ambrosia-calendar", "--new"]); } });
-            items.push({ text: "Open Calendar", action: () => { Popups.close(); Session.run(["ambrosia-calendar"]); } });
+            items.push({ text: Tr.t("New Event"), action: () => { Popups.close(); Session.run(["ambrosia-calendar", "--new"]); } });
+            items.push({ text: Tr.t("Open Calendar"), action: () => { Popups.close(); Session.run(["ambrosia-calendar"]); } });
         } else if (widgetId === "reminders") {
-            items.push({ text: "New Reminder", action: () => { Popups.close(); Session.run(["ambrosia-reminders", "--new"]); } });
-            items.push({ text: "Open Reminders", action: () => { Popups.close(); Session.run(["ambrosia-reminders"]); } });
+            items.push({ text: Tr.t("New Reminder"), action: () => { Popups.close(); Session.run(["ambrosia-reminders", "--new"]); } });
+            items.push({ text: Tr.t("Open Reminders"), action: () => { Popups.close(); Session.run(["ambrosia-reminders"]); } });
         } else if (widgetId === "batteries")
-            items.push({ text: "Battery Settings…", action: () => { Popups.close(); Session.settings("battery"); } });
+            items.push({ text: Tr.t("Battery Settings…"), action: () => { Popups.close(); Session.settings("battery"); } });
         else if (widgetId === "worldclock") {
             const cur = NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])).map(c => c.label);
-            items.push({ text: "Cities (4 Shown)", submenu: () => NcClock.CITY_PRESETS.map(city => ({
+            items.push({ text: Tr.t("Cities (4 Shown)"), submenu: () => NcClock.CITY_PRESETS.map(city => ({
                 text: city.name + " (" + city.label + ")",
                 checked: cur.includes(city.label),
                 action: () => {
@@ -190,39 +190,39 @@ Item {
                     }
                 }
             })) });
-            items.push({ text: "Reset Default Cities", action: () => { Settings.ncWorldClockCities = ["CUP", "NYC", "LON", "TYO"]; } });
-            items.push({ text: "Date & Time Settings…", action: () => { Popups.close(); Session.settings("datetime"); } });
+            items.push({ text: Tr.t("Reset Default Cities"), action: () => { Settings.ncWorldClockCities = ["CUP", "NYC", "LON", "TYO"]; } });
+            items.push({ text: Tr.t("Date & Time Settings…"), action: () => { Popups.close(); Session.settings("datetime"); } });
         }
         else if (widgetId === "notes") {
-            items.push({ text: "Quick Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--quicknote"]); } });
-            items.push({ text: "New Note", action: () => { Popups.close(); Session.run(["ambrosia-notes", "--new"]); } });
-            items.push({ text: "Open Notes", action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
+            items.push({ text: Tr.t("Quick Note"), action: () => { Popups.close(); Session.run(["ambrosia-notes", "--quicknote"]); } });
+            items.push({ text: Tr.t("New Note"), action: () => { Popups.close(); Session.run(["ambrosia-notes", "--new"]); } });
+            items.push({ text: Tr.t("Open Notes"), action: () => { Popups.close(); Session.run(["ambrosia-notes"]); } });
         }
         else if (widgetId === "mail") {
-            items.push({ text: "New Message", action: () => { Popups.close(); Session.run(["ambrosia-mail", "--", "mailto:"]); } });
+            items.push({ text: Tr.t("New Message"), action: () => { Popups.close(); Session.run(["ambrosia-mail", "--", "mailto:"]); } });
             if (nc.mailSummary.unreadCount > 0)
-                items.push({ text: "Mark All Inbox Read", action: () => nc.markMailRead("") });
-            items.push({ text: "Open Mail", action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.mail"); } });
+                items.push({ text: Tr.t("Mark All Inbox Read"), action: () => nc.markMailRead("") });
+            items.push({ text: Tr.t("Open Mail"), action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.mail"); } });
         }
         else if (widgetId === "photos") {
             const cur = nc.featuredPhotos[nc.photoIndex];
             if (nc.featuredPhotos.length > 1)
-                items.push({ text: "Next Featured Photo", action: () => { if (nc.featuredPhotos.length > 0) nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length; } });
+                items.push({ text: Tr.t("Next Featured Photo"), action: () => { if (nc.featuredPhotos.length > 0) nc.photoIndex = (nc.photoIndex + 1) % nc.featuredPhotos.length; } });
             if (cur && cur.path)
-                items.push({ text: "Set Desktop Picture", action: () => { Popups.close(); FileKinds.setDesktopPicture(cur.path); } });
-            items.push({ text: "Open Photos", action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.photos"); } });
+                items.push({ text: Tr.t("Set Desktop Picture"), action: () => { Popups.close(); FileKinds.setDesktopPicture(cur.path); } });
+            items.push({ text: Tr.t("Open Photos"), action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.photos"); } });
         }
         else if (widgetId === "music") {
             const p = nc.activePlayer;
             if (p) {
-                items.push({ text: p.isPlaying ? "Pause" : "Play", action: () => p.togglePlaying() });
+                items.push({ text: p.isPlaying ? Tr.t("Pause") : Tr.t("Play"), action: () => p.togglePlaying() });
                 if (p.canGoNext)
-                    items.push({ text: "Next Track", action: () => p.next() });
+                    items.push({ text: Tr.t("Next Track"), action: () => p.next() });
                 if (p.canGoPrevious)
-                    items.push({ text: "Previous Track", action: () => p.previous() });
+                    items.push({ text: Tr.t("Previous Track"), action: () => p.previous() });
                 items.push({ separator: true });
             }
-            items.push({ text: "Open Music", action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.music"); } });
+            items.push({ text: Tr.t("Open Music"), action: () => { Popups.close(); Apps.activateEntry("org.ambrosia.music"); } });
         }
         else if (widgetId === "weather") {
             const isF = Settings.regionTemperature === "fahrenheit";
@@ -233,9 +233,9 @@ Item {
                 weatherForceReader.running = true;
             };
             const presets = ["Cupertino", "San Francisco", "New York", "London", "Seoul", "Tokyo", "Sydney"];
-            items.push({ text: "Location", submenu: () => {
+            items.push({ text: Tr.t("Location"), submenu: () => {
                 const sub = [
-                    { text: "Current Location", checked: curLoc === "", action: () => setCity("") },
+                    { text: Tr.t("Current Location"), checked: curLoc === "", action: () => setCity("") },
                     { separator: true },
                 ];
                 for (let i = 0; i < presets.length; i++) {
@@ -243,33 +243,33 @@ Item {
                     sub.push({ text: c, checked: curLoc.toLowerCase() === c.toLowerCase(), action: () => setCity(c) });
                 }
                 sub.push({ separator: true });
-                sub.push({ text: "Custom Location…", action: () => Popups.confirm(Popups.screen ?? Quickshell.screens[0], {
+                sub.push({ text: Tr.t("Custom Location…"), action: () => Popups.confirm(Popups.screen ?? Quickshell.screens[0], {
                     glyph: "search",
-                    title: "Weather Location",
-                    text: "Enter a city name or postal code. Leave blank to use your current location.",
-                    placeholder: "City name (e.g. Seoul)",
+                    title: Tr.t("Weather Location"),
+                    text: Tr.t("Enter a city name or postal code. Leave blank to use your current location."),
+                    placeholder: Tr.t("City name (e.g. Seoul)"),
                     initial: curLoc,
                     password: true,
                     shown: true,
-                    accept: "Set Location",
+                    accept: Tr.t("Set Location"),
                     action: val => setCity(String(val || "").trim()),
                 }) });
                 return sub;
             } });
-            items.push({ text: isF ? "Switch to Celsius (°C)" : "Switch to Fahrenheit (°F)", action: () => { Settings.regionTemperature = isF ? "celsius" : "fahrenheit"; } });
-            items.push({ text: "Refresh Weather", action: () => { if (!weatherForceReader.running) weatherForceReader.running = true; } });
-            items.push({ text: "Language & Region Settings…", action: () => { Popups.close(); Session.settings("language"); } });
+            items.push({ text: isF ? Tr.t("Switch to Celsius (°C)") : Tr.t("Switch to Fahrenheit (°F)"), action: () => { Settings.regionTemperature = isF ? "celsius" : "fahrenheit"; } });
+            items.push({ text: Tr.t("Refresh Weather"), action: () => { if (!weatherForceReader.running) weatherForceReader.running = true; } });
+            items.push({ text: Tr.t("Language & Region Settings…"), action: () => { Popups.close(); Session.settings("language"); } });
         }
         items.push({ separator: true });
         const idx = orderedWidgets.indexOf(widgetId);
         if (idx > 0)
-            items.push({ text: "Move Up", action: () => nc.moveWidget(widgetId, -1) });
+            items.push({ text: Tr.t("Move Up"), action: () => nc.moveWidget(widgetId, -1) });
         if (idx >= 0 && idx < orderedWidgets.length - 1)
-            items.push({ text: "Move Down", action: () => nc.moveWidget(widgetId, 1) });
-        items.push({ text: "Reset Widget Order", action: () => nc.resetWidgetOrder() });
+            items.push({ text: Tr.t("Move Down"), action: () => nc.moveWidget(widgetId, 1) });
+        items.push({ text: Tr.t("Reset Widget Order"), action: () => nc.resetWidgetOrder() });
         items.push({ separator: true });
-        items.push({ text: "Edit Widgets…", action: () => Popups.openEditWidgets(Popups.screen ?? Quickshell.screens[0]) });
-        items.push({ text: "Remove “" + name + "”", action: () => nc.toggleWidget(widgetId) });
+        items.push({ text: Tr.t("Edit Widgets…"), action: () => Popups.openEditWidgets(Popups.screen ?? Quickshell.screens[0]) });
+        items.push({ text: Tr.fmt("Remove “%1”", name), action: () => nc.toggleWidget(widgetId) });
         const screen = Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
         if (!screen) return;
         Popups.openMenu(screen, "nc-widget-" + widgetId, items,
@@ -735,8 +735,7 @@ Item {
                     // Amber clock disc
                     Rectangle {
                         id: timerDisc
-                        x: 14
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                         width: 40
                         height: 40
                         radius: 20
@@ -754,13 +753,16 @@ Item {
                         spacing: 1
                         Label {
                             width: parent.width
+                            horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
-                            text: (Timers.label !== "" ? Timers.label : "Timer") + (Timers.paused ? " · Paused" : "")
+                            text: (Timers.label !== "" ? Timers.label : Tr.t("Timer")) + (Timers.paused ? (" · " + Tr.t("Paused")) : "")
                             font.pixelSize: 12
                             font.weight: Font.Medium
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.68) : Qt.rgba(0, 0, 0, 0.56)
                         }
                         Label {
+                            width: parent.width
+                            horizontalAlignment: Text.AlignLeft
                             text: Timers.formatted
                             font.pixelSize: 22
                             font.weight: Font.DemiBold
@@ -867,20 +869,20 @@ Item {
 
                     Icon {
                         id: focusGlyph
-                        x: 13
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors { left: parent.left; leftMargin: 13; verticalCenter: parent.verticalCenter }
                         name: "moonSolid"
                         size: 16
                         color: Theme.dark ? "#a5a3ff" : "#5856d6"
                     }
                     Label {
                         anchors { left: focusGlyph.right; leftMargin: 8; right: focusOffBtn.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: {
-                            const lbl = FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList) || "Do Not Disturb";
+                            const lbl = Tr.t(FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList) || "Do Not Disturb");
                             if (Settings.dndUntil > Date.now())
-                                return lbl + " · Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP");
-                            return lbl + " On";
+                                return Tr.fmt("%1 · Until %2", lbl, Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP"));
+                            return Tr.fmt("%1 On", lbl);
                         }
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
@@ -1080,8 +1082,7 @@ Item {
                                 }
 
                                 Rectangle {
-                                    x: 6
-                                    anchors.verticalCenter: parent.verticalCenter
+                                    anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
                                     width: 10
                                     height: 10
                                     radius: 5
@@ -1089,16 +1090,20 @@ Item {
                                 }
 
                                 Column {
-                                    x: 24
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: parent.width - 122
+                                    anchors { left: parent.left; leftMargin: 24; right: orderRow.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                                     Label {
+                                        width: parent.width
+                                        horizontalAlignment: Text.AlignLeft
+                                        elide: Text.ElideRight
                                         text: catRow.modelData.name
                                         font.pixelSize: 12
                                         font.weight: Font.Medium
                                         color: Theme.color.label.primary
                                     }
                                     Label {
+                                        width: parent.width
+                                        horizontalAlignment: Text.AlignLeft
+                                        elide: Text.ElideRight
                                         text: catRow.modelData.detail
                                         font.pixelSize: 10
                                         color: Theme.color.label.secondary
@@ -1114,6 +1119,7 @@ Item {
                                 }
 
                                 Row {
+                                    id: orderRow
                                     anchors { right: togglePill.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                                     spacing: 3
                                     Rectangle {
@@ -1165,7 +1171,7 @@ Item {
                                         : (Theme.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.10))
                                     Label {
                                         anchors.centerIn: parent
-                                        text: catRow.shown ? "On" : "Add"
+                                        text: catRow.shown ? Tr.t("On") : Tr.t("Add")
                                         font.pixelSize: 11
                                         font.weight: Font.DemiBold
                                         color: catRow.shown ? "#ffffff" : Theme.color.label.primary
@@ -1269,7 +1275,7 @@ Item {
         id: badge
         required property string widgetId
         visible: nc.editingWidgets
-        x: -6
+        anchors { left: parent.left; leftMargin: -6 }
         y: -6
         z: 50
         width: 22
@@ -1423,7 +1429,7 @@ Item {
                 }
                 Label {
                     visible: widget.shownEvents.length > 2
-                    text: "+" + (widget.shownEvents.length - 2) + " more"
+                    text: Tr.fmt("+%1 more", widget.shownEvents.length - 2)
                     font.pixelSize: 10
                     color: Theme.color.label.secondary
                 }
@@ -1621,6 +1627,7 @@ Item {
                 spacing: 0
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: wWidget.info?.city ?? ""
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -1628,6 +1635,8 @@ Item {
                     elide: Text.ElideRight
                 }
                 Label {
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: wWidget.info?.temp ?? "--"
                     font.pixelSize: 38
                     font.weight: Font.Light
@@ -1726,12 +1735,12 @@ Item {
                         color: Qt.rgba(1, 1, 1, 0.86)
                         text: {
                             const parts = [];
-                            if (wWidget.info?.feelsLike) parts.push("Feels " + wWidget.info.feelsLike);
-                            if (wWidget.info?.precipChance && parseInt(wWidget.info.precipChance, 10) > 0) parts.push("Rain " + wWidget.info.precipChance);
-                            if (wWidget.info?.humidity) parts.push("Humidity " + wWidget.info.humidity);
-                            if (wWidget.info?.uvIndex) parts.push("UV " + wWidget.info.uvIndex);
+                            if (wWidget.info?.feelsLike) parts.push(Tr.fmt("Feels %1", wWidget.info.feelsLike));
+                            if (wWidget.info?.precipChance && parseInt(wWidget.info.precipChance, 10) > 0) parts.push(Tr.fmt("Rain %1", wWidget.info.precipChance));
+                            if (wWidget.info?.humidity) parts.push(Tr.fmt("Humidity %1", wWidget.info.humidity));
+                            if (wWidget.info?.uvIndex) parts.push(Tr.fmt("UV %1", wWidget.info.uvIndex));
                             if (wWidget.info?.wind) parts.push(wWidget.info.wind);
-                            if (wWidget.info?.sunset) parts.push("Sunset " + wWidget.info.sunset);
+                            if (wWidget.info?.sunset) parts.push(Tr.fmt("Sunset %1", wWidget.info.sunset));
                             return parts.join(" · ");
                         }
                     }
@@ -1768,16 +1777,18 @@ Item {
                         width: parent.width
                         height: 20
                         Label {
+                            id: dayLbl
                             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                             width: 44
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.label
                             font.pixelSize: 11
                             font.weight: Font.DemiBold
                             color: "#ffffff"
                         }
                         Label {
-                            x: 48
-                            anchors.verticalCenter: parent.verticalCenter
+                            id: glyphLbl
+                            anchors { left: dayLbl.right; leftMargin: 4; verticalCenter: parent.verticalCenter }
                             width: 22
                             horizontalAlignment: Text.AlignHCenter
                             text: modelData.glyph
@@ -1785,8 +1796,8 @@ Item {
                             color: modelData.kind === "sun" ? "#ffd60a" : "#ffffff"
                         }
                         Label {
-                            x: 74
-                            anchors.verticalCenter: parent.verticalCenter
+                            id: lowLbl
+                            anchors { left: glyphLbl.right; leftMargin: 4; verticalCenter: parent.verticalCenter }
                             width: 30
                             horizontalAlignment: Text.AlignRight
                             text: modelData.low
@@ -1796,14 +1807,13 @@ Item {
                         }
                         Rectangle {
                             id: rangeTrack
-                            x: 112
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: Math.max(40, parent.width - 150)
+                            anchors { left: lowLbl.right; leftMargin: 8; right: highLbl.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
                             height: 4
                             radius: 2
                             color: Qt.rgba(0, 0, 0, 0.22)
                             Rectangle {
-                                x: Math.round(rangeTrack.width * (modelData.barStart ?? 0))
+                                anchors.left: parent.left
+                                anchors.leftMargin: Math.round(rangeTrack.width * (modelData.barStart ?? 0))
                                 width: Math.max(8, Math.round(rangeTrack.width * Math.max(0.08, (modelData.barEnd ?? 1) - (modelData.barStart ?? 0))))
                                 height: parent.height
                                 radius: 2
@@ -1816,6 +1826,7 @@ Item {
                             }
                         }
                         Label {
+                            id: highLbl
                             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                             width: 32
                             horizontalAlignment: Text.AlignRight
@@ -1873,7 +1884,7 @@ Item {
             Item {
                 width: parent.width; height: 20
                 Label {
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                     text: Tr.t("REMINDERS")
                     style: Theme.text.footnote
                     font.weight: Font.DemiBold
@@ -1925,6 +1936,7 @@ Item {
                     width: parent.width; height: 22
                     Rectangle {
                         id: remCheck
+                        anchors.left: parent.left
                         y: 4; width: 14; height: 14; radius: 7
                         readonly property color ringColor: remRow.modelData.overdue ? Theme.color.palette.red : (remRow.modelData.color || Theme.accent.bg)
                         color: remCheckMa.containsMouse ? Qt.alpha(ringColor, 0.24) : "transparent"
@@ -1940,13 +1952,15 @@ Item {
                         }
                     }
                     Label {
-                        x: 20; width: parent.width - 80; anchors.verticalCenter: parent.verticalCenter
+                        anchors { left: remCheck.right; leftMargin: 6; right: remTime.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: remRow.modelData.title
                         font.pixelSize: 12
                         font.weight: Font.Medium
                     }
                     Label {
+                        id: remTime
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                         text: remRow.modelData.timeLabel
                         font.pixelSize: 11
@@ -1956,7 +1970,7 @@ Item {
             }
             Label {
                 visible: nc.dueReminders.length > 3
-                text: "+" + (nc.dueReminders.length - 3) + " more reminders"
+                text: Tr.fmt("+%1 more reminders", nc.dueReminders.length - 3)
                 font.pixelSize: 10
                 color: Theme.color.label.secondary
             }
@@ -2247,8 +2261,7 @@ Item {
             color: Theme.dark ? "#d49b00" : "#f5b800"
 
             Label {
-                x: 16
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
                 text: Tr.t("Notes")
                 font.pixelSize: 13
                 font.weight: Font.Bold
@@ -2259,7 +2272,9 @@ Item {
                 spacing: 6
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: nc.recentNotes.length + (nc.recentNotes.length === 1 ? " Note" : " Notes")
+                    text: nc.recentNotes.length === 1
+                        ? Tr.fmt("%1 Note", 1)
+                        : Tr.fmt("%1 Notes", nc.recentNotes.length)
                     font.pixelSize: 11
                     font.weight: Font.Medium
                     color: Qt.rgba(1, 1, 1, 0.88)
@@ -2326,11 +2341,10 @@ Item {
 
                     Label {
                         id: nTitle
-                        x: 6
-                        y: 5
-                        width: parent.width - 12 - nWhen.implicitWidth - 8
+                        anchors { left: parent.left; leftMargin: 6; right: nWhen.left; rightMargin: 8; top: parent.top; topMargin: 5 }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
-                        text: nRow.modelData.title || "Untitled Note"
+                        text: nRow.modelData.title || Tr.t("Untitled Note")
                         font.pixelSize: 12
                         font.weight: Font.DemiBold
                         color: Theme.color.label.primary
@@ -2344,9 +2358,8 @@ Item {
                         color: Theme.color.label.secondary
                     }
                     Label {
-                        x: 6
-                        y: 20
-                        width: parent.width - 12
+                        anchors { left: parent.left; leftMargin: 6; right: parent.right; rightMargin: 6; top: parent.top; topMargin: 20 }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: (nRow.modelData.snippet || "") !== "" ? ((nRow.modelData.folder || "") + " · " + nRow.modelData.snippet) : (nRow.modelData.folder || "")
                         font.pixelSize: 11
@@ -2412,8 +2425,7 @@ Item {
             color: Theme.dark ? "#0a84ff" : "#007aff"
 
             Label {
-                x: 16
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 16; verticalCenter: parent.verticalCenter }
                 text: Tr.t("Inbox")
                 font.pixelSize: 13
                 font.weight: Font.Bold
@@ -2425,8 +2437,10 @@ Item {
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
                     text: nc.mailSummary.unreadCount > 0
-                        ? (nc.mailSummary.unreadCount + " Unread")
-                        : (nc.mailSummary.totalCount + (nc.mailSummary.totalCount === 1 ? " Message" : " Messages"))
+                        ? Tr.fmt("%1 Unread", nc.mailSummary.unreadCount)
+                        : (nc.mailSummary.totalCount === 1
+                            ? Tr.fmt("%1 Message", 1)
+                            : Tr.fmt("%1 Messages", nc.mailSummary.totalCount))
                     font.pixelSize: 11
                     font.weight: Font.Medium
                     color: Qt.rgba(1, 1, 1, 0.90)
@@ -2460,8 +2474,8 @@ Item {
 
         Label {
             visible: nc.mailSummary.items.length === 0
-            x: 16
-            y: 46
+            anchors { left: parent.left; leftMargin: 16; right: parent.right; rightMargin: 16; top: parent.top; topMargin: 46 }
+            horizontalAlignment: Text.AlignLeft
             text: Tr.t("No messages in Inbox")
             font.pixelSize: 12
             color: Theme.color.label.secondary
@@ -2503,8 +2517,7 @@ Item {
 
                     Rectangle {
                         visible: mRow.modelData.unread
-                        x: 5
-                        y: 8
+                        anchors { left: parent.left; leftMargin: 5; top: parent.top; topMargin: 8 }
                         width: 9
                         height: 9
                         radius: 5
@@ -2524,11 +2537,10 @@ Item {
 
                     Label {
                         id: mSender
-                        x: mRow.modelData.unread ? 17 : 6
-                        y: 5
-                        width: parent.width - x - mWhen.implicitWidth - 14
+                        anchors { left: parent.left; leftMargin: mRow.modelData.unread ? 17 : 6; right: mWhen.left; rightMargin: 8; top: parent.top; topMargin: 5 }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
-                        text: mRow.modelData.sender || "Unknown Sender"
+                        text: mRow.modelData.sender || Tr.t("Unknown Sender")
                         font.pixelSize: 12
                         font.weight: mRow.modelData.unread ? Font.Bold : Font.DemiBold
                         color: Theme.color.label.primary
@@ -2542,13 +2554,12 @@ Item {
                         color: Theme.color.label.secondary
                     }
                     Label {
-                        x: mRow.modelData.unread ? 17 : 6
-                        y: 21
-                        width: parent.width - x - 6
+                        anchors { left: parent.left; leftMargin: mRow.modelData.unread ? 17 : 6; right: parent.right; rightMargin: 6; top: parent.top; topMargin: 21 }
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: (mRow.modelData.preview || "") !== ""
-                            ? ((mRow.modelData.subject || "(No Subject)") + " — " + mRow.modelData.preview)
-                            : (mRow.modelData.subject || "(No Subject)")
+                            ? ((mRow.modelData.subject || Tr.t("(No Subject)")) + " — " + mRow.modelData.preview)
+                            : (mRow.modelData.subject || Tr.t("(No Subject)"))
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
                     }
@@ -2573,9 +2584,9 @@ Item {
     component MusicWidget: Item {
         id: mw
         readonly property var player: nc.activePlayer
-        readonly property string trackTitle: (player?.trackTitle ?? "").trim() || "Not Playing"
+        readonly property string trackTitle: (player?.trackTitle ?? "").trim() || Tr.t("Not Playing")
         readonly property string trackSub: {
-            if (!player) return "Open Music to play a song";
+            if (!player) return Tr.t("Open Music to play a song");
             const parts = [player.trackArtist, player.trackAlbum].filter(s => s && String(s).trim() !== "");
             return parts.length > 0 ? parts.join(" — ") : (player.identity || "Music");
         }
@@ -2607,8 +2618,7 @@ Item {
         // Rounded album art tile (or macOS Music pink-red gradient fallback).
         Item {
             id: artWrap
-            x: 14
-            y: 16
+            anchors { left: parent.left; leftMargin: 14; top: parent.top; topMargin: 16 }
             width: 80
             height: 80
             layer.enabled: true
@@ -2650,9 +2660,7 @@ Item {
         }
 
         Column {
-            x: 106
-            y: 16
-            width: parent.width - 120
+            anchors { left: artWrap.right; leftMargin: 12; right: parent.right; rightMargin: 14; top: parent.top; topMargin: 16 }
             spacing: 2
             Row {
                 spacing: 5
@@ -2664,7 +2672,7 @@ Item {
                     color: mw.player?.isPlaying ? "#fa243c" : Theme.color.label.tertiary
                 }
                 Label {
-                    text: mw.player?.isPlaying ? "NOW PLAYING" : "MUSIC"
+                    text: mw.player?.isPlaying ? Tr.t("NOW PLAYING") : Tr.t("MUSIC")
                     font.pixelSize: 10
                     font.weight: Font.Bold
                     color: "#fa243c"
@@ -2672,6 +2680,7 @@ Item {
             }
             Label {
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: mw.trackTitle
                 font.pixelSize: 14
@@ -2680,6 +2689,7 @@ Item {
             }
             Label {
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: mw.trackSub
                 font.pixelSize: 12
@@ -2688,8 +2698,7 @@ Item {
         }
 
         Row {
-            x: 104
-            y: 68
+            anchors { left: artWrap.right; leftMargin: 10; top: parent.top; topMargin: 68 }
             spacing: 10
             Repeater {
                 model: [
@@ -2934,9 +2943,8 @@ Item {
             onClicked: group.spreadOut(false)
 
             Label {
-                x: Theme.space.s4
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - x - lessLabel.implicitWidth - 2 * Theme.space.s4 - 24
+                anchors { left: parent.left; leftMargin: Theme.space.s4; right: lessLabel.left; rightMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
+                horizontalAlignment: Text.AlignLeft
                 text: group.modelData.app
                 style: Theme.text.headline
                 elide: Text.ElideRight
@@ -3069,7 +3077,7 @@ Item {
                             if (piece !== "") snippets.push(piece);
                         }
                         if (snippets.length > 0)
-                            return `${group.records.length} notifications: ${snippets.join(" · ")}`;
+                            return Tr.fmt("%1 notifications: %2", group.records.length, snippets.join(" · "));
                     }
                     return notification ? NotificationStore.bodyOf(notification) : modelData.body;
                 }
@@ -3094,17 +3102,17 @@ Item {
                     const items = [];
                     const copyBody = [summary, NcText.plainNotificationText(body)].filter(s => s && s.trim() !== "").join("\n");
                     if (copyBody !== "") {
-                        items.push({ text: "Copy Notification Text", action: () => Session.copyText(copyBody) });
+                        items.push({ text: Tr.t("Copy Notification Text"), action: () => Session.copyText(copyBody) });
                         items.push({ separator: true });
                     }
                     for (const entry of NotificationStore.appMenuEntries(app, () => NotificationStore.clearApp(app)))
                         items.push(entry);
                     if (group.stacked)
-                        items.push({ text: "Clear All from “" + app + "”", action: () => NotificationStore.clearApp(app) });
+                        items.push({ text: Tr.fmt("Clear All from “%1”", app), action: () => NotificationStore.clearApp(app) });
                     else
-                        items.push({ text: "Clear", action: () => NotificationStore.dismissOne(modelData) });
+                        items.push({ text: Tr.t("Clear"), action: () => NotificationStore.dismissOne(modelData) });
                     items.push({ separator: true });
-                    items.push({ text: "Notification Settings…", action: () => Session.settings("notifications") });
+                    items.push({ text: Tr.t("Notification Settings…"), action: () => Session.settings("notifications") });
                     const screen = Popups.screen ?? Quickshell.screens[0];
                     Popups.openMenu(screen, "nc-card", items, Math.max(8, screen.width - 260), Math.max(8, gy));
                 }

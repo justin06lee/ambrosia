@@ -293,5 +293,163 @@ Command-Option-Escape.</translation></message>
   <message><source>System Settings</source><translation>إعدادات النظام</translation></message>
   <message><source>No events today</source><translation>لا توجد أحداث اليوم</translation></message>
   <message><source>No events</source><translation>لا توجد أحداث</translation></message>
+  <!-- Round AFJ: Shell RTL, Widgets, Spotlight, Notifications, ForceQuit, Emoji, Welcome, Installer -->
+  <message><source>Widget</source><translation>أداة</translation></message>
+  <message><source>Open Calendar</source><translation>فتح Calendar</translation></message>
+  <message><source>Open Reminders</source><translation>فتح Reminders</translation></message>
+  <message><source>Cities (4 Shown)</source><translation>المدن (4 معروضة)</translation></message>
+  <message><source>Reset Default Cities</source><translation>إعادة تعيين المدن الافتراضية</translation></message>
+  <message><source>Date &amp; Time Settings…</source><translation>إعدادات التاريخ والوقت…</translation></message>
+  <message><source>Open Notes</source><translation>فتح Notes</translation></message>
+  <message><source>Mark All Inbox Read</source><translation>تمييز كل الوارد كمقروء</translation></message>
+  <message><source>Open Mail</source><translation>فتح Mail</translation></message>
+  <message><source>Next Featured Photo</source><translation>الصورة المميزة التالية</translation></message>
+  <message><source>Set Desktop Picture</source><translation>تعيين صورة سطح المكتب</translation></message>
+  <message><source>Open Photos</source><translation>فتح Photos</translation></message>
+  <message><source>Open Music</source><translation>فتح Music</translation></message>
+  <message><source>Location</source><translation>الموقع</translation></message>
+  <message><source>Current Location</source><translation>الموقع الحالي</translation></message>
+  <message><source>Custom Location…</source><translation>موقع مخصص…</translation></message>
+  <message><source>Weather Location</source><translation>موقع الطقس</translation></message>
+  <message><source>Enter a city name or postal code. Leave blank to use your current location.</source><translation>أدخل اسم مدينة أو رمزاً بريدياً. اتركه فارغاً لاستخدام موقعك الحالي.</translation></message>
+  <message><source>City name (e.g. Seoul)</source><translation>اسم المدينة (مثل الرياض)</translation></message>
+  <message><source>Set Location</source><translation>تعيين الموقع</translation></message>
+  <message><source>Switch to Celsius (°C)</source><translation>التبديل إلى مئوية (°C)</translation></message>
+  <message><source>Switch to Fahrenheit (°F)</source><translation>التبديل إلى فهرنهايت (°F)</translation></message>
+  <message><source>Refresh Weather</source><translation>تحديث الطقس</translation></message>
+  <message><source>Language &amp; Region Settings…</source><translation>إعدادات اللغة والمنطقة…</translation></message>
+  <message><source>Move Up</source><translation>نقل لأعلى</translation></message>
+  <message><source>Move Down</source><translation>نقل لأسفل</translation></message>
+  <message><source>Reset Widget Order</source><translation>إعادة تعيين ترتيب الأدوات</translation></message>
+  <message><source>Remove “%1”</source><translation>إزالة “%1”</translation></message>
+  <message><source>Timer</source><translation>المؤقت</translation></message>
+  <message><source>Paused</source><translation>متوقف مؤقتاً</translation></message>
+  <message><source>%1 · Until %2</source><translation>%1 · حتى %2</translation></message>
+  <message><source>%1 On</source><translation>%1 مشغل</translation></message>
+  <message><source>Add</source><translation>إضافة</translation></message>
+  <message><source>+%1 more</source><translation>+%1 أخرى</translation></message>
+  <message><source>Feels %1</source><translation>الإحساس %1</translation></message>
+  <message><source>Rain %1</source><translation>مطر %1</translation></message>
+  <message><source>Humidity %1</source><translation>الرطوبة %1</translation></message>
+  <message><source>UV %1</source><translation>الأشعة %1</translation></message>
+  <message><source>Sunset %1</source><translation>الغروب %1</translation></message>
+  <message><source>+%1 more reminders</source><translation>+%1 تذكيرات أخرى</translation></message>
+  <message><source>%1 Note</source><translation>%1 ملاحظة</translation></message>
+  <message><source>%1 Notes</source><translation>%1 ملاحظات</translation></message>
+  <message><source>Untitled Note</source><translation>ملاحظة بدون عنوان</translation></message>
+  <message><source>%1 Unread</source><translation>%1 غير مقروءة</translation></message>
+  <message><source>%1 Message</source><translation>%1 رسالة</translation></message>
+  <message><source>%1 Messages</source><translation>%1 رسائل</translation></message>
+  <message><source>Unknown Sender</source><translation>مرسل غير معروف</translation></message>
+  <message><source>(No Subject)</source><translation>(بدون موضوع)</translation></message>
+  <message><source>Open Music to play a song</source><translation>افتح Music لتشغيل أغنية</translation></message>
+  <message><source>NOW PLAYING</source><translation>قيد التشغيل</translation></message>
+  <message><source>MUSIC</source><translation>الموسيقى</translation></message>
+  <message><source>%1 notifications: %2</source><translation>%1 إشعارات: %2</translation></message>
+  <message><source>Copy Notification Text</source><translation>نسخ نص الإشعار</translation></message>
+  <message><source>Clear All from “%1”</source><translation>مسح الكل من “%1”</translation></message>
+  <message><source>Clear</source><translation>مسح</translation></message>
+  <message><source>Notification Settings…</source><translation>إعدادات الإشعارات…</translation></message>
+  <message><source>Notification</source><translation>إشعار</translation></message>
+  <message><source>Dismiss</source><translation>استبعاد</translation></message>
+  <message><source>Clear All Banners</source><translation>مسح كل الشعارات</translation></message>
+  <message><source>Unmute “%1”</source><translation>إلغاء كتم “%1”</translation></message>
+  <message><source>Mute for 1 Hour</source><translation>كتم لمدة ساعة واحدة</translation></message>
+  <message><source>Mute for Today</source><translation>كتم لليوم</translation></message>
+  <message><source>Deliver Prominently</source><translation>التسليم بشكل بارز</translation></message>
+  <message><source>Deliver Quietly</source><translation>التسليم بهدوء</translation></message>
+  <message><source>Turn Off Notifications from “%1”</source><translation>إيقاف إشعارات “%1”</translation></message>
+  <message><source>Apps</source><translation>التطبيقات</translation></message>
+  <message><source>Actions</source><translation>الإجراءات</translation></message>
+  <message><source>Clipboard</source><translation>الحافظة</translation></message>
+  <message><source>Top Hit</source><translation>أفضل نتيجة</translation></message>
+  <message><source>Calculator</source><translation>الحاسبة</translation></message>
+  <message><source>Conversion</source><translation>التحويل</translation></message>
+  <message><source>Definition</source><translation>التعريف</translation></message>
+  <message><source>Websites</source><translation>مواقع الويب</translation></message>
+  <message><source>Contacts</source><translation>جهات الاتصال</translation></message>
+  <message><source>Events</source><translation>الأحداث</translation></message>
+  <message><source>Folders</source><translation>المجلدات</translation></message>
+  <message><source>PDF Documents</source><translation>مستندات PDF</translation></message>
+  <message><source>Images</source><translation>الصور</translation></message>
+  <message><source>Developer</source><translation>المطور</translation></message>
+  <message><source>Web Search</source><translation>بحث الويب</translation></message>
+  <message><source>Search the Web</source><translation>البحث على الويب</translation></message>
+  <message><source>Application</source><translation>تطبيق</translation></message>
+  <message><source>Other</source><translation>أخرى</translation></message>
+  <message><source>%1 · ↩ Copy</source><translation>%1 · ↩ نسخ</translation></message>
+  <message><source>Copy Result</source><translation>نسخ النتيجة</translation></message>
+  <message><source>Quick Look</source><translation>معاينة سريعة</translation></message>
+  <message><source>Share</source><translation>مشاركة</translation></message>
+  <message><source>Quick Actions</source><translation>إجراءات سريعة</translation></message>
+  <message><source>Copy Pathname</source><translation>نسخ اسم المسار</translation></message>
+  <message><source>Do you want to force “%1” to quit?</source><translation>هل تريد إيقاف “%1” إجبارياً؟</translation></message>
+  <message><source>Do you want to force %1 apps to quit?</source><translation>هل تريد إيقاف %1 تطبيقات إجبارياً؟</translation></message>
+  <message><source>Copied</source><translation>تم النسخ</translation></message>
+  <message><source>Copied %1</source><translation>تم نسخ %1</translation></message>
+  <message><source>Search Symbols</source><translation>بحث في الرموز</translation></message>
+  <message><source>No Symbols Found</source><translation>لم يتم العثور على رموز</translation></message>
+  <message><source>No Emoji Found</source><translation>لم يتم العثور على إيموجي</translation></message>
+  <message><source>Favorites</source><translation>المفضلة</translation></message>
+  <message><source>Frequently Used</source><translation>المستخدمة كثيراً</translation></message>
+  <message><source>Technical</source><translation>تقنية</translation></message>
+  <message><source>Arrows</source><translation>أسهم</translation></message>
+  <message><source>Math Symbols</source><translation>رموز رياضية</translation></message>
+  <message><source>Punctuation &amp; Currency</source><translation>علامات الترقيم والعملات</translation></message>
+  <message><source>Bullets &amp; Stars</source><translation>نقاط ونجوم</translation></message>
+  <message><source>Greek</source><translation>يونانية</translation></message>
+  <message><source>Blue</source><translation>أزرق</translation></message>
+  <message><source>Purple</source><translation>أرجواني</translation></message>
+  <message><source>Pink</source><translation>وردي</translation></message>
+  <message><source>Red</source><translation>أحمر</translation></message>
+  <message><source>Orange</source><translation>برتقالي</translation></message>
+  <message><source>Yellow</source><translation>أصفر</translation></message>
+  <message><source>Green</source><translation>أخضر</translation></message>
+  <message><source>Graphite</source><translation>رمادي داكن</translation></message>
+  <message><source>Accent Color</source><translation>لون التمييز</translation></message>
+  <message><source>Liquid Glass &amp; Dock</source><translation>Liquid Glass وDock</translation></message>
+  <message><source>Choose your glass translucency and where the Dock sits on your screen.</source><translation>اختر شفافية الزجاج وموضع Dock على الشاشة.</translation></message>
+  <message><source>Liquid Glass</source><translation>Liquid Glass</translation></message>
+  <message><source>Luminous &amp; translucent</source><translation>مشرق وشبه شفاف</translation></message>
+  <message><source>Tinted</source><translation>ملون</translation></message>
+  <message><source>Increased contrast</source><translation>تباين مرتفع</translation></message>
+  <message><source>Dock Position</source><translation>موضع Dock</translation></message>
+  <message><source>Getting ready…</source><translation>جارٍ الاستعداد…</translation></message>
+  <message><source>Install Ambrosia</source><translation>تثبيت Ambrosia</translation></message>
+  <message><source>Ambrosia will be installed on this computer. You’ll choose a disk and set up your account; the rest is automatic.</source><translation>سيتم تثبيت Ambrosia على هذا الكمبيوتر. ستختار قرصاً وتُعدّ حسابك، والباقي تلقائي.</translation></message>
+  <message><source>Connect to the Internet</source><translation>الاتصال بالإنترنت</translation></message>
+  <message><source>This computer is connected.</source><translation>هذا الكمبيوتر متصل.</translation></message>
+  <message><source>Ambrosia is downloaded as it installs. Choose your Wi-Fi network, or plug in a network cable.</source><translation>يتم تنزيل Ambrosia أثناء التثبيت. اختر شبكة Wi-Fi أو قم بتوصيل كابل شبكة.</translation></message>
+  <message><source>Ambrosia is downloaded as it installs. Plug in a network cable; this computer has no Wi-Fi to join with.</source><translation>يتم تنزيل Ambrosia أثناء التثبيت. قم بتوصيل كابل شبكة؛ لا يحتوي هذا الكمبيوتر على Wi-Fi.</translation></message>
+  <message><source>Looking for networks…</source><translation>جارٍ البحث عن الشبكات…</translation></message>
+  <message><source>That didn’t work. Try the password again</source><translation>لم ينجح ذلك. أعد إدخال كلمة السر</translation></message>
+  <message><source>Joining…</source><translation>جارٍ الانضمام…</translation></message>
+  <message><source>Join</source><translation>انضمام</translation></message>
+  <message><source>Choose a Disk</source><translation>اختر قرصاً</translation></message>
+  <message><source>Ambrosia takes the whole disk. Everything on the disk you choose will be erased.</source><translation>يستخدم Ambrosia القرص بالكامل. سيتم مسح كل شيء على القرص الذي تختاره.</translation></message>
+  <message><source>There’s no disk here to install Ambrosia on.</source><translation>لا يوجد قرص هنا لتثبيت Ambrosia عليه.</translation></message>
+  <message><source>Create Your Account</source><translation>إنشاء حسابك</translation></message>
+  <message><source>Your name and a password, to log in with and to change settings.</source><translation>اسمك وكلمة سر لتسجيل الدخول وتغيير الإعدادات.</translation></message>
+  <message><source>Full name</source><translation>الاسم الكامل</translation></message>
+  <message><source>Account name</source><translation>اسم الحساب</translation></message>
+  <message><source>Lowercase letters, digits, - and _, starting with a letter.</source><translation>أحرف صغيرة وأرقام و- و_، تبدأ بحرف.</translation></message>
+  <message><source>The name of your home folder.</source><translation>اسم مجلدك الرئيسي.</translation></message>
+  <message><source>Verify</source><translation>التحقق</translation></message>
+  <message><source>The passwords don’t match.</source><translation>كلمتا السر غير متطابقتين.</translation></message>
+  <message><source>Select Your Time Zone</source><translation>تحديد منطقتك الزمنية</translation></message>
+  <message><source>The clock follows the city you choose.</source><translation>تتبع الساعة المدينة التي تختارها.</translation></message>
+  <message><source>Ready to Install</source><translation>جاهز للتثبيت</translation></message>
+  <message><source>“%1” (%2) will be erased, and Ambrosia installed on it for %3.
+This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وتثبيت Ambrosia عليه لـ %3.
+لا يمكن التراجع عن ذلك.</translation></message>
+  <message><source>Installing Ambrosia</source><translation>جارٍ تثبيت Ambrosia</translation></message>
+  <message><source>The Installation Couldn’t Finish</source><translation>تعذر إنهاء التثبيت</translation></message>
+  <message><source>Ambrosia Is Installed</source><translation>تم تثبيت Ambrosia</translation></message>
+  <message><source>The disk may already have been erased. What went wrong is written in /tmp/ambrosia-install.log.</source><translation>ربما تم مسح القرص بالفعل. تفاصيل الخطأ مكتوبة في /tmp/ambrosia-install.log.</translation></message>
+  <message><source>Restart to start using it, and remove the USB drive when the screen goes dark.</source><translation>أعد التشغيل لبدء الاستخدام، وأزل محرك USB عندما تصبح الشاشة سوداء.</translation></message>
+  <message><source>Show Log</source><translation>إظهار السجل</translation></message>
+  <message><source>Later</source><translation>لاحقاً</translation></message>
+  <message><source>Erase and Install</source><translation>مسح وتثبيت</translation></message>
+  <message><source>Close</source><translation>إغلاق</translation></message>
 </context>
 </TS>

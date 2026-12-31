@@ -24,6 +24,38 @@ import Ambrosia
 //   /usr/lib/kscreenlocker_greet --testing --shell org.ambrosia.desktop
 Item {
     id: lock
+    readonly property string localeName: String(Qt.locale().name || "en_US")
+    readonly property bool isKorean: /^ko(?:$|[_-])/i.test(localeName)
+    readonly property bool isArabic: /^ar(?:$|[_-])/i.test(localeName)
+    readonly property bool isRtl: isArabic || Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+    LayoutMirroring.enabled: lock.isRtl
+    LayoutMirroring.childrenInherit: true
+
+    function t(source) {
+        if (isKorean) {
+            const ko = {
+                "Do Not Disturb": "방해금지 모드",
+                "Sleep": "수면",
+                "Reduce Interruptions": "방해 줄이기",
+                "Focus": "집중 모드",
+                "Paused": "일시 정지됨",
+                "Now Playing": "지금 재생 중",
+            };
+            return ko[source] ?? source;
+        }
+        if (isArabic) {
+            const ar = {
+                "Do Not Disturb": "عدم الإزعاج",
+                "Sleep": "النوم",
+                "Reduce Interruptions": "تقليل المقاطعات",
+                "Focus": "التركيز",
+                "Paused": "متوقف مؤقتاً",
+                "Now Playing": "قيد التشغيل الآن",
+            };
+            return ar[source] ?? source;
+        }
+        return source;
+    }
 
     // What the locker looks for on this item.
     property bool viewVisible: false
@@ -386,7 +418,7 @@ Item {
             Text {
                 anchors.verticalCenter: parent.verticalCenter
                 textFormat: Text.PlainText
-                text: lock.prefFocusLabel
+                text: lock.t(lock.prefFocusLabel)
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
                 font.pixelSize: Math.max(1, Math.round(12 * focusPill.u))
@@ -445,7 +477,7 @@ Item {
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: lock.formatTimer(lock.liveTimerRemaining) + (lock.liveTimerPaused ? " · Paused" : "")
+                text: lock.formatTimer(lock.liveTimerRemaining) + (lock.liveTimerPaused ? (" · " + lock.t("Paused")) : "")
                 color: "#ffb340"
                 font.family: Theme.uiFont
                 font.pixelSize: Math.max(1, Math.round(12 * timerPill.u))
@@ -510,8 +542,7 @@ Item {
             // Album artwork tile
             Rectangle {
                 id: artBox
-                x: 11 * mediaCard.u
-                anchors.verticalCenter: parent.verticalCenter
+                anchors { left: parent.left; leftMargin: 11 * mediaCard.u; verticalCenter: parent.verticalCenter }
                 width: 44 * mediaCard.u
                 height: 44 * mediaCard.u
                 radius: 10 * mediaCard.u
@@ -540,15 +571,20 @@ Item {
             }
 
             Column {
-                x: 65 * mediaCard.u
-                width: mediaCard.width - x - 108 * mediaCard.u
-                anchors.verticalCenter: parent.verticalCenter
+                anchors {
+                    left: artBox.right
+                    leftMargin: 10 * mediaCard.u
+                    right: transportRow.left
+                    rightMargin: 8 * mediaCard.u
+                    verticalCenter: parent.verticalCenter
+                }
                 spacing: 2 * mediaCard.u
 
                 Text {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     textFormat: Text.PlainText
-                    text: (model.track && model.track.length > 0) ? model.track : (model.identity || "Now Playing")
+                    text: (model.track && model.track.length > 0) ? model.track : (model.identity || lock.t("Now Playing"))
                     color: Qt.rgba(1, 1, 1, 0.96)
                     font.family: Theme.uiFont
                     font.pixelSize: Math.max(1, Math.round(13 * mediaCard.u))
@@ -557,6 +593,7 @@ Item {
                 }
                 Text {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     textFormat: Text.PlainText
                     text: model.artist || model.identity || ""
                     visible: text.length > 0
@@ -569,6 +606,7 @@ Item {
 
             // Transport controls: Previous / Play-Pause / Next
             Row {
+                id: transportRow
                 anchors.right: parent.right
                 anchors.rightMargin: 10 * mediaCard.u
                 anchors.verticalCenter: parent.verticalCenter

@@ -137,7 +137,7 @@ PanelWindow {
     function install() {
         page = "installing";
         fraction = 0;
-        doing = "Getting ready…";
+        doing = Tr.t("Getting ready…");
         failed = false;
         runner.running = true;
     }
@@ -391,6 +391,8 @@ PanelWindow {
 
         Item {
             id: panel
+            LayoutMirroring.enabled: Tr.isRtl
+            LayoutMirroring.childrenInherit: true
             anchors.centerIn: parent
             width: installer.size.width
             height: installer.size.height
@@ -413,17 +415,17 @@ PanelWindow {
                 name: "intro"
                 centered: true
                 mark: "scoop"
-                title: "Install Ambrosia"
-                text: "Ambrosia will be installed on this computer. You’ll choose a disk and set up your account; the rest is automatic."
+                title: Tr.t("Install Ambrosia")
+                text: Tr.t("Ambrosia will be installed on this computer. You’ll choose a disk and set up your account; the rest is automatic.")
             }
 
             // The network, when there is none.
             Page {
                 name: "network"
-                title: "Connect to the Internet"
-                text: installer.online ? "This computer is connected."
-                    : installer.hasWifi ? "Ambrosia is downloaded as it installs. Choose your Wi-Fi network, or plug in a network cable."
-                    : "Ambrosia is downloaded as it installs. Plug in a network cable; this computer has no Wi-Fi to join with."
+                title: Tr.t("Connect to the Internet")
+                text: installer.online ? Tr.t("This computer is connected.")
+                    : installer.hasWifi ? Tr.t("Ambrosia is downloaded as it installs. Choose your Wi-Fi network, or plug in a network cable.")
+                    : Tr.t("Ambrosia is downloaded as it installs. Plug in a network cable; this computer has no Wi-Fi to join with.")
 
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
@@ -453,7 +455,7 @@ PanelWindow {
                     Label {
                         anchors.centerIn: parent
                         visible: installer.networks.length === 0
-                        text: "Looking for networks…"
+                        text: Tr.t("Looking for networks…")
                         color: Theme.color.label.secondary
                     }
                 }
@@ -467,13 +469,13 @@ PanelWindow {
                         width: installer.sizes.list - joinButton.width - parent.spacing
                         visible: installer.chosenNetwork?.secure ?? false
                         secret: true
-                        placeholder: installer.joinFailed ? "That didn’t work. Try the password again" : "Password"
+                        placeholder: installer.joinFailed ? Tr.t("That didn’t work. Try the password again") : Tr.t("Password")
                         enabled: !installer.joining
                         onAccepted: installer.join()
                     }
                     PushButton {
                         id: joinButton
-                        text: installer.joining ? "Joining…" : "Join"
+                        text: installer.joining ? Tr.t("Joining…") : Tr.t("Join")
                         enabled: !installer.joining
                         onClicked: installer.join()
                     }
@@ -483,9 +485,9 @@ PanelWindow {
             // Where it goes.
             Page {
                 name: "disk"
-                title: "Choose a Disk"
-                text: installer.disks.length > 0 ? "Ambrosia takes the whole disk. Everything on the disk you choose will be erased."
-                    : "There’s no disk here to install Ambrosia on."
+                title: Tr.t("Choose a Disk")
+                text: installer.disks.length > 0 ? Tr.t("Ambrosia takes the whole disk. Everything on the disk you choose will be erased.")
+                    : Tr.t("There’s no disk here to install Ambrosia on.")
 
                 Item { width: 1; height: Theme.space.s4 }
                 Row {
@@ -550,12 +552,12 @@ PanelWindow {
             // Who it is for.
             Page {
                 name: "account"
-                title: "Create Your Account"
-                text: "Your name and a password, to log in with and to change settings."
+                title: Tr.t("Create Your Account")
+                text: Tr.t("Your name and a password, to log in with and to change settings.")
 
                 Item { width: 1; height: Theme.space.s2 }
                 Asked {
-                    label: "Full name"
+                    label: Tr.t("Full name")
                     Field {
                         id: fullName
                         width: installer.sizes.field
@@ -565,9 +567,9 @@ PanelWindow {
                     }
                 }
                 Asked {
-                    label: "Account name"
-                    hint: account.text !== "" && !installer.accountOk ? "Lowercase letters, digits, - and _, starting with a letter."
-                        : "The name of your home folder."
+                    label: Tr.t("Account name")
+                    hint: account.text !== "" && !installer.accountOk ? Tr.t("Lowercase letters, digits, - and _, starting with a letter.")
+                        : Tr.t("The name of your home folder.")
                     Field {
                         id: account
                         width: installer.sizes.field
@@ -578,7 +580,7 @@ PanelWindow {
                     }
                 }
                 Asked {
-                    label: "Password"
+                    label: Tr.t("Password")
                     Field {
                         id: password
                         width: installer.sizes.field
@@ -589,8 +591,8 @@ PanelWindow {
                     }
                 }
                 Asked {
-                    label: "Verify"
-                    hint: verify.text !== "" && password.text !== verify.text ? "The passwords don’t match." : ""
+                    label: Tr.t("Verify")
+                    hint: verify.text !== "" && password.text !== verify.text ? Tr.t("The passwords don’t match.") : ""
                     Field {
                         id: verify
                         width: installer.sizes.field
@@ -605,14 +607,14 @@ PanelWindow {
             // When it is.
             Page {
                 name: "zone"
-                title: "Select Your Time Zone"
-                text: "The clock follows the city you choose."
+                title: Tr.t("Select Your Time Zone")
+                text: Tr.t("The clock follows the city you choose.")
 
                 Field {
                     id: zoneSearch
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: installer.sizes.list
-                    placeholder: "Search"
+                    placeholder: Tr.t("Search")
                     onAccepted: installer.next()
                 }
                 Rectangle {
@@ -647,15 +649,18 @@ PanelWindow {
                 name: "ready"
                 centered: true
                 mark: "drive"
-                title: "Ready to Install"
-                text: `“${installer.chosenDisk?.model ?? ""}” (${installer.sizeWords(installer.chosenDisk?.size ?? "")}) will be erased, and Ambrosia installed on it for ${fullName.text.trim()}.\nThis can’t be undone.`
+                title: Tr.t("Ready to Install")
+                text: Tr.fmt("“%1” (%2) will be erased, and Ambrosia installed on it for %3.\nThis can’t be undone.",
+                    installer.chosenDisk?.model ?? "",
+                    installer.sizeWords(installer.chosenDisk?.size ?? ""),
+                    fullName.text.trim())
             }
 
             Page {
                 name: "installing"
                 centered: true
                 mark: "scoop"
-                title: "Installing Ambrosia"
+                title: Tr.t("Installing Ambrosia")
                 text: installer.doing
 
                 Item { width: 1; height: Theme.space.s2 }
@@ -680,17 +685,17 @@ PanelWindow {
                 name: "end"
                 centered: true
                 mark: installer.failed ? "warning" : "check"
-                title: installer.failed ? "The Installation Couldn’t Finish" : "Ambrosia Is Installed"
-                text: installer.failed ? "The disk may already have been erased. What went wrong is written in /tmp/ambrosia-install.log."
-                    : "Restart to start using it, and remove the USB drive when the screen goes dark."
+                title: installer.failed ? Tr.t("The Installation Couldn’t Finish") : Tr.t("Ambrosia Is Installed")
+                text: installer.failed ? Tr.t("The disk may already have been erased. What went wrong is written in /tmp/ambrosia-install.log.")
+                    : Tr.t("Restart to start using it, and remove the USB drive when the screen goes dark.")
             }
 
             PushButton {
                 anchors { left: parent.left; bottom: parent.bottom; margins: Theme.space.s6 }
                 visible: installer.page !== "installing"
-                text: installer.page === "intro" ? "Quit"
-                    : installer.page !== "end" ? "Back"
-                    : installer.failed ? "Show Log" : "Later"
+                text: installer.page === "intro" ? Tr.t("Quit")
+                    : installer.page !== "end" ? Tr.t("Back")
+                    : installer.failed ? Tr.t("Show Log") : Tr.t("Later")
                 onClicked: {
                     if (installer.page === "intro" || (installer.page === "end" && !installer.failed))
                         Popups.installerOpen = false;
@@ -703,9 +708,9 @@ PanelWindow {
             PushButton {
                 anchors { right: parent.right; bottom: parent.bottom; margins: Theme.space.s6 }
                 visible: installer.page !== "installing"
-                text: installer.page === "ready" ? "Erase and Install"
-                    : installer.page !== "end" ? "Continue"
-                    : installer.failed ? "Close" : "Restart"
+                text: installer.page === "ready" ? Tr.t("Erase and Install")
+                    : installer.page !== "end" ? Tr.t("Continue")
+                    : installer.failed ? Tr.t("Close") : Tr.t("Restart")
                 primary: true
                 enabled: installer.ready
                 onClicked: installer.next()
@@ -797,6 +802,8 @@ PanelWindow {
         }
         Label {
             anchors { fill: input }
+            horizontalAlignment: Text.AlignLeft
+            verticalAlignment: Text.AlignVCenter
             visible: input.text === ""
             text: field.placeholder
             color: Theme.color.label.tertiary
@@ -809,6 +816,7 @@ PanelWindow {
             Accessible.name: field.placeholder || "Input"
             Accessible.passwordEdit: field.secret
             focus: true
+            horizontalAlignment: TextInput.AlignLeft
             verticalAlignment: TextInput.AlignVCenter
             echoMode: field.secret ? TextInput.Password : TextInput.Normal
             activeFocusOnTab: true
@@ -845,22 +853,24 @@ PanelWindow {
         height: slot.height + (hintLine.visible ? hintLine.height + Theme.space.s1 : 0)
 
         Label {
+            id: askLabel
+            anchors.left: parent.left
             width: installer.sizes.label
             height: slot.height
             horizontalAlignment: Text.AlignRight
+            verticalAlignment: Text.AlignVCenter
             text: label
         }
         Item {
             id: slot
-            x: installer.sizes.label + Theme.space.s3
+            anchors { left: askLabel.right; leftMargin: Theme.space.s3 }
             width: installer.sizes.field
             height: Theme.size.control.regular
         }
         Label {
             id: hintLine
-            x: slot.x
-            y: slot.height + Theme.space.s1
-            width: slot.width
+            anchors { left: slot.left; right: slot.right; top: slot.bottom; topMargin: Theme.space.s1 }
+            horizontalAlignment: Text.AlignLeft
             visible: hint !== ""
             wrapMode: Text.WordWrap
             text: hint

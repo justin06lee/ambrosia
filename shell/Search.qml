@@ -28,10 +28,10 @@ PanelWindow {
     // macOS 27 Spotlight Scope Modes: "" (All) | "apps" (⌘1) | "files" (⌘2) | "actions" (⌘3) | "clipboard" (⌘4)
     property string scopeMode: ""
     readonly property string scopeLabel:
-        scopeMode === "apps" ? "Apps"
-        : scopeMode === "files" ? "Files"
-        : scopeMode === "actions" ? "Actions"
-        : scopeMode === "clipboard" ? "Clipboard"
+        scopeMode === "apps" ? Tr.t("Apps")
+        : scopeMode === "files" ? Tr.t("Files")
+        : scopeMode === "actions" ? Tr.t("Actions")
+        : scopeMode === "clipboard" ? Tr.t("Clipboard")
         : ""
     function toggleScope(mode) {
         scopeMode = scopeMode === mode ? "" : mode;
@@ -979,7 +979,7 @@ PanelWindow {
         }
         if (q.length >= 2 && !off.includes("web") && conv === null && quickInfo === null && answer === undefined && webTarget === null) {
             const rawQ = query.trim();
-            found.push({ name: rawQ, detail: "Search the Web", icon: "web-browser", category: "Web Search", rank: 0.05, open: () => Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ)) });
+            found.push({ name: rawQ, detail: Tr.t("Search the Web"), icon: "web-browser", category: "Web Search", rank: 0.05, open: () => Session.open("https://www.google.com/search?q=" + encodeURIComponent(rawQ)) });
         }
         found.sort((a, b) => b.rank - a.rank || a.name.localeCompare(b.name));
         const sliced = found.slice(0, maxRows);
@@ -1018,7 +1018,7 @@ PanelWindow {
         if (!q || !hit || hit.calc) return "";
         const low = q.toLowerCase();
         if (hit.name.toLowerCase().startsWith(low) && hit.name.length > q.length)
-            return hit.name.slice(q.length) + (hit.app ? " — Application" : hit.category ? " — " + hit.category : "");
+            return hit.name.slice(q.length) + (hit.app ? (" — " + Tr.t("Application")) : hit.category ? (" — " + Tr.t(hit.category)) : "");
         return "";
     }
 
@@ -1294,6 +1294,7 @@ PanelWindow {
                 font.pixelSize: 26
                 font.letterSpacing: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(displayText) ? 0 : -1.15
                 font.weight: Font.Normal
+                horizontalAlignment: TextInput.AlignLeft
                 color: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.80)
                 selectionColor: Theme.textHighlight
                 selectedTextColor: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.88)
@@ -1521,10 +1522,13 @@ PanelWindow {
 
                 // Inline type-ahead ghost completion immediately after typed text
                 Label {
-                    x: field.contentWidth + 1
+                    readonly property bool rtlArabic: Tr.isRtl && /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(field.text)
+                    readonly property real availW: Math.max(0, field.width - field.contentWidth - 1)
+                    x: rtlArabic ? Math.max(0, availW - Math.min(implicitWidth, availW)) : (field.contentWidth + 1)
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: field.text !== "" && search.ghostCompletion !== ""
-                    width: Math.max(0, parent.width - x)
+                    visible: field.text !== "" && search.ghostCompletion !== "" && (!Tr.isRtl || rtlArabic)
+                    width: rtlArabic ? Math.min(implicitWidth, availW) : Math.max(0, parent.width - x)
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: search.ghostCompletion
                     font.pixelSize: field.font.pixelSize
@@ -1533,7 +1537,8 @@ PanelWindow {
                 }
 
                 Label {
-                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                    anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                    horizontalAlignment: Text.AlignLeft
                     visible: field.text === "" && !field.inputMethodComposing
                     text: Tr.t("Spotlight Search")
                     font.pixelSize: field.font.pixelSize
@@ -1621,9 +1626,9 @@ PanelWindow {
                     // macOS 26 Spotlight category section header
                     Label {
                         visible: rowWrap.isHeading
-                        x: 10
-                        anchors { bottom: parent.bottom; bottomMargin: 3 }
-                        text: (rowWrap.isHeading && rowWrap.modelData) ? rowWrap.modelData.title : ""
+                        anchors { left: parent.left; leftMargin: 10; right: parent.right; rightMargin: 10; bottom: parent.bottom; bottomMargin: 3 }
+                        horizontalAlignment: Text.AlignLeft
+                        text: (rowWrap.isHeading && rowWrap.modelData) ? Tr.t(rowWrap.modelData.title) : ""
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
                         color: Theme.dark ? Qt.rgba(1, 1, 1, 0.52) : Qt.rgba(0, 0, 0, 0.46)
@@ -1646,8 +1651,7 @@ PanelWindow {
                         iconStyle: Settings.iconStyle
                         accentColor: Theme.accent.bg
                             id: calcIcon
-                            x: Theme.space.s2
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors { left: parent.left; leftMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
                             width: 34
                             height: 34
                             tiled: true
@@ -1680,7 +1684,7 @@ PanelWindow {
                         Label {
                             id: calcExpr
                             anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
-                            text: (rowWrap.isCalcHero && rowWrap.item) ? (rowWrap.item.expr + " · ↩ Copy") : ""
+                            text: (rowWrap.isCalcHero && rowWrap.item) ? Tr.fmt("%1 · ↩ Copy", rowWrap.item.expr) : ""
                             style: Theme.text.caption
                             color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.secondary
                             opacity: rowWrap.highlighted ? 0.85 : 1
@@ -1693,8 +1697,7 @@ PanelWindow {
                         accentColor: Theme.accent.bg
                         id: appIcon
                         visible: rowWrap.activeRow && !rowWrap.isHeading && !rowWrap.isCalcHero
-                        x: Theme.space.s2
-                        anchors.verticalCenter: parent.verticalCenter
+                        anchors { left: parent.left; leftMargin: Theme.space.s2; verticalCenter: parent.verticalCenter }
                         width: 30
                         height: 30
                         tiled: !rowWrap.item || !rowWrap.item.app || Theme.tileIcons.includes(rowWrap.item.icon)
@@ -1719,6 +1722,7 @@ PanelWindow {
 
                         Label {
                             width: parent.width
+                            horizontalAlignment: Text.AlignLeft
                             text: rowWrap.item ? rowWrap.item.name : ""
                             style: Theme.text.body
                             color: rowWrap.highlighted ? Theme.accent.fg : Theme.color.label.primary
@@ -1726,6 +1730,7 @@ PanelWindow {
                         }
                         Label {
                             width: parent.width
+                            horizontalAlignment: Text.AlignLeft
                             visible: text !== ""
                             text: rowWrap.item ? rowWrap.item.detail : ""
                             style: Theme.text.caption
@@ -1779,25 +1784,25 @@ PanelWindow {
                                 if (!hit) return;
                                 search.current = rowWrap.modelData.resultIndex;
                                 const items = [
-                                    { text: hit.calc ? "Copy Result" : "Open", action: () => search.launch(hit, false) },
+                                    { text: hit.calc ? Tr.t("Copy Result") : Tr.t("Open"), action: () => search.launch(hit, false) },
                                 ];
                                 if (hit.path) {
                                     if (!hit.dir)
-                                        items.push({ text: "Quick Look", shortcut: "⌘Y", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.quickLook(hit.path); } });
-                                    items.push({ text: "Show in Files", shortcut: "⌘R", action: () => search.launch(hit, true) });
-                                    items.push({ text: "Get Info", shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
+                                        items.push({ text: Tr.t("Quick Look"), shortcut: "⌘Y", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.quickLook(hit.path); } });
+                                    items.push({ text: Tr.t("Show in Files"), shortcut: "⌘R", action: () => search.launch(hit, true) });
+                                    items.push({ text: Tr.t("Get Info"), shortcut: "⌘I", action: () => { search.noteQuery(search.query); Popups.searchOpen = false; Session.info([hit.path]); } });
                                     if (!hit.dir) {
-                                        items.push({ text: "Share", submenu: () => FileKinds.shareEntries(hit.path, "", () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; }) });
+                                        items.push({ text: Tr.t("Share"), submenu: () => FileKinds.shareEntries(hit.path, "", () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; }) });
                                         const qa = FileKinds.quickActionEntries([hit.path], "", () => { search.noteQuery(search.query); Popups.searchOpen = false; });
                                         if (qa.length > 0)
-                                            items.push({ text: "Quick Actions", submenu: () => qa });
+                                            items.push({ text: Tr.t("Quick Actions"), submenu: () => qa });
                                     }
                                     items.push({ separator: true });
-                                    items.push({ text: "Copy Pathname", shortcut: "⌥⌘C", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
+                                    items.push({ text: Tr.t("Copy Pathname"), shortcut: "⌥⌘C", action: () => { Session.copyText(hit.path); search.noteQuery(search.query); Popups.searchOpen = false; } });
                                 } else {
                                     const toCopy = hit.copyValue ?? hit.name;
                                     if (toCopy)
-                                        items.push({ text: "Copy", shortcut: "⌘C", action: () => { Session.copyText(String(toCopy)); search.noteQuery(search.query); Popups.searchOpen = false; } });
+                                        items.push({ text: Tr.t("Copy"), shortcut: "⌘C", action: () => { Session.copyText(String(toCopy)); search.noteQuery(search.query); Popups.searchOpen = false; } });
                                 }
                                 const pt = mapToItem(null, mouse.x, mouse.y);
                                 Popups.openMenu(search.home, "spotlight", items, pt.x, Math.max(8, pt.y - Settings.menuBarHeight));
@@ -1899,9 +1904,9 @@ PanelWindow {
         y: panel.y + Math.round((fieldRow.height - 48) / 2)
         spacing: 10
 
-        ScopeCircle { id: scopeApps;      mode: "apps";      title: "Applications"; shortcut: "⌘1"; glyph: "appsGrid" }
-        ScopeCircle { id: scopeFiles;     mode: "files";     title: "Files";        shortcut: "⌘2"; glyph: "folder" }
-        ScopeCircle { id: scopeActions;   mode: "actions";   title: "Actions";      shortcut: "⌘3"; glyph: "actionsSpark" }
-        ScopeCircle { id: scopeClipboard; mode: "clipboard"; title: "Clipboard";    shortcut: "⌘4"; glyph: "clipboard" }
+        ScopeCircle { id: scopeApps;      mode: "apps";      title: Tr.t("Applications"); shortcut: "⌘1"; glyph: "appsGrid" }
+        ScopeCircle { id: scopeFiles;     mode: "files";     title: Tr.t("Files");        shortcut: "⌘2"; glyph: "folder" }
+        ScopeCircle { id: scopeActions;   mode: "actions";   title: Tr.t("Actions");      shortcut: "⌘3"; glyph: "actionsSpark" }
+        ScopeCircle { id: scopeClipboard; mode: "clipboard"; title: Tr.t("Clipboard");    shortcut: "⌘4"; glyph: "clipboard" }
     }
 }

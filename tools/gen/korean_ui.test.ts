@@ -176,4 +176,54 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(pkgbuild).toContain(`_install_translations ${domain}`);
         }
     });
+
+    test("Round AFJ: shell Arabic RTL alignment, widget anchors, and shell surface localization", () => {
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        // Inside LayoutMirroring.enabled: Tr.isRtl, explicit TextInput.AlignLeft mirrors to visual right in RTL
+        // without double-flipping back to visual left.
+        expect(searchQml).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(searchQml).toContain("horizontalAlignment: TextInput.AlignLeft");
+        expect(searchQml).not.toContain("horizontalAlignment: Tr.isRtl ? TextInput.AlignRight");
+        expect(searchQml).toContain('text: (rowWrap.isHeading && rowWrap.modelData) ? Tr.t(rowWrap.modelData.title) : ""');
+        expect(searchQml).toContain("rtlArabic ? Math.max(0, availW - Math.min(implicitWidth, availW)) : (field.contentWidth + 1)");
+        expect(searchQml).not.toContain('text: "Copy Result"');
+
+        const ncQml = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        expect(ncQml).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(ncQml).toContain('Tr.fmt("%1 Note", 1)');
+        expect(ncQml).toContain('Tr.fmt("%1 Notes", nc.recentNotes.length)');
+        expect(ncQml).toContain('Tr.fmt("%1 Unread", nc.mailSummary.unreadCount)');
+        expect(ncQml).toContain('Tr.t("Open Notes")');
+        expect(ncQml).toContain('Tr.t("New Event")');
+        // No raw x: 16 on NotesWidget / MailWidget headers or raw x: 112 on WeatherWidget daily bar
+        expect(ncQml).not.toMatch(/Label\s*\{\s*x:\s*16\s*\n\s*anchors\.verticalCenter:\s*parent\.verticalCenter\s*\n\s*text:\s*Tr\.t\("Notes"\)/);
+        expect(ncQml).not.toMatch(/Label\s*\{\s*x:\s*16\s*\n\s*anchors\.verticalCenter:\s*parent\.verticalCenter\s*\n\s*text:\s*Tr\.t\("Inbox"\)/);
+        expect(ncQml).not.toContain("x: 112");
+
+        const trQml = readFileSync(join(ROOT, "shell/Tr.qml"), "utf8");
+        expect(trQml).toContain('out = out.replace("%" + i, String(arguments[i]))');
+
+        for (const rel of [
+            "shell/NotificationCard.qml",
+            "shell/ForceQuit.qml",
+            "shell/EmojiPicker.qml",
+            "shell/ConfirmDialog.qml",
+            "shell/Welcome.qml",
+            "shell/Installer.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        }
+
+        const lockQml = readFileSync(join(ROOT, "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/LockScreen.qml"), "utf8");
+        expect(lockQml).toContain("LayoutMirroring.enabled: lock.isRtl");
+        expect(lockQml).toContain("id: transportRow");
+        expect(lockQml).not.toContain("x: 65 * mediaCard.u");
+
+        const sddmQml = readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8");
+        expect(sddmQml).toContain("LayoutMirroring.enabled: root.isRtl");
+        expect(sddmQml).toContain("horizontalAlignment: TextInput.AlignLeft");
+        expect(sddmQml).toContain('root.t("Enter Password")');
+        expect(sddmQml).toContain("root.isArabic ? 0 :");
+    });
 });
