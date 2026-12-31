@@ -251,7 +251,7 @@ Item {
     Label {
         anchors.centerIn: view
         visible: grid.items.length === 0 && !grid.loading
-        text: "No Items"
+        text: Tr.t("No Items")
         color: Theme.color.label.secondary
     }
 
@@ -259,7 +259,7 @@ Item {
         id: button
         anchors.horizontalCenter: parent.horizontalCenter
         y: view.y + view.height + Theme.space.s2
-        text: "Open in Files"
+        text: Tr.t("Open in Files")
         onClicked: grid.folderOpened()
     }
 }

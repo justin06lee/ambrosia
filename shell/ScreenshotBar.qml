@@ -44,7 +44,7 @@ Item {
     width: 548
     height: 50
     Accessible.role: Accessible.ToolBar
-    Accessible.name: "Screenshot"
+    Accessible.name: Tr.t("Screenshot")
 
     Glass {
         anchors.fill: parent
@@ -322,17 +322,17 @@ Item {
     }
 
     // 3 Capture modes: cx = 65.0, 113.0, 161.0 (measured live macOS 27.3)
-    ModeButton { key: "screen"; kind: "screen"; tip: "Capture Entire Screen"; cx: 65.0 }
-    ModeButton { key: "window"; kind: "window"; tip: "Capture Selected Window"; cx: 113.0 }
-    ModeButton { key: "region"; kind: "region"; tip: "Capture Selected Portion"; cx: 161.0 }
+    ModeButton { key: "screen"; kind: "screen"; tip: Tr.t("Capture Entire Screen"); cx: 65.0 }
+    ModeButton { key: "window"; kind: "window"; tip: Tr.t("Capture Selected Window"); cx: 113.0 }
+    ModeButton { key: "region"; kind: "region"; tip: Tr.t("Capture Selected Portion"); cx: 161.0 }
 
     // Separator 1 at x=190.5
     Rectangle { x: 190.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
     // 3 Record modes: 28 pt frame centered at cx = 227.0, 284.0, 341.0 (57 pt pitch; badge overhangs 2.5 pt right)
-    ModeButton { key: "record-screen"; kind: "screen"; tip: "Record Entire Screen"; recordBadge: true; cx: 227.0 }
-    ModeButton { key: "record-window"; kind: "window"; tip: "Record Selected Window"; recordBadge: true; cx: 284.0 }
-    ModeButton { key: "record-region"; kind: "region"; tip: "Record Selected Portion"; recordBadge: true; cx: 341.0 }
+    ModeButton { key: "record-screen"; kind: "screen"; tip: Tr.t("Record Entire Screen"); recordBadge: true; cx: 227.0 }
+    ModeButton { key: "record-window"; kind: "window"; tip: Tr.t("Record Selected Window"); recordBadge: true; cx: 284.0 }
+    ModeButton { key: "record-region"; kind: "region"; tip: Tr.t("Record Selected Portion"); recordBadge: true; cx: 341.0 }
 
     // Hover tooltip above the hovered mode icon (invisible at rest).
     Rectangle {
@@ -381,7 +381,7 @@ Item {
             spacing: 5.5
 
             Label {
-                text: "Options"
+                text: Tr.t("Options")
                 style: Theme.text.body
                 font.weight: Font.Normal
                 color: bar.ink
@@ -436,7 +436,7 @@ Item {
         Label {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0
-            text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? "Record" : "Capture")
+            text: bar.countdown > 0 ? (bar.countdown + "s") : (bar.recordingMode ? Tr.t("Record") : Tr.t("Capture"))
             style: Theme.text.body
             font.pixelSize: 13
             font.weight: Font.Medium

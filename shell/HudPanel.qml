@@ -6,6 +6,8 @@ import Ambrosia
 // rounded ticks, or one line of text (the sound output that took over).
 Item {
     id: panel
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property string glyph: "speaker"
     // 0 to 1.
@@ -59,9 +61,11 @@ Item {
     }
 
     // 16 segmented pill ticks, as live macOS 26 draws them (4 pt tall, 2 pt gaps),
-    // clickable and draggable directly on the HUD capsule.
+    // clickable and draggable directly on the HUD capsule. Keep horizontal bar LTR.
     Item {
         id: ticksWrap
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
         visible: panel.text === ""
         anchors {
             left: parent.left; leftMargin: 62

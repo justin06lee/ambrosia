@@ -142,9 +142,9 @@ Scope {
         screenshot.up = false;
         const name = path.slice(path.lastIndexOf("/") + 1);
         Popups.confirm(Quickshell.screens[0], {
-            title: `Are you sure you want to delete “${name}”?`,
-            text: "This screenshot will be deleted immediately. You can’t undo this action.",
-            accept: "Delete",
+            title: Tr.fmt("Are you sure you want to delete “%1”?", name),
+            text: Tr.t("This screenshot will be deleted immediately. You can’t undo this action."),
+            accept: Tr.t("Delete"),
             action: () => {
                 Quickshell.execDetached(["rm", "-f", "--", path]);
                 if (Settings.uiSoundEffects) Session.sound("trash-empty");
@@ -200,32 +200,32 @@ Scope {
         const customPath = saveTo.startsWith("/") ? saveTo : "";
         const customName = customPath ? (customPath.replace(/\/+$/, "").split("/").pop() || "/") : "";
         const rows = [
-            { text: "Save to", heading: true },
-            dest("Desktop", "desktop"),
-            dest("Documents", "documents"),
-            dest("Downloads", "downloads"),
-            dest("Pictures", "pictures"),
-            dest("Clipboard", "clipboard"),
-            dest("Mail", "mail"),
-            dest("Messages", "messages"),
-            dest("Notes", "notes"),
-            dest("Photos", "photos"),
-            dest("Preview", "preview"),
+            { text: Tr.t("Save to"), heading: true },
+            dest(Tr.t("Desktop"), "desktop"),
+            dest(Tr.t("Documents"), "documents"),
+            dest(Tr.t("Downloads"), "downloads"),
+            dest(Tr.t("Pictures"), "pictures"),
+            dest(Tr.t("Clipboard"), "clipboard"),
+            dest(Tr.t("Mail"), "mail"),
+            dest(Tr.t("Messages"), "messages"),
+            dest(Tr.t("Notes"), "notes"),
+            dest(Tr.t("Photos"), "photos"),
+            dest(Tr.t("Preview"), "preview"),
         ];
         if (customPath)
             rows.push(dest(customName, customPath));
         rows.push(
-            { text: "Other Location…", action: () => { if (!pickSaveFolder.running) pickSaveFolder.running = true; } },
+            { text: Tr.t("Other Location…"), action: () => { if (!pickSaveFolder.running) pickSaveFolder.running = true; } },
             { separator: true },
-            { text: "Timer", heading: true },
-            tm("None", 0),
-            tm("5 Seconds", 5),
-            tm("10 Seconds", 10),
+            { text: Tr.t("Timer"), heading: true },
+            tm(Tr.t("None"), 0),
+            tm(Tr.t("5 Seconds"), 5),
+            tm(Tr.t("10 Seconds"), 10),
             { separator: true },
-            { text: "Options", heading: true },
-            { text: "Show Floating Thumbnail", checked: showThumbnail, action: () => Settings.screenshotThumbnail = !Settings.screenshotThumbnail },
-            { text: "Remember Last Selection", checked: rememberLastSelection, action: () => Settings.screenshotRemember = !Settings.screenshotRemember },
-            { text: "Show Mouse Pointer", checked: showPointer, action: () => Settings.screenshotPointer = !Settings.screenshotPointer }
+            { text: Tr.t("Options"), heading: true },
+            { text: Tr.t("Show Floating Thumbnail"), checked: showThumbnail, action: () => Settings.screenshotThumbnail = !Settings.screenshotThumbnail },
+            { text: Tr.t("Remember Last Selection"), checked: rememberLastSelection, action: () => Settings.screenshotRemember = !Settings.screenshotRemember },
+            { text: Tr.t("Show Mouse Pointer"), checked: showPointer, action: () => Settings.screenshotPointer = !Settings.screenshotPointer }
         );
         return rows;
     }
@@ -248,37 +248,37 @@ Scope {
         if (!p) return [];
         const alt = Popups.optionHeld;
         return [
-            { text: "Open in Preview Markup", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", "--", p]); } },
-            { text: "Open in Preview", action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--", p]); } },
-            { text: "Show in Files", action: () => { screenshot.up = false; Session.reveal(p); } },
+            { text: Tr.t("Open in Preview Markup"), action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--markup", "--", p]); } },
+            { text: Tr.t("Open in Preview"), action: () => { screenshot.up = false; Session.run(["ambrosia-preview", "--", p]); } },
+            { text: Tr.t("Show in Files"), action: () => { screenshot.up = false; Session.reveal(p); } },
             { separator: true },
-            { text: "Save to Desktop", action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
-            { text: "Save to Documents", action: () => screenshot.moveShot(p, "DOCUMENTS", "Documents") },
-            { text: "Save to Downloads", action: () => screenshot.moveShot(p, "DOWNLOAD", "Downloads") },
-            { text: "Save to Pictures", action: () => screenshot.moveShot(p, "PICTURES", "Pictures") },
+            { text: Tr.t("Save to Desktop"), action: () => screenshot.moveShot(p, "DESKTOP", "Desktop") },
+            { text: Tr.t("Save to Documents"), action: () => screenshot.moveShot(p, "DOCUMENTS", "Documents") },
+            { text: Tr.t("Save to Downloads"), action: () => screenshot.moveShot(p, "DOWNLOAD", "Downloads") },
+            { text: Tr.t("Save to Pictures"), action: () => screenshot.moveShot(p, "PICTURES", "Pictures") },
             { separator: true },
-            { text: "Share", submenu: () => [
-                { text: "Mail", action: () => screenshot.mailShot(p) },
-                { text: "Messages", action: () => screenshot.messagesShot(p) },
-                { text: "Notes", action: () => screenshot.notesShot(p) },
+            { text: Tr.t("Share"), submenu: () => [
+                { text: Tr.t("Mail"), action: () => screenshot.mailShot(p) },
+                { text: Tr.t("Messages"), action: () => screenshot.messagesShot(p) },
+                { text: Tr.t("Notes"), action: () => screenshot.notesShot(p) },
                 { separator: true },
-                { text: "Add to Photos", action: () => screenshot.photosShot(p) },
+                { text: Tr.t("Add to Photos"), action: () => screenshot.photosShot(p) },
             ] },
-            { text: "Set Desktop Picture", action: () => { screenshot.up = false; FileKinds.setDesktopPicture(p); } },
+            { text: Tr.t("Set Desktop Picture"), action: () => { screenshot.up = false; FileKinds.setDesktopPicture(p); } },
             { separator: true },
             alt
-                ? { text: "Copy Pathname", action: () => { screenshot.up = false; Session.copyText(p); } }
-                : { text: "Copy", action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", '[ -f "$1" ] && wl-copy --type image/png < "$1"', "sh", p]); } },
-            { text: "Copy Text (Live Text)", action: () => {
+                ? { text: Tr.t("Copy Pathname"), action: () => { screenshot.up = false; Session.copyText(p); } }
+                : { text: Tr.t("Copy"), action: () => { screenshot.up = false; Quickshell.execDetached(["sh", "-c", '[ -f "$1" ] && wl-copy --type image/png < "$1"', "sh", p]); } },
+            { text: Tr.t("Copy Text (Live Text)"), action: () => {
                 screenshot.up = false;
                 Session.extractTextFromImage(p, "Screenshot");
             } },
-            { text: "Copy Subject", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("copySubject", [p]); } },
-            { text: "Remove Background", action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("removeBackground", [p]); } },
+            { text: Tr.t("Copy Subject"), action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("copySubject", [p]); } },
+            { text: Tr.t("Remove Background"), action: () => { screenshot.up = false; FileKinds.runFilesQuickAction("removeBackground", [p]); } },
             { separator: true },
             alt
-                ? { text: "Delete Immediately…", action: () => screenshot.deleteShotImmediately(p) }
-                : { text: "Move to Trash", action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
+                ? { text: Tr.t("Delete Immediately…"), action: () => screenshot.deleteShotImmediately(p) }
+                : { text: Tr.t("Move to Trash"), action: () => { screenshot.up = false; Session.trash([FileKinds.url(p)]); } },
         ];
     }
 
@@ -446,6 +446,8 @@ Scope {
 
             ScreenshotBar {
                 id: barItem
+                LayoutMirroring.enabled: Tr.isRtl
+                LayoutMirroring.childrenInherit: true
                 anchors.centerIn: parent
                 screen: barWin.modelData
                 mode: screenshot.mode
@@ -494,6 +496,8 @@ Scope {
 
             ScreenshotThumb {
                 id: thumb
+                LayoutMirroring.enabled: Tr.isRtl
+                LayoutMirroring.childrenInherit: true
 
                 property real dragX: 0
                 property bool dragging: false

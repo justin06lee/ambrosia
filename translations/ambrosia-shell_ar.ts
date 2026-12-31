@@ -468,5 +468,82 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
   <message><source>Authentication is required.</source><translation>المصادقة مطلوبة.</translation></message>
   <message><source>Enter your password to allow this.</source><translation>أدخل كلمة السر الخاصة بك للسماح بذلك.</translation></message>
   <message><source>Enter the password for “%1” to allow this.</source><translation>أدخل كلمة السر لـ “%1” للسماح بذلك.</translation></message>
+  <message><source>%1 items</source><translation>%1 من العناصر</translation></message>
+  <message><source>1 item</source><translation>عنصر واحد</translation></message>
+  <message><source>10 Seconds</source><translation>١٠ ثوانٍ</translation></message>
+  <message><source>5 Seconds</source><translation>٥ ثوانٍ</translation></message>
+  <message><source>Add to Dock</source><translation>إضافة إلى شريط الأيقونات</translation></message>
+  <message><source>Add to Photos</source><translation>إضافة إلى الصور</translation></message>
+  <message><source>Are you sure you want to delete %1 items?</source><translation>هل تريد بالتأكيد حذف %1 من العناصر؟</translation></message>
+  <message><source>Are you sure you want to delete “%1”?</source><translation>هل تريد بالتأكيد حذف “%1”؟</translation></message>
+  <message><source>Automatic Power</source><translation>الطاقة التلقائية</translation></message>
+  <message><source>Browse in Stack</source><translation>تصفح في المكدس</translation></message>
+  <message><source>Capture</source><translation>التقاط</translation></message>
+  <message><source>Capture Entire Screen</source><translation>التقاط الشاشة بالكامل</translation></message>
+  <message><source>Capture Selected Portion</source><translation>التقاط الجزء المحدد</translation></message>
+  <message><source>Capture Selected Window</source><translation>التقاط النافذة المحددة</translation></message>
+  <message><source>Clear Tags</source><translation>مسح العلامات</translation></message>
+  <message><source>Close Desktop View Options</source><translation>إغلاق خيارات عرض سطح المكتب</translation></message>
+  <message><source>Compress %1 Items</source><translation>ضغط %1 من العناصر</translation></message>
+  <message><source>Compress “%1”</source><translation>ضغط “%1”</translation></message>
+  <message><source>Copy %1 Items</source><translation>نسخ %1 من العناصر</translation></message>
+  <message><source>Copy %1 Items as Pathnames</source><translation>نسخ %1 من العناصر كأسماء مسارات</translation></message>
+  <message><source>Copy Subject</source><translation>نسخ العنصر</translation></message>
+  <message><source>Copy Text (Live Text)</source><translation>نسخ النص (النص الحي)</translation></message>
+  <message><source>Copy as Pathname</source><translation>نسخ كاسم مسار</translation></message>
+  <message><source>Copy “%1”</source><translation>نسخ “%1”</translation></message>
+  <message><source>Copy “%1” as Pathname</source><translation>نسخ “%1” كاسم مسار</translation></message>
+  <message><source>Delete</source><translation>حذف</translation></message>
+  <message><source>Delete Immediately…</source><translation>حذف فوراً…</translation></message>
+  <message><source>Desktop View Options</source><translation>خيارات عرض سطح المكتب</translation></message>
+  <message><source>Duplicate</source><translation>تكرار</translation></message>
+  <message><source>Eject “%1”</source><translation>إخراج “%1”</translation></message>
+  <message><source>Gray</source><translation>رمادي</translation></message>
+  <message><source>Grid spacing:</source><translation>تباعد الشبكة:</translation></message>
+  <message><source>High Power Mode</source><translation>نمط الطاقة العالية</translation></message>
+  <message><source>Icon size:</source><translation>حجم الأيقونة:</translation></message>
+  <message><source>Label position:</source><translation>موضع التسمية:</translation></message>
+  <message><source>Low Power Mode</source><translation>نمط الطاقة المنخفضة</translation></message>
+  <message><source>Make Alias</source><translation>إنشاء اسم مستعار</translation></message>
+  <message><source>Markup in Preview</source><translation>توصيف في المعاينة</translation></message>
+  <message><source>Messages</source><translation>الرسائل</translation></message>
+  <message><source>Move to Trash</source><translation>نقل إلى سلة المهملات</translation></message>
+  <message><source>New Folder with Selection (%1 Item)</source><translation>مجلد جديد بالتحديد (%1 عنصر)</translation></message>
+  <message><source>New Folder with Selection (%1 Items)</source><translation>مجلد جديد بالتحديد (%1 من العناصر)</translation></message>
+  <message><source>No Items</source><translation>لا توجد عناصر</translation></message>
+  <message><source>No Items in %1</source><translation>لا توجد عناصر في %1</translation></message>
+  <message><source>Open With</source><translation>فتح باستخدام</translation></message>
+  <message><source>Open in Preview</source><translation>فتح في المعاينة</translation></message>
+  <message><source>Open in Preview Markup</source><translation>فتح في توصيف المعاينة</translation></message>
+  <message><source>Other Location…</source><translation>موقع آخر…</translation></message>
+  <message><source>Preview</source><translation>المعاينة</translation></message>
+  <message><source>Quick Look “%1”</source><translation>معاينة سريعة لـ “%1”</translation></message>
+  <message><source>Record</source><translation>تسجيل</translation></message>
+  <message><source>Record Entire Screen</source><translation>تسجيل الشاشة بالكامل</translation></message>
+  <message><source>Record Selected Portion</source><translation>تسجيل الجزء المحدد</translation></message>
+  <message><source>Record Selected Window</source><translation>تسجيل النافذة المحددة</translation></message>
+  <message><source>Remember Last Selection</source><translation>تذكر آخر تحديد</translation></message>
+  <message><source>Remove Background</source><translation>إزالة الخلفية</translation></message>
+  <message><source>Rename</source><translation>إعادة تسمية</translation></message>
+  <message><source>Save to</source><translation>حفظ في</translation></message>
+  <message><source>Save to Desktop</source><translation>حفظ في سطح المكتب</translation></message>
+  <message><source>Save to Documents</source><translation>حفظ في المستندات</translation></message>
+  <message><source>Save to Downloads</source><translation>حفظ في التنزيلات</translation></message>
+  <message><source>Save to Pictures</source><translation>حفظ في الصور</translation></message>
+  <message><source>Screenshot</source><translation>لقطة الشاشة</translation></message>
+  <message><source>Show Floating Thumbnail</source><translation>إظهار الصورة المصغرة العائمة</translation></message>
+  <message><source>Show Mouse Pointer</source><translation>إظهار مؤشر الماوس</translation></message>
+  <message><source>Show icon preview</source><translation>إظهار معاينة الأيقونة</translation></message>
+  <message><source>Show item info</source><translation>إظهار معلومات العنصر</translation></message>
+  <message><source>Sort By:</source><translation>ترتيب حسب:</translation></message>
+  <message><source>Stack By</source><translation>تكديس حسب</translation></message>
+  <message><source>Stack By:</source><translation>تكديس حسب:</translation></message>
+  <message><source>Text size</source><translation>حجم النص</translation></message>
+  <message><source>Text size:</source><translation>حجم النص:</translation></message>
+  <message><source>These items will be deleted immediately. You can’t undo this action.</source><translation>سيتم حذف هذه العناصر فوراً. لا يمكنك التراجع عن هذا الإجراء.</translation></message>
+  <message><source>This item will be deleted immediately. You can’t undo this action.</source><translation>سيتم حذف هذا العنصر فوراً. لا يمكنك التراجع عن هذا الإجراء.</translation></message>
+  <message><source>This screenshot will be deleted immediately. You can’t undo this action.</source><translation>سيتم حذف لقطة الشاشة هذه فوراً. لا يمكنك التراجع عن هذا الإجراء.</translation></message>
+  <message><source>Trackpad Disabled</source><translation>تم تعطيل لوحة التعقب</translation></message>
+  <message><source>Trackpad Enabled</source><translation>تم تمكين لوحة التعقب</translation></message>
 </context>
 </TS>
