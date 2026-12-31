@@ -27,7 +27,7 @@ Item {
         width: bar.width
         height: Finder.scopeRow
         scopes: [
-            { scope: "computer", name: "This Computer", shown: true },
+            { scope: "computer", name: qsTr("This Computer"), shown: true },
             { scope: "folder", name: "“" + bar.folderName + "”", shown: bar.hasFolder },
         ]
         currentScope: bar.finder.searchScope
@@ -63,12 +63,12 @@ Item {
         PopupButton {
             anchors.verticalCenter: parent.verticalCenter
             width: 74
-            items: [{ text: "Kind", value: "kind" }]
+            items: [{ text: qsTr("Kind"), value: "kind" }]
             current: "kind"
         }
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: "is"
+            text: qsTr("is")
             font.pixelSize: 11
             color: Finder.dark ? Finder.listSecondaryInk : Finder.listPrimaryInk
         }
@@ -76,17 +76,17 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: 125
             items: [
-                { text: "Any", value: "any" },
-                { text: "Application", value: "application" },
-                { text: "Archive", value: "archive" },
-                { text: "Document", value: "document" },
-                { text: "Folder", value: "folder" },
-                { text: "Image", value: "image" },
-                { text: "Movie", value: "movie" },
-                { text: "Music", value: "music" },
-                { text: "PDF", value: "pdf" },
-                { text: "Presentation", value: "presentation" },
-                { text: "Text", value: "text" },
+                { text: qsTr("Any"), value: "any" },
+                { text: qsTr("Application"), value: "application" },
+                { text: qsTr("Archive"), value: "archive" },
+                { text: qsTr("Document"), value: "document" },
+                { text: qsTr("Folder"), value: "folder" },
+                { text: qsTr("Image"), value: "image" },
+                { text: qsTr("Movie"), value: "movie" },
+                { text: qsTr("Music"), value: "music" },
+                { text: qsTr("PDF"), value: "pdf" },
+                { text: qsTr("Presentation"), value: "presentation" },
+                { text: qsTr("Text"), value: "text" },
             ]
             current: bar.finder.searchKind
             onChosen: (value) => bar.finder.setSearchKind(value)
@@ -101,7 +101,7 @@ Item {
         visible: bar.extraSliceOpen
         embedded: true
         dark: Finder.dark
-        label: "Tag:"
+        label: qsTr("Tag:")
         suggestions: Tags.all || []
         y: 2 * Finder.scopeRow
         width: bar.width

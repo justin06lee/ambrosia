@@ -455,5 +455,387 @@
         <source>Reveal expanded items in Files</source>
         <translation>إظهار العناصر الموسّعة في الملفات</translation>
     </message>
+    <message>
+        <source>Add Tag “%1”</source>
+        <translation>إضافة الوسم «%1»</translation>
+    </message>
+    <message>
+        <source>Always open in %1</source>
+        <translation>الفتح دائمًا في %1</translation>
+    </message>
+    <message>
+        <source>Any</source>
+        <translation>أي نوع</translation>
+    </message>
+    <message>
+        <source>Archive</source>
+        <translation>أرشيف</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete the tag “%1”?</source>
+        <translation>هل تريد بالتأكيد حذف الوسم «%1»؟</translation>
+    </message>
+    <message>
+        <source>Assign tags</source>
+        <translation>تعيين وسوم</translation>
+    </message>
+    <message>
+        <source>Assign tags to %1 items</source>
+        <translation>تعيين وسوم لـ %1 عناصر</translation>
+    </message>
+    <message>
+        <source>Assign tags to “%1”</source>
+        <translation>تعيين وسوم لـ «%1»</translation>
+    </message>
+    <message>
+        <source>Background color</source>
+        <translation>لون الخلفية</translation>
+    </message>
+    <message>
+        <source>Background:</source>
+        <translation>الخلفية:</translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation>الأسفل</translation>
+    </message>
+    <message>
+        <source>Browse</source>
+        <translation>استعراض</translation>
+    </message>
+    <message>
+        <source>Browse in %1</source>
+        <translation>التصفح في %1</translation>
+    </message>
+    <message>
+        <source>Calculate all sizes</source>
+        <translation>حساب كل الأحجام</translation>
+    </message>
+    <message>
+        <source>Charcoal</source>
+        <translation>فحمي</translation>
+    </message>
+    <message>
+        <source>Choose Background Picture</source>
+        <translation>اختيار صورة الخلفية</translation>
+    </message>
+    <message>
+        <source>Clear Recent Servers</source>
+        <translation>مسح الخوادم الأخيرة</translation>
+    </message>
+    <message>
+        <source>Close Other Tabs</source>
+        <translation>إغلاق علامات التبويب الأخرى</translation>
+    </message>
+    <message>
+        <source>Color</source>
+        <translation>لون</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>اتصال</translation>
+    </message>
+    <message>
+        <source>Connect to Server</source>
+        <translation>الاتصال بالخادم</translation>
+    </message>
+    <message>
+        <source>Copy %1 Items</source>
+        <translation>نسخ %1 عناصر</translation>
+    </message>
+    <message>
+        <source>Copy “%1”</source>
+        <translation>نسخ «%1»</translation>
+    </message>
+    <message>
+        <source>Cream</source>
+        <translation>كريمي</translation>
+    </message>
+    <message>
+        <source>Create PDF</source>
+        <translation>إنشاء PDF</translation>
+    </message>
+    <message>
+        <source>Customize…</source>
+        <translation>تخصيص…</translation>
+    </message>
+    <message>
+        <source>Date Created</source>
+        <translation>تاريخ الإنشاء</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>افتراضي</translation>
+    </message>
+    <message>
+        <source>Delete Tag</source>
+        <translation>حذف الوسم</translation>
+    </message>
+    <message>
+        <source>Delete Tag “%1”…</source>
+        <translation>حذف الوسم «%1»…</translation>
+    </message>
+    <message>
+        <source>Deleting a tag removes it from every item it is attached to.</source>
+        <translation>يؤدي حذف الوسم إلى إزالته من كل عنصر مرفق به.</translation>
+    </message>
+    <message>
+        <source>Drag image here
+or click…</source>
+        <translation>اسحب صورة هنا
+أو انقر…</translation>
+    </message>
+    <message>
+        <source>Encrypt Disk</source>
+        <translation>تشفير القرص</translation>
+    </message>
+    <message>
+        <source>Encryption password:</source>
+        <translation>كلمة سر التشفير:</translation>
+    </message>
+    <message>
+        <source>Enter a server address such as smb://server/share, sftp://host/path, nfs://host/export, or davs://host/path and click Connect.</source>
+        <translation>أدخل عنوان خادم مثل smb://server/share أو sftp://host/path أو nfs://host/export أو davs://host/path ثم انقر على اتصال.</translation>
+    </message>
+    <message>
+        <source>Favorite Servers:</source>
+        <translation>الخوادم المفضلة:</translation>
+    </message>
+    <message>
+        <source>Grid spacing:</source>
+        <translation>تباعد الشبكة:</translation>
+    </message>
+    <message>
+        <source>Group By:</source>
+        <translation>تجميع حسب:</translation>
+    </message>
+    <message>
+        <source>Icon size:</source>
+        <translation>حجم الأيقونة:</translation>
+    </message>
+    <message>
+        <source>Image</source>
+        <translation>صورة</translation>
+    </message>
+    <message>
+        <source>Label position:</source>
+        <translation>موضع التسمية:</translation>
+    </message>
+    <message>
+        <source>Movie</source>
+        <translation>فيلم</translation>
+    </message>
+    <message>
+        <source>New Terminal at Folder</source>
+        <translation>نافذة طرفية جديدة في المجلد</translation>
+    </message>
+    <message>
+        <source>Nothing to Share With</source>
+        <translation>لا يوجد ما يمكن المشاركة معه</translation>
+    </message>
+    <message>
+        <source>Open With</source>
+        <translation>فتح باستخدام</translation>
+    </message>
+    <message>
+        <source>Open in New Window</source>
+        <translation>فتح في نافذة جديدة</translation>
+    </message>
+    <message>
+        <source>PDF</source>
+        <translation>PDF</translation>
+    </message>
+    <message>
+        <source>Password hint:</source>
+        <translation>تلميح كلمة السر:</translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation>صورة</translation>
+    </message>
+    <message>
+        <source>Plum</source>
+        <translation>برقوقي</translation>
+    </message>
+    <message>
+        <source>Presentation</source>
+        <translation>عرض تقديمي</translation>
+    </message>
+    <message>
+        <source>Quick Actions</source>
+        <translation>الإجراءات السريعة</translation>
+    </message>
+    <message>
+        <source>Remove from Dock</source>
+        <translation>إزالة من شريط Dock</translation>
+    </message>
+    <message>
+        <source>Remove from Sidebar</source>
+        <translation>إزالة من الشريط الجانبي</translation>
+    </message>
+    <message>
+        <source>Rename Smart Folder</source>
+        <translation>إعادة تسمية المجلد الذكي</translation>
+    </message>
+    <message>
+        <source>Rename Smart Folder…</source>
+        <translation>إعادة تسمية المجلد الذكي…</translation>
+    </message>
+    <message>
+        <source>Rename “%1”</source>
+        <translation>إعادة تسمية «%1»</translation>
+    </message>
+    <message>
+        <source>Required</source>
+        <translation>مطلوب</translation>
+    </message>
+    <message>
+        <source>Resize columns to fit filenames</source>
+        <translation>تغيير حجم الأعمدة لتناسب أسماء الملفات</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>اليمين</translation>
+    </message>
+    <message>
+        <source>Save Smart Folder</source>
+        <translation>حفظ المجلد الذكي</translation>
+    </message>
+    <message>
+        <source>Server Address</source>
+        <translation>عنوان الخادم</translation>
+    </message>
+    <message>
+        <source>Show Columns:</source>
+        <translation>إظهار الأعمدة:</translation>
+    </message>
+    <message>
+        <source>Show Package Contents</source>
+        <translation>إظهار محتويات الحزمة</translation>
+    </message>
+    <message>
+        <source>Show Search Criteria</source>
+        <translation>إظهار معايير البحث</translation>
+    </message>
+    <message>
+        <source>Show filename</source>
+        <translation>إظهار اسم الملف</translation>
+    </message>
+    <message>
+        <source>Show icon preview</source>
+        <translation>إظهار معاينة الأيقونة</translation>
+    </message>
+    <message>
+        <source>Show icons</source>
+        <translation>إظهار الأيقونات</translation>
+    </message>
+    <message>
+        <source>Show item info</source>
+        <translation>إظهار معلومات العنصر</translation>
+    </message>
+    <message>
+        <source>Show preview column</source>
+        <translation>إظهار عمود المعاينة</translation>
+    </message>
+    <message>
+        <source>Slate</source>
+        <translation>أردوازي</translation>
+    </message>
+    <message>
+        <source>Soft Blue</source>
+        <translation>أزرق هادئ</translation>
+    </message>
+    <message>
+        <source>Soft Mint</source>
+        <translation>نعناعي هادئ</translation>
+    </message>
+    <message>
+        <source>Sort By:</source>
+        <translation>ترتيب حسب:</translation>
+    </message>
+    <message>
+        <source>Tag:</source>
+        <translation>الوسم:</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>نص</translation>
+    </message>
+    <message>
+        <source>Text size:</source>
+        <translation>حجم النص:</translation>
+    </message>
+    <message>
+        <source>The hint and password cannot match.</source>
+        <translation>لا يمكن أن يتطابق التلميح مع كلمة السر.</translation>
+    </message>
+    <message>
+        <source>The passwords do not match.</source>
+        <translation>كلمتا السر غير متطابقتين.</translation>
+    </message>
+    <message>
+        <source>This Computer</source>
+        <translation>هذا الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Thumbnail size:</source>
+        <translation>حجم الصورة المصغّرة:</translation>
+    </message>
+    <message>
+        <source>Use a strong passphrase you can remember.</source>
+        <translation>استخدم عبارة مرور قوية يمكنك تذكرها.</translation>
+    </message>
+    <message>
+        <source>Use as Defaults</source>
+        <translation>استخدام كافتراضي</translation>
+    </message>
+    <message>
+        <source>Use relative dates</source>
+        <translation>استخدام التواريخ النسبية</translation>
+    </message>
+    <message>
+        <source>Verify password:</source>
+        <translation>تأكيد كلمة السر:</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>وحدة تخزين</translation>
+    </message>
+    <message>
+        <source>Warm Paper</source>
+        <translation>ورق دافئ</translation>
+    </message>
+    <message>
+        <source>Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.
+
+For help creating a good password, click the key.</source>
+        <translation>تحذير: البيانات المحفوظة بعد التشفير فقط هي المحمية. إذا نسيت كلمة السر هذه، فلن تتمكن من استرداد أي بيانات حُفظت بعد التشفير. قد تظل البيانات المحفوظة قبل التشفير قابلة للوصول عبر أدوات الاسترداد.
+
+للمساعدة في إنشاء كلمة سر قوية، انقر على رمز المفتاح.</translation>
+    </message>
+    <message>
+        <source>White</source>
+        <translation>أبيض</translation>
+    </message>
+    <message>
+        <source>column view</source>
+        <translation>عرض الأعمدة</translation>
+    </message>
+    <message>
+        <source>gallery view</source>
+        <translation>عرض المعرض</translation>
+    </message>
+    <message>
+        <source>icon view</source>
+        <translation>عرض الأيقونات</translation>
+    </message>
+    <message>
+        <source>is</source>
+        <translation>هو</translation>
+    </message>
+    <message>
+        <source>list view</source>
+        <translation>عرض القائمة</translation>
+    </message>
 </context>
 </TS>

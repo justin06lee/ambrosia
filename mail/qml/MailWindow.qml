@@ -229,16 +229,16 @@ Window {
         const n = String(name || "").trim();
         if (n === "") return;
         const map = {
-            "All Inboxes": { key: "inbox", icon: "inbox", label: "All Inboxes" },
-            "All Sent": { key: "sent", icon: "sent", label: "All Sent" },
-            "All Drafts": { key: "drafts", icon: "drafts", label: "All Drafts" },
-            "Flagged": { key: "flagged", icon: "flag", label: "Flagged" },
-            "Unread": { key: "unread", icon: "inbox", label: "Unread" },
-            "VIP": { key: "vip", icon: "flag", label: "VIPs" },
-            "Today": { key: "inbox", icon: "inbox", label: "Today" },
-            "Trash": { key: "trash", icon: "trash", label: "Trash" },
-            "Archive": { key: "archive", icon: "archive", label: "Archive" },
-            "Junk": { key: "junk", icon: "junk", label: "Junk" },
+            "All Inboxes": { key: "inbox", icon: "inbox", label: qsTr("All Inboxes") },
+            "All Sent": { key: "sent", icon: "sent", label: qsTr("All Sent") },
+            "All Drafts": { key: "drafts", icon: "drafts", label: qsTr("All Drafts") },
+            "Flagged": { key: "flagged", icon: "flag", label: qsTr("Flagged") },
+            "Unread": { key: "unread", icon: "inbox", label: qsTr("Unread") },
+            "VIP": { key: "vip", icon: "flag", label: qsTr("VIPs") },
+            "Today": { key: "inbox", icon: "inbox", label: qsTr("Today") },
+            "Trash": { key: "trash", icon: "trash", label: qsTr("Trash") },
+            "Archive": { key: "archive", icon: "archive", label: qsTr("Archive") },
+            "Junk": { key: "junk", icon: "junk", label: qsTr("Junk") },
         };
         let entry = map[n];
         if (!entry) {
@@ -423,23 +423,27 @@ Window {
     }
 
     function mailboxTitle() {
-        const names = { inbox: "Inbox", vip: "VIPs", drafts: "All Drafts", sent: "Sent", flagged: "Flagged", archive: "Archive", junk: "Junk", trash: "Trash", unread: "Unread" };
+        const names = {
+            inbox: qsTr("Inbox"), vip: qsTr("VIPs"), drafts: qsTr("All Drafts"), sent: qsTr("Sent"),
+            flagged: qsTr("Flagged"), archive: qsTr("Archive"), junk: qsTr("Junk"), trash: qsTr("Trash"),
+            unread: qsTr("Unread")
+        };
         if (mailbox.startsWith("account:")) return mailbox.slice(8);
         if (mailbox.startsWith("smart:")) {
             const sid = mailbox.slice(6);
             const smb = smartMailboxes.find(s => s.id === sid);
-            return smb ? smb.name : "Smart Mailbox";
+            return smb ? smb.name : qsTr("Smart Mailbox");
         }
         if (mailbox.startsWith("custom:")) {
             const cid = mailbox.slice(7);
             const cmb = customMailboxes.find(m => m.id === cid);
-            return cmb ? cmb.name : "Mailbox";
+            return cmb ? cmb.name : qsTr("Mailbox");
         }
-        return names[mailbox] || "Mail";
+        return names[mailbox] || qsTr("Mail");
     }
     function categoryTitle() {
-        const names = { primary: "Primary", transactions: "Transactions", updates: "Updates", promotions: "Promotions" };
-        return names[category] || "All";
+        const names = { primary: qsTr("Primary"), transactions: qsTr("Transactions"), updates: qsTr("Updates"), promotions: qsTr("Promotions") };
+        return names[category] || qsTr("All");
     }
     readonly property bool composing: composeSheet.visible
     property var pendingSend: null
@@ -683,6 +687,29 @@ Window {
         delete next[id];
         diskBlockedScheduled = next;
     }
+    function localizeScheduledErr(err) {
+        if (err === "Couldn’t save scheduled send state to disk — message was not sent.")
+            return qsTr("Couldn’t save scheduled send state to disk — message was not sent.");
+        if (err === "Previous send was interrupted — check Sent before retrying.")
+            return qsTr("Previous send was interrupted — check Sent before retrying.");
+        if (err === "Send failed")
+            return qsTr("Send failed");
+        return err;
+    }
+    function localizeScheduledToast(res) {
+        if (!res) return "";
+        const err = localizeScheduledErr(res.firstErr || "");
+        if (res.failed > 0) {
+            if (res.sent > 0)
+                return qsTr("%1 scheduled sent; %2 failed: %3").arg(res.sent).arg(res.failed).arg(err);
+            return res.failed === 1
+                ? qsTr("Scheduled message failed: %1").arg(err)
+                : qsTr("%1 scheduled messages failed: %2").arg(res.failed).arg(err);
+        }
+        if (res.sent > 0)
+            return res.sent === 1 ? qsTr("Scheduled message sent") : qsTr("%1 scheduled messages sent").arg(res.sent);
+        return "";
+    }
     function sendScheduledEmailNow(id) {
         clearDiskBlockedScheduled(id);
         const res = Scheduled.sendScheduledNow(
@@ -697,16 +724,16 @@ Window {
         if (!res.ok) {
             const it = res.item;
             composeSheet.openWith(it.to, it.subject, it.body, it.draftId, it.cc, it.bcc || "", it.attachments || [], "", it.id, it.accountId || "");
-            composeSheet.errorText = res.err;
+            composeSheet.errorText = localizeScheduledErr(res.err);
         } else {
-            remindToastText = "Scheduled message sent";
+            remindToastText = qsTr("Scheduled message sent");
             remindToastTimer.restart();
         }
     }
     function cancelScheduledEmail(id) {
         clearDiskBlockedScheduled(id);
         saveScheduledEmails(scheduledEmails.filter(x => x.id !== id));
-        remindToastText = "Scheduled send canceled";
+        remindToastText = qsTr("Scheduled send canceled");
         remindToastTimer.restart();
     }
     function updateScheduledEmail(scheduledId, draftId, to, cc, subject, body, bcc, attachments, accountId) {
@@ -751,11 +778,11 @@ Window {
             }
             if (res.failed > 0) {
                 const payload = Object.assign({}, res.firstFail, { scheduledId: res.firstFail.id });
-                win.openDeliveryFallbackFor(payload, res.firstErr);
-                win.remindToastText = res.toast;
+                win.openDeliveryFallbackFor(payload, win.localizeScheduledErr(res.firstErr));
+                win.remindToastText = win.localizeScheduledToast(res);
                 remindToastTimer.restart();
             } else if (res.sent > 0) {
-                win.remindToastText = res.toast;
+                win.remindToastText = win.localizeScheduledToast(res);
                 remindToastTimer.restart();
             }
         }
@@ -1516,8 +1543,8 @@ Window {
         const res = Scheduled.recoverInterruptedScheduled(scheduledEmails, (next) => saveScheduledEmails(next));
         if (res.recovered > 0) {
             remindToastText = res.recovered === 1
-                ? "1 scheduled email was interrupted mid-send — check Sent before retrying."
-                : (res.recovered + " scheduled emails were interrupted mid-send — check Sent before retrying.");
+                ? qsTr("1 scheduled email was interrupted mid-send — check Sent before retrying.")
+                : qsTr("%1 scheduled emails were interrupted mid-send — check Sent before retrying.").arg(res.recovered);
             remindToastTimer.restart();
         }
     }
@@ -1959,7 +1986,7 @@ Window {
                 Text {
                     visible: win.listed.length === 0
                     anchors.centerIn: parent
-                    text: "No Messages"
+                    text: qsTr("No Messages")
                     font.family: Theme.uiFont; font.pixelSize: 15
                     color: Look.tertiary
                     renderType: Text.NativeRendering
@@ -2445,7 +2472,7 @@ Window {
                             }
                             Text {
                                 visible: Prefs.headerDetail !== "none" || win.showAllHeaders
-                                text: "To: " + (win.currentMsg.to || "")
+                                text: qsTr("To: %1").arg(win.currentMsg.to || "")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
@@ -2455,7 +2482,7 @@ Window {
                             }
                             Text {
                                 visible: Boolean(win.currentMsg.cc) && (Prefs.headerDetail !== "none" || win.showAllHeaders)
-                                text: "Cc: " + (win.currentMsg.cc || "")
+                                text: qsTr("Cc: %1").arg(win.currentMsg.cc || "")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: Look.secondary
@@ -2471,7 +2498,7 @@ Window {
                                 Text {
                                     width: parent.width
                                     wrapMode: Text.WrapAnywhere
-                                    text: "From: " + (win.currentMsg.from || win.currentMsg.sender || "")
+                                    text: qsTr("From: %1").arg(win.currentMsg.from || win.currentMsg.sender || "")
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.tertiary
@@ -2489,8 +2516,8 @@ Window {
                                 Text {
                                     width: parent.width
                                     wrapMode: Text.WrapAnywhere
-                                    text: "Mailbox: " + (win.currentMsg.mailbox || "inbox")
-                                        + (win.currentMsg.category ? ("  ·  Category: " + win.currentMsg.category) : "")
+                                    text: qsTr("Mailbox: %1").arg(win.currentMsg.mailbox || "inbox")
+                                        + (win.currentMsg.category ? ("  ·  " + qsTr("Category: %1").arg(win.currentMsg.category)) : "")
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.tertiary
@@ -2553,7 +2580,7 @@ Window {
                                 Text {
                                     objectName: "mailCustomHeadersMissingNotice"
                                     visible: customHeadersCol.showMissingHeadersNotice
-                                    text: "Custom headers aren’t stored for this message."
+                                    text: qsTr("Custom headers aren’t stored for this message.")
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
                                     color: Look.tertiary
@@ -2584,7 +2611,7 @@ Window {
                                 Text {
                                     id: rawBadgeLabel
                                     anchors.centerIn: parent
-                                    text: "Raw Source"
+                                    text: qsTr("Raw Source")
                                     font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.DemiBold
                                     color: Look.accent
                                     renderType: Text.NativeRendering
@@ -2682,7 +2709,7 @@ Window {
                             Text {
                                 id: saveAllLbl
                                 anchors.centerIn: parent
-                                text: "Save All…"
+                                text: qsTr("Save All…")
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                                 color: Look.accent
@@ -2863,8 +2890,8 @@ Window {
                     readonly property int failedCount: win.scheduledEmails.filter(x => x && x.failed).length
                     text: firstItem
                         ? (failedCount > 0
-                            ? ("Send Failed (" + failedCount + "/" + win.scheduledEmails.length + ")")
-                            : ("Send Later (" + win.scheduledEmails.length + ") · " + Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm\u202FAP")))
+                            ? qsTr("Send Failed (%1/%2)").arg(failedCount).arg(win.scheduledEmails.length)
+                            : qsTr("Send Later (%1) · %2").arg(win.scheduledEmails.length).arg(Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm\u202FAP")))
                         : ""
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: failedCount > 0 ? (Look.dark ? "#ff6961" : "#d70015") : Look.ink
@@ -2873,7 +2900,7 @@ Window {
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     readonly property bool isFailed: win.scheduledEmails.length > 0 && Boolean(win.scheduledEmails[0].failed)
-                    text: isFailed ? "Retry" : "Send Now"
+                    text: isFailed ? qsTr("Retry") : qsTr("Send Now")
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.DemiBold
                     color: Look.accent; renderType: Text.NativeRendering
                     MouseArea {
@@ -2883,7 +2910,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Cancel"
+                    text: qsTr("Cancel")
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: Look.secondary; renderType: Text.NativeRendering
                     MouseArea {
@@ -2989,7 +3016,7 @@ Window {
                 }
                 Text {
                     objectName: "mailSkippedLargeDismissBtn"
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12
@@ -3041,7 +3068,7 @@ Window {
                 Text {
                     id: mailLoadOlderBtn
                     objectName: "mailLoadOlderBtn"
-                    text: MailStore.syncing ? "Loading…" : "Load Older"
+                    text: MailStore.syncing ? qsTr("Loading…") : qsTr("Load Older")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12
@@ -3058,7 +3085,7 @@ Window {
                     }
                 }
                 Text {
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12
@@ -3108,7 +3135,7 @@ Window {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 12
@@ -3171,7 +3198,7 @@ Window {
                 spacing: 10
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Sending message… " + win.pendingSendRemaining + "s"
+                    text: qsTr("Sending message… %1s").arg(win.pendingSendRemaining)
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     font.features: ({ "tnum": 1 })
                     color: Look.ink
@@ -3183,7 +3210,7 @@ Window {
                     Text {
                         id: undoLbl
                         anchors.centerIn: parent
-                        text: "Undo Send"
+                        text: qsTr("Undo Send")
                         font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                         color: "#ffffff"
                         renderType: Text.NativeRendering
@@ -3195,7 +3222,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Send Now"
+                    text: qsTr("Send Now")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                     color: Look.secondary
                     renderType: Text.NativeRendering

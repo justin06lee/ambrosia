@@ -288,5 +288,169 @@
         <source>Make Plain Text</source>
         <translation>تحويل إلى نص عادي</translation>
     </message>
+    <message>
+        <source>%1 scheduled emails were interrupted mid-send — check Sent before retrying.</source>
+        <translation>توقّف إرسال %1 رسائل مجدولة في المنتصف — تحقق من البريد المرسل قبل إعادة المحاولة.</translation>
+    </message>
+    <message>
+        <source>%1 scheduled messages failed: %2</source>
+        <translation>فشل إرسال %1 رسائل مجدولة: %2</translation>
+    </message>
+    <message>
+        <source>%1 scheduled messages sent</source>
+        <translation>تم إرسال %1 رسائل مجدولة</translation>
+    </message>
+    <message>
+        <source>%1 scheduled sent; %2 failed: %3</source>
+        <translation>تم إرسال %1 مجدولة وفشل %2: %3</translation>
+    </message>
+    <message>
+        <source>1 scheduled email was interrupted mid-send — check Sent before retrying.</source>
+        <translation>توقّف إرسال رسالة مجدولة واحدة في المنتصف — تحقق من البريد المرسل قبل إعادة المحاولة.</translation>
+    </message>
+    <message>
+        <source>All Sent</source>
+        <translation>كل المرسل</translation>
+    </message>
+    <message>
+        <source>Blue</source>
+        <translation>أزرق</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Category: %1</source>
+        <translation>الفئة: %1</translation>
+    </message>
+    <message>
+        <source>Cc: %1</source>
+        <translation>نسخة: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t save scheduled send state to disk — message was not sent.</source>
+        <translation>تعذّر حفظ حالة الإرسال المجدول على القرص — لم يتم إرسال الرسالة.</translation>
+    </message>
+    <message>
+        <source>Custom headers aren’t stored for this message.</source>
+        <translation>لا توجد ترويسات مخصصة محفوظة لهذه الرسالة.</translation>
+    </message>
+    <message>
+        <source>Dismiss</source>
+        <translation>تجاهل</translation>
+    </message>
+    <message>
+        <source>From: %1</source>
+        <translation>من: %1</translation>
+    </message>
+    <message>
+        <source>Green</source>
+        <translation>أخضر</translation>
+    </message>
+    <message>
+        <source>Load Older</source>
+        <translation>تحميل الأقدم</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>جارٍ التحميل…</translation>
+    </message>
+    <message>
+        <source>Magenta</source>
+        <translation>أرجواني</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>البريد</translation>
+    </message>
+    <message>
+        <source>Mailbox: %1</source>
+        <translation>صندوق البريد: %1</translation>
+    </message>
+    <message>
+        <source>No Messages</source>
+        <translation>لا توجد رسائل</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>متوقف</translation>
+    </message>
+    <message>
+        <source>Other…</source>
+        <translation>أخرى…</translation>
+    </message>
+    <message>
+        <source>Previous send was interrupted — check Sent before retrying.</source>
+        <translation>توقّف الإرسال السابق — تحقق من البريد المرسل قبل إعادة المحاولة.</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>إعادة</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>إعادة المحاولة</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>حفظ</translation>
+    </message>
+    <message>
+        <source>Save All…</source>
+        <translation>حفظ الكل…</translation>
+    </message>
+    <message>
+        <source>Scheduled message failed: %1</source>
+        <translation>فشل إرسال الرسالة المجدولة: %1</translation>
+    </message>
+    <message>
+        <source>Scheduled message sent</source>
+        <translation>تم إرسال الرسالة المجدولة</translation>
+    </message>
+    <message>
+        <source>Scheduled send canceled</source>
+        <translation>تم إلغاء الإرسال المجدول</translation>
+    </message>
+    <message>
+        <source>Send Failed (%1/%2)</source>
+        <translation>فشل الإرسال (%1/%2)</translation>
+    </message>
+    <message>
+        <source>Send Later (%1) · %2</source>
+        <translation>إرسال لاحقًا (%1) · %2</translation>
+    </message>
+    <message>
+        <source>Send Now</source>
+        <translation>إرسال الآن</translation>
+    </message>
+    <message>
+        <source>Send failed</source>
+        <translation>فشل الإرسال</translation>
+    </message>
+    <message>
+        <source>Sending message… %1s</source>
+        <translation>جارٍ إرسال الرسالة… %1 ث</translation>
+    </message>
+    <message>
+        <source>Smart Mailbox</source>
+        <translation>صندوق بريد ذكي</translation>
+    </message>
+    <message>
+        <source>To: %1</source>
+        <translation>إلى: %1</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>اليوم</translation>
+    </message>
+    <message>
+        <source>Undo</source>
+        <translation>تراجع</translation>
+    </message>
+    <message>
+        <source>Undo Send</source>
+        <translation>تراجع عن الإرسال</translation>
+    </message>
 </context>
 </TS>

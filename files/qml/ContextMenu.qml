@@ -399,8 +399,8 @@ Controls.Popup {
                                     if (hovered)
                                         menu.lit = -1;
                                     if (hovered)
-                                        menu.hint = menu.colorOf !== "" ? dot.color_.charAt(0).toUpperCase() + dot.color_.slice(1)
-                                            : (dot.has ? "Remove Tag “" : "Add Tag “") + dot.name + "”";
+                                        menu.hint = menu.colorOf !== "" ? Tags.displayName(dot.color_.charAt(0).toUpperCase() + dot.color_.slice(1))
+                                            : (dot.has ? qsTr("Remove Tag “%1”").arg(dot.name) : qsTr("Add Tag “%1”").arg(dot.name));
                                     else if (menu.hint !== "")
                                         menu.hint = "";
                                 }

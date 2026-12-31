@@ -367,12 +367,12 @@ Window {
         shortcuts.urls = [];
         shortcuts.colorOf = "";
         shortcuts.items = [
-            { text: "New Tab", run: () => newTab() },
-            { text: "Show All Tabs", run: () => toggleTabOverview() },
+            { text: qsTr("New Tab"), run: () => newTab() },
+            { text: qsTr("Show All Tabs"), run: () => toggleTabOverview() },
             { separator: true },
-            { text: "Close Tab", run: () => closeTab(at) },
-            { text: "Close Other Tabs", enabled: tabs.length > 1, run: () => closeOtherTabs(at) },
-            { text: "Move Tab to New Window", enabled: tabs.length > 1, run: () => tabToWindow(at) },
+            { text: qsTr("Close Tab"), run: () => closeTab(at) },
+            { text: qsTr("Close Other Tabs"), enabled: tabs.length > 1, run: () => closeOtherTabs(at) },
+            { text: qsTr("Move Tab to New Window"), enabled: tabs.length > 1, run: () => tabToWindow(at) },
         ];
         shortcuts.openAt(x, y);
     }
@@ -1232,7 +1232,7 @@ Window {
     function shareItems(urls) {
         const ways = App.shareWays(urls);
         return ways.length > 0 ? ways.map(way => ({ text: way.name, run: () => App.share(way.id) }))
-            : [{ text: "Nothing to Share With", enabled: false }];
+            : [{ text: qsTr("Nothing to Share With"), enabled: false }];
     }
     function shareMenu(x, y) {
         if (!hasSelection || !local)
@@ -1256,33 +1256,33 @@ Window {
         const rows = [];
         if (isPics) {
             if (Prefs.quickActionEnabled("rotateLeft"))
-                rows.push({ text: "Rotate Left", run: () => rotateLeft(urls) });
+                rows.push({ text: qsTr("Rotate Left"), run: () => rotateLeft(urls) });
             if (urls.length === 1 && Prefs.quickActionEnabled("markup"))
-                rows.push({ text: "Markup", run: () => App.markup(urls[0]) });
+                rows.push({ text: qsTr("Markup"), run: () => App.markup(urls[0]) });
             if (Prefs.quickActionEnabled("removeBackground"))
-                rows.push({ text: "Remove Background", run: () => removeBackground(urls) });
+                rows.push({ text: qsTr("Remove Background"), run: () => removeBackground(urls) });
             if (urls.length === 1) {
-                rows.push({ text: "Copy Subject", run: () => FileOps.copySubject(urls[0]) });
-                rows.push({ text: "Copy Live Text", run: () => FileOps.copyLiveText(urls[0]) });
+                rows.push({ text: qsTr("Copy Subject"), run: () => FileOps.copySubject(urls[0]) });
+                rows.push({ text: qsTr("Copy Live Text"), run: () => FileOps.copyLiveText(urls[0]) });
             }
             if (Prefs.quickActionEnabled("createPdf"))
-                rows.push({ text: "Create PDF", run: () => createPdf(urls) });
+                rows.push({ text: qsTr("Create PDF"), run: () => createPdf(urls) });
             if (Prefs.quickActionEnabled("convertImage"))
-                rows.push({ text: "Convert Image", run: () => convertImage(urls) });
+                rows.push({ text: qsTr("Convert Image"), run: () => convertImage(urls) });
         } else if (onePdf) {
             if (Prefs.quickActionEnabled("compress"))
-                rows.push({ text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) });
+                rows.push({ text: qsTr("Compress"), run: () => run(FileOps.compress(urls), { select: true }) });
             if (Prefs.quickActionEnabled("duplicate"))
-                rows.push({ text: "Duplicate", run: () => run(FileOps.duplicate(urls), { select: true }) });
+                rows.push({ text: qsTr("Duplicate"), run: () => run(FileOps.duplicate(urls), { select: true }) });
         } else {
             if (Prefs.quickActionEnabled("compress"))
-                rows.push({ text: "Compress", run: () => run(FileOps.compress(urls), { select: true }) });
+                rows.push({ text: qsTr("Compress"), run: () => run(FileOps.compress(urls), { select: true }) });
             if (Prefs.quickActionEnabled("duplicate"))
-                rows.push({ text: "Duplicate", run: () => run(FileOps.duplicate(urls), { select: true }) });
+                rows.push({ text: qsTr("Duplicate"), run: () => run(FileOps.duplicate(urls), { select: true }) });
         }
         if (rows.length > 0)
             rows.push({ separator: true });
-        rows.push({ text: "Customize…", run: () => App.openQuickActionsSettings() });
+        rows.push({ text: qsTr("Customize…"), run: () => App.openQuickActionsSettings() });
         return rows;
     }
     function quickActionsMenu(item, x, y) {
@@ -1293,8 +1293,8 @@ Window {
     }
     // Finder's Sort By & Group By: names and kinds from A, dates and sizes from the
     // newest and the largest.
-    readonly property var sortings: [["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
-    readonly property var groupings: [["none", "None"], ["name", "Name"], ["kind", "Kind"], ["date", "Date Modified"], ["size", "Size"]]
+    readonly property var sortings: [["name", qsTr("Name")], ["kind", qsTr("Kind")], ["date", qsTr("Date Modified")], ["size", qsTr("Size")]]
+    readonly property var groupings: [["none", qsTr("None")], ["name", qsTr("Name")], ["kind", qsTr("Kind")], ["date", qsTr("Date Modified")], ["size", qsTr("Size")]]
     property string lastGroupBy: "kind"
     function applySortBy(column, save, ascendingOverride) {
         const asc = (ascendingOverride !== undefined && ascendingOverride !== null)
@@ -1681,80 +1681,80 @@ Window {
             clearSelection();
         const one = selectedCount === 1 ? folder.nameAt(shownRow) : "";
         const items = row < 0 ? [
-            { text: "New Folder", enabled: local, run: () => newFolder() },
+            { text: qsTr("New Folder"), enabled: local, run: () => newFolder() },
             { separator: true },
-            { text: "Get Info", run: () => getInfo() },
+            { text: qsTr("Get Info"), run: () => getInfo() },
             { separator: true },
-            { text: FileOps.clipboardCount > 1 ? "Paste " + FileOps.clipboardCount + " Items" : "Paste Item",
+            { text: FileOps.clipboardCount > 1 ? qsTr("Paste %1 Items").arg(FileOps.clipboardCount) : qsTr("Paste Item"),
               enabled: FileOps.clipboardCount > 0 && local, run: () => paste(false) },
             { separator: true },
-            { text: "Use Groups", enabled: !searching, checked: model.groupBy !== "none", run: () => toggleGroups() },
-            { text: "Group By", enabled: !searching, submenu: () => groupings.map(([mode, title]) =>
+            { text: qsTr("Use Groups"), enabled: !searching, checked: model.groupBy !== "none", run: () => toggleGroups() },
+            { text: qsTr("Group By"), enabled: !searching, submenu: () => groupings.map(([mode, title]) =>
                 ({ text: title, checked: model.groupBy === mode, run: () => setGroupBy(mode) })) },
-            { text: "Sort By", enabled: !searching, submenu: () => sortings.map(([column, title]) =>
+            { text: qsTr("Sort By"), enabled: !searching, submenu: () => sortings.map(([column, title]) =>
                 ({ text: title, checked: model.sortColumn === column, run: () => sortBy(column) })) },
-            { text: "View", submenu: () => [
-                { text: "as Icons", checked: view === "icon", run: () => view = "icon" },
-                { text: "as List", checked: view === "list", run: () => view = "list" },
-                { text: "as Columns", checked: view === "column", run: () => view = "column" },
-                { text: "as Gallery", checked: view === "gallery", run: () => view = "gallery" },
+            { text: qsTr("View"), submenu: () => [
+                { text: qsTr("as Icons"), checked: view === "icon", run: () => view = "icon" },
+                { text: qsTr("as List"), checked: view === "list", run: () => view = "list" },
+                { text: qsTr("as Columns"), checked: view === "column", run: () => view = "column" },
+                { text: qsTr("as Gallery"), checked: view === "gallery", run: () => view = "gallery" },
             ] },
             { separator: true },
-            { text: viewOptionsOpen ? "Hide View Options" : "Show View Options", run: () => toggleViewOptions() },
+            { text: viewOptionsOpen ? qsTr("Hide View Options") : qsTr("Show View Options"), run: () => toggleViewOptions() },
         ].concat(local ? [
             { separator: true },
-            { text: "New Terminal at Folder", run: () => App.openTerminal(url) },
+            { text: qsTr("New Terminal at Folder"), run: () => App.openTerminal(url) },
         ] : []) : [
-            { text: "Open", run: () => openSelection() },
+            { text: qsTr("Open"), run: () => openSelection() },
         ].concat(selectedCount === 1 && !isPanel && folder.isDirAt(shownRow) ? [
-            { text: "Open in New Tab", run: () => newTab(folder.urlAt(shownRow)) },
-            { text: "Open in New Window", run: () => App.openWindow(folder.urlAt(shownRow)) },
-            { text: "New Terminal at Folder", run: () => App.openTerminal(folder.urlAt(shownRow)) },
-            { text: Prefs.hasCustomFavorite(folder.urlAt(shownRow)) ? "Remove from Sidebar" : "Add to Sidebar",
+            { text: qsTr("Open in New Tab"), run: () => newTab(folder.urlAt(shownRow)) },
+            { text: qsTr("Open in New Window"), run: () => App.openWindow(folder.urlAt(shownRow)) },
+            { text: qsTr("New Terminal at Folder"), run: () => App.openTerminal(folder.urlAt(shownRow)) },
+            { text: Prefs.hasCustomFavorite(folder.urlAt(shownRow)) ? qsTr("Remove from Sidebar") : qsTr("Add to Sidebar"),
               run: () => {
                   const u = folder.urlAt(shownRow);
                   if (Prefs.hasCustomFavorite(u)) Prefs.removeCustomFavorite(u);
                   else Prefs.addCustomFavorite(u);
               } },
-            { text: App.isInDock(folder.urlAt(shownRow)) ? "Remove from Dock" : "Add to Dock",
+            { text: App.isInDock(folder.urlAt(shownRow)) ? qsTr("Remove from Dock") : qsTr("Add to Dock"),
               run: () => App.toggleDockFolder(folder.urlAt(shownRow)) },
         ] : [], [
-            { text: "Open With", enabled: !inTrash, submenu: () => openWithEntries() },
+            { text: qsTr("Open With"), enabled: !inTrash, submenu: () => openWithEntries() },
         ], selectedCount === 1 && !isPanel && isPackage(shownRow) ? [
             // A package (an .rtfd) is a folder underneath: this goes in.
-            { text: "Show Package Contents", run: () => go(folder.urlAt(shownRow)) },
+            { text: qsTr("Show Package Contents"), run: () => go(folder.urlAt(shownRow)) },
         ] : [], [
             { separator: true },
-            { text: inTrash ? "Put Back" : "Move to Trash", enabled: !inApplications, run: () => trashSelection() },
+            { text: inTrash ? qsTr("Put Back") : qsTr("Move to Trash"), enabled: !inApplications, run: () => trashSelection() },
         ], inTrash ? [
-            { text: "Delete Immediately…", enabled: !inApplications, run: () => deleteImmediatelySelection() },
+            { text: qsTr("Delete Immediately…"), enabled: !inApplications, run: () => deleteImmediatelySelection() },
         ] : [], [
             { separator: true },
-            { text: "Get Info", run: () => getInfo() },
-            { text: selectedCount > 1 ? "Rename " + selectedCount + " Items…" : "Rename", enabled: hasSelection && localItems, run: () => renameSelection() },
-            { text: one !== "" ? "Compress “" + one + "”" : "Compress " + selectedCount + " Items", enabled: local && localItems && !inTrash, run: () => compress() },
-            { text: "Duplicate", enabled: local, run: () => duplicate() },
-            { text: "Make Alias", enabled: local && localItems && !inTrash, run: () => makeAlias() },
+            { text: qsTr("Get Info"), run: () => getInfo() },
+            { text: selectedCount > 1 ? qsTr("Rename %1 Items…").arg(selectedCount) : qsTr("Rename"), enabled: hasSelection && localItems, run: () => renameSelection() },
+            { text: one !== "" ? qsTr("Compress “%1”").arg(one) : qsTr("Compress %1 Items").arg(selectedCount), enabled: local && localItems && !inTrash, run: () => compress() },
+            { text: qsTr("Duplicate"), enabled: local, run: () => duplicate() },
+            { text: qsTr("Make Alias"), enabled: local && localItems && !inTrash, run: () => makeAlias() },
         ], selectedOriginal.toString() !== "" ? [
-            { text: "Show Original", run: () => showOriginal() },
+            { text: qsTr("Show Original"), run: () => showOriginal() },
         ] : [], [
-            { text: one !== "" ? "Quick Look “" + one + "”" : "Quick Look " + selectedCount + " Items", run: () => { if (!lookOpen) toggleLook(); } },
+            { text: one !== "" ? qsTr("Quick Look “%1”").arg(one) : qsTr("Quick Look %1 Items").arg(selectedCount), run: () => { if (!lookOpen) toggleLook(); } },
             { separator: true },
-            { text: one !== "" ? "Copy “" + one + "”" : "Copy " + selectedCount + " Items", run: () => copySelection() },
-            { text: one !== "" ? "Copy “" + one + "” as Pathname" : "Copy " + selectedCount + " Items as Pathnames", run: () => copyPathnames() },
+            { text: one !== "" ? qsTr("Copy “%1”").arg(one) : qsTr("Copy %1 Items").arg(selectedCount), run: () => copySelection() },
+            { text: one !== "" ? qsTr("Copy “%1” as Pathname").arg(one) : qsTr("Copy %1 Items as Pathnames").arg(selectedCount), run: () => copyPathnames() },
         ].concat(local && localItems && !inTrash ? [
-            { text: "New Folder with Selection (" + selectedCount + (selectedCount === 1 ? " Item)" : " Items)"), run: () => newFolderWithSelection() },
+            { text: selectedCount === 1 ? qsTr("New Folder with Selection (1 Item)") : qsTr("New Folder with Selection (%1 Items)").arg(selectedCount), run: () => newFolderWithSelection() },
         ] : [], selectedCount === 1 && localItems && !inTrash && FileOps.pictures(selectedUrls()) ? [
-            { text: "Set Desktop Picture", run: () => App.setDesktopPicture(selectedUrls()[0]) },
+            { text: qsTr("Set Desktop Picture"), run: () => App.setDesktopPicture(selectedUrls()[0]) },
         ] : [], localItems && !inTrash ? [
-            { text: "Share", submenu: () => shareItems(selectedUrls()) },
+            { text: qsTr("Share"), submenu: () => shareItems(selectedUrls()) },
         ] : [], localItems ? [
             { separator: true },
             { tags: true },
-            { text: "Tags…", run: () => { tagEditor.urls = selectedUrls(); tagEditor.openAt(x, y); } },
+            { text: qsTr("Tags…"), run: () => { tagEditor.urls = selectedUrls(); tagEditor.openAt(x, y); } },
         ] : [], localItems && !inTrash ? [
             { separator: true },
-            { text: "Quick Actions", submenu: () => quickActionsItems(selectedUrls()) },
+            { text: qsTr("Quick Actions"), submenu: () => quickActionsItems(selectedUrls()) },
         ] : []));
         shortcuts.urls = row >= 0 ? selectedUrls() : [];
         shortcuts.colorOf = "";
@@ -1784,21 +1784,21 @@ Window {
         const u = placeItem.url;
         const rows = [];
         if (!isPanel) {
-            rows.push({ text: "Open in New Tab", run: () => newTab(u) });
-            rows.push({ text: "Open in New Window", run: () => App.openWindow(u) });
+            rows.push({ text: qsTr("Open in New Tab"), run: () => newTab(u) });
+            rows.push({ text: qsTr("Open in New Window"), run: () => App.openWindow(u) });
         }
         if (u.toString().startsWith("file://")) {
-            rows.push({ text: "New Terminal at Folder", run: () => App.openTerminal(u) });
-            rows.push({ text: "Get Info", run: () => App.openInfo(u) });
+            rows.push({ text: qsTr("New Terminal at Folder"), run: () => App.openTerminal(u) });
+            rows.push({ text: qsTr("Get Info"), run: () => App.openInfo(u) });
             rows.push({
-                text: App.isInDock(u) ? "Remove from Dock" : "Add to Dock",
+                text: App.isInDock(u) ? qsTr("Remove from Dock") : qsTr("Add to Dock"),
                 run: () => App.toggleDockFolder(u)
             });
         }
         if (placeItem.smart === true) {
             if (rows.length > 0) rows.push({ separator: true });
             rows.push({
-                text: "Show Search Criteria",
+                text: qsTr("Show Search Criteria"),
                 run: () => {
                     go(u);
                     searchOpen = true;
@@ -1806,14 +1806,14 @@ Window {
                 }
             });
             rows.push({
-                text: "Rename Smart Folder…",
+                text: qsTr("Rename Smart Folder…"),
                 run: () => openRenameSmartFolder(placeItem)
             });
         }
         if (placeItem.custom === true || placeItem.smart === true) {
             if (rows.length > 0) rows.push({ separator: true });
             rows.push({
-                text: "Remove from Sidebar",
+                text: qsTr("Remove from Sidebar"),
                 run: () => placeItem.smart === true ? Prefs.removeSmartFolder(u) : Prefs.removeCustomFavorite(u)
             });
         }
@@ -1833,28 +1833,28 @@ Window {
         const rows = [];
         if (!crumb.item) {
             if (!isPanel) {
-                rows.push({ text: "Open in New Tab", run: () => newTab(u) });
-                rows.push({ text: "Open in New Window", run: () => App.openWindow(u) });
+                rows.push({ text: qsTr("Open in New Tab"), run: () => newTab(u) });
+                rows.push({ text: qsTr("Open in New Window"), run: () => App.openWindow(u) });
             }
         } else {
-            rows.push({ text: "Open", run: () => openSelection() });
+            rows.push({ text: qsTr("Open"), run: () => openSelection() });
         }
         if (isLocal) {
             if (rows.length > 0) rows.push({ separator: true });
             if (!crumb.item) {
-                rows.push({ text: "New Terminal at Folder", run: () => App.openTerminal(u) });
+                rows.push({ text: qsTr("New Terminal at Folder"), run: () => App.openTerminal(u) });
                 rows.push({
-                    text: Prefs.hasCustomFavorite(u) ? "Remove from Sidebar" : "Add to Sidebar",
+                    text: Prefs.hasCustomFavorite(u) ? qsTr("Remove from Sidebar") : qsTr("Add to Sidebar"),
                     run: () => Prefs.hasCustomFavorite(u) ? Prefs.removeCustomFavorite(u) : Prefs.addCustomFavorite(u)
                 });
                 rows.push({
-                    text: App.isInDock(u) ? "Remove from Dock" : "Add to Dock",
+                    text: App.isInDock(u) ? qsTr("Remove from Dock") : qsTr("Add to Dock"),
                     run: () => App.toggleDockFolder(u)
                 });
                 rows.push({ separator: true });
             }
-            rows.push({ text: "Get Info", run: () => App.openInfo(u) });
-            rows.push({ text: "Copy “" + crumb.name + "” as Pathname", run: () => FileOps.copyPathnames([u]) });
+            rows.push({ text: qsTr("Get Info"), run: () => App.openInfo(u) });
+            rows.push({ text: qsTr("Copy “%1” as Pathname").arg(crumb.name), run: () => FileOps.copyPathnames([u]) });
         }
         if (rows.length === 0)
             return;
@@ -1870,10 +1870,10 @@ Window {
         shortcuts.urls = [];
         shortcuts.colorOf = name;
         shortcuts.items = [
-            { text: "Rename “" + name + "”", run: () => tagRenaming = name },
-            { text: "Delete Tag “" + name + "”…", run: () => panelAlert.question(
-                "Are you sure you want to delete the tag “" + name + "”?",
-                "Deleting a tag removes it from every item it is attached to.", "Delete Tag",
+            { text: qsTr("Rename “%1”").arg(name), run: () => tagRenaming = name },
+            { text: qsTr("Delete Tag “%1”…").arg(name), run: () => panelAlert.question(
+                qsTr("Are you sure you want to delete the tag “%1”?").arg(name),
+                qsTr("Deleting a tag removes it from every item it is attached to."), qsTr("Delete Tag"),
                 () => { if (tagShown && url.toString().indexOf(encodeURIComponent(name)) >= 0) goPlace("home"); Tags.removeTag(name); }) },
             { separator: true },
             { tags: true },
@@ -2479,7 +2479,7 @@ Window {
                     anchors.margins: 18
                     spacing: 12
                     Label {
-                        text: win.editingSmartBaseUrl !== "" ? "Rename Smart Folder" : "Save Smart Folder"
+                        text: win.editingSmartBaseUrl !== "" ? qsTr("Rename Smart Folder") : qsTr("Save Smart Folder")
                         font.pixelSize: 13
                         font.weight: 700
                         color: Theme.color.label.primary
@@ -2489,7 +2489,7 @@ Window {
                         spacing: 10
                         Label {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "Save As:"
+                            text: qsTr("Save As:")
                             font.pixelSize: 12
                             color: Theme.color.label.secondary
                         }
@@ -2536,11 +2536,11 @@ Window {
                         anchors.right: parent.right
                         spacing: 8
                         PushButton {
-                            text: "Cancel"
+                            text: qsTr("Cancel")
                             onClicked: win.saveSearchOpen = false
                         }
                         PushButton {
-                            text: "Save"
+                            text: qsTr("Save")
                             primary: true
                             enabled: saveSearchName.text.trim() !== ""
                             onClicked: win.commitSaveSearch()
