@@ -254,5 +254,23 @@
   <message><source>(No Subject)</source><translation>(제목 없음)</translation></message>
   <message><source>Save Message</source><translation>메시지 저장</translation></message>
   <message><source>Set a reminder for when Mail should remind you to reply to this message.</source><translation>Mail에서 이 메시지에 답장하도록 알림을 보낼 시간을 설정하십시오.</translation></message>
+  <message><source>In 1 Hour</source><translation>1시간 후</translation></message>
+  <message><source>Tonight</source><translation>오늘 밤</translation></message>
+  <message><source>Tomorrow</source><translation>내일</translation></message>
+  <message><source>Next Week</source><translation>다음 주</translation></message>
+  <message><source>Remind Me Later…</source><translation>나중에 다시 알림…</translation></message>
+  <message><source>Move to</source><translation>이동</translation></message>
+  <message><source>Copy Subject</source><translation>제목 복사</translation></message>
+  <message><source>Copy Sender Address</source><translation>보낸 사람 주소 복사</translation></message>
+  <message><source>Open Attachment</source><translation>첨부 파일 열기</translation></message>
+  <message><source>Save Attachment…</source><translation>첨부 파일 저장…</translation></message>
+  <message><source>Reveal in Files</source><translation>파일에서 보기</translation></message>
+  <message><source>Look Up “%1”</source><translation>“%1” 찾아보기</translation></message>
+  <message><source>Default Headers</source><translation>기본 헤더</translation></message>
+  <message><source>Remove from Favorites</source><translation>즐겨찾기에서 제거</translation></message>
+  <message><source>Edit Smart Mailbox…</source><translation>스마트 메일상자 편집…</translation></message>
+  <message><source>Delete Smart Mailbox</source><translation>스마트 메일상자 삭제</translation></message>
+  <message><source>Delete Mailbox</source><translation>메일상자 삭제</translation></message>
+  <message><source>Get New Mail</source><translation>새로운 메일 받기</translation></message>
 </context>
 </TS>

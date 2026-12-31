@@ -392,17 +392,17 @@ Item {
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Create Smart Folder…"
+            text: qsTr("Create Smart Folder…")
             enabled: tagMenu.about !== ""
             onTriggered: sidebar.window.newSmartFolderFromTags([tagMenu.about])
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Rename Tag…"
+            text: qsTr("Rename Tag…")
             onTriggered: sidebar.window.renameTag(tagMenu.about)
         }
         Platform.MenuItem {
-            text: "Delete Tag"
+            text: qsTr("Delete Tag")
             onTriggered: sidebar.window.deleteTag(tagMenu.about)
         }
     }

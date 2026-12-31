@@ -255,5 +255,14 @@
   <message><source>Sort</source><translation>정렬</translation></message>
   <message><source>Show browser</source><translation>브라우저 보기</translation></message>
   <message><source>Hide browser</source><translation>브라우저 가리기</translation></message>
+  <message><source>Copy Value</source><translation>값 복사</translation></message>
+  <message><source>Copy Pathname</source><translation>경로 이름 복사</translation></message>
+  <message><source>Copy All Info</source><translation>모든 정보 복사</translation></message>
+  <message><source>%1 (default)</source><translation>%1(기본값)</translation></message>
+  <message><source>Read &amp;&amp; Write</source><translation>읽기 및 쓰기</translation></message>
+  <message><source>Read only</source><translation>읽기 전용</translation></message>
+  <message><source>Write only (Drop Box)</source><translation>쓰기 전용(드롭 박스)</translation></message>
+  <message><source>No Access</source><translation>접근 권한 없음</translation></message>
+  <message><source>Apply to enclosed items…</source><translation>하위 항목에 적용…</translation></message>
 </context>
 </TS>

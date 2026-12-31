@@ -613,12 +613,12 @@ Item {
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
             visible: smartTileMenu.aboutKey !== ""
-            text: "Hide “" + String(smartTileMenu.aboutName ?? "").replace(/&/g, "&&") + "”"
+            text: qsTr("Hide “%1”").arg(String(smartTileMenu.aboutName ?? "").replace(/&/g, "&&"))
             onTriggered: sidebar.window.setSmart(smartTileMenu.aboutKey, false)
         }
         Platform.MenuItem {
             visible: sidebar.window.smartShown.length < Logic.smart.length
-            text: "Show All Smart Lists"
+            text: qsTr("Show All Smart Lists")
             onTriggered: {
                 for (const s of Logic.smart)
                     sidebar.window.setSmart(s.key, true);
@@ -630,18 +630,18 @@ Item {
         property string about: ""
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
-        Platform.MenuItem { text: "Create Smart List…"; enabled: tagMenu.about !== ""; onTriggered: sidebar.window.newSmartListFromTags([tagMenu.about]) }
+        Platform.MenuItem { text: qsTr("Create Smart List…"); enabled: tagMenu.about !== ""; onTriggered: sidebar.window.newSmartListFromTags([tagMenu.about]) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Rename Tag…"; onTriggered: sidebar.window.renamingTag = tagMenu.about }
-        Platform.MenuItem { text: "Delete Tag"; onTriggered: sidebar.window.deleteTag(tagMenu.about) }
+        Platform.MenuItem { text: qsTr("Rename Tag…"); onTriggered: sidebar.window.renamingTag = tagMenu.about }
+        Platform.MenuItem { text: qsTr("Delete Tag"); onTriggered: sidebar.window.deleteTag(tagMenu.about) }
     }
     Platform.Menu {
         id: groupMenu
         property string about: ""
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
-        Platform.MenuItem { text: "Rename Group"; onTriggered: sidebar.window.renamingGroup = groupMenu.about }
-        Platform.MenuItem { text: "Ungroup Lists"; onTriggered: sidebar.window.deleteGroup(groupMenu.about) }
+        Platform.MenuItem { text: qsTr("Rename Group"); onTriggered: sidebar.window.renamingGroup = groupMenu.about }
+        Platform.MenuItem { text: qsTr("Ungroup Lists"); onTriggered: sidebar.window.deleteGroup(groupMenu.about) }
     }
     Platform.Menu {
         id: listMenu
@@ -650,30 +650,30 @@ Item {
         // The list it is about, or none (a click on nothing).
         property string about: ""
         property string aboutGroup: ""
-        Platform.MenuItem { visible: listMenu.about !== ""; text: "Show List Info"; onTriggered: sidebar.window.listInfo(listMenu.about) }
-        Platform.MenuItem { visible: listMenu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = listMenu.about }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: qsTr("Show List Info"); onTriggered: sidebar.window.listInfo(listMenu.about) }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: qsTr("Rename"); onTriggered: sidebar.window.renaming = listMenu.about }
         Platform.Menu {
-            title: "List Type"
+            title: qsTr("List Type")
             visible: listMenu.about !== ""
             Platform.MenuItem {
-                text: "Standard"
+                text: qsTr("Standard")
                 checkable: true
                 checked: sidebar.window.currentList !== null && sidebar.window.currentList.listType !== "groceries"
                 onTriggered: sidebar.window.setListType("standard")
             }
             Platform.MenuItem {
-                text: "Groceries (Auto-Categorize)"
+                text: qsTr("Groceries (Auto-Categorize)")
                 checkable: true
                 checked: sidebar.window.currentList !== null && sidebar.window.currentList.listType === "groceries"
                 onTriggered: sidebar.window.setListType("groceries")
             }
         }
-        Platform.MenuItem { visible: listMenu.about !== ""; text: "Save as Template…"; onTriggered: sidebar.window.saveAsTemplate() }
-        Platform.MenuItem { visible: listMenu.about !== ""; text: "Print…"; onTriggered: sidebar.window.printCurrent() }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: qsTr("Save as Template…"); onTriggered: sidebar.window.saveAsTemplate() }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: qsTr("Print…"); onTriggered: sidebar.window.printCurrent() }
         Platform.Menu {
             id: moveGroupMenu
             visible: listMenu.about !== ""
-            title: "Move to Group"
+            title: qsTr("Move to Group")
             Instantiator {
                 model: sidebar.window.groups
                 delegate: Platform.MenuItem {
@@ -689,12 +689,12 @@ Item {
             Platform.MenuSeparator { visible: sidebar.window.groups.length > 0 && listMenu.aboutGroup !== "" }
             Platform.MenuItem {
                 visible: listMenu.aboutGroup !== ""
-                text: "Remove from Group"
+                text: qsTr("Remove from Group")
                 onTriggered: sidebar.window.moveListToGroup(listMenu.about, "")
             }
             Platform.MenuSeparator { visible: sidebar.window.groups.length > 0 }
             Platform.MenuItem {
-                text: "New Group"
+                text: qsTr("New Group")
                 onTriggered: {
                     sidebar.window.newGroup();
                     if (sidebar.window.groups.length > 0)
@@ -702,21 +702,21 @@ Item {
                 }
             }
         }
-        Platform.MenuItem { visible: listMenu.about !== ""; text: "Delete"; enabled: sidebar.window.lists.length > 1; onTriggered: sidebar.window.deleteList(listMenu.about) }
+        Platform.MenuItem { visible: listMenu.about !== ""; text: qsTr("Delete"); enabled: sidebar.window.lists.length > 1; onTriggered: sidebar.window.deleteList(listMenu.about) }
         Platform.MenuSeparator { visible: listMenu.about !== "" }
         Platform.MenuItem { text: qsTr("Add List"); onTriggered: sidebar.window.newList() }
-        Platform.MenuItem { text: "New Smart List…"; onTriggered: sidebar.window.newSmartList() }
-        Platform.MenuItem { text: "New Group"; onTriggered: sidebar.window.newGroup() }
+        Platform.MenuItem { text: qsTr("New Smart List…"); onTriggered: sidebar.window.newSmartList() }
+        Platform.MenuItem { text: qsTr("New Group"); onTriggered: sidebar.window.newGroup() }
     }
     Platform.Menu {
         id: customSmartMenu
         property string about: ""
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
-        Platform.MenuItem { text: "Edit Smart List…"; enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.editSmartList(customSmartMenu.about) }
+        Platform.MenuItem { text: qsTr("Edit Smart List…"); enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.editSmartList(customSmartMenu.about) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Delete Smart List"; enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.deleteCustomSmartList(customSmartMenu.about) }
+        Platform.MenuItem { text: qsTr("Delete Smart List"); enabled: customSmartMenu.about !== ""; onTriggered: sidebar.window.deleteCustomSmartList(customSmartMenu.about) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "New Smart List…"; onTriggered: sidebar.window.newSmartList() }
+        Platform.MenuItem { text: qsTr("New Smart List…"); onTriggered: sidebar.window.newSmartList() }
     }
 }

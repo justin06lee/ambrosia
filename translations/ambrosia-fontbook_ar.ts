@@ -325,5 +325,21 @@ already installed</source><translation>يوجد إصدار من هذا الخط
   <message><source>Reset Key</source><translation>إعادة تعيين المفتاح</translation></message>
   <message><source>Couldn’t back up corrupt key.</source><translation>تعذر أخذ نسخة احتياطية للمفتاح التالف.</translation></message>
   <message><source>The backup file couldn’t be written beside Font Book’s settings file, so key “%1” was left unchanged.</source><translation>تعذرت كتابة ملف النسخة الاحتياطية بجانب ملف إعدادات دفتر الخطوط، لذا تم ترك المفتاح “%1” دون تغيير.</translation></message>
+  <message><source>Open</source><translation>فتح</translation></message>
+  <message><source>Get Info</source><translation>إحضار المعلومات</translation></message>
+  <message><source>Copy “%1”</source><translation>نسخ “%1”</translation></message>
+  <message><source>Validate “%1”…</source><translation>التحقق من صحة “%1”…</translation></message>
+  <message><source>Export “%1”…</source><translation>تصدير “%1”…</translation></message>
+  <message><source>Add to Collection</source><translation>إضافة إلى المجموعة</translation></message>
+  <message><source>Remove from “%1”</source><translation>إزالة من “%1”</translation></message>
+  <message><source>Activate “%1”</source><translation>تفعيل “%1”</translation></message>
+  <message><source>Deactivate “%1”</source><translation>إلغاء تفعيل “%1”</translation></message>
+  <message><source>Remove “%1” Family…</source><translation>إزالة عائلة “%1”…</translation></message>
+  <message><source>Rename “%1”</source><translation>إعادة تسمية “%1”</translation></message>
+  <message><source>Delete “%1”</source><translation>حذف “%1”</translation></message>
+  <message><source>Edit “%1”…</source><translation>تعديل “%1”…</translation></message>
+  <message><source>Copy Character</source><translation>نسخ الحرف</translation></message>
+  <message><source>Copy %1</source><translation>نسخ %1</translation></message>
+  <message><source>Copy Unicode Scalar</source><translation>نسخ قيمة Unicode</translation></message>
 </context>
 </TS>

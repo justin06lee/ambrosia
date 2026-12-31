@@ -107,18 +107,18 @@ Window {
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy Value"
+            text: qsTr("Copy Value")
             enabled: fieldMenu.valueText !== ""
             onTriggered: FileOps.copyText(fieldMenu.valueText)
         }
         Platform.MenuItem {
-            text: "Copy Pathname"
+            text: qsTr("Copy Pathname")
             visible: fieldMenu.pathUrl.toString() !== ""
             onTriggered: FileOps.copyPathnames([fieldMenu.pathUrl])
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Copy All Info"
+            text: qsTr("Copy All Info")
             onTriggered: win.copySummary()
         }
     }
@@ -128,23 +128,23 @@ Window {
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
-            text: "Cut"
+            text: qsTr("Cut")
             enabled: inputMenu.field !== null && !inputMenu.field.readOnly && inputMenu.field.selectedText.length > 0
             onTriggered: inputMenu.field.cut()
         }
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             enabled: inputMenu.field !== null && inputMenu.field.selectedText.length > 0
             onTriggered: inputMenu.field.copy()
         }
         Platform.MenuItem {
-            text: "Paste"
+            text: qsTr("Paste")
             enabled: inputMenu.field !== null && !inputMenu.field.readOnly && inputMenu.field.canPaste
             onTriggered: inputMenu.field.paste()
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             enabled: inputMenu.field !== null && inputMenu.field.text.length > 0
             onTriggered: inputMenu.field.selectAll()
         }
@@ -659,7 +659,7 @@ Window {
                                 width: parent.width - 20
                                 elide: Text.ElideRight
                                 font.pixelSize: 11
-                                text: openWithSection.shownApp.name + (openWithSection.shownApp.id === info.appId ? " (default)" : "")
+                                text: openWithSection.shownApp.id === info.appId ? qsTr("%1 (default)").arg(openWithSection.shownApp.name) : openWithSection.shownApp.name
                             }
                         }
                         Glyph {
@@ -726,7 +726,7 @@ Window {
                             model: info.openWithApps ?? []
                             delegate: Platform.MenuItem {
                                 required property var modelData
-                                text: String(modelData.name ?? "").replace(/&/g, "&&") + (modelData.id === info.appId ? " (default)" : "")
+                                text: modelData.id === info.appId ? qsTr("%1 (default)").arg(String(modelData.name ?? "").replace(/&/g, "&&")) : String(modelData.name ?? "").replace(/&/g, "&&")
                                 checkable: true
                                 checked: openWithSection.shownApp.id === modelData.id
                                 onTriggered: openWithSection.pickedAppId = modelData.id
@@ -896,10 +896,10 @@ Window {
                         property string currentPriv: ""
                         onAboutToShow: win.menusOpen += 1
                         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                        Platform.MenuItem { text: "Read && Write"; checkable: true; checked: permMenu.currentPriv === "Read & Write"; onTriggered: info.setPrivilege(permMenu.who, "Read & Write") }
-                        Platform.MenuItem { text: "Read only"; checkable: true; checked: permMenu.currentPriv === "Read only"; onTriggered: info.setPrivilege(permMenu.who, "Read only") }
-                        Platform.MenuItem { visible: info.isDir; text: "Write only (Drop Box)"; checkable: true; checked: permMenu.currentPriv === "Write only (Drop Box)"; onTriggered: info.setPrivilege(permMenu.who, "Write only (Drop Box)") }
-                        Platform.MenuItem { visible: permMenu.who !== 0; text: "No Access"; checkable: true; checked: permMenu.currentPriv === "No Access"; onTriggered: info.setPrivilege(permMenu.who, "No Access") }
+                        Platform.MenuItem { text: qsTr("Read && Write"); checkable: true; checked: permMenu.currentPriv === "Read & Write"; onTriggered: info.setPrivilege(permMenu.who, "Read & Write") }
+                        Platform.MenuItem { text: qsTr("Read only"); checkable: true; checked: permMenu.currentPriv === "Read only"; onTriggered: info.setPrivilege(permMenu.who, "Read only") }
+                        Platform.MenuItem { visible: info.isDir; text: qsTr("Write only (Drop Box)"); checkable: true; checked: permMenu.currentPriv === "Write only (Drop Box)"; onTriggered: info.setPrivilege(permMenu.who, "Write only (Drop Box)") }
+                        Platform.MenuItem { visible: permMenu.who !== 0; text: qsTr("No Access"); checkable: true; checked: permMenu.currentPriv === "No Access"; onTriggered: info.setPrivilege(permMenu.who, "No Access") }
                     }
                     // macOS Finder Get Info action menu for folders: "Apply to enclosed items…"
                     Item {
@@ -937,7 +937,7 @@ Window {
                             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
                             Platform.MenuItem {
                                 objectName: "applyToEnclosedMenuItem"
-                                text: "Apply to enclosed items…"
+                                text: qsTr("Apply to enclosed items…")
                                 enabled: info.isDir && info.canChangePermissions && !info.applyingPrivileges
                                 onTriggered: win.applyConfirmOpen = true
                             }

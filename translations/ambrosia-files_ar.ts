@@ -255,5 +255,14 @@
   <message><source>Sort</source><translation>فرز</translation></message>
   <message><source>Show browser</source><translation>إظهار المتصفح</translation></message>
   <message><source>Hide browser</source><translation>إخفاء المتصفح</translation></message>
+  <message><source>Copy Value</source><translation>نسخ القيمة</translation></message>
+  <message><source>Copy Pathname</source><translation>نسخ اسم المسار</translation></message>
+  <message><source>Copy All Info</source><translation>نسخ جميع المعلومات</translation></message>
+  <message><source>%1 (default)</source><translation>%1 (افتراضي)</translation></message>
+  <message><source>Read &amp;&amp; Write</source><translation>القراءة والكتابة</translation></message>
+  <message><source>Read only</source><translation>قراءة فقط</translation></message>
+  <message><source>Write only (Drop Box)</source><translation>كتابة فقط (صندوق الإفلات)</translation></message>
+  <message><source>No Access</source><translation>لا يوجد وصول</translation></message>
+  <message><source>Apply to enclosed items…</source><translation>تطبيق على العناصر المضمنة…</translation></message>
 </context>
 </TS>

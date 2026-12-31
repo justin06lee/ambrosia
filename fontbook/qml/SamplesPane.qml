@@ -41,28 +41,28 @@ Item {
             onAboutToShow: pane.window.menusOpen++
             onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
             Platform.MenuItem {
-                text: "Cut"
+                text: qsTr("Cut")
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.selectedText.length > 0
                 onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.cut()
             }
             Platform.MenuItem {
-                text: "Copy"
+                text: qsTr("Copy")
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.selectedText.length > 0
                 onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.copy()
             }
             Platform.MenuItem {
-                text: "Paste"
+                text: qsTr("Paste")
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.canPaste
                 onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.paste()
             }
             Platform.MenuSeparator {}
             Platform.MenuItem {
-                text: "Select All"
+                text: qsTr("Select All")
                 enabled: customSampleMenu.edit !== null && customSampleMenu.edit.text.length > 0
                 onTriggered: if (customSampleMenu.edit) customSampleMenu.edit.selectAll()
             }
             Platform.MenuItem {
-                text: "Clear"
+                text: qsTr("Clear")
                 enabled: pane.window.customSample !== ""
                 onTriggered: pane.window.customSample = ""
             }

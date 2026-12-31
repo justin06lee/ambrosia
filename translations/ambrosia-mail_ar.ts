@@ -254,5 +254,23 @@
   <message><source>(No Subject)</source><translation>(بلا موضوع)</translation></message>
   <message><source>Save Message</source><translation>حفظ الرسالة</translation></message>
   <message><source>Set a reminder for when Mail should remind you to reply to this message.</source><translation>عيّن تذكيرًا للوقت الذي يجب أن يذكّرك فيه البريد بالرد على هذه الرسالة.</translation></message>
+  <message><source>In 1 Hour</source><translation>بعد ساعة واحدة</translation></message>
+  <message><source>Tonight</source><translation>الليلة</translation></message>
+  <message><source>Tomorrow</source><translation>غدًا</translation></message>
+  <message><source>Next Week</source><translation>الأسبوع القادم</translation></message>
+  <message><source>Remind Me Later…</source><translation>تذكيري لاحقًا…</translation></message>
+  <message><source>Move to</source><translation>نقل إلى</translation></message>
+  <message><source>Copy Subject</source><translation>نسخ الموضوع</translation></message>
+  <message><source>Copy Sender Address</source><translation>نسخ عنوان المرسل</translation></message>
+  <message><source>Open Attachment</source><translation>فتح المرفق</translation></message>
+  <message><source>Save Attachment…</source><translation>حفظ المرفق…</translation></message>
+  <message><source>Reveal in Files</source><translation>إظهار في الملفات</translation></message>
+  <message><source>Look Up “%1”</source><translation>بحث عام عن “%1”</translation></message>
+  <message><source>Default Headers</source><translation>الترويسات الافتراضية</translation></message>
+  <message><source>Remove from Favorites</source><translation>إزالة من المفضلة</translation></message>
+  <message><source>Edit Smart Mailbox…</source><translation>تعديل صندوق البريد الذكي…</translation></message>
+  <message><source>Delete Smart Mailbox</source><translation>حذف صندوق البريد الذكي</translation></message>
+  <message><source>Delete Mailbox</source><translation>حذف صندوق البريد</translation></message>
+  <message><source>Get New Mail</source><translation>إحضار بريد جديد</translation></message>
 </context>
 </TS>

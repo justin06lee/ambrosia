@@ -1517,10 +1517,10 @@ Window {
                             id: pdfPwdMenu
                             onAboutToShow: win.menusOpen += 1
                             onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-                            Platform.MenuItem { text: "Paste"; enabled: password.canPaste; onTriggered: password.paste() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: password.canPaste; onTriggered: password.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: password.length > 0; onTriggered: password.selectAll() }
-                            Platform.MenuItem { text: "Clear"; enabled: password.length > 0; onTriggered: password.text = "" }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: password.length > 0; onTriggered: password.selectAll() }
+                            Platform.MenuItem { text: qsTr("Clear"); enabled: password.length > 0; onTriggered: password.text = "" }
                         }
                         onAccepted: {
                             if (document.unlock(text)) {

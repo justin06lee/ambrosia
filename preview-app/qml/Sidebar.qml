@@ -459,35 +459,35 @@ Item {
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Go to Page"
+            text: qsTr("Go to Page")
             enabled: highlightMenu.target !== null && sidebar.view !== null
             onTriggered: if (highlightMenu.target && sidebar.view) sidebar.view.goToPage(highlightMenu.target.page)
         }
         Platform.MenuItem {
-            text: "Copy Highlighted Text"
+            text: qsTr("Copy Highlighted Text")
             enabled: highlightMenu.target !== null && Boolean(highlightMenu.target.text)
             onTriggered: if (highlightMenu.target && highlightMenu.target.text) App.copy(highlightMenu.target.text)
         }
         Platform.MenuSeparator {}
         Platform.Menu {
-            title: "Change Style"
-            Platform.MenuItem { text: "Yellow"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "yellow"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "yellow") }
-            Platform.MenuItem { text: "Green"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "green"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "green") }
-            Platform.MenuItem { text: "Blue"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "blue"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "blue") }
-            Platform.MenuItem { text: "Pink"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "pink"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "pink") }
-            Platform.MenuItem { text: "Purple"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "purple"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "purple") }
+            title: qsTr("Change Style")
+            Platform.MenuItem { text: qsTr("Yellow"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "yellow"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "yellow") }
+            Platform.MenuItem { text: qsTr("Green"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "green"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "green") }
+            Platform.MenuItem { text: qsTr("Blue"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "blue"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "blue") }
+            Platform.MenuItem { text: qsTr("Pink"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "pink"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "pink") }
+            Platform.MenuItem { text: qsTr("Purple"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "purple"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "purple") }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Underline"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "underline"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "underline") }
-            Platform.MenuItem { text: "Strikethrough"; checkable: true; checked: (highlightMenu.target?.style ?? "") === "strike"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "strike") }
+            Platform.MenuItem { text: qsTr("Underline"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "underline"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "underline") }
+            Platform.MenuItem { text: qsTr("Strikethrough"); checkable: true; checked: (highlightMenu.target?.style ?? "") === "strike"; onTriggered: if (highlightMenu.target) Prefs.setHighlightStyle(sidebar.window.activeFile, highlightMenu.target.id, "strike") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Remove Highlight"
+            text: qsTr("Remove Highlight")
             enabled: highlightMenu.target !== null
             onTriggered: if (highlightMenu.target) Prefs.removeHighlight(sidebar.window.activeFile, highlightMenu.target.id)
         }
         Platform.MenuItem {
-            text: "Remove All Highlights"
+            text: qsTr("Remove All Highlights")
             enabled: sidebar.window.currentHighlights.length > 0
             onTriggered: Prefs.clearHighlights(sidebar.window.activeFile)
         }
@@ -499,18 +499,18 @@ Item {
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Go to Page"
+            text: qsTr("Go to Page")
             enabled: bookmarkMenu.target !== null && sidebar.view !== null
             onTriggered: if (bookmarkMenu.target && sidebar.view) sidebar.view.goToPage(bookmarkMenu.target.page)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Remove Bookmark"
+            text: qsTr("Remove Bookmark")
             enabled: bookmarkMenu.target !== null
             onTriggered: if (bookmarkMenu.target) Prefs.removeBookmark(sidebar.window.activeFile, bookmarkMenu.target.page)
         }
         Platform.MenuItem {
-            text: "Remove All Bookmarks"
+            text: qsTr("Remove All Bookmarks")
             enabled: sidebar.window.currentBookmarks.length > 0
             onTriggered: Prefs.clearBookmarks(sidebar.window.activeFile)
         }

@@ -325,5 +325,21 @@ already installed</source><translation>이 서체의 버전이
   <message><source>Reset Key</source><translation>키 재설정</translation></message>
   <message><source>Couldn’t back up corrupt key.</source><translation>손상된 키를 백업할 수 없습니다.</translation></message>
   <message><source>The backup file couldn’t be written beside Font Book’s settings file, so key “%1” was left unchanged.</source><translation>서체 관리자 설정 파일 옆에 백업 파일을 쓸 수 없어 “%1” 키를 변경하지 않고 유지했습니다.</translation></message>
+  <message><source>Open</source><translation>열기</translation></message>
+  <message><source>Get Info</source><translation>정보 가져오기</translation></message>
+  <message><source>Copy “%1”</source><translation>“%1” 복사</translation></message>
+  <message><source>Validate “%1”…</source><translation>“%1” 유효성 확인…</translation></message>
+  <message><source>Export “%1”…</source><translation>“%1” 내보내기…</translation></message>
+  <message><source>Add to Collection</source><translation>모음에 추가</translation></message>
+  <message><source>Remove from “%1”</source><translation>“%1”에서 제거</translation></message>
+  <message><source>Activate “%1”</source><translation>“%1” 활성화</translation></message>
+  <message><source>Deactivate “%1”</source><translation>“%1” 비활성화</translation></message>
+  <message><source>Remove “%1” Family…</source><translation>“%1” 서체 모음 제거…</translation></message>
+  <message><source>Rename “%1”</source><translation>“%1” 이름 변경</translation></message>
+  <message><source>Delete “%1”</source><translation>“%1” 삭제</translation></message>
+  <message><source>Edit “%1”…</source><translation>“%1” 편집…</translation></message>
+  <message><source>Copy Character</source><translation>문자 복사</translation></message>
+  <message><source>Copy %1</source><translation>%1 복사</translation></message>
+  <message><source>Copy Unicode Scalar</source><translation>유니코드 스칼라 복사</translation></message>
 </context>
 </TS>

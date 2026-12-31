@@ -462,11 +462,11 @@ Rectangle {
         // The calendar it is about, or none (a click on nothing).
         property string about: ""
         readonly property var aboutCal: about !== "" ? sidebar.window.calendarOf(about) : null
-        Platform.MenuItem { visible: menu.about !== ""; text: "Get Info"; onTriggered: sidebar.window.calendarInfo(menu.about) }
-        Platform.MenuItem { visible: menu.about !== ""; text: "Rename"; onTriggered: sidebar.window.renaming = menu.about }
+        Platform.MenuItem { visible: menu.about !== ""; text: qsTr("Get Info"); onTriggered: sidebar.window.calendarInfo(menu.about) }
+        Platform.MenuItem { visible: menu.about !== ""; text: qsTr("Rename"); onTriggered: sidebar.window.renaming = menu.about }
         Platform.Menu {
             id: colorMenu
-            title: "Color"
+            title: qsTr("Color")
             visible: menu.about !== ""
             Instantiator {
                 model: Logic.colors
@@ -484,19 +484,19 @@ Rectangle {
         Platform.MenuSeparator { visible: menu.about !== "" }
         Platform.MenuItem {
             visible: menu.about !== "" && sidebar.window.calendars.length > 1
-            text: "Show Only This Calendar"
+            text: qsTr("Show Only This Calendar")
             onTriggered: sidebar.window.showOnlyCalendar(menu.about)
         }
         Platform.MenuItem {
             visible: sidebar.window.hidden.length > 0
-            text: "Show All Calendars"
+            text: qsTr("Show All Calendars")
             onTriggered: sidebar.window.showAllCalendars()
         }
-        Platform.MenuItem { visible: menu.about !== ""; text: "Export…"; onTriggered: sidebar.window.exportCalendarById(menu.about) }
-        Platform.MenuItem { visible: menu.about !== ""; text: "Delete"; enabled: sidebar.window.calendars.length > 1; onTriggered: sidebar.window.deleteCalendar(menu.about) }
+        Platform.MenuItem { visible: menu.about !== ""; text: qsTr("Export…"); onTriggered: sidebar.window.exportCalendarById(menu.about) }
+        Platform.MenuItem { visible: menu.about !== ""; text: qsTr("Delete"); enabled: sidebar.window.calendars.length > 1; onTriggered: sidebar.window.deleteCalendar(menu.about) }
         Platform.MenuSeparator { visible: menu.about !== "" }
-        Platform.MenuItem { text: "New Calendar"; onTriggered: sidebar.window.newCalendar() }
-        Platform.MenuItem { text: "New Calendar Subscription…"; onTriggered: sidebar.window.newSubscription() }
+        Platform.MenuItem { text: qsTr("New Calendar"); onTriggered: sidebar.window.newCalendar() }
+        Platform.MenuItem { text: qsTr("New Calendar Subscription…"); onTriggered: sidebar.window.newSubscription() }
     }
 
     Platform.Menu {
@@ -505,7 +505,7 @@ Rectangle {
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Get Info"
+            text: qsTr("Get Info")
             onTriggered: {
                 if (specialMenu.kind === "reminders") sidebar.window.openRemindersInfo();
                 else sidebar.window.openBirthdaysInfo();
@@ -513,7 +513,7 @@ Rectangle {
         }
         Platform.MenuItem {
             visible: specialMenu.kind === "reminders"
-            text: "Open Reminders"
+            text: qsTr("Open Reminders")
             onTriggered: App.openReminders()
         }
     }

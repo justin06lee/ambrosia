@@ -1135,40 +1135,40 @@ Item {
             syncField();
         }
         Platform.MenuItem {
-            text: "Cut"
+            text: qsTr("Cut")
             enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
             onTriggered: if (editMenu.field) { editMenu.field.cut(); editMenu.syncField(); }
         }
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
             onTriggered: if (editMenu.field) editMenu.field.copy()
         }
         Platform.MenuItem {
-            text: "Paste"
+            text: qsTr("Paste")
             enabled: editMenu.field !== null && editMenu.field.canPaste
             onTriggered: if (editMenu.field) { editMenu.field.paste(); editMenu.syncField(); }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             enabled: editMenu.field !== null && editMenu.field.text.length > 0
             onTriggered: if (editMenu.field) editMenu.field.selectAll()
         }
         Platform.Menu {
-            title: "Transformations"
+            title: qsTr("Transformations")
             enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0
-            Platform.MenuItem { text: "Make Upper Case"; onTriggered: editMenu.transformSelection("upper") }
-            Platform.MenuItem { text: "Make Lower Case"; onTriggered: editMenu.transformSelection("lower") }
-            Platform.MenuItem { text: "Capitalize"; onTriggered: editMenu.transformSelection("cap") }
+            Platform.MenuItem { text: qsTr("Make Upper Case"); onTriggered: editMenu.transformSelection("upper") }
+            Platform.MenuItem { text: qsTr("Make Lower Case"); onTriggered: editMenu.transformSelection("lower") }
+            Platform.MenuItem { text: qsTr("Capitalize"); onTriggered: editMenu.transformSelection("cap") }
         }
     }
     Platform.Menu {
         id: blankMenu
         onAboutToShow: pane.window.menusOpen += 1
         onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
-        Platform.MenuItem { text: "New Reminder"; enabled: pane.window.canAdd; onTriggered: pane.window.newReminder() }
-        Platform.MenuItem { text: "New Section"; enabled: pane.window.currentList !== null; onTriggered: pane.window.newSection() }
+        Platform.MenuItem { text: qsTr("New Reminder"); enabled: pane.window.canAdd; onTriggered: pane.window.newReminder() }
+        Platform.MenuItem { text: qsTr("New Section"); enabled: pane.window.currentList !== null; onTriggered: pane.window.newSection() }
     }
     Platform.Menu {
         id: sectionMenu
@@ -1176,11 +1176,11 @@ Item {
         onAboutToShow: pane.window.menusOpen += 1
         onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "New Reminder in Section"
+            text: qsTr("New Reminder in Section")
             onTriggered: if (sectionMenu.sectionId !== "") pane.window.newReminder("", sectionMenu.sectionId)
         }
         Platform.MenuItem {
-            text: "Rename Section"
+            text: qsTr("Rename Section")
             onTriggered: if (sectionMenu.sectionId !== "") pane.window.editingSection = sectionMenu.sectionId
         }
         Platform.MenuSeparator {}
@@ -1288,9 +1288,9 @@ Item {
         }
         Platform.Menu {
             title: qsTr("Share")
-            Platform.MenuItem { text: "Mail"; onTriggered: pane.window.sharePicked("mail") }
-            Platform.MenuItem { text: "Messages"; onTriggered: pane.window.sharePicked("messages") }
-            Platform.MenuItem { text: "Notes"; onTriggered: pane.window.sharePicked("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); onTriggered: pane.window.sharePicked("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); onTriggered: pane.window.sharePicked("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); onTriggered: pane.window.sharePicked("notes") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Delete"); onTriggered: pane.window.deleteChosen() }

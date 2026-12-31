@@ -603,13 +603,13 @@ Window {
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
             visible: !win.inDeleted
-            text: win.open?.pinned ? "Unpin Note" : "Pin Note"
+            text: win.open?.pinned ? qsTr("Unpin Note") : qsTr("Pin Note")
             onTriggered: win.togglePin(win.key)
         }
-        Platform.MenuItem { visible: win.inDeleted; text: "Recover"; onTriggered: win.recover(win.key) }
-        Platform.MenuItem { text: "Export as Markdown…"; visible: !win.isChosenLocked; onTriggered: win.exportMarkdown() }
-        Platform.MenuItem { text: "Export as PDF…"; onTriggered: win.exportPdf() }
+        Platform.MenuItem { visible: win.inDeleted; text: qsTr("Recover"); onTriggered: win.recover(win.key) }
+        Platform.MenuItem { text: qsTr("Export as Markdown…"); visible: !win.isChosenLocked; onTriggered: win.exportMarkdown() }
+        Platform.MenuItem { text: qsTr("Export as PDF…"); onTriggered: win.exportPdf() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: win.inDeleted ? "Delete Permanently…" : "Delete"; onTriggered: win.deleteNote(win.key) }
+        Platform.MenuItem { text: win.inDeleted ? qsTr("Delete Permanently…") : qsTr("Delete"); onTriggered: win.deleteNote(win.key) }
     }
 }

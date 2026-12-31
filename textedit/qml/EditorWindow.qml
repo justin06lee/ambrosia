@@ -2474,10 +2474,10 @@ Window {
                 readonly property bool hasDet: link === "" && !!(detected && detected.kind)
 
                 // Link items
-                Platform.MenuItem { visible: context.link !== ""; text: "Open Link"; onTriggered: { App.openLink(context.link); win.takeKeys(); } }
+                Platform.MenuItem { visible: context.link !== ""; text: qsTr("Open Link"); onTriggered: { App.openLink(context.link); win.takeKeys(); } }
                 Platform.MenuItem {
                     visible: context.link !== ""
-                    text: "Copy Link"
+                    text: qsTr("Copy Link")
                     onTriggered: {
                         const found = hands.linkAt(context.linkAt);
                         const label = found.link !== undefined ? win.edit.getText(found.start, found.end) : context.link;
@@ -2487,14 +2487,14 @@ Window {
                 }
                 Platform.MenuItem {
                     visible: context.link !== "" && !win.readOnly
-                    text: "Edit Link…"
+                    text: qsTr("Edit Link…")
                     onTriggered: {
                         const found = hands.linkAt(context.linkAt);
                         if (found.link !== undefined)
                             linkSheet.ask(found.link, (typed) => hands.setLink(found.start, found.end, win.addressOf(typed)));
                     }
                 }
-                Platform.MenuItem { visible: context.link !== "" && !win.readOnly; text: "Remove Link"; onTriggered: { win.removeLink(context.linkAt); win.takeKeys(); } }
+                Platform.MenuItem { visible: context.link !== "" && !win.readOnly; text: qsTr("Remove Link"); onTriggered: { win.removeLink(context.linkAt); win.takeKeys(); } }
                 Platform.MenuSeparator { visible: context.link !== "" }
 
                 // Data Detector items
@@ -2536,93 +2536,93 @@ Window {
                     onObjectAdded: (index, item) => context.insertItem(index, item)
                     onObjectRemoved: (index, item) => context.removeItem(item)
                 }
-                Platform.MenuItem { visible: context.word !== "" && context.guesses.length === 0; text: "No Guesses Found"; enabled: false }
+                Platform.MenuItem { visible: context.word !== "" && context.guesses.length === 0; text: qsTr("No Guesses Found"); enabled: false }
                 Platform.MenuSeparator { visible: context.word !== "" }
-                Platform.MenuItem { visible: context.word !== ""; text: "Ignore Spelling"; onTriggered: { spelling.ignore(context.word); win.takeKeys(); } }
-                Platform.MenuItem { visible: context.word !== ""; text: "Learn Spelling"; onTriggered: { spelling.learn(context.word); win.takeKeys(); } }
+                Platform.MenuItem { visible: context.word !== ""; text: qsTr("Ignore Spelling"); onTriggered: { spelling.ignore(context.word); win.takeKeys(); } }
+                Platform.MenuItem { visible: context.word !== ""; text: qsTr("Learn Spelling"); onTriggered: { spelling.learn(context.word); win.takeKeys(); } }
                 Platform.MenuSeparator { visible: context.word !== "" }
 
                 // Look Up & Web Search
                 Platform.MenuItem {
                     visible: context.selText !== ""
-                    text: "Look Up “" + String(context.selShort ?? "").replace(/&/g, "&&") + "”"
+                    text: qsTr("Look Up “%1”").arg(String(context.selShort ?? "").replace(/&/g, "&&"))
                     onTriggered: { Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(context.selText.split(/\s+/)[0])); win.takeKeys(); }
                 }
                 Platform.MenuItem {
                     visible: context.selText !== ""
-                    text: "Search with DuckDuckGo"
+                    text: qsTr("Search with DuckDuckGo")
                     onTriggered: { Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(context.selText)); win.takeKeys(); }
                 }
                 Platform.MenuSeparator { visible: context.selText !== "" }
 
                 // Clipboard
-                Platform.MenuItem { text: "Cut"; enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.cut(); win.takeKeys(); } }
-                Platform.MenuItem { text: "Copy"; enabled: (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.copy(); win.takeKeys(); } }
-                Platform.MenuItem { text: "Paste"; enabled: win.canPaste; onTriggered: { win.paste(); win.takeKeys(); } }
-                Platform.MenuItem { text: "Paste and Match Style"; enabled: !win.readOnly && (win.edit?.canPaste ?? false); onTriggered: { win.pastePlain(); win.takeKeys(); } }
-                Platform.MenuItem { text: "Delete"; enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.edit.remove(win.edit.selectionStart, win.edit.selectionEnd); win.takeKeys(); } }
-                Platform.MenuItem { text: "Select All"; enabled: (win.edit?.length ?? 0) > 0; onTriggered: { win.edit.selectAll(); win.takeKeys(); } }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.cut(); win.takeKeys(); } }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.copy(); win.takeKeys(); } }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: win.canPaste; onTriggered: { win.paste(); win.takeKeys(); } }
+                Platform.MenuItem { text: qsTr("Paste and Match Style"); enabled: !win.readOnly && (win.edit?.canPaste ?? false); onTriggered: { win.pastePlain(); win.takeKeys(); } }
+                Platform.MenuItem { text: qsTr("Delete"); enabled: !win.readOnly && (win.edit?.selectedText ?? "") !== ""; onTriggered: { win.edit.remove(win.edit.selectionStart, win.edit.selectionEnd); win.takeKeys(); } }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: (win.edit?.length ?? 0) > 0; onTriggered: { win.edit.selectAll(); win.takeKeys(); } }
 
                 Platform.MenuSeparator {}
 
                 // Font submenu
                 Platform.Menu {
-                    title: "Font"
+                    title: qsTr("Font")
                     visible: win.rich
-                    Platform.MenuItem { text: "Show Fonts"; enabled: win.rich; onTriggered: win.showFonts() }
-                    Platform.MenuItem { text: "Bold"; enabled: win.styled; onTriggered: { win.format("bold"); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Italic"; enabled: win.styled; onTriggered: { win.format("italic"); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Underline"; enabled: win.styled; onTriggered: { win.format("underline"); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Highlight"; enabled: win.styled; onTriggered: { win.highlight(); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Styles…"; enabled: win.styled; onTriggered: win.showStyles() }
+                    Platform.MenuItem { text: qsTr("Show Fonts"); enabled: win.rich; onTriggered: win.showFonts() }
+                    Platform.MenuItem { text: qsTr("Bold"); enabled: win.styled; onTriggered: { win.format("bold"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Italic"); enabled: win.styled; onTriggered: { win.format("italic"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Underline"); enabled: win.styled; onTriggered: { win.format("underline"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Highlight"); enabled: win.styled; onTriggered: { win.highlight(); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Styles…"); enabled: win.styled; onTriggered: win.showStyles() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Bigger"; enabled: win.styled; onTriggered: { win.format("bigger"); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Smaller"; enabled: win.styled; onTriggered: { win.format("smaller"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Bigger"); enabled: win.styled; onTriggered: { win.format("bigger"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Smaller"); enabled: win.styled; onTriggered: { win.format("smaller"); win.takeKeys(); } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Show Colors"; enabled: win.rich; onTriggered: win.showColors() }
+                    Platform.MenuItem { text: qsTr("Show Colors"); enabled: win.rich; onTriggered: win.showColors() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Copy Style"; enabled: win.rich; onTriggered: { hands.copyStyle(); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Paste Style"; enabled: win.styled; onTriggered: { hands.pasteStyle(); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Copy Style"); enabled: win.rich; onTriggered: { hands.copyStyle(); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Paste Style"); enabled: win.styled; onTriggered: { hands.pasteStyle(); win.takeKeys(); } }
                 }
 
                 // Substitutions submenu
                 Platform.Menu {
-                    title: "Substitutions"
-                    Platform.MenuItem { text: "Show Substitutions"; onTriggered: win.showSubstitutions() }
+                    title: qsTr("Substitutions")
+                    Platform.MenuItem { text: qsTr("Show Substitutions"); onTriggered: win.showSubstitutions() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Smart Copy/Paste"; checkable: true; checked: win.smartCopyPaste; onTriggered: win.smartCopyPaste = !win.smartCopyPaste }
-                    Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: win.smartQuotes; onTriggered: win.smartQuotes = !win.smartQuotes }
-                    Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: win.smartDashes; onTriggered: win.smartDashes = !win.smartDashes }
-                    Platform.MenuItem { text: "Smart Links"; checkable: true; enabled: win.rich; checked: win.smartLinks; onTriggered: win.smartLinks = !win.smartLinks }
-                    Platform.MenuItem { text: "Data Detectors"; checkable: true; checked: win.dataDetectors; onTriggered: win.dataDetectors = !win.dataDetectors }
-                    Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: win.textReplacement; onTriggered: win.textReplacement = !win.textReplacement }
+                    Platform.MenuItem { text: qsTr("Smart Copy/Paste"); checkable: true; checked: win.smartCopyPaste; onTriggered: win.smartCopyPaste = !win.smartCopyPaste }
+                    Platform.MenuItem { text: qsTr("Smart Quotes"); checkable: true; checked: win.smartQuotes; onTriggered: win.smartQuotes = !win.smartQuotes }
+                    Platform.MenuItem { text: qsTr("Smart Dashes"); checkable: true; checked: win.smartDashes; onTriggered: win.smartDashes = !win.smartDashes }
+                    Platform.MenuItem { text: qsTr("Smart Links"); checkable: true; enabled: win.rich; checked: win.smartLinks; onTriggered: win.smartLinks = !win.smartLinks }
+                    Platform.MenuItem { text: qsTr("Data Detectors"); checkable: true; checked: win.dataDetectors; onTriggered: win.dataDetectors = !win.dataDetectors }
+                    Platform.MenuItem { text: qsTr("Text Replacement"); checkable: true; checked: win.textReplacement; onTriggered: win.textReplacement = !win.textReplacement }
                 }
 
                 // Transformations submenu
                 Platform.Menu {
-                    title: "Transformations"
-                    Platform.MenuItem { text: "Make Upper Case"; enabled: !win.readOnly; onTriggered: { win.transform("upper"); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Make Lower Case"; enabled: !win.readOnly; onTriggered: { win.transform("lower"); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Capitalize"; enabled: !win.readOnly; onTriggered: { win.transform("capitalize"); win.takeKeys(); } }
+                    title: qsTr("Transformations")
+                    Platform.MenuItem { text: qsTr("Make Upper Case"); enabled: !win.readOnly; onTriggered: { win.transform("upper"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Make Lower Case"); enabled: !win.readOnly; onTriggered: { win.transform("lower"); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Capitalize"); enabled: !win.readOnly; onTriggered: { win.transform("capitalize"); win.takeKeys(); } }
                 }
 
                 // Speech submenu
                 Platform.Menu {
-                    title: "Speech"
-                    Platform.MenuItem { text: "Start Speaking"; enabled: (win.edit?.length ?? 0) > 0; onTriggered: { win.startSpeaking(); win.takeKeys(); } }
-                    Platform.MenuItem { text: "Stop Speaking"; enabled: App.speaking; onTriggered: { win.stopSpeaking(); win.takeKeys(); } }
+                    title: qsTr("Speech")
+                    Platform.MenuItem { text: qsTr("Start Speaking"); enabled: (win.edit?.length ?? 0) > 0; onTriggered: { win.startSpeaking(); win.takeKeys(); } }
+                    Platform.MenuItem { text: qsTr("Stop Speaking"); enabled: App.speaking; onTriggered: { win.stopSpeaking(); win.takeKeys(); } }
                 }
 
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Add Link…"; visible: win.rich; enabled: win.styled; onTriggered: win.link() }
+                Platform.MenuItem { text: qsTr("Add Link…"); visible: win.rich; enabled: win.styled; onTriggered: win.link() }
                 Platform.Menu {
-                    title: "Share"
-                    Platform.MenuItem { text: "Mail"; onTriggered: win.shareDocument("mail") }
-                    Platform.MenuItem { text: "Messages"; onTriggered: win.shareDocument("messages") }
-                    Platform.MenuItem { text: "Notes"; onTriggered: win.shareDocument("notes") }
+                    title: qsTr("Share")
+                    Platform.MenuItem { text: qsTr("Mail"); onTriggered: win.shareDocument("mail") }
+                    Platform.MenuItem { text: qsTr("Messages"); onTriggered: win.shareDocument("messages") }
+                    Platform.MenuItem { text: qsTr("Notes"); onTriggered: win.shareDocument("notes") }
                 }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Print…"; onTriggered: win.printOut() }
+                Platform.MenuItem { text: qsTr("Print…"); onTriggered: win.printOut() }
             }
         }
         Item {

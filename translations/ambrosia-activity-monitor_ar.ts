@@ -561,5 +561,9 @@
   <message><source>Do you really want to quit the %1 selected processes?</source><translation>هل تريد حقًا إنهاء العمليات الـ %1 المحددة؟</translation></message>
   <message><source>Send %1 to %2 processes?</source><translation>هل تريد إرسال %1 إلى %2 عمليات؟</translation></message>
   <message><source>Do you want to send %1 to the %2 selected processes?</source><translation>هل تريد إرسال %1 إلى العمليات الـ %2 المحددة؟</translation></message>
+  <message><source>Keep CPU Usage on Top</source><translation>إبقاء استخدام المعالج في المقدمة</translation></message>
+  <message><source>Activity Monitor</source><translation>مراقب النشاط</translation></message>
+  <message><source>Keep CPU History on Top</source><translation>إبقاء سجل المعالج في المقدمة</translation></message>
+  <message><source>Keep GPU History on Top</source><translation>إبقاء سجل معالج الرسومات في المقدمة</translation></message>
 </context>
 </TS>

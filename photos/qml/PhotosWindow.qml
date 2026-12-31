@@ -1387,10 +1387,10 @@ Window {
         Platform.MenuItem { text: qsTr("Paste Adjustments"); visible: !win.filmOpen && win.copiedAdjustments !== null; onTriggered: win.pasteAdjustments() }
         Platform.MenuItem { text: qsTr("Revert to Original"); visible: !win.filmOpen; onTriggered: win.revertEditsPicked() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: win.targetFavorite ? "Unfavorite" : qsTr("Favorite"); onTriggered: win.toggleFavorite() }
+        Platform.MenuItem { text: win.targetFavorite ? qsTr("Unfavorite") : qsTr("Favorite"); onTriggered: win.toggleFavorite() }
         Platform.MenuItem { text: qsTr("Rotate Left"); onTriggered: win.rotate(true) }
         Platform.MenuItem { text: qsTr("Rotate Right"); onTriggered: win.rotate(false) }
-        Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Duplicate 1 Photo" : "Duplicate " + win.targetCount + " Photos"); onTriggered: win.duplicatePicked() }
+        Platform.MenuItem { text: win.targetCount === 1 ? qsTr("Duplicate 1 Photo") : qsTr("Duplicate %1 Photos").arg(win.targetCount); onTriggered: win.duplicatePicked() }
         Platform.MenuSeparator {}
         Platform.Menu {
             id: addMenu
@@ -1420,23 +1420,23 @@ Window {
         Platform.MenuItem { text: qsTr("Copy Live Text"); visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.copyLiveTextPicked() }
         Platform.Menu {
             title: qsTr("Share")
-            Platform.MenuItem { text: "Mail"; onTriggered: win.sharePicked("mail") }
-            Platform.MenuItem { text: "Messages"; onTriggered: win.sharePicked("messages") }
-            Platform.MenuItem { text: "Notes"; onTriggered: win.sharePicked("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); onTriggered: win.sharePicked("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); onTriggered: win.sharePicked("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); onTriggered: win.sharePicked("notes") }
         }
-        Platform.MenuItem { text: win.named(win.targetCount === 1 ? "Export 1 Photo…" : "Export " + win.targetCount + " Photos…"); onTriggered: win.exportPicked() }
+        Platform.MenuItem { text: win.targetCount === 1 ? qsTr("Export 1 Photo…") : qsTr("Export %1 Photos…").arg(win.targetCount); onTriggered: win.exportPicked() }
         Platform.MenuItem { text: qsTr("Set Desktop Picture"); visible: win.targetCount === 1 && !win.filmOpen; onTriggered: win.setDesktopPicture() }
         Platform.MenuItem { text: qsTr("Play Slideshow"); visible: win.canPlay; onTriggered: win.playSlideshow() }
         Platform.MenuItem { text: qsTr("Show in Files"); onTriggered: win.reveal() }
         Platform.MenuItem { text: qsTr("Print…"); onTriggered: win.printPicked() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: win.named(win.source === "hidden" ? (win.targetCount === 1 ? "Unhide Photo" : "Unhide " + win.targetCount + " Photos")
-                                                    : (win.targetCount === 1 ? "Hide Photo" : "Hide " + win.targetCount + " Photos"))
+            text: win.source === "hidden" ? (win.targetCount === 1 ? qsTr("Unhide Photo") : qsTr("Unhide %1 Photos").arg(win.targetCount))
+                                          : (win.targetCount === 1 ? qsTr("Hide Photo") : qsTr("Hide %1 Photos").arg(win.targetCount))
             onTriggered: win.setHidden(win.source !== "hidden")
         }
         Platform.MenuItem {
-            text: win.named(win.targetCount === 1 ? qsTr("Delete Photo") : "Delete " + win.targetCount + " Photos")
+            text: win.targetCount === 1 ? qsTr("Delete Photo") : qsTr("Delete %1 Photos").arg(win.targetCount)
             onTriggered: win.deletePicked(true)
         }
     }

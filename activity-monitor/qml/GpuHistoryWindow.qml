@@ -44,18 +44,18 @@ Window {
 
     Platform.MenuBar {
         Platform.Menu {
-            title: "File"
-            Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: win.close() }
+            title: qsTr("File")
+            Platform.MenuItem { text: qsTr("Close"); shortcut: "Ctrl+W"; onTriggered: win.close() }
         }
         Platform.Menu {
-            title: "Window"
-            Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; enabled: false }
-            Platform.MenuItem { text: "Keep GPU History on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
+            title: qsTr("Window")
+            Platform.MenuItem { text: qsTr("Minimize"); shortcut: "Ctrl+M"; enabled: false }
+            Platform.MenuItem { text: qsTr("Keep GPU History on Top"); checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(win.monitor) }
-            Platform.MenuItem { text: "CPU Usage"; shortcut: "Ctrl+2"; onTriggered: win.monitor.cpuUsageRequested() }
-            Platform.MenuItem { text: "CPU History"; shortcut: "Ctrl+3"; onTriggered: win.monitor.cpuHistoryRequested() }
-            Platform.MenuItem { text: "GPU History"; shortcut: "Ctrl+4"; checkable: true; checked: true; onTriggered: App.activate(win) }
+            Platform.MenuItem { text: qsTr("Activity Monitor"); shortcut: "Ctrl+1"; onTriggered: App.activate(win.monitor) }
+            Platform.MenuItem { text: qsTr("CPU Usage"); shortcut: "Ctrl+2"; onTriggered: win.monitor.cpuUsageRequested() }
+            Platform.MenuItem { text: qsTr("CPU History"); shortcut: "Ctrl+3"; onTriggered: win.monitor.cpuHistoryRequested() }
+            Platform.MenuItem { text: qsTr("GPU History"); shortcut: "Ctrl+4"; checkable: true; checked: true; onTriggered: App.activate(win) }
         }
     }
 
@@ -265,12 +265,12 @@ Window {
         id: ctxMenu
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
-        Platform.MenuItem { text: "Keep GPU History on Top"; checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
+        Platform.MenuItem { text: qsTr("Keep GPU History on Top"); checkable: true; checked: win.keepOnTop; onTriggered: win.keepOnTop = !win.keepOnTop }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "CPU Usage"; onTriggered: win.monitor.cpuUsageRequested() }
-        Platform.MenuItem { text: "CPU History"; onTriggered: win.monitor.cpuHistoryRequested() }
-        Platform.MenuItem { text: "Activity Monitor"; onTriggered: App.activate(win.monitor) }
+        Platform.MenuItem { text: qsTr("CPU Usage"); onTriggered: win.monitor.cpuUsageRequested() }
+        Platform.MenuItem { text: qsTr("CPU History"); onTriggered: win.monitor.cpuHistoryRequested() }
+        Platform.MenuItem { text: qsTr("Activity Monitor"); onTriggered: App.activate(win.monitor) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Close"; onTriggered: win.close() }
+        Platform.MenuItem { text: qsTr("Close"); onTriggered: win.close() }
     }
 }

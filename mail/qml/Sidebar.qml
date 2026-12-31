@@ -335,37 +335,37 @@ Item {
 
         Platform.MenuItem {
             visible: boxMenu.isExtraFav
-            text: "Remove from Favorites"
+            text: qsTr("Remove from Favorites")
             onTriggered: sidebar.removeFavoriteRequested(boxMenu.targetBox)
         }
 
         Platform.MenuItem {
             visible: boxMenu.isSmart
-            text: "Edit Smart Mailbox…"
+            text: qsTr("Edit Smart Mailbox…")
             onTriggered: sidebar.editSmartMailboxRequested(boxMenu.smartId)
         }
         Platform.MenuItem {
             visible: boxMenu.isSmart
-            text: "Delete Smart Mailbox"
+            text: qsTr("Delete Smart Mailbox")
             onTriggered: sidebar.deleteSmartMailboxRequested(boxMenu.smartId)
         }
         Platform.MenuItem {
             visible: boxMenu.isCustom
-            text: "Delete Mailbox"
+            text: qsTr("Delete Mailbox")
             onTriggered: sidebar.deleteCustomMailboxRequested(boxMenu.customId)
         }
         Platform.MenuSeparator { visible: boxMenu.isSmart || boxMenu.isCustom }
-        Platform.MenuItem { text: "New Mailbox…"; onTriggered: sidebar.newMailboxRequested() }
-        Platform.MenuItem { text: "New Smart Mailbox…"; onTriggered: sidebar.newSmartMailboxRequested() }
+        Platform.MenuItem { text: qsTr("New Mailbox…"); onTriggered: sidebar.newMailboxRequested() }
+        Platform.MenuItem { text: qsTr("New Smart Mailbox…"); onTriggered: sidebar.newSmartMailboxRequested() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Get New Mail"; onTriggered: MailStore.syncAll() }
-        Platform.MenuItem { text: "Mark All Messages as Read"; visible: !boxMenu.isSmart; onTriggered: MailStore.markAllRead(boxMenu.targetBox) }
+        Platform.MenuItem { text: qsTr("Get New Mail"); onTriggered: MailStore.syncAll() }
+        Platform.MenuItem { text: qsTr("Mark All Messages as Read"); visible: !boxMenu.isSmart; onTriggered: MailStore.markAllRead(boxMenu.targetBox) }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Export Mailbox…"; onTriggered: sidebar.exportMailboxRequested() }
+        Platform.MenuItem { text: qsTr("Export Mailbox…"); onTriggered: sidebar.exportMailboxRequested() }
         Platform.MenuSeparator { visible: boxMenu.targetBox === "trash" }
         Platform.MenuItem {
             visible: boxMenu.targetBox === "trash"
-            text: "Erase Deleted Items"
+            text: qsTr("Erase Deleted Items")
             enabled: MailStore.countFor("trash", false) > 0
             onTriggered: MailStore.emptyTrash()
         }

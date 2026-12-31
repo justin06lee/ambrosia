@@ -194,5 +194,16 @@
   <message><source>Delete All Future Events</source><translation>이후의 모든 이벤트 삭제</translation></message>
   <message><source>Are you sure you want to delete the calendar “%1”?</source><translation>“%1” 캘린더를 삭제하겠습니까?</translation></message>
   <message><source>If you delete this calendar, all events associated with it will also be deleted.</source><translation>이 캘린더를 삭제하면 관련된 모든 이벤트도 함께 삭제됩니다.</translation></message>
+  <message><source>Mark Incomplete</source><translation>완료되지 않음으로 표시</translation></message>
+  <message><source>Mark Completed</source><translation>완료로 표시</translation></message>
+  <message><source>Calendar</source><translation>캘린더</translation></message>
+  <message><source>Mail</source><translation>Mail</translation></message>
+  <message><source>Messages</source><translation>메시지</translation></message>
+  <message><source>Notes</source><translation>메모</translation></message>
+  <message><source>Rename</source><translation>이름 변경</translation></message>
+  <message><source>Color</source><translation>색상</translation></message>
+  <message><source>Show Only This Calendar</source><translation>이 캘린더만 보기</translation></message>
+  <message><source>Show All Calendars</source><translation>모든 캘린더 보기</translation></message>
+  <message><source>Open Reminders</source><translation>미리 알림 열기</translation></message>
 </context>
 </TS>
