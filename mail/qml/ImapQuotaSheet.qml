@@ -18,7 +18,7 @@ Item {
     property var quotaOptions: ["Overall", "iCloud", "Work"]
     property string currentlyInUse: ""
     property string totalAvailable: ""
-    property string statusText: "Updated just now"
+    property string statusText: qsTr("Updated just now")
     property var mailboxes: []
     property int selectedRow: -1
     property var onShowMessages: null

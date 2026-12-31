@@ -38,7 +38,7 @@ Window {
     visible: false
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint | (keepOnTop ? Qt.WindowStaysOnTopHint : 0)
-    title: "GPU History"
+    title: qsTr("GPU History")
 
     readonly property Appearance appearance: Appearance {}
 
@@ -140,7 +140,7 @@ Window {
 
             Label {
                 anchors.centerIn: parent
-                text: "GPU History"
+                text: qsTr("GPU History")
                 textFormat: Text.PlainText
                 font.pixelSize: 12
                 font.weight: 400

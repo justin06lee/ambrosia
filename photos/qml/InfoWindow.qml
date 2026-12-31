@@ -637,7 +637,7 @@ Window {
                             width: parent.width - kind.width - 6
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
-                            text: panel.about.camera ?? "No camera information"
+                            text: panel.about.camera ?? qsTr("No camera information")
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont
                             font.pixelSize: 12

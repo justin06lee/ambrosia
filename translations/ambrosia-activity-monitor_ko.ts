@@ -641,5 +641,85 @@
         <source>User Defined 2 (SIGUSR2)</source>
         <translation>사용자 정의 2 (SIGUSR2)</translation>
     </message>
-</context>
+    <message>
+      <source>%1 idle frames hidden</source>
+      <translation>유휴 프레임 %1개 가려짐</translation>
+    </message>
+    <message>
+      <source>Call Tree</source>
+      <translation>호출 트리</translation>
+    </message>
+    <message>
+      <source>Cancel</source>
+      <translation>취소</translation>
+    </message>
+    <message>
+      <source>Could not save report</source>
+      <translation>리포트를 저장할 수 없음</translation>
+    </message>
+    <message>
+      <source>Display:</source>
+      <translation>표시:</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>완료</translation>
+    </message>
+    <message>
+      <source>Export Process List</source>
+      <translation>프로세스 목록 내보내기</translation>
+    </message>
+    <message>
+      <source>Hide Selected Frame</source>
+      <translation>선택한 프레임 가리기</translation>
+    </message>
+    <message>
+      <source>Please wait while the sample is taken.</source>
+      <translation>샘플을 수집하는 동안 잠시 기다리십시오.</translation>
+    </message>
+    <message>
+      <source>Sample Text</source>
+      <translation>샘플 텍스트</translation>
+    </message>
+    <message>
+      <source>Sample of %1 (%2)</source>
+      <translation>%1의 샘플(%2)</translation>
+    </message>
+    <message>
+      <source>Sampling process %1 (%2 lines)</source>
+      <translation>프로세스 %1 샘플링 중(%2줄)</translation>
+    </message>
+    <message>
+      <source>Save %1</source>
+      <translation>%1 저장</translation>
+    </message>
+    <message>
+      <source>Saved %1</source>
+      <translation>%1 저장됨</translation>
+    </message>
+    <message>
+      <source>Saved to %1</source>
+      <translation>%1에 저장됨</translation>
+    </message>
+    <message>
+      <source>Save…</source>
+      <translation>저장…</translation>
+    </message>
+    <message>
+      <source>Show hidden frames</source>
+      <translation>가려진 프레임 보기</translation>
+    </message>
+    <message>
+      <source>Spindump complete (%1 lines)</source>
+      <translation>스핀덤프 완료(%1줄)</translation>
+    </message>
+    <message>
+      <source>Symbolicate…</source>
+      <translation>기호화…</translation>
+    </message>
+    <message>
+      <source>Symbols resolved for %1</source>
+      <translation>%1의 기호 확인됨</translation>
+    </message>
+  </context>
 </TS>

@@ -664,5 +664,33 @@
     <message><source>ends with</source><translation>ينتهي بـ</translation></message>
     <message><source>is equal to</source><translation>يساوي</translation></message>
     <message><source>of the following conditions:</source><translation>من الشروط التالية:</translation></message>
-</context>
+    <message>
+      <source>Favorite</source>
+      <translation>مفضلة</translation>
+    </message>
+    <message>
+      <source>Generating content to print…</source>
+      <translation>جارٍ إنشاء المحتوى للطباعة…</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>موافق</translation>
+    </message>
+    <message>
+      <source>Search</source>
+      <translation>بحث</translation>
+    </message>
+    <message>
+      <source>Size</source>
+      <translation>الحجم</translation>
+    </message>
+    <message>
+      <source>Updated just now</source>
+      <translation>تم التحديث للتو</translation>
+    </message>
+  </context>
 </TS>

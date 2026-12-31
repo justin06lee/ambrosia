@@ -474,5 +474,145 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
         <source>Learn More…</source>
         <translation>더 알아보기…</translation>
     </message>
-</context>
+    <message>
+      <source>%1 open reminders will be saved in this template.</source>
+      <translation>미완료 미리 알림 %1개가 이 템플릿에 저장됩니다.</translation>
+    </message>
+    <message>
+      <source>1 open reminder will be saved in this template.</source>
+      <translation>미완료 미리 알림 1개가 이 템플릿에 저장됩니다.</translation>
+    </message>
+    <message>
+      <source>AM</source>
+      <translation>오전</translation>
+    </message>
+    <message>
+      <source>Add Reminders to Smart Lists</source>
+      <translation>스마트 목록에 미리 알림 추가</translation>
+    </message>
+    <message>
+      <source>All Tags</source>
+      <translation>모든 태그</translation>
+    </message>
+    <message>
+      <source>Calendar</source>
+      <translation>캘린더</translation>
+    </message>
+    <message>
+      <source>Check out the Reminders User Guide for even more ideas on how to use Smart Lists.</source>
+      <translation>스마트 목록을 사용하는 더 많은 아이디어는 미리 알림 사용 설명서를 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Click on your part of the world, and then choose a city from the pop-up menu.</source>
+      <translation>세계 지도에서 해당 지역을 클릭한 다음 팝업 메뉴에서 도시를 선택하십시오.</translation>
+    </message>
+    <message>
+      <source>Closest city:</source>
+      <translation>가장 가까운 도시:</translation>
+    </message>
+    <message>
+      <source>Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today.</source>
+      <translation>#심부름 + 오후 + 다음 1일 이내를 조합하여 오늘 나중에 완료할 개인 작업 목록을 만들 수 있습니다.</translation>
+    </message>
+    <message>
+      <source>Creating Smart Lists</source>
+      <translation>스마트 목록 생성</translation>
+    </message>
+    <message>
+      <source>Dismiss</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Edit Smart List</source>
+      <translation>스마트 목록 편집</translation>
+    </message>
+    <message>
+      <source>Include reminders matching</source>
+      <translation>다음 필터와 일치하는 미리 알림 포함:</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>이름:</translation>
+    </message>
+    <message>
+      <source>New Smart List</source>
+      <translation>새로운 스마트 목록</translation>
+    </message>
+    <message>
+      <source>OK</source>
+      <translation>확인</translation>
+    </message>
+    <message>
+      <source>PM</source>
+      <translation>오후</translation>
+    </message>
+    <message>
+      <source>Redo</source>
+      <translation>실행 복귀</translation>
+    </message>
+    <message>
+      <source>Save as Template</source>
+      <translation>템플릿으로 저장</translation>
+    </message>
+    <message>
+      <source>Select a new time zone.</source>
+      <translation>새로운 시간대를 선택하십시오.</translation>
+    </message>
+    <message>
+      <source>Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:</source>
+      <translation>스마트 목록을 사용하면 필터를 기반으로 미리 알림을 자동으로 모을 수 있습니다. 다음을 기준으로 미리 알림을 포함하도록 선택할 수 있습니다:</translation>
+    </message>
+    <message>
+      <source>Tags:</source>
+      <translation>태그:</translation>
+    </message>
+    <message>
+      <source>Templates</source>
+      <translation>템플릿</translation>
+    </message>
+    <message>
+      <source>Time zone:</source>
+      <translation>시간대:</translation>
+    </message>
+    <message>
+      <source>To make a Smart List, click Add List (+) then choose Smart List as the List Type.
+Smart Lists can also be created directly from the tag browser. Select one or more tags and choose File &gt; Create Smart List.
+You can make regular lists into Smart Lists. Select the list, then choose File &gt; Convert to Smart List.</source>
+      <translation>스마트 목록을 만들려면 목록 추가(+)를 클릭한 다음 목록 유형으로 스마트 목록을 선택하십시오.
+태그 브라우저에서 바로 스마트 목록을 만들 수도 있습니다. 하나 이상의 태그를 선택하고 파일 &gt; 스마트 목록 생성을 선택하십시오.
+일반 목록을 스마트 목록으로 바꿀 수도 있습니다. 목록을 선택한 다음 파일 &gt; 스마트 목록으로 변환을 선택하십시오.</translation>
+    </message>
+    <message>
+      <source>Undo</source>
+      <translation>실행 취소</translation>
+    </message>
+    <message>
+      <source>When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder.</source>
+      <translation>스마트 목록에 미리 알림을 추가하면 해당 목록의 태그 및 기타 속성이 미리 알림에 자동으로 적용됩니다. 예를 들어 깃발 기반 스마트 목록에 미리 알림을 추가하면 미리 알림에 깃발이 표시됩니다.</translation>
+    </message>
+    <message>
+      <source>Why Smart Lists?</source>
+      <translation>왜 스마트 목록을 사용하나요?</translation>
+    </message>
+    <message>
+      <source>all</source>
+      <translation>모두</translation>
+    </message>
+    <message>
+      <source>any</source>
+      <translation>하나 이상</translation>
+    </message>
+    <message>
+      <source>of the following filters:</source>
+      <translation>필터:</translation>
+    </message>
+    <message>
+      <source>“%1” Info</source>
+      <translation>‘%1’ 정보</translation>
+    </message>
+      <message>
+      <source>Others</source>
+      <translation>기타</translation>
+    </message>
+  </context>
 </TS>

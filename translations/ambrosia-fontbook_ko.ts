@@ -485,5 +485,85 @@ already installed</source><translation>이 서체의 버전이
         <source>Remove condition</source>
         <translation>조건 제거</translation>
     </message>
-</context>
+    <message>
+      <source>%1 · Off</source>
+      <translation>%1 · 끔</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>복사됨</translation>
+    </message>
+    <message>
+      <source>Default Sample</source>
+      <translation>기본 샘플</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>완료</translation>
+    </message>
+    <message>
+      <source>Drag typefaces onto this collection in the sidebar, or add them from a typeface’s menu.</source>
+      <translation>사이드바의 이 모음으로 서체를 드래그하거나 서체 메뉴에서 추가하십시오.</translation>
+    </message>
+    <message>
+      <source>Font Validation</source>
+      <translation>서체 유효성 검사</translation>
+    </message>
+    <message>
+      <source>Fonts Refreshed</source>
+      <translation>서체 새로고침됨</translation>
+    </message>
+    <message>
+      <source>Fonts you add appear here. Choose File &gt; Add Fonts to Current User…, or drop font files on this window.</source>
+      <translation>추가한 서체가 여기에 표시됩니다. 파일 &gt; 현재 사용자에게 서체 추가…를 선택하거나 이 윈도우로 서체 파일을 드롭하십시오.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>유지</translation>
+    </message>
+    <message>
+      <source>Manage Duplicates</source>
+      <translation>중복 항목 관리</translation>
+    </message>
+    <message>
+      <source>No Fonts</source>
+      <translation>서체 없음</translation>
+    </message>
+    <message>
+      <source>No Results</source>
+      <translation>결과 없음</translation>
+    </message>
+    <message>
+      <source>No typeface here has “%1” in its name.</source>
+      <translation>여기에 이름에 ‘%1’이(가) 포함된 서체가 없습니다.</translation>
+    </message>
+    <message>
+      <source>No typeface on this computer belongs here.</source>
+      <translation>이 컴퓨터에 여기에 속하는 서체가 없습니다.</translation>
+    </message>
+    <message>
+      <source>Refresh Fonts</source>
+      <translation>서체 새로고침</translation>
+    </message>
+    <message>
+      <source>Replace</source>
+      <translation>대치</translation>
+    </message>
+    <message>
+      <source>The font couldn’t be installed.</source>
+      <translation>서체를 설치할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Trash</source>
+      <translation>휴지통</translation>
+    </message>
+    <message>
+      <source>Type custom sample text…</source>
+      <translation>사용자 설정 샘플 텍스트 입력…</translation>
+    </message>
+    <message>
+      <source>Unknown Font</source>
+      <translation>알 수 없는 서체</translation>
+    </message>
+  </context>
 </TS>

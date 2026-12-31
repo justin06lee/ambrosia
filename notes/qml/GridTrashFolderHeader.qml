@@ -14,7 +14,7 @@ Rectangle {
     property bool matchNib: false
     color: dark ? "#1e1e1e" : "#ffffff"
 
-    property string message: matchNib ? "Do not localize" : "Notes are available here for 30 days. After that time, notes will be permanently deleted."
+    property string message: matchNib ? "Do not localize" : qsTr("Notes are available here for 30 days. After that time, notes will be permanently deleted.")
 
     Text {
         x: 0; y: 7; width: root.width; height: 16

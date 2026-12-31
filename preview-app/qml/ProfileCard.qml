@@ -28,6 +28,10 @@ Item {
     property bool menuOpen: false
     signal assigned(string profileName)
 
+    function profileLabel(name) {
+        return name === "Existing Profile in Image" ? qsTr("Existing Profile in Image") : name;
+    }
+
     readonly property color ground: dark ? "#322e2a" : "#ffffff"
     readonly property color btnFace: dark ? "#45413d" : "#efefef"
     readonly property color btnPressed: dark ? "#534f4b" : "#dcdcdc"
@@ -115,7 +119,7 @@ Item {
         // Bold heading (x=20, y=20.5, 13 pt Bold)
         Text {
             x: 20; y: 20.5; width: 386
-            text: "Assign ColorSync Profile to Image"
+            text: qsTr("Assign ColorSync Profile to Image")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
@@ -128,7 +132,7 @@ Item {
         // "ColorSync Profile:" label (x=21, y=59.5, 13 pt Regular)
         Text {
             x: 21; y: 59.5
-            text: "ColorSync Profile:"
+            text: qsTr("ColorSync Profile:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
@@ -149,7 +153,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 elide: Text.ElideRight
-                text: sheet.profile
+                text: sheet.profileLabel(sheet.profile)
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -216,7 +220,7 @@ Item {
                         color: itemMa.containsMouse ? "#017aff" : "transparent"
                         Text {
                             x: 18; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
+                            text: sheet.profileLabel(modelData)
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
@@ -251,7 +255,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -271,7 +275,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400

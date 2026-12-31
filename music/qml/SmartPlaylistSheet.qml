@@ -258,10 +258,13 @@ Item {
         }
 
         component CheckItem: Item {
+            id: chkRoot
             property string label: ""
             property bool checked: true
             signal toggled()
-            width: 220; height: 16
+            implicitWidth: 22 + chkLbl.implicitWidth
+            width: Math.max(implicitWidth, 62)
+            height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: label
@@ -270,16 +273,16 @@ Item {
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
 
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
-                color: parent.checked ? sheet.chkChecked : sheet.chkUnchecked
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
+                color: chkRoot.checked ? sheet.chkChecked : sheet.chkUnchecked
                 Rectangle {
-                    visible: parent.parent.activeFocus
+                    visible: chkRoot.activeFocus
                     anchors.fill: parent; anchors.margins: -3; radius: 7
                     color: "transparent"; border.width: 2.5
                     border.color: sheet.dark ? "#286d9b" : "#97b7fb"
                 }
                 Canvas {
-                    visible: parent.parent.checked
+                    visible: chkRoot.checked
                     anchors.fill: parent
                     property color tickColor: sheet.chkTick
                     onTickColorChanged: requestPaint()
@@ -301,10 +304,12 @@ Item {
             }
 
             Text {
-                x: 22
+                id: chkLbl
+                anchors.left: parent.left
+                anchors.leftMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: parent.label
+                text: chkRoot.label
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
@@ -315,67 +320,77 @@ Item {
 
             MouseArea {
                 anchors.fill: parent
-                onClicked: parent.toggled()
+                onClicked: chkRoot.toggled()
             }
         }
 
         // Row 1: [✓] Match [music ▾] for [all ▾] of the following rules:
-        CheckItem {
-            x: 20; y: 24; width: 62
-            label: qsTr("Match")
-            checked: sheet.matchEnabled
-            onToggled: sheet.matchEnabled = !sheet.matchEnabled
-        }
-        PopupButton {
-            objectName: "musicSmartMediaPopup"
-            x: 84; y: 20; width: 117.5; height: 24; radius: 7
-            dark: sheet.dark
-            fillColor: sheet.btnFace
-            pressedColor: sheet.btnPressed
-            inkColor: sheet.bodyInk
-            centerText: true
-            accessibleLabel: qsTr("Media kind")
-            items: [
-                { text: qsTr("music"), value: "music" },
-                { text: qsTr("movies"), value: "movies" },
-                { text: qsTr("TV shows"), value: "TV shows" },
-                { text: qsTr("podcasts"), value: "podcasts" },
-                { text: qsTr("audiobooks"), value: "audiobooks" },
-                { text: qsTr("all media"), value: "all media" },
-            ]
-            current: sheet.mediaKind
-            onChosen: (v) => sheet.mediaKind = v
-            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
-        }
-        Text {
-            x: 205.5; y: 24.5
-            text: qsTr("for")
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
-            font.variableAxes: ({ opsz: 13 })
-            color: sheet.ink
-            renderType: Text.NativeRendering
-        }
-        PopupButton {
-            objectName: "musicSmartMatchPopup"
-            x: 226.5; y: 20; width: 69; height: 24; radius: 7
-            dark: sheet.dark
-            fillColor: sheet.btnFace
-            pressedColor: sheet.btnPressed
-            inkColor: sheet.bodyInk
-            centerText: true
-            accessibleLabel: qsTr("Match mode")
-            items: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
-            current: sheet.matchMode
-            onChosen: (v) => sheet.matchMode = v
-            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
-        }
-        Text {
-            x: 299.5; y: 24.5
-            text: qsTr("of the following rules:")
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
-            font.variableAxes: ({ opsz: 13 })
-            color: sheet.ink
-            renderType: Text.NativeRendering
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20
+            spacing: 6
+
+            CheckItem {
+                anchors.verticalCenter: parent.verticalCenter
+                width: sheet.matchNib ? 62 : Math.max(62, implicitWidth)
+                label: qsTr("Match")
+                checked: sheet.matchEnabled
+                onToggled: sheet.matchEnabled = !sheet.matchEnabled
+            }
+            PopupButton {
+                objectName: "musicSmartMediaPopup"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 117.5; height: 24; radius: 7
+                dark: sheet.dark
+                fillColor: sheet.btnFace
+                pressedColor: sheet.btnPressed
+                inkColor: sheet.bodyInk
+                centerText: true
+                accessibleLabel: qsTr("Media kind")
+                items: [
+                    { text: qsTr("music"), value: "music" },
+                    { text: qsTr("movies"), value: "movies" },
+                    { text: qsTr("TV shows"), value: "TV shows" },
+                    { text: qsTr("podcasts"), value: "podcasts" },
+                    { text: qsTr("audiobooks"), value: "audiobooks" },
+                    { text: qsTr("all media"), value: "all media" },
+                ]
+                current: sheet.mediaKind
+                onChosen: (v) => sheet.mediaKind = v
+                onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("for")
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+            PopupButton {
+                objectName: "musicSmartMatchPopup"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 69; height: 24; radius: 7
+                dark: sheet.dark
+                fillColor: sheet.btnFace
+                pressedColor: sheet.btnPressed
+                inkColor: sheet.bodyInk
+                centerText: true
+                accessibleLabel: qsTr("Match mode")
+                items: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
+                current: sheet.matchMode
+                onChosen: (v) => sheet.matchMode = v
+                onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("of the following rules:")
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
         }
 
         // Horizontal divider (x=38, y=56.5, w=664, h=1)
@@ -529,125 +544,140 @@ Item {
         }
 
         // Limit row (y=80 + rulesHeight)
-        CheckItem {
-            x: 20; y: 84 + sheet.rulesHeight; width: 68
-            label: qsTr("Limit to")
-            checked: sheet.limitEnabled
-            onToggled: sheet.limitEnabled = !sheet.limitEnabled
-        }
-        Rectangle {
-            x: 90.5; y: 79 + sheet.rulesHeight; width: 45; height: 26; radius: 7.5
-            color: sheet.fieldFill
-            border.width: 1
-            border.color: limitInput.activeFocus ? "#017aff" : sheet.fieldRim
-            TextInput {
-                id: limitInput
-                anchors.fill: parent
-                anchors.leftMargin: 6; anchors.rightMargin: 6
-                verticalAlignment: Text.AlignVCenter
-                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
-                font.variableAxes: ({ opsz: 13 })
-                renderType: Text.NativeRendering
-                color: sheet.ink
-                selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
-                selectByMouse: true
-                clip: true
-                Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
-                Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
-                Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
-                Keys.onUpPressed: {
-                    const n = parseInt(text, 10) || 0;
-                    text = String(Math.min(9999, n + 1));
-                }
-                Keys.onDownPressed: {
-                    const n = parseInt(text, 10) || 1;
-                    text = String(Math.max(1, n - 1));
-                }
-                MouseArea {
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 79 + sheet.rulesHeight
+            spacing: 6
+
+            CheckItem {
+                anchors.verticalCenter: parent.verticalCenter
+                width: sheet.matchNib ? 68 : Math.max(68, implicitWidth)
+                label: qsTr("Limit to")
+                checked: sheet.limitEnabled
+                onToggled: sheet.limitEnabled = !sheet.limitEnabled
+            }
+            Rectangle {
+                anchors.verticalCenter: parent.verticalCenter
+                width: 45; height: 26; radius: 7.5
+                color: sheet.fieldFill
+                border.width: 1
+                border.color: limitInput.activeFocus ? "#017aff" : sheet.fieldRim
+                TextInput {
+                    id: limitInput
                     anchors.fill: parent
-                    acceptedButtons: Qt.RightButton
-                    onPressed: (mouse) => {
-                        if (mouse.button === Qt.RightButton) {
-                            limitInput.forceActiveFocus();
-                            limitCtxMenu.open();
+                    anchors.leftMargin: 6; anchors.rightMargin: 6
+                    verticalAlignment: Text.AlignVCenter
+                    font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+                    font.variableAxes: ({ opsz: 13 })
+                    renderType: Text.NativeRendering
+                    color: sheet.ink
+                    selectionColor: Theme.textHighlight; selectedTextColor: sheet.ink
+                    selectByMouse: true
+                    clip: true
+                    Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.submit(); }
+                    Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
+                    Keys.onUpPressed: {
+                        const n = parseInt(text, 10) || 0;
+                        text = String(Math.min(9999, n + 1));
+                    }
+                    Keys.onDownPressed: {
+                        const n = parseInt(text, 10) || 1;
+                        text = String(Math.max(1, n - 1));
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        acceptedButtons: Qt.RightButton
+                        onPressed: (mouse) => {
+                            if (mouse.button === Qt.RightButton) {
+                                limitInput.forceActiveFocus();
+                                limitCtxMenu.open();
+                            }
                         }
                     }
-                }
-                Platform.Menu {
-                    id: limitCtxMenu
-                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
-                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: qsTr("Undo"); enabled: limitInput.canUndo; onTriggered: limitInput.undo() }
-                    Platform.MenuItem { text: qsTr("Redo"); enabled: limitInput.canRedo; onTriggered: limitInput.redo() }
-                    Platform.MenuSeparator {}
-                    Platform.MenuItem { text: qsTr("Cut"); enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.cut() }
-                    Platform.MenuItem { text: qsTr("Copy"); enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.copy() }
-                    Platform.MenuItem { text: qsTr("Paste"); enabled: limitInput.canPaste; onTriggered: limitInput.paste() }
-                    Platform.MenuSeparator {}
-                    Platform.MenuItem { text: qsTr("Select All"); enabled: limitInput.text.length > 0; onTriggered: limitInput.selectAll() }
+                    Platform.Menu {
+                        id: limitCtxMenu
+                        onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                        onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: limitInput.canUndo; onTriggered: limitInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: limitInput.canRedo; onTriggered: limitInput.redo() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: limitInput.canPaste; onTriggered: limitInput.paste() }
+                        Platform.MenuSeparator {}
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: limitInput.text.length > 0; onTriggered: limitInput.selectAll() }
+                    }
                 }
             }
-        }
-        PopupButton {
-            objectName: "musicSmartUnitPopup"
-            x: 138.5; y: 80 + sheet.rulesHeight; width: 96; height: 24; radius: 7
-            dark: sheet.dark
-            fillColor: sheet.btnFace
-            pressedColor: sheet.btnPressed
-            inkColor: sheet.bodyInk
-            accessibleLabel: qsTr("Limit unit")
-            items: [
-                { text: qsTr("minutes"), value: "minutes" },
-                { text: qsTr("hours"), value: "hours" },
-                { text: qsTr("MB"), value: "MB" },
-                { text: qsTr("GB"), value: "GB" },
-                { text: qsTr("items"), value: "items" },
-            ]
-            current: sheet.limitUnit
-            onChosen: (v) => sheet.limitUnit = v
-            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
-        }
-        Text {
-            x: 239; y: 84.5 + sheet.rulesHeight
-            text: qsTr("selected by")
-            font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
-            font.variableAxes: ({ opsz: 13 })
-            color: sheet.ink
-            renderType: Text.NativeRendering
-        }
-        PopupButton {
-            objectName: "musicSmartSortPopup"
-            x: 312.5; y: 80 + sheet.rulesHeight; width: 174; height: 24; radius: 7
-            dark: sheet.dark
-            fillColor: sheet.btnFace
-            pressedColor: sheet.btnPressed
-            inkColor: sheet.bodyInk
-            accessibleLabel: qsTr("Selected by")
-            items: [
-                { text: qsTr("random"), value: "random" },
-                { text: qsTr("album"), value: "album" },
-                { text: qsTr("artist"), value: "artist" },
-                { text: qsTr("genre"), value: "genre" },
-                { text: qsTr("name"), value: "name" },
-                { text: qsTr("highest rating"), value: "highest rating" },
-                { text: qsTr("most recently played"), value: "most recently played" },
-                { text: qsTr("most often played"), value: "most often played" },
-                { text: qsTr("most recently added"), value: "most recently added" },
-            ]
-            current: sheet.sortBy
-            onChosen: (v) => sheet.sortBy = v
-            onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            PopupButton {
+                objectName: "musicSmartUnitPopup"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 96; height: 24; radius: 7
+                dark: sheet.dark
+                fillColor: sheet.btnFace
+                pressedColor: sheet.btnPressed
+                inkColor: sheet.bodyInk
+                accessibleLabel: qsTr("Limit unit")
+                items: [
+                    { text: qsTr("minutes"), value: "minutes" },
+                    { text: qsTr("hours"), value: "hours" },
+                    { text: qsTr("MB"), value: "MB" },
+                    { text: qsTr("GB"), value: "GB" },
+                    { text: qsTr("items"), value: "items" },
+                ]
+                current: sheet.limitUnit
+                onChosen: (v) => sheet.limitUnit = v
+                onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("selected by")
+                font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
+                font.variableAxes: ({ opsz: 13 })
+                color: sheet.ink
+                renderType: Text.NativeRendering
+            }
+            PopupButton {
+                objectName: "musicSmartSortPopup"
+                anchors.verticalCenter: parent.verticalCenter
+                width: 174; height: 24; radius: 7
+                dark: sheet.dark
+                fillColor: sheet.btnFace
+                pressedColor: sheet.btnPressed
+                inkColor: sheet.bodyInk
+                accessibleLabel: qsTr("Selected by")
+                items: [
+                    { text: qsTr("random"), value: "random" },
+                    { text: qsTr("album"), value: "album" },
+                    { text: qsTr("artist"), value: "artist" },
+                    { text: qsTr("genre"), value: "genre" },
+                    { text: qsTr("name"), value: "name" },
+                    { text: qsTr("highest rating"), value: "highest rating" },
+                    { text: qsTr("most recently played"), value: "most recently played" },
+                    { text: qsTr("most often played"), value: "most often played" },
+                    { text: qsTr("most recently added"), value: "most recently added" },
+                ]
+                current: sheet.sortBy
+                onChosen: (v) => sheet.sortBy = v
+                onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
+            }
         }
 
         // Checkboxes (y=112 & y=140)
         CheckItem {
-            x: 20; y: 112 + sheet.rulesHeight
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 112 + sheet.rulesHeight
             label: qsTr("Match only checked items")
             checked: sheet.checkedOnly
             onToggled: sheet.checkedOnly = !sheet.checkedOnly
         }
         CheckItem {
-            x: 20; y: 140 + sheet.rulesHeight
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 140 + sheet.rulesHeight
             label: qsTr("Live updating")
             checked: sheet.liveUpdating
             onToggled: sheet.liveUpdating = !sheet.liveUpdating
@@ -655,7 +685,9 @@ Item {
 
         // Circular ? help button (x=20, y=180, 24×24, r=12)
         Rectangle {
-            x: 20; y: 180 + sheet.rulesHeight; width: 24; height: 24; radius: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 180 + sheet.rulesHeight; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent

@@ -125,5 +125,9 @@
         <source>Save…</source>
         <translation>저장…</translation>
     </message>
-</context>
+    <message>
+      <source>Copied</source>
+      <translation>복사됨</translation>
+    </message>
+  </context>
 </TS>

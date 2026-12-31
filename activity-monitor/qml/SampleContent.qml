@@ -53,7 +53,7 @@ Rectangle {
         y: 12
         width: 44
         height: 14
-        text: "Display:"
+        text: qsTr("Display:")
         textFormat: Text.PlainText
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -79,7 +79,7 @@ Rectangle {
             y: 0
             width: parent.width - 26
             height: parent.height
-            text: root.displayMode
+            text: root.displayMode === "Call Tree" ? qsTr("Call Tree") : qsTr("Sample Text")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -137,7 +137,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Hide Selected Frame"
+            text: qsTr("Hide Selected Frame")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -195,7 +195,7 @@ Rectangle {
             x: 18
             y: 0
             height: 14
-            text: "Show hidden frames"
+            text: qsTr("Show hidden frames")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -224,7 +224,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Symbolicate…"
+            text: qsTr("Symbolicate…")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -252,7 +252,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Refresh"
+            text: qsTr("Refresh")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -280,7 +280,7 @@ Rectangle {
 
         Text {
             anchors.centerIn: parent
-            text: "Save…"
+            text: qsTr("Save…")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11

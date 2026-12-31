@@ -759,8 +759,8 @@ PanelWindow {
                         { text: Tr.t("Close Window"), action: () => Apps.closeChildWindow(modelData.row, modelData.child) },
                         { separator: true },
                         (alt || Popups.optionHeld)
-                            ? { text: Tr.fmt("Force Quit %1", modelData.appName || "App"), action: () => Apps.forceQuit(modelData.row) }
-                            : { text: Tr.fmt("Quit %1", modelData.appName || "App"), action: () => Apps.quit(modelData.row) },
+                            ? { text: Tr.fmt("Force Quit %1", modelData.appName || Tr.t("App")), action: () => Apps.forceQuit(modelData.row) }
+                            : { text: Tr.fmt("Quit %1", modelData.appName || Tr.t("App")), action: () => Apps.quit(modelData.row) },
                     ])
                 }
             }

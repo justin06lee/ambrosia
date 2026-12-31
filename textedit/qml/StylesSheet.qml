@@ -271,7 +271,7 @@ Sheet {
         width: (sheet.matchNib || sheet.favorites) ? 140 : 106
         small: true
         face: sheet.dark ? "#474340" : "#efefef"
-        text: (sheet.matchNib || sheet.favorites) ? "Remove from Favorites" : "Add to Favorites"
+        text: (sheet.matchNib || sheet.favorites) ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
         enabled: sheet.matchNib ? true : (sheet.favorites ? sheet.own : true)
         onClicked: sheet.favorites ? sheet.remove() : sheet.adding()
     }
@@ -283,7 +283,7 @@ Sheet {
         width: 72
         small: true
         face: sheet.dark ? "#474340" : "#efefef"
-        text: "Select"
+        text: qsTr("Select")
         enabled: sheet.matchNib || !sheet.favorites
         onClicked: sheet.selecting(sheet.look, sheet.hands ? sheet.hands.rulerHere() : ({}))
     }
@@ -294,7 +294,7 @@ Sheet {
         width: 72
         small: true
         face: sheet.dark ? "#474340" : "#efefef"
-        text: "Apply"
+        text: qsTr("Apply")
         onClicked: sheet.apply()
     }
     PushButton {
@@ -304,7 +304,7 @@ Sheet {
         width: 72
         small: true
         face: sheet.dark ? "#474340" : "#efefef"
-        text: "Done"
+        text: qsTr("Done")
         onClicked: sheet.hide()
     }
 }

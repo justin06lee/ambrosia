@@ -44,9 +44,9 @@ Item {
                 spacing: 4
                 Repeater {
                     model: [
-                        { key: "photos", label: "Photos (" + browser.collected.photos.length + ")" },
-                        { key: "documents", label: "Documents (" + browser.collected.documents.length + ")" },
-                        { key: "links", label: "Links (" + browser.collected.links.length + ")" }
+                        { key: "photos", label: qsTr("Photos (%1)").arg(browser.collected.photos.length) },
+                        { key: "documents", label: qsTr("Documents (%1)").arg(browser.collected.documents.length) },
+                        { key: "links", label: qsTr("Links (%1)").arg(browser.collected.links.length) }
                     ]
                     Rectangle {
                         id: tabBtn
@@ -115,7 +115,7 @@ Item {
             Label {
                 id: doneLbl
                 anchors.centerIn: parent
-                text: "Done"
+                text: qsTr("Done")
                 font.pixelSize: 12
                 font.weight: Font.DemiBold
                 color: Look.title
@@ -137,9 +137,9 @@ Item {
     Label {
         anchors.centerIn: parent
         visible: browser.currentItems.length === 0
-        text: browser.tab === "photos" ? "No Photos or Videos"
-            : browser.tab === "documents" ? "No Document Attachments"
-            : "No Web Links"
+        text: browser.tab === "photos" ? qsTr("No Photos or Videos")
+            : browser.tab === "documents" ? qsTr("No Document Attachments")
+            : qsTr("No Web Links")
         font.pixelSize: 16
         color: Look.subtitle
     }
@@ -227,7 +227,7 @@ Item {
                         }
                         Label {
                             width: parent.width
-                            text: browser.tab === "documents" ? ("From: " + (card.modelData.noteTitle || "Note")) : (card.modelData.url || "")
+                            text: browser.tab === "documents" ? qsTr("From: %1").arg(card.modelData.noteTitle || qsTr("Note")) : (card.modelData.url || "")
                             font.pixelSize: 11
                             color: browser.tab === "links" ? Look.tint : Look.subtitle
                             elide: Text.ElideRight
@@ -247,7 +247,7 @@ Item {
                             Label {
                                 id: showNoteLbl
                                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                                text: "Show in Note"
+                                text: qsTr("Show in Note")
                                 font.pixelSize: 11
                                 font.weight: Font.DemiBold
                                 color: Look.tint

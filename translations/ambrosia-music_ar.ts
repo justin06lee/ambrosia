@@ -1070,5 +1070,17 @@
     <message><source>Theme:</source><translation>السمة:</translation></message>
     <message><source>Upgrade to iTunes Media organization</source><translation>الترقية إلى تنظيم مجلد الوسائط</translation></message>
     <message><source>total errors</source><translation>إجمالي الأخطاء</translation></message>
-</context>
+    <message>
+      <source>%1 seconds</source>
+      <translation>%1 ثانية</translation>
+    </message>
+    <message>
+      <source>Untitled Playlist</source>
+      <translation>قائمة تشغيل بدون عنوان</translation>
+    </message>
+    <message>
+      <source>time remaining</source>
+      <translation>الوقت المتبقي</translation>
+    </message>
+  </context>
 </TS>

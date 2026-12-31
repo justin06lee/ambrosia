@@ -484,5 +484,37 @@
         <source>⇥ Insert</source>
         <translation>⇥ 삽입</translation>
     </message>
-</context>
+    <message>
+      <source>Connect</source>
+      <translation>연결</translation>
+    </message>
+    <message>
+      <source>Connected (%1)</source>
+      <translation>연결됨(%1)</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>이름:</translation>
+    </message>
+    <message>
+      <source>Not Connected</source>
+      <translation>연결되지 않음</translation>
+    </message>
+    <message>
+      <source>Send Now</source>
+      <translation>지금 보내기</translation>
+    </message>
+    <message>
+      <source>Testing…</source>
+      <translation>테스트 중…</translation>
+    </message>
+    <message>
+      <source>Text Message · SMS</source>
+      <translation>문자 메시지 · SMS</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>알 수 없음</translation>
+    </message>
+  </context>
 </TS>

@@ -685,5 +685,21 @@
     <message><source>Type a city name:</source><translation>اكتب اسم مدينة:</translation></message>
     <message><source>Visit Page</source><translation>زيارة الصفحة</translation></message>
     <message><source>Would you like to make Calendar your default calendar application?</source><translation>هل تريد جعل التقويم تطبيق التقويم الافتراضي لديك؟</translation></message>
-</context>
+    <message>
+      <source>Checking URL…</source>
+      <translation>جارٍ التحقق من الرابط…</translation>
+    </message>
+    <message>
+      <source>Other…</source>
+      <translation>أخرى…</translation>
+    </message>
+    <message>
+      <source>PM</source>
+      <translation>م</translation>
+    </message>
+    <message>
+      <source>“Birthdays” Info</source>
+      <translation>معلومات «أعياد الميلاد»</translation>
+    </message>
+  </context>
 </TS>

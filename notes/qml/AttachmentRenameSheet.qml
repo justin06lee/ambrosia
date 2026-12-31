@@ -100,7 +100,7 @@ Item {
             y: 20.5
             width: 366
             height: 16
-            text: "Rename"
+            text: qsTr("Rename")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -176,7 +176,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -201,7 +201,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
-                text: "Save"
+                text: qsTr("Save")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

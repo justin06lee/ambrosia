@@ -538,5 +538,207 @@
         <source>Writing Tools</source>
         <translation>글쓰기 도구</translation>
     </message>
-</context>
+    <message>
+      <source>Add Link</source>
+      <translation>링크 추가</translation>
+    </message>
+    <message>
+      <source>Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month.</source>
+      <translation>#레시피 태그 필터와 생성일 필터를 조합하여 지난 한 달간 모은 레시피용 스마트 폴더를 만들 수 있습니다.</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>계속</translation>
+    </message>
+    <message>
+      <source>Creating Smart Folders</source>
+      <translation>스마트 폴더 생성</translation>
+    </message>
+    <message>
+      <source>Date Modified</source>
+      <translation>수정일</translation>
+    </message>
+    <message>
+      <source>Dismiss</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Documents (%1)</source>
+      <translation>문서(%1)</translation>
+    </message>
+    <message>
+      <source>Edit Link</source>
+      <translation>링크 편집</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>예:</translation>
+    </message>
+    <message>
+      <source>Folders</source>
+      <translation>폴더</translation>
+    </message>
+    <message>
+      <source>From: %1</source>
+      <translation>원본: %1</translation>
+    </message>
+    <message>
+      <source>Get notified when others make changes in your shared notes.</source>
+      <translation>다른 사람이 공유 메모를 변경하면 알림을 받습니다.</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>가져오기</translation>
+    </message>
+    <message>
+      <source>Importing %1 of %2…</source>
+      <translation>%2개 중 %1개 가져오는 중…</translation>
+    </message>
+    <message>
+      <source>Importing notes…</source>
+      <translation>메모 가져오는 중…</translation>
+    </message>
+    <message>
+      <source>Keep Up with Your Shared Notes</source>
+      <translation>공유 메모 소식 받기</translation>
+    </message>
+    <message>
+      <source>Links (%1)</source>
+      <translation>링크(%1)</translation>
+    </message>
+    <message>
+      <source>Lock Note</source>
+      <translation>메모 잠그기</translation>
+    </message>
+    <message>
+      <source>Mentions</source>
+      <translation>멘션</translation>
+    </message>
+    <message>
+      <source>More Info</source>
+      <translation>추가 정보</translation>
+    </message>
+    <message>
+      <source>Move Note</source>
+      <translation>메모 이동</translation>
+    </message>
+    <message>
+      <source>No Document Attachments</source>
+      <translation>첨부된 문서 없음</translation>
+    </message>
+    <message>
+      <source>No Photos or Videos</source>
+      <translation>사진 또는 비디오 없음</translation>
+    </message>
+    <message>
+      <source>No Web Links</source>
+      <translation>웹 링크 없음</translation>
+    </message>
+    <message>
+      <source>Notes are available here for 30 days.</source>
+      <translation>메모는 여기에서 30일간 보관됩니다.</translation>
+    </message>
+    <message>
+      <source>Notes are available here for 30 days. After that time, notes will be permanently deleted.</source>
+      <translation>메모는 여기에서 30일간 보관됩니다. 그 이후에는 메모가 영구적으로 삭제됩니다.</translation>
+    </message>
+    <message>
+      <source>One file uses an unsupported format and can&apos;t be imported into Notes.</source>
+      <translation>하나의 파일이 지원되지 않는 형식이므로 메모 앱으로 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Passwords do not match.</source>
+      <translation>암호가 일치하지 않습니다.</translation>
+    </message>
+    <message>
+      <source>Photos (%1)</source>
+      <translation>사진(%1)</translation>
+    </message>
+    <message>
+      <source>Pinned Notes</source>
+      <translation>고정된 메모</translation>
+    </message>
+    <message>
+      <source>Preserve folder structure on import</source>
+      <translation>가져올 때 폴더 구조 유지</translation>
+    </message>
+    <message>
+      <source>Print header and footer</source>
+      <translation>머리말 및 꼬리말 프린트</translation>
+    </message>
+    <message>
+      <source>Quick Notes</source>
+      <translation>빠른 메모</translation>
+    </message>
+    <message>
+      <source>Remove Lock</source>
+      <translation>잠금 제거</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>이름 변경</translation>
+    </message>
+    <message>
+      <source>Replace</source>
+      <translation>대치</translation>
+    </message>
+    <message>
+      <source>Rewrap contents to fit page</source>
+      <translation>페이지에 맞게 콘텐츠 줄 바꿈</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>저장</translation>
+    </message>
+    <message>
+      <source>Shared Notes</source>
+      <translation>공유 메모</translation>
+    </message>
+    <message>
+      <source>Show in Note</source>
+      <translation>메모에서 보기</translation>
+    </message>
+    <message>
+      <source>Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:</source>
+      <translation>스마트 폴더를 사용하면 필터를 기반으로 메모를 자동으로 모을 수 있습니다. 다음을 기준으로 메모를 포함하도록 선택할 수 있습니다:</translation>
+    </message>
+    <message>
+      <source>Some files weren&apos;t imported.</source>
+      <translation>일부 파일을 가져오지 못했습니다.</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>중단</translation>
+    </message>
+    <message>
+      <source>Tags (#Recipes, #Work)</source>
+      <translation>태그(#레시피, #업무)</translation>
+    </message>
+    <message>
+      <source>Untitled Note</source>
+      <translation>무제 메모</translation>
+    </message>
+    <message>
+      <source>Updating locked notes…</source>
+      <translation>잠긴 메모 업데이트 중…</translation>
+    </message>
+    <message>
+      <source>Why Smart Folders?</source>
+      <translation>왜 스마트 폴더를 사용하나요?</translation>
+    </message>
+    <message>
+      <source>• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.
+• You can also make regular folders into Smart Folders. Select the folder, then choose File &gt; Convert to Smart Folder.</source>
+      <translation>• 스마트 폴더를 만들려면 새로운 폴더(+)를 클릭한 다음 스마트 폴더로 만들기 체크상자를 선택하십시오.
+• 일반 폴더를 스마트 폴더로 만들 수도 있습니다. 폴더를 선택한 다음 파일 &gt; 스마트 폴더로 변환을 선택하십시오.</translation>
+    </message>
+    <message>
+      <source>⇥ Insert</source>
+      <translation>⇥ 삽입</translation>
+    </message>
+    <message>
+      <source>␣ / ⇥ Insert</source>
+      <translation>␣ / ⇥ 삽입</translation>
+    </message>
+  </context>
 </TS>

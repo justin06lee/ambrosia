@@ -127,7 +127,7 @@ Item {
                     Label {
                         visible: customInput.text === ""
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Type custom sample text…"
+                        text: qsTr("Type custom sample text…")
                         font.pixelSize: 12
                         color: Look.note
                     }
@@ -137,7 +137,7 @@ Item {
                     anchors.right: parent.right
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Reset"
+                    text: qsTr("Reset")
                     font.pixelSize: 11
                     font.weight: 500
                     color: Theme.accent.bg

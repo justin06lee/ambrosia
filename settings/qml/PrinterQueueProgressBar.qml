@@ -12,7 +12,7 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool embedded: false
-    property string statusText: "Progress"
+    property string statusText: qsTr("Progress")
     property bool spinning: false
     property int phase: 0
     signal cancelClicked()

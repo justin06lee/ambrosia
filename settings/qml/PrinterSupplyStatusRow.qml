@@ -12,7 +12,7 @@ Item {
     property bool matchNib: false
     property bool embedded: false
     property string supplyName: "Black Cartridge"
-    property string statusText: "OK"
+    property string statusText: qsTr("OK")
 
     readonly property color bgColor: dark ? "#242222" : "#ffffff"
     readonly property color primaryInk: dark ? "#fafafa" : "#060606"

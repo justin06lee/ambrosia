@@ -67,7 +67,7 @@ Item {
             objectName: "notesPrintHeaderFooterCheck"
             x: 108.5; y: 5
             checked: root.printHeaderFooter
-            label: "Print header and footer"
+            label: qsTr("Print header and footer")
             onToggled: {
                 const next = !root.printHeaderFooter;
                 if (!root.hosted)
@@ -81,7 +81,7 @@ Item {
             visible: root.showRewrap
             x: 108.5; y: 27
             checked: root.rewrapToFit
-            label: "Rewrap contents to fit page"
+            label: qsTr("Rewrap contents to fit page")
             onToggled: {
                 const next = !root.rewrapToFit;
                 if (!root.hosted)

@@ -192,16 +192,18 @@ Item {
                 }
                 Glyph {
                     visible: swatches.current === ""
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     name: "check"
                     size: 13
                     color: noneArea.containsMouse ? Theme.accent.fg : Theme.color.label.primary
                 }
                 Label {
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "No Fill"
+                    text: qsTr("No Fill")
                     color: noneArea.containsMouse ? Theme.accent.fg : Theme.color.label.primary
                 }
                 MouseArea {
@@ -228,7 +230,8 @@ Item {
                     color: showColorsArea.containsMouse ? Theme.accent.bg : "transparent"
                 }
                 Rectangle {
-                    x: 5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 12
                     height: 12
@@ -244,9 +247,10 @@ Item {
                     border.color: Theme.dark ? "#50ffffff" : "#30000000"
                 }
                 Label {
-                    x: 22
+                    anchors.left: parent.left
+                    anchors.leftMargin: 22
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Show Colors…"
+                    text: qsTr("Show Colors…")
                     color: showColorsArea.containsMouse ? Theme.accent.fg : Theme.color.label.primary
                 }
                 MouseArea {
@@ -563,7 +567,7 @@ Item {
                     color: newSigArea.containsMouse ? Theme.accent.bg : (Theme.dark ? "#353434" : "#e8e8ea")
                     Label {
                         anchors.centerIn: parent
-                        text: "Create Signature"
+                        text: qsTr("Create Signature")
                         font.pixelSize: 12
                         font.weight: 500
                         color: newSigArea.containsMouse ? "#ffffff" : Theme.color.label.primary
@@ -607,7 +611,7 @@ Item {
                     Label {
                         visible: signPopover.draftStrokes.length === 0 && signPopover.activeStroke.length === 0
                         anchors.centerIn: parent
-                        text: "Draw your signature here"
+                        text: qsTr("Draw your signature here")
                         font.pixelSize: 12
                         color: Theme.color.label.tertiary
                     }
@@ -665,7 +669,7 @@ Item {
                     Rectangle {
                         width: 58; height: 24; radius: 6
                         color: Theme.dark ? "#353434" : "#e8e8ea"
-                        Label { anchors.centerIn: parent; text: "Clear"; font.pixelSize: 12; color: Theme.color.label.primary }
+                        Label { anchors.centerIn: parent; text: qsTr("Clear"); font.pixelSize: 12; color: Theme.color.label.primary }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: {
@@ -680,7 +684,7 @@ Item {
                         color: signPopover.draftStrokes.length > 0 ? Theme.accent.bg : (Theme.dark ? "#2c2b2b" : "#dcdce0")
                         Label {
                             anchors.centerIn: parent
-                            text: "Done"
+                            text: qsTr("Done")
                             font.pixelSize: 12
                             font.weight: 600
                             color: signPopover.draftStrokes.length > 0 ? "#ffffff" : Theme.color.label.tertiary

@@ -659,7 +659,7 @@ Window {
                     x: 16; y: 12
                     width: Math.max(0, parent.width - 32)
                     elide: Text.ElideRight
-                    text: "Sample of " + win.name + " (" + win.pid + ")"
+                    text: qsTr("Sample of %1 (%2)").arg(win.name).arg(win.pid)
                     style: Theme.text.headline
                     font.weight: 600
                     color: Look.inspectorInk

@@ -124,7 +124,7 @@ Item {
                 x: 22
                 y: 0.5
                 height: 16
-                text: "Show"
+                text: qsTr("Show")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -196,7 +196,7 @@ Item {
             x: 127.5
             y: 16.5
             height: 16
-            text: "lines of note content"
+            text: qsTr("lines of note content")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -211,7 +211,7 @@ Item {
             x: 65.5
             y: 66
             height: 16
-            text: "Showing all note content"
+            text: qsTr("Showing all note content")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13

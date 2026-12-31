@@ -1166,7 +1166,7 @@ Window {
         if (shouldRecord && trashKey !== "") {
             pushNoteUndo({
                 kind: "delete",
-                label: "Delete Note",
+                label: qsTr("Delete Note"),
                 fromFolder: origFolder,
                 wasPinned: wasPinned,
                 trashKey: trashKey,
@@ -1229,7 +1229,7 @@ Window {
         if (shouldRecord) {
             pushNoteUndo({
                 kind: "pin",
-                label: note.pinned ? "Pin Note" : "Unpin Note",
+                label: note.pinned ? qsTr("Pin Note") : qsTr("Unpin Note"),
                 key: key,
                 from: wasPinned,
                 to: !wasPinned,
@@ -1299,7 +1299,7 @@ Window {
         if (shouldRecord) {
             pushNoteUndo({
                 kind: "move",
-                label: "Move Note",
+                label: qsTr("Move Note"),
                 fromFolder: origFolder,
                 toFolder: target,
                 currentKey: movedKey,
@@ -2326,14 +2326,14 @@ Window {
                         objectName: "notesImportCancelBtn"
                         width: 72; height: 24; radius: 6
                         color: Look.dark ? "#353333" : "#ebebeb"
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.dark ? "#e0e0e0" : "#242424"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; color: Look.dark ? "#e0e0e0" : "#242424"; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.cancelImportConfirm() }
                     }
                     Rectangle {
                         objectName: "notesImportOkBtn"
                         width: 72; height: 24; radius: 6
                         color: Theme.accent.bg
-                        Text { anchors.centerIn: parent; text: "Import"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Import"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: win.startImportBatch(win.importPendingFiles, importAccessory.preserveFolders) }
                     }
                 }
@@ -2372,8 +2372,8 @@ Window {
                     anchors.fill: parent
                     dark: Look.dark
                     statusText: win.importTotal > 0
-                        ? ("Importing " + Math.min(win.importDone + 1, win.importTotal) + " of " + win.importTotal + "\u2026")
-                        : "Importing notes\u2026"
+                        ? qsTr("Importing %1 of %2\u2026").arg(Math.min(win.importDone + 1, win.importTotal)).arg(win.importTotal)
+                        : qsTr("Importing notes\u2026")
                     progress: win.importTotal > 0 ? (win.importDone / win.importTotal) : 0
                     onStopClicked: win.stopImportBatch()
                 }
@@ -2414,7 +2414,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Dismiss"
+                    text: qsTr("Dismiss")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: Font.Medium

@@ -794,9 +794,9 @@ Window {
         const ext = dot > 0 ? base.slice(dot) : "";
         const stem = dot > 0 ? base.slice(0, dot) : base;
         Saving.show({
-            title: mode === "rename" ? "Rename" : "Move To",
-            prompt: mode === "rename" ? "Rename:" : "Move To:",
-            acceptText: mode === "rename" ? "Rename" : "Move",
+            title: mode === "rename" ? qsTr("Rename") : qsTr("Move To"),
+            prompt: mode === "rename" ? qsTr("Rename:") : qsTr("Move To:"),
+            acceptText: mode === "rename" ? qsTr("Rename") : qsTr("Move"),
             name: stem,
             folder: dir,
             extension: ext,
@@ -2794,7 +2794,7 @@ Window {
             Label {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: win.edited
-                text: "— Edited"
+                text: qsTr("— Edited")
                 color: win.looksActive ? Look.titleNote : Look.titleInactive
             }
             Glyph {
@@ -3022,7 +3022,7 @@ Window {
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Prefs.mathResults === "insert" ? "␣ / ⇥ Insert" : "⇥ Insert"
+                    text: Prefs.mathResults === "insert" ? qsTr("␣ / ⇥ Insert") : qsTr("⇥ Insert")
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     color: Look.dark ? "#adacab" : "#707070"
@@ -3115,10 +3115,10 @@ Window {
                 spacing: 8
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: (wordCountPill.isSel ? "Selection: " : "")
-                        + wordCountPill.words + (wordCountPill.words === 1 ? " word" : " words")
-                        + " · " + wordCountPill.chars + (wordCountPill.chars === 1 ? " char" : " chars")
-                        + " · " + wordCountPill.lines + (wordCountPill.lines === 1 ? " line" : " lines")
+                    text: (wordCountPill.isSel ? qsTr("Selection: ") : "")
+                        + (wordCountPill.words === 1 ? qsTr("1 word") : qsTr("%1 words").arg(wordCountPill.words))
+                        + " · " + (wordCountPill.chars === 1 ? qsTr("1 char") : qsTr("%1 chars").arg(wordCountPill.chars))
+                        + " · " + (wordCountPill.lines === 1 ? qsTr("1 line") : qsTr("%1 lines").arg(wordCountPill.lines))
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: Font.Medium

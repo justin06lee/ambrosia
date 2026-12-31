@@ -96,7 +96,7 @@ Item {
             y: 24
             width: 34
             height: 14
-            text: "Scale:"
+            text: qsTr("Scale:")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -191,7 +191,7 @@ Item {
 
             Text {
                 anchors.centerIn: parent
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -220,7 +220,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

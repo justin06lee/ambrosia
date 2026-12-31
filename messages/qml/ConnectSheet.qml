@@ -218,7 +218,7 @@ Rectangle {
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }
                         Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submitConnect(); }
                         Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submitConnect(); }
-                        Text { anchors.centerIn: parent; text: MessagesClient.busy ? "Testing…" : "Connect"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: MessagesClient.busy ? qsTr("Testing…") : qsTr("Connect"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             enabled: !MessagesClient.busy && urlIn.text.trim() !== ""

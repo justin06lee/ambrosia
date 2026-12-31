@@ -220,7 +220,7 @@ PreferencesWindow {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: resetFontsBtn.done ? "Fonts Refreshed" : "Refresh Fonts"
+                    text: resetFontsBtn.done ? qsTr("Fonts Refreshed") : qsTr("Refresh Fonts")
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400

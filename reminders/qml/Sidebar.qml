@@ -490,9 +490,10 @@ Item {
                 width: parent.width
                 height: Look.headingGap + Look.heading
                 Label {
-                    x: Look.headingX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.headingX
                     y: Look.headingGap + (Look.heading - height) / 2
-                    text: "Tags"
+                    text: qsTr("Tags")
                     style: Theme.text.footnote
                     font.weight: 600
                     color: Look.sidebarHeadingInk
@@ -511,7 +512,7 @@ Item {
                     spacing: 6
                     Repeater {
                         model: sidebar.window.tags.length === 0 ? []
-                             : [{ view: "tags", text: "All Tags", tag: "" }].concat(sidebar.window.tags.map(name => ({ view: "tag:" + name, text: "#" + name, tag: name })))
+                             : [{ view: "tags", text: qsTr("All Tags"), tag: "" }].concat(sidebar.window.tags.map(name => ({ view: "tag:" + name, text: "#" + name, tag: name })))
                         Rectangle {
                             id: pill
                             required property var modelData

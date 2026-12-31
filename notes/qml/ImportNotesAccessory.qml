@@ -69,7 +69,7 @@ Rectangle {
             x: 22
             y: 0.5
             height: 16
-            text: "Preserve folder structure on import"
+            text: qsTr("Preserve folder structure on import")
             color: accessory.labelInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont

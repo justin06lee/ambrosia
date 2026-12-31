@@ -146,9 +146,9 @@ Window {
         if (!pdf || !showsDocument || !view)
             return;
         const page = view.currentPage;
-        let label = "Page " + (page + 1);
+        let label = qsTr("Page %1").arg(page + 1);
         for (let i = 0; i < document.outline.length && document.outline[i].page <= page; ++i)
-            label = document.outline[i].title + " (Page " + (page + 1) + ")";
+            label = qsTr("%1 (Page %2)").arg(document.outline[i].title).arg(page + 1);
         Prefs.toggleBookmark(activeFile, page, label);
     }
     // Main, which made this window: Quit asks every window through it.
@@ -273,9 +273,9 @@ Window {
         const ext = dot > 0 ? base.slice(dot) : "";
         const stem = dot > 0 ? base.slice(0, dot) : base;
         Saving.show({
-            title: mode === "rename" ? "Rename" : "Move To",
-            prompt: mode === "rename" ? "Rename:" : "Move To:",
-            acceptText: mode === "rename" ? "Rename" : "Move",
+            title: mode === "rename" ? qsTr("Rename") : qsTr("Move To"),
+            prompt: mode === "rename" ? qsTr("Rename:") : qsTr("Move To:"),
+            acceptText: mode === "rename" ? qsTr("Rename") : qsTr("Move"),
             name: stem,
             folder: dir,
             extension: ext,
@@ -1916,7 +1916,7 @@ Window {
                         anchors.verticalCenter: parent.verticalCenter
                         leftPadding: 4
                         rightPadding: 6
-                        text: (win.slideshowCurrent + 1) + " / " + Math.max(1, win.slideshowCount) + "  ·  " + (win.pdf ? ("Page " + (win.slideshowCurrent + 1)) : win.name)
+                        text: (win.slideshowCurrent + 1) + " / " + Math.max(1, win.slideshowCount) + "  ·  " + (win.pdf ? qsTr("Page %1").arg(win.slideshowCurrent + 1) : win.name)
                         style: Theme.text.footnote
                         color: Qt.rgba(1, 1, 1, 0.88)
                         elide: Text.ElideMiddle

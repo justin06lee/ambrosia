@@ -70,7 +70,7 @@ Item {
             x: 101
             y: 20.5
             width: 290
-            text: "Without the proper passwords, you do not have permission to print some of these documents."
+            text: qsTr("Without the proper passwords, you do not have permission to print some of these documents.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
@@ -88,7 +88,7 @@ Item {
             x: 101
             y: 76.5
             width: 290
-            text: "In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again."
+            text: qsTr("In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
@@ -113,7 +113,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

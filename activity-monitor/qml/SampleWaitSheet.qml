@@ -11,7 +11,7 @@ Item {
     property bool activeControls: true
     property real cardRadius: 16
     property alias cardItem: card
-    property string message: "Please wait while the sample is taken."
+    property string message: qsTr("Please wait while the sample is taken.")
     property real progress: 0
 
     signal cancelled()
@@ -116,7 +116,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

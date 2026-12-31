@@ -95,7 +95,7 @@ Item {
             spacing: 12
 
             Label {
-                text: sheet.mode === "save" ? "Save as Template" : "Templates"
+                text: sheet.mode === "save" ? qsTr("Save as Template") : qsTr("Templates")
                 font.pixelSize: 14
                 font.weight: 700
                 color: sheet.dark ? "#fbfbfb" : "#050505"
@@ -116,8 +116,8 @@ Item {
                     }
                     Label {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: sheet.sourceCount === 1 ? "1 open reminder will be saved in this template."
-                                                      : sheet.sourceCount + " open reminders will be saved in this template."
+                        text: sheet.sourceCount === 1 ? qsTr("1 open reminder will be saved in this template.")
+                                                      : qsTr("%1 open reminders will be saved in this template.").arg(sheet.sourceCount)
                         font.pixelSize: 12
                         color: sheet.dark ? "#b8b7b6" : "#666666"
                     }
@@ -129,7 +129,7 @@ Item {
                         width: 52
                         anchors.verticalCenter: parent.verticalCenter
                         horizontalAlignment: Text.AlignRight
-                        text: "Name:"
+                        text: qsTr("Name:")
                         font.pixelSize: 12
                         color: sheet.dark ? "#e5e5e5" : "#262626"
                     }

@@ -340,5 +340,129 @@
         <source>Select within existing selection</source>
         <translation>التحديد ضمن التحديد الحالي</translation>
     </message>
-</context>
+    <message>
+      <source>%1 chars</source>
+      <translation>%1 حرف</translation>
+    </message>
+    <message>
+      <source>%1 lines</source>
+      <translation>%1 سطر</translation>
+    </message>
+    <message>
+      <source>%1 words</source>
+      <translation>%1 كلمة</translation>
+    </message>
+    <message>
+      <source>1 char</source>
+      <translation>حرف واحد</translation>
+    </message>
+    <message>
+      <source>1 line</source>
+      <translation>سطر واحد</translation>
+    </message>
+    <message>
+      <source>1 word</source>
+      <translation>كلمة واحدة</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>إضافة</translation>
+    </message>
+    <message>
+      <source>Add to Favorites</source>
+      <translation>إضافة إلى المفضلة</translation>
+    </message>
+    <message>
+      <source>Apply</source>
+      <translation>تطبيق</translation>
+    </message>
+    <message>
+      <source>First Line Indent</source>
+      <translation>مسافة بادئة للسطر الأول</translation>
+    </message>
+    <message>
+      <source>Include the font as part of the style</source>
+      <translation>تضمين الخط كجزء من النمط</translation>
+    </message>
+    <message>
+      <source>Include the ruler as part of the style</source>
+      <translation>تضمين المسطرة كجزء من النمط</translation>
+    </message>
+    <message>
+      <source>Input ruler marker value:</source>
+      <translation>أدخل قيمة علامة المسطرة:</translation>
+    </message>
+    <message>
+      <source>Left Indent</source>
+      <translation>مسافة بادئة يسرى</translation>
+    </message>
+    <message>
+      <source>Left Tab Stop</source>
+      <translation>توقف جدولة أيسر</translation>
+    </message>
+    <message>
+      <source>Move</source>
+      <translation>نقل</translation>
+    </message>
+    <message>
+      <source>Move To</source>
+      <translation>نقل إلى</translation>
+    </message>
+    <message>
+      <source>Move To:</source>
+      <translation>نقل إلى:</translation>
+    </message>
+    <message>
+      <source>Remove from Favorites</source>
+      <translation>إزالة من المفضلة</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>إعادة التسمية</translation>
+    </message>
+    <message>
+      <source>Rename:</source>
+      <translation>إعادة التسمية:</translation>
+    </message>
+    <message>
+      <source>Right Indent</source>
+      <translation>مسافة بادئة يمنى</translation>
+    </message>
+    <message>
+      <source>Right Tab Stop</source>
+      <translation>توقف جدولة أيمن</translation>
+    </message>
+    <message>
+      <source>Ruler marker type:</source>
+      <translation>نوع علامة المسطرة:</translation>
+    </message>
+    <message>
+      <source>Selection: </source>
+      <translation>التحديد: </translation>
+    </message>
+    <message>
+      <source>Type a name for the style:</source>
+      <translation>اكتب اسمًا للنمط:</translation>
+    </message>
+    <message>
+      <source>after</source>
+      <translation>بعد</translation>
+    </message>
+    <message>
+      <source>before</source>
+      <translation>قبل</translation>
+    </message>
+    <message>
+      <source>— Edited</source>
+      <translation>— تم التعديل</translation>
+    </message>
+    <message>
+      <source>⇥ Insert</source>
+      <translation>⇥ إدراج</translation>
+    </message>
+    <message>
+      <source>␣ / ⇥ Insert</source>
+      <translation>␣ / ⇥ إدراج</translation>
+    </message>
+  </context>
 </TS>

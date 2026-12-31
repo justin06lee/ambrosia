@@ -943,5 +943,13 @@
     <message><source>read-only</source><translation>للقراءة فقط</translation></message>
     <message><source>read/write</source><translation>قراءة/كتابة</translation></message>
     <message><source>“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.</source><translation>سيتم مسح “%1” واستبداله ببيانات وحدة التخزين المحددة أدناه. لا يمكن التراجع عن هذا الإجراء. اختر وحدة التخزين التي تريد استعادتها إلى “%1”.</translation></message>
-</context>
+    <message>
+      <source>Apple Partition Map</source>
+      <translation>خريطة أقسام Apple</translation>
+    </message>
+    <message>
+      <source>sparse bundle disk image</source>
+      <translation>صورة قرص حزمة متفرقة</translation>
+    </message>
+  </context>
 </TS>

@@ -464,7 +464,7 @@ Window {
     MenuBar { monitor: win }
     Platform.FileDialog {
         id: exportDialog
-        title: "Export Process List"
+        title: qsTr("Export Process List")
         fileMode: Platform.FileDialog.SaveFile
         nameFilters: ["CSV Files (*.csv)", "Tab-Separated Text (*.txt)", "All Files (*)"]
         onAccepted: {

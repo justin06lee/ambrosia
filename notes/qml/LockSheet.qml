@@ -39,7 +39,7 @@ Item {
 
     function askSet(title, then) {
         mode = "set";
-        noteTitle = title || "Note";
+        noteTitle = title || qsTr("Note");
         errorText = "";
         pwInput.text = "";
         verifyInput.text = "";
@@ -51,7 +51,7 @@ Item {
 
     function askRemove(title, then) {
         mode = "remove";
-        noteTitle = title || "Note";
+        noteTitle = title || qsTr("Note");
         errorText = "";
         pwInput.text = "";
         verifyInput.text = "";
@@ -73,7 +73,7 @@ Item {
     function submit() {
         if (!canSubmit) {
             if (mismatch)
-                errorText = "Passwords do not match.";
+                errorText = qsTr("Passwords do not match.");
             return;
         }
         const cb = onAccepted;
@@ -83,7 +83,7 @@ Item {
         }
         const result = cb(pwInput.text, hintInput.text.trim());
         if (result === false) {
-            errorText = "Incorrect password. Try again.";
+            errorText = qsTr("Incorrect password. Try again.");
             pwInput.selectAll();
             pwInput.forceActiveFocus();
             return;
@@ -132,7 +132,7 @@ Item {
         // Heading
         Text {
             x: 20; y: 20; width: 360
-            text: sheet.isSet ? "Lock Note" : "Remove Lock"
+            text: sheet.isSet ? qsTr("Lock Note") : qsTr("Remove Lock")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 700
@@ -365,7 +365,7 @@ Item {
             y: sheet.isSet ? 176 : 104
             width: 274
             visible: text !== ""
-            text: sheet.errorText !== "" ? sheet.errorText : (sheet.mismatch ? "Passwords do not match." : "")
+            text: sheet.errorText !== "" ? sheet.errorText : (sheet.mismatch ? qsTr("Passwords do not match.") : "")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 12
@@ -406,7 +406,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
-                text: sheet.isSet ? "Lock Note" : "Remove Lock"
+                text: sheet.isSet ? qsTr("Lock Note") : qsTr("Remove Lock")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.canSubmit ? 500 : 400

@@ -314,7 +314,7 @@ Item {
     Label {
         x: Look.gutter - 3.5 - width
         y: Look.weekHead + 1 + (Look.allDay - height) / 2
-        text: "all-day"
+        text: qsTr("all-day")
         font.pixelSize: 11
         weight: 500
         color: Look.second

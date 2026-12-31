@@ -84,8 +84,8 @@ Item {
             }
         }
 
-        Text { x: 20; y: 123; width: 490; height: 19; text: "Why Smart Lists?"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 158.5; width: 490; text: "Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:"; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { x: 20; y: 123; width: 490; height: 19; text: qsTr("Why Smart Lists?"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 158.5; width: 490; text: qsTr("Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:"); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
         // Filter category badges (y=206, 6 pills 36×26 r=6, 6pt gap)
         Row {
@@ -156,26 +156,26 @@ Item {
             }
         }
 
-        Text { x: 20; y: 248.5; width: 490; height: 16; text: "Example"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 280; width: 490; text: "Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { x: 20; y: 248.5; width: 490; height: 16; text: qsTr("Example"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 280; width: 490; text: qsTr("Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today."); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-        Text { x: 20; y: 328; width: 490; height: 19; text: "Creating Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 328; width: 490; height: 19; text: qsTr("Creating Smart Lists"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         Text {
             x: 20; y: 363; width: 468
             text: sheet.matchNib
                 ? "To make a Smart List, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE Add List then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List."
-                : "To make a Smart List, click Add List (+) then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List."
+                : qsTr("To make a Smart List, click Add List (+) then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List.")
             color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
-        Text { x: 20; y: 475; width: 490; height: 19; text: "Add Reminders to Smart Lists"; color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 510; width: 472; text: "When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder."; color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { x: 20; y: 475; width: 490; height: 19; text: qsTr("Add Reminders to Smart Lists"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { x: 20; y: 510; width: 472; text: qsTr("When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder."); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
         Text {
             x: 20; y: 574; width: 490
             text: sheet.matchNib
                 ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Lists."
-                : "Check out the Reminders User Guide for even more ideas on how to use Smart Lists."
+                : qsTr("Check out the Reminders User Guide for even more ideas on how to use Smart Lists.")
             color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
     }

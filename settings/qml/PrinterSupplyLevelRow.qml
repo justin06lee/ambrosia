@@ -11,7 +11,7 @@ Rectangle {
     property bool embedded: false
     property bool statusOnly: false
     property string supplyName: "<Supply Name>"
-    property string statusText: "OK"
+    property string statusText: qsTr("OK")
     property bool warning: true
     property real level: -1 // 0..1 when populated, <0 for unpopulated placeholder
     property color supplyColor: "#1c1c1e"

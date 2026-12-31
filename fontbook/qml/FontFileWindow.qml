@@ -142,7 +142,7 @@ Window {
             y: 48
             width: 230
             color: Look.popUp
-            items: [{ text: "Default Sample", value: "sample" }, { text: "Repertoire", value: "repertoire" }]
+            items: [{ text: qsTr("Default Sample"), value: "sample" }, { text: qsTr("Repertoire"), value: "repertoire" }]
             current: win.showing
             onChosen: (value) => win.showing = value
         }
@@ -275,7 +275,7 @@ Window {
                 visible: false
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
-                text: "The font couldn’t be installed."
+                text: qsTr("The font couldn’t be installed.")
                 color: Look.note
             }
             Row {

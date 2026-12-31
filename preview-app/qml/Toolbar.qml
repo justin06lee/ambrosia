@@ -185,7 +185,7 @@ Item {
         y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
         horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
-        text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
+        text: toolbar.window.name + (toolbar.window.edited ? qsTr(" — Edited") : "")
         font.pixelSize: 15
         font.weight: 600
         color: toolbar.window.looksActive ? Look.title : Look.titleInactive

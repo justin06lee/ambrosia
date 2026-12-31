@@ -538,5 +538,207 @@
         <source>Writing Tools</source>
         <translation>أدوات الكتابة</translation>
     </message>
-</context>
+    <message>
+      <source>Add Link</source>
+      <translation>إضافة رابط</translation>
+    </message>
+    <message>
+      <source>Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month.</source>
+      <translation>ادمج فلتر وسم #وصفات مع فلتر تاريخ الإنشاء لإنشاء مجلد ذكي للوصفات التي تم جمعها خلال الشهر الماضي.</translation>
+    </message>
+    <message>
+      <source>Continue</source>
+      <translation>متابعة</translation>
+    </message>
+    <message>
+      <source>Creating Smart Folders</source>
+      <translation>إنشاء مجلدات ذكية</translation>
+    </message>
+    <message>
+      <source>Date Modified</source>
+      <translation>تاريخ التعديل</translation>
+    </message>
+    <message>
+      <source>Dismiss</source>
+      <translation>تجاهل</translation>
+    </message>
+    <message>
+      <source>Documents (%1)</source>
+      <translation>المستندات (%1)</translation>
+    </message>
+    <message>
+      <source>Edit Link</source>
+      <translation>تعديل الرابط</translation>
+    </message>
+    <message>
+      <source>Example:</source>
+      <translation>مثال:</translation>
+    </message>
+    <message>
+      <source>Folders</source>
+      <translation>المجلدات</translation>
+    </message>
+    <message>
+      <source>From: %1</source>
+      <translation>من: %1</translation>
+    </message>
+    <message>
+      <source>Get notified when others make changes in your shared notes.</source>
+      <translation>احصل على إشعارات عندما يجري الآخرون تغييرات في ملاحظاتك المشتركة.</translation>
+    </message>
+    <message>
+      <source>Import</source>
+      <translation>استيراد</translation>
+    </message>
+    <message>
+      <source>Importing %1 of %2…</source>
+      <translation>جارٍ استيراد %1 من %2…</translation>
+    </message>
+    <message>
+      <source>Importing notes…</source>
+      <translation>جارٍ استيراد الملاحظات…</translation>
+    </message>
+    <message>
+      <source>Keep Up with Your Shared Notes</source>
+      <translation>ابقَ على اطلاع بملاحظاتك المشتركة</translation>
+    </message>
+    <message>
+      <source>Links (%1)</source>
+      <translation>الروابط (%1)</translation>
+    </message>
+    <message>
+      <source>Lock Note</source>
+      <translation>قفل الملاحظة</translation>
+    </message>
+    <message>
+      <source>Mentions</source>
+      <translation>الإشارات</translation>
+    </message>
+    <message>
+      <source>More Info</source>
+      <translation>مزيد من المعلومات</translation>
+    </message>
+    <message>
+      <source>Move Note</source>
+      <translation>نقل الملاحظة</translation>
+    </message>
+    <message>
+      <source>No Document Attachments</source>
+      <translation>لا توجد مستندات مرفقة</translation>
+    </message>
+    <message>
+      <source>No Photos or Videos</source>
+      <translation>لا توجد صور أو فيديوهات</translation>
+    </message>
+    <message>
+      <source>No Web Links</source>
+      <translation>لا توجد روابط ويب</translation>
+    </message>
+    <message>
+      <source>Notes are available here for 30 days.</source>
+      <translation>تتوفر الملاحظات هنا لمدة 30 يومًا.</translation>
+    </message>
+    <message>
+      <source>Notes are available here for 30 days. After that time, notes will be permanently deleted.</source>
+      <translation>تتوفر الملاحظات هنا لمدة 30 يومًا. بعد ذلك، سيتم حذف الملاحظات نهائيًا.</translation>
+    </message>
+    <message>
+      <source>One file uses an unsupported format and can&apos;t be imported into Notes.</source>
+      <translation>يستخدم أحد الملفات تنسيقًا غير مدعوم ولا يمكن استيراده إلى الملاحظات.</translation>
+    </message>
+    <message>
+      <source>Passwords do not match.</source>
+      <translation>كلمتا السر غير متطابقتين.</translation>
+    </message>
+    <message>
+      <source>Photos (%1)</source>
+      <translation>الصور (%1)</translation>
+    </message>
+    <message>
+      <source>Pinned Notes</source>
+      <translation>الملاحظات المثبتة</translation>
+    </message>
+    <message>
+      <source>Preserve folder structure on import</source>
+      <translation>الحفاظ على بنية المجلدات عند الاستيراد</translation>
+    </message>
+    <message>
+      <source>Print header and footer</source>
+      <translation>طباعة الرأس والتذييل</translation>
+    </message>
+    <message>
+      <source>Quick Notes</source>
+      <translation>الملاحظات السريعة</translation>
+    </message>
+    <message>
+      <source>Remove Lock</source>
+      <translation>إزالة القفل</translation>
+    </message>
+    <message>
+      <source>Rename</source>
+      <translation>إعادة التسمية</translation>
+    </message>
+    <message>
+      <source>Replace</source>
+      <translation>استبدال</translation>
+    </message>
+    <message>
+      <source>Rewrap contents to fit page</source>
+      <translation>إعادة التفاف المحتوى لملاءمة الصفحة</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>حفظ</translation>
+    </message>
+    <message>
+      <source>Shared Notes</source>
+      <translation>الملاحظات المشتركة</translation>
+    </message>
+    <message>
+      <source>Show in Note</source>
+      <translation>إظهار في الملاحظة</translation>
+    </message>
+    <message>
+      <source>Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:</source>
+      <translation>تتيح لك المجلدات الذكية جمع الملاحظات تلقائيًا استنادًا إلى الفلاتر. يمكنك اختيار تضمين الملاحظات استنادًا إلى:</translation>
+    </message>
+    <message>
+      <source>Some files weren&apos;t imported.</source>
+      <translation>لم يتم استيراد بعض الملفات.</translation>
+    </message>
+    <message>
+      <source>Stop</source>
+      <translation>إيقاف</translation>
+    </message>
+    <message>
+      <source>Tags (#Recipes, #Work)</source>
+      <translation>الوسوم (#وصفات، #عمل)</translation>
+    </message>
+    <message>
+      <source>Untitled Note</source>
+      <translation>ملاحظة بدون عنوان</translation>
+    </message>
+    <message>
+      <source>Updating locked notes…</source>
+      <translation>جارٍ تحديث الملاحظات المقفلة…</translation>
+    </message>
+    <message>
+      <source>Why Smart Folders?</source>
+      <translation>لماذا المجلدات الذكية؟</translation>
+    </message>
+    <message>
+      <source>• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.
+• You can also make regular folders into Smart Folders. Select the folder, then choose File &gt; Convert to Smart Folder.</source>
+      <translation>• لإنشاء مجلد ذكي، انقر على مجلد جديد (+)، ثم حدد خانة الاختيار تحويل إلى مجلد ذكي.
+• يمكنك أيضًا تحويل المجلدات العادية إلى مجلدات ذكية. حدد المجلد، ثم اختر ملف &gt; تحويل إلى مجلد ذكي.</translation>
+    </message>
+    <message>
+      <source>⇥ Insert</source>
+      <translation>⇥ إدراج</translation>
+    </message>
+    <message>
+      <source>␣ / ⇥ Insert</source>
+      <translation>␣ / ⇥ إدراج</translation>
+    </message>
+  </context>
 </TS>

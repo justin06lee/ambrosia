@@ -1781,4 +1781,159 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(musSet).toContain('qsTr("Library Rescanned")');
         expect(musSet).toContain('qsTr("Reset Cache")');
     });
+
+    test("Round AHY: remaining reachable visible UI localized in Notes, Preview, Reminders, Activity Monitor, TextEdit, Font Book & stragglers + permanent OS-wide bare English visible UI guard", () => {
+        expect(readFileSync(join(ROOT, "notes/qml/AttachmentsBrowser.qml"), "utf8")).toContain('qsTr("No Photos or Videos")');
+        expect(readFileSync(join(ROOT, "notes/qml/LockSheet.qml"), "utf8")).toContain('qsTr("Passwords do not match.")');
+        expect(readFileSync(join(ROOT, "notes/qml/NewFolderNameSheet.qml"), "utf8")).toContain('qsTr("New Folder")');
+        expect(readFileSync(join(ROOT, "notes/qml/SharedNotesNotifySheet.qml"), "utf8")).toContain('qsTr("Keep Up with Your Shared Notes")');
+
+        expect(readFileSync(join(ROOT, "preview-app/qml/MarkupBar.qml"), "utf8")).toContain('qsTr("No Fill")');
+        expect(readFileSync(join(ROOT, "preview-app/qml/MarkupBar.qml"), "utf8")).toContain('qsTr("Create Signature")');
+        expect(readFileSync(join(ROOT, "preview-app/qml/MarkupBar.qml"), "utf8")).toContain('qsTr("Draw your signature here")');
+        expect(readFileSync(join(ROOT, "preview-app/qml/Sidebar.qml"), "utf8")).toContain('qsTr("Press ⌘D to bookmark a page.")');
+        expect(readFileSync(join(ROOT, "preview-app/qml/InspectorWindow.qml"), "utf8")).toContain('qsTr("Copy All Highlights")');
+
+        expect(readFileSync(join(ROOT, "reminders/qml/ColumnsPane.qml"), "utf8")).toContain('qsTr("New Reminder")');
+        expect(readFileSync(join(ROOT, "reminders/qml/SmartListFilterPane.qml"), "utf8")).toContain('qsTr("Include reminders matching")');
+        expect(readFileSync(join(ROOT, "reminders/qml/TemplatesSheet.qml"), "utf8")).toContain('qsTr("Save as Template")');
+
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/CpuHistoryWindow.qml"), "utf8")).toContain('qsTr("CPU History")');
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/SampleContent.qml"), "utf8")).toContain('qsTr("Hide Selected Frame")');
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/SampleWaitSheet.qml"), "utf8")).toContain('qsTr("Please wait while the sample is taken.")');
+
+        expect(readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8")).toContain('qsTr("— Edited")');
+        expect(readFileSync(join(ROOT, "textedit/qml/StylesSheet.qml"), "utf8")).toContain('qsTr("Remove from Favorites")');
+        expect(readFileSync(join(ROOT, "textedit/qml/RulerMarkerInputSheet.qml"), "utf8")).toContain('qsTr("Ruler marker type:")');
+
+        expect(readFileSync(join(ROOT, "fontbook/qml/SamplesPane.qml"), "utf8")).toContain('qsTr("Type custom sample text…")');
+        expect(readFileSync(join(ROOT, "fontbook/qml/FontFileWindow.qml"), "utf8")).toContain('qsTr("The font couldn’t be installed.")');
+
+        expect(readFileSync(join(ROOT, "disk-utility/qml/CreateImageSheet.qml"), "utf8")).toContain('qsTr("GUID Partition Map")');
+        expect(readFileSync(join(ROOT, "disk-utility/qml/CreateImageSheet.qml"), "utf8")).toContain("anchors.left: parent.left");
+        expect(readFileSync(join(ROOT, "music/qml/SmartPlaylistSheet.qml"), "utf8")).toContain("anchors.leftMargin: 20");
+
+        // Permanent OS-wide guard: zero unallowlisted bare English visible UI literals across ALL reachable QML files.
+        const { reachableSet } = scanReachability(ROOT);
+        const allowExact = new Set([
+            // Technical formats, protocols, units, and standards
+            "PDF", "JPEG", "PNG", "HEIF", "TIFF", "GIF", "BMP", "WEBP", "SVG", "HTML", "RTF", "RTFD", "TXT", "CSV", "TSV",
+            "ICS", "MBOX", "EML", "MP3", "AAC", "ALAC", "AIFF", "WAV", "FLAC", "M4A", "MOV", "MP4", "DMG", "ISO", "RAW",
+            "APFS", "HFS+", "ExFAT", "exFAT", "FAT32", "MS-DOS (FAT32)", "ext4", "Btrfs", "NTFS", "LZW",
+            "USB", "HDMI", "Wi-Fi", "Wi‑Fi", "Bluetooth", "VPN", "DNS", "DHCP", "TCP/IP", "HTTP", "HTTPS", "IMAP", "SMTP",
+            "POP", "SSL", "TLS", "SSH", "SMB", "AFP", "FTP", "NFS", "URL", "URI", "IP", "IPv4", "IPv6", "MAC", "SSID",
+            "BSSID", "RSSI", "MTU", "DPI", "PPI", "RGB", "CMYK", "sRGB", "Display P3", "HDR", "SDR", "GPU", "CPU", "RAM",
+            "PID", "UID", "GID", "KB", "MB", "GB", "TB", "PB", "Hz", "kHz", "MHz", "GHz", "bps", "kbps", "Mbps", "Gbps",
+            "px", "pt", "mm", "cm", "in", "ms", "dB", "% CPU", ".local", "44.100 kHz", "48.000 kHz", "8-bit", "16-bit",
+            "HTML 4.01 Strict", "HTML 4.01 Transitional", "XHTML 1.0 Strict", "XHTML 1.0 Transitional",
+            "UTF-8", "UTF-16", "ASCII", "Unicode", "ISO-8859-1", "MacRoman", "Windows-1252",
+            // Proper nouns, brands, alert sounds, and font families
+            "iCloud", "Gmail", "Google", "Yahoo", "AOL", "Exchange", "Outlook", "Apple", "Apple Music", "Apple Account",
+            "iMessage", "SMS", "RCS", "AirDrop", "AirPlay", "FaceTime", "Siri", "Spotlight", "Sidecar", "Handoff",
+            "Time Machine", "FileVault", "Gatekeeper", "Keychain", "ColorSync", "True Tone", "Night Shift",
+            "Ambrosia", "Ambrosia Music", "BlueBubbles", "PipeWire", "Wayland", "X11", "CUPS", "IPP", "LPD",
+            "Mission Control", "Application Windows",
+            "Boop", "Breeze", "Bubble", "Crystal", "Funky", "Heroine", "Jump", "Mezzo", "Pebble", "Pluck", "Pong",
+            "Sonar", "Sonumi", "Submerge",
+            "Helvetica", "Helvetica Neue", "Georgia", "Menlo", "Monaco", "Courier", "Courier New", "Times New Roman",
+            "Arial", "SF Pro", "SF Mono", "Inter", "Noto Sans",
+            // Nib-parity placeholders, invisible width probes, sample copy, RFC headers, and roman numeral styles
+            "Do not localize", "No Selection", "<Title>", "<Description>", "<Status>", "<Supply Name>", "<<title>>",
+            "Run Diagnostics...", "Checking URL...", "Long running action description text",
+            "Sep 28, 2026 at 10:59 PM", "12/28/26, 10:59 PM", " pt · AaBbCc 0123456789",
+            "Message-ID: <", "@ambrosia.local>", "hl:", "music\\\\t", "Aa",
+            "Here\\u2019s to the crazy ones. The misfits. The rebels. The\\n",
+            "rent = 1850\\nutilities = 140\\nrent + utilities =\\n(rent + utilities) * 12 =",
+            "i.  ii.  iii.", "I.  II.  III.", "I  II  III…", "i  ii  iii…",
+            // Calculator math/programmer/RPN keycaps
+            "AC", "C", "MC", "MR", "M+", "M-", "m+", "m-", "mc", "mr", "Rad", "Deg",
+            "sin", "cos", "tan", "sinh", "cosh", "tanh", "ln", "log", "log10", "log2", "EE", "Rand", "2nd",
+            "AND", "OR", "NOR", "XOR", "NOT", "NEG", "RoL", "RoR", "FF", "HEX", "DEC", "OCT", "BIN", "RPN",
+            "drop", "swap", "roll", "enter", "xʸ", "yˣ", "2ˣ", "10ˣ", "eˣ", "x²", "x³", "1/x", "x!", "√x", "∛x", "ʸ√x",
+            "&lt;&lt;", "&gt;&gt;", "X&lt;&lt;Y", "X&gt;&gt;Y",
+            // Date/time format patterns & locale keys
+            "yyyy-MM-dd", "MMM d", "MMMM", "MMM yyyy", "MMMM yyyy", "MMMM d일 dddd", "dddd, MMMM d",
+            "MMM d, yyyy 'at' HH:mm:ss", "MMM d, yyyy 'at' h:mm:ss\\u202FAP", "h:mm a", "HH:mm", "ddd", "dddd",
+            "long", "short", "narrow",
+            // App root menu bar titles & TrafficLights labels (TrafficLights a11y localized in Round AHZ)
+            "Files", "Settings", "Notes", "Preview", "Reminders", "Calendar", "Mail", "Messages",
+            "Photos", "Music", "Calculator", "Activity Monitor", "Disk Utility", "Font Book", "TextEdit",
+            "Close", "Minimize", "Zoom",
+        ]);
+
+        const stripCall = (src: string, fnPattern: RegExp): string => {
+            let out = src;
+            let guard = 0;
+            while (guard++ < 32) {
+                fnPattern.lastIndex = 0;
+                const m = fnPattern.exec(out);
+                if (!m) break;
+                const start = m.index;
+                let i = m.index + m[0].length;
+                let depth = 1, inStr = false, quote = "", esc = false;
+                while (i < out.length && depth > 0) {
+                    const ch = out[i]!;
+                    if (esc) { esc = false; i++; continue; }
+                    if (inStr) {
+                        if (ch === "\\") esc = true;
+                        else if (ch === quote) inStr = false;
+                    } else {
+                        if (ch === '"' || ch === "'") { inStr = true; quote = ch; }
+                        else if (ch === "(") depth++;
+                        else if (ch === ")") depth--;
+                    }
+                    i++;
+                }
+                out = out.slice(0, start) + out.slice(i);
+            }
+            return out;
+        };
+
+        const uiPropRe = /\b(text|title|label|placeholderText|heading|subheading|subtitle|caption|statusText|emptyText|buttonText|acceptText|cancelText|detail|message|prompt|descriptionText|actionText|headerTitle)\s*:\s*/g;
+        const violations: string[] = [];
+
+        for (const file of [...reachableSet].sort()) {
+            const lines = readFileSync(join(ROOT, file), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i]!;
+                if (/^\s*\/\//.test(line)) continue;
+                if (/matchNib\s*\?/.test(line)) continue;
+                uiPropRe.lastIndex = 0;
+                let m: RegExpExecArray | null;
+                while ((m = uiPropRe.exec(line)) !== null) {
+                    const rest = line.slice(m.index + m[0].length);
+                    let depth = 0, inStr = false, esc = false, end = rest.length;
+                    for (let k = 0; k < rest.length; k++) {
+                        const ch = rest[k]!;
+                        if (esc) { esc = false; continue; }
+                        if (ch === "\\" && inStr) { esc = true; continue; }
+                        if (ch === '"') { inStr = !inStr; continue; }
+                        if (inStr) continue;
+                        if (ch === "(" || ch === "[" || ch === "{") depth++;
+                        else if (ch === ")" || ch === "]" || ch === "}") {
+                            if (depth === 0) { end = k; break; }
+                            depth--;
+                        } else if ((ch === "," || ch === ";") && depth === 0) {
+                            end = k; break;
+                        }
+                    }
+                    let rhs = rest.slice(0, end);
+                    rhs = stripCall(rhs, /\b(?:qsTr|Tr\.t|Tr\.fmt|root\.t|lock\.t)\s*\(/g);
+                    rhs = stripCall(rhs, /\b(?:localeDay|localeMonth|localeDate|localeTime|formatDate|toLocaleString|toLocaleDateString|toLocaleTimeString)\s*\(/g);
+                    rhs = rhs.replace(/[!=]==?\s*"(?:\\.|[^"\\])*"/g, "");
+                    rhs = rhs.replace(/"(?:\\.|[^"\\])*"\s*[!=]==?/g, "");
+                    for (const sm of rhs.matchAll(/"((?:\\.|[^"\\])*)"/g)) {
+                        const lit = sm[1]!;
+                        if (!/[A-Za-z]{2,}/.test(lit)) continue;
+                        if (allowExact.has(lit)) continue;
+                        if (/<(?:sup|sub|i)\b/.test(lit)) continue; // Calculator math rich-text keycaps
+                        if (/^https?:\/\/|^mailto:|^file:|^image:|^qrc:|^#|^\/|^[\w.-]+\.(png|svg|qml|js|mjs|conf|json|ics|txt|pdf|lrc)$/i.test(lit)) continue;
+                        if (/^[a-z][a-zA-Z0-9_]*$/.test(lit) && !/^(all|any|none|before|after|items|hours|minutes|random|album|artist|genre|name|music|movies|podcasts|audiobooks|charging|loading|saving|ready|error|failed|copied|active|idle|paused|stopped|muted|open|closed|on|off|yes|no|auto|manual|custom|default|light|dark|small|medium|large|normal|bold|italic|underline|strike|left|right|center|top|bottom|list|grid|columns|gallery|day|week|month|year|today|tomorrow|yesterday|now|never|always|daily|weekly|monthly|yearly|all-day|seconds|word|words|char|chars|line|lines|page|pages|file|files|folder|folders|item|items|note|notes|photo|photos|song|songs|track|tracks|message|messages|event|events|reminder|reminders)$/i.test(lit)) continue;
+                        violations.push(`${file}:${i + 1} [${m[1]}] "${lit}"`);
+                    }
+                }
+            }
+        }
+        expect(violations, `Bare English visible UI literals found:\n${violations.join("\n")}`).toEqual([]);
+    });
 });

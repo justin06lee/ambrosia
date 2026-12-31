@@ -2274,7 +2274,7 @@ Window {
                     anchors { fill: parent; margins: 18 }
                     spacing: 10
                     Label {
-                        text: reminderSheet.editKey !== "" ? "Edit Reminder" : "New Reminder"
+                        text: reminderSheet.editKey !== "" ? qsTr("Edit Reminder") : qsTr("New Reminder")
                         font.pixelSize: 13
                         font.weight: 600
                         color: Look.text

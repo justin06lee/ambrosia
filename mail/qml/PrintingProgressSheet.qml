@@ -15,7 +15,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string statusText: "Generating content to print…"
+    property string statusText: qsTr("Generating content to print…")
     property real progress: 0.0
     property var onCancel: null
 
@@ -27,7 +27,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(text, cb) {
-        statusText = text || "Generating content to print…";
+        statusText = text || qsTr("Generating content to print…");
         progress = 0.0;
         onCancel = cb || null;
         visible = true;

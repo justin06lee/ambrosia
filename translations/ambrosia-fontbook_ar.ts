@@ -485,5 +485,85 @@ already installed</source><translation>يوجد إصدار من هذا الخط
         <source>Remove condition</source>
         <translation>إزالة شرط</translation>
     </message>
-</context>
+    <message>
+      <source>%1 · Off</source>
+      <translation>%1 · متوقف</translation>
+    </message>
+    <message>
+      <source>Copied</source>
+      <translation>تم النسخ</translation>
+    </message>
+    <message>
+      <source>Default Sample</source>
+      <translation>نموذج افتراضي</translation>
+    </message>
+    <message>
+      <source>Done</source>
+      <translation>تم</translation>
+    </message>
+    <message>
+      <source>Drag typefaces onto this collection in the sidebar, or add them from a typeface’s menu.</source>
+      <translation>اسحب الخطوط إلى هذه المجموعة في الشريط الجانبي، أو أضفها من قائمة الخط.</translation>
+    </message>
+    <message>
+      <source>Font Validation</source>
+      <translation>التحقق من صحة الخطوط</translation>
+    </message>
+    <message>
+      <source>Fonts Refreshed</source>
+      <translation>تم تحديث الخطوط</translation>
+    </message>
+    <message>
+      <source>Fonts you add appear here. Choose File &gt; Add Fonts to Current User…, or drop font files on this window.</source>
+      <translation>تظهر الخطوط التي تضيفها هنا. اختر ملف &gt; إضافة خطوط للمستخدم الحالي…، أو أسقط ملفات الخطوط في هذه النافذة.</translation>
+    </message>
+    <message>
+      <source>Keep</source>
+      <translation>الاحتفاظ</translation>
+    </message>
+    <message>
+      <source>Manage Duplicates</source>
+      <translation>إدارة التكرارات</translation>
+    </message>
+    <message>
+      <source>No Fonts</source>
+      <translation>لا توجد خطوط</translation>
+    </message>
+    <message>
+      <source>No Results</source>
+      <translation>لا توجد نتائج</translation>
+    </message>
+    <message>
+      <source>No typeface here has “%1” in its name.</source>
+      <translation>لا يوجد خط هنا يحتوي اسمه على «%1».</translation>
+    </message>
+    <message>
+      <source>No typeface on this computer belongs here.</source>
+      <translation>لا يوجد خط على هذا الكمبيوتر ينتمي إلى هنا.</translation>
+    </message>
+    <message>
+      <source>Refresh Fonts</source>
+      <translation>تحديث الخطوط</translation>
+    </message>
+    <message>
+      <source>Replace</source>
+      <translation>استبدال</translation>
+    </message>
+    <message>
+      <source>The font couldn’t be installed.</source>
+      <translation>تعذر تثبيت الخط.</translation>
+    </message>
+    <message>
+      <source>Trash</source>
+      <translation>سلة المهملات</translation>
+    </message>
+    <message>
+      <source>Type custom sample text…</source>
+      <translation>اكتب نص عينة مخصصًا…</translation>
+    </message>
+    <message>
+      <source>Unknown Font</source>
+      <translation>خط غير معروف</translation>
+    </message>
+  </context>
 </TS>

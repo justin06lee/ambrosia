@@ -298,7 +298,7 @@ Item {
                 }
                 Label {
                     visible: notesField.text === ""
-                    text: "Notes"
+                    text: qsTr("Notes")
                     font.pixelSize: 12
                     color: Look.faint
                 }

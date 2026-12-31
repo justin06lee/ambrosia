@@ -103,13 +103,16 @@ Item {
     }
 
     Label {
-        x: Look.titleX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.titleX
+        anchors.right: viewToggle.left
+        anchors.rightMargin: 12
         y: Look.toolbar
-        width: parent.width - 2 * Look.titleX - viewToggle.width - 12
         height: Look.titleHeight
+        horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
-        text: columnsPane.window.viewTitle
+        text: qsTr(columnsPane.window.viewTitle)
         font.pixelSize: Look.titleSize
         font.weight: 700
         color: Look.shown(columnsPane.window.viewColor)
@@ -131,7 +134,7 @@ Item {
             anchors.margins: 2
             spacing: 2
             Repeater {
-                model: [{ key: false, label: "List" }, { key: true, label: "Columns" }]
+                model: [{ key: false, label: qsTr("List") }, { key: true, label: qsTr("Columns") }]
                 Rectangle {
                     id: modePill
                     required property var modelData
@@ -231,8 +234,8 @@ Item {
                     required property int index
                     readonly property string secId: modelData.sectionId ?? ""
                     readonly property string colTitle: modelData.title !== ""
-                        ? modelData.title
-                        : (columnsPane.window.parts.length > 1 ? "Others" : columnsPane.window.viewTitle)
+                        ? (secId !== "" ? modelData.title : qsTr(modelData.title))
+                        : (columnsPane.window.parts.length > 1 ? qsTr("Others") : qsTr(columnsPane.window.viewTitle))
                     readonly property var colRows: modelData.rows ?? []
                     readonly property bool renamingThis: secId !== "" && columnsPane.window.editingSection === secId
 
@@ -538,7 +541,7 @@ Item {
                                             onTextEdited: { columnsPane.window.draftNotes = text; columnsPane.window.editSaveFailed = false; }
                                             Label {
                                                 visible: parent.text === ""
-                                                text: "Notes"
+                                                text: qsTr("Notes")
                                                 font.pixelSize: 11
                                                 color: Look.faint
                                             }
@@ -675,7 +678,7 @@ Item {
                                 }
                                 Label {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: "New Reminder"
+                                    text: qsTr("New Reminder")
                                     font.pixelSize: 12
                                     color: Look.second
                                 }

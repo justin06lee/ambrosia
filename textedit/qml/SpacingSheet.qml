@@ -160,10 +160,10 @@ Sheet {
     readonly property SheetField leading: leadingRow.field
 
     Words { x: 20; y: 180; text: qsTr("Paragraph spacing") }
-    Words { x: 124; y: 163; width: 42; horizontalAlignment: Text.AlignHCenter; text: "before" }
+    Words { x: 124; y: 163; width: 42; horizontalAlignment: Text.AlignHCenter; text: qsTr("before") }
     Row { id: beforeRow; y: 158; field.next: after }
     readonly property SheetField before: beforeRow.field
-    Words { x: 124; y: 197; width: 42; horizontalAlignment: Text.AlignHCenter; text: "after" }
+    Words { x: 124; y: 197; width: 42; horizontalAlignment: Text.AlignHCenter; text: qsTr("after") }
     Row { id: afterRow; y: 192; field.next: multiple }
     readonly property SheetField after: afterRow.field
 

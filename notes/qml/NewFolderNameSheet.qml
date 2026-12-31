@@ -18,7 +18,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property string folderName: "New Folder"
+    property string folderName: qsTr("New Folder")
     property var onAccept: null
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
@@ -31,7 +31,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(initial, cb) {
-        folderName = initial || "New Folder";
+        folderName = initial || qsTr("New Folder");
         onAccept = cb || null;
         visible = true;
         nameInput.forceActiveFocus();
@@ -45,7 +45,7 @@ Item {
 
     function submit() {
         const cb = onAccept;
-        const val = folderName.trim() || "New Folder";
+        const val = folderName.trim() || qsTr("New Folder");
         dismiss();
         if (cb)
             cb(val);
@@ -103,7 +103,7 @@ Item {
             y: 20.5
             width: 360
             height: 16
-            text: "New Folder"
+            text: qsTr("New Folder")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -119,7 +119,7 @@ Item {
             y: 56.5
             width: 43.5
             height: 16
-            text: "Name:"
+            text: qsTr("Name:")
             color: sheet.labelInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -195,7 +195,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -235,7 +235,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

@@ -943,5 +943,13 @@
     <message><source>read-only</source><translation>읽기 전용</translation></message>
     <message><source>read/write</source><translation>읽기/쓰기</translation></message>
     <message><source>“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.</source><translation>“%1”의 내용이 지워지고 아래에서 선택한 볼륨의 데이터로 대치됩니다. 이 동작은 취소할 수 없습니다. “%1”(으)로 복원할 볼륨을 선택하십시오.</translation></message>
-</context>
+    <message>
+      <source>Apple Partition Map</source>
+      <translation>Apple 파티션 맵</translation>
+    </message>
+    <message>
+      <source>sparse bundle disk image</source>
+      <translation>스파스 번들 디스크 이미지</translation>
+    </message>
+  </context>
 </TS>

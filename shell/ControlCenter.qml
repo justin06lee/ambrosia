@@ -127,7 +127,7 @@ Item {
             const hidden = Array.from(Settings.menuBarHidden ?? []);
             const isHidden = hidden.includes(menuBarKey);
             items.push({
-                text: isHidden ? "Show in Menu Bar" : "Hide from Menu Bar",
+                text: isHidden ? Tr.t("Show in Menu Bar") : Tr.t("Hide from Menu Bar"),
                 action: () => {
                     const cur = Array.from(Settings.menuBarHidden ?? []);
                     Settings.menuBarHidden = cur.includes(menuBarKey)

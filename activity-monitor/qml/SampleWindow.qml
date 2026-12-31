@@ -37,13 +37,13 @@ Window {
     function applyFilter() {
         const filtered = Monitor.filterSampleFrames(rawText, hideIdleFrames && !content.showHiddenFrames);
         content.sampleText = filtered.text;
-        const suffix = filtered.hidden > 0 ? (" · " + filtered.hidden + " idle frames hidden") : "";
+        const suffix = filtered.hidden > 0 ? (" · " + qsTr("%1 idle frames hidden").arg(filtered.hidden)) : "";
         if (mode === "sysdiagnose" && savedPath !== "")
-            content.statusText = "Saved " + savedPath + suffix;
+            content.statusText = qsTr("Saved %1").arg(savedPath) + suffix;
         else if (mode === "spindump")
-            content.statusText = "Spindump complete (" + filtered.lines + " lines)" + suffix;
+            content.statusText = qsTr("Spindump complete (%1 lines)").arg(filtered.lines) + suffix;
         else
-            content.statusText = "Sampling process " + win.pid + " (" + filtered.lines + " lines)" + suffix;
+            content.statusText = qsTr("Sampling process %1 (%2 lines)").arg(win.pid).arg(filtered.lines) + suffix;
     }
 
     function takeSample() {
@@ -76,15 +76,15 @@ Window {
     Platform.FileDialog {
         id: saveDialog
         fileMode: Platform.FileDialog.SaveFile
-        title: "Save " + win.title
+        title: qsTr("Save %1").arg(win.title)
         nameFilters: ["Text files (*.txt)", "All files (*)"]
         onAccepted: {
             if (App.saveTextFile(file, content.sampleText)) {
                 const local = file.toString().replace(/^file:\/\//, "");
                 win.savedPath = local;
-                content.statusText = "Saved to " + local;
+                content.statusText = qsTr("Saved to %1").arg(local);
             } else {
-                content.statusText = "Could not save report";
+                content.statusText = qsTr("Could not save report");
             }
         }
     }
@@ -186,7 +186,7 @@ Window {
                 if (win.savedPath !== "")
                     App.reveal(win.savedPath);
                 else
-                    content.statusText = "Symbols resolved for " + win.title;
+                    content.statusText = qsTr("Symbols resolved for %1").arg(win.title);
             }
             onHideSelectedRequested: {
                 win.hideIdleFrames = !win.hideIdleFrames;

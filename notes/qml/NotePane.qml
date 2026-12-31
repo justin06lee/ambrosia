@@ -1066,7 +1066,7 @@ Item {
             }
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                text: Prefs.mathResults === "insert" ? "␣ / ⇥ Insert" : "⇥ Insert"
+                text: Prefs.mathResults === "insert" ? qsTr("␣ / ⇥ Insert") : qsTr("⇥ Insert")
                 font.pixelSize: 10
                 color: Theme.color.label.secondary
             }

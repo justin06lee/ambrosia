@@ -928,7 +928,7 @@ Item {
                         anchors.centerIn: parent
                         width: Math.min(implicitWidth, 94)
                         elide: Text.ElideRight
-                        text: pChip.modelData.identity || ("Player " + (pChip.index + 1))
+                        text: pChip.modelData.identity || Tr.fmt("Player %1", pChip.index + 1)
                         font.pixelSize: 11
                         font.weight: pChip.active ? Font.DemiBold : Font.Normal
                         color: pop.ink

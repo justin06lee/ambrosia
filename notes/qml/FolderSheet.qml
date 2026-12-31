@@ -12,7 +12,7 @@ Item {
 
     property var window: null
     property bool dark: Theme.dark
-    property string heading: "New Folder"
+    property string heading: qsTr("New Folder")
     property bool activeControls: true
     property bool matchNib: false
     property alias cardItem: card
