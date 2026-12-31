@@ -217,11 +217,11 @@ Rectangle {
         MouseArea { id: subBtnArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
 
-    SubCheck { x: 20; y: 20; width: 120; label: "Smart Dashes"; checked: root.smartDashes; onToggled: root.smartDashes = !root.smartDashes }
-    SubCheck { x: 20; y: 40; width: 120; label: "Smart Links"; checked: root.smartLinks; onToggled: root.smartLinks = !root.smartLinks }
-    SubCheck { x: 20; y: 60; width: 130; label: "Text Replacement"; checked: root.textReplacement; onToggled: root.textReplacement = !root.textReplacement }
+    SubCheck { x: 20; y: 20; width: 120; label: qsTr("Smart Dashes"); checked: root.smartDashes; onToggled: root.smartDashes = !root.smartDashes }
+    SubCheck { x: 20; y: 40; width: 120; label: qsTr("Smart Links"); checked: root.smartLinks; onToggled: root.smartLinks = !root.smartLinks }
+    SubCheck { x: 20; y: 60; width: 130; label: qsTr("Text Replacement"); checked: root.textReplacement; onToggled: root.textReplacement = !root.textReplacement }
 
-    SubCheck { x: 157.5; y: 20; width: 140; label: "Smart Quotes"; checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
+    SubCheck { x: 157.5; y: 20; width: 140; label: qsTr("Smart Quotes"); checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
     QuotePopup {
         x: 175.5; y: 42; width: 80
         accessibleName: "Double Quote Style"
@@ -237,9 +237,9 @@ Rectangle {
         onPicked: (value) => root.singleQuoteStyle = value
     }
 
-    SubBtn { x: 20; width: 97.5; label: "Text Settings..."; onClicked: root.textSettingsClicked() }
-    SubBtn { x: 125.5; width: 78.5; label: "Replace All"; onClicked: root.replaceAllClicked() }
-    SubBtn { x: 212; width: 126.5; label: "Replace in Selection"; onClicked: root.replaceInSelectionClicked() }
+    SubBtn { x: 20; width: 97.5; label: qsTr("Text Settings..."); onClicked: root.textSettingsClicked() }
+    SubBtn { x: 125.5; width: 78.5; label: qsTr("Replace All"); onClicked: root.replaceAllClicked() }
+    SubBtn { x: 212; width: 126.5; label: qsTr("Replace in Selection"); onClicked: root.replaceInSelectionClicked() }
 
     FocusTrap {
         active: root.visible

@@ -451,5 +451,17 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
   <message><source>Later</source><translation>لاحقاً</translation></message>
   <message><source>Erase and Install</source><translation>مسح وتثبيت</translation></message>
   <message><source>Close</source><translation>إغلاق</translation></message>
+  <message><source>Fill &amp; Arrange</source><translation>ملء وترتيب</translation></message>
+  <message><source>Full Screen</source><translation>ملء الشاشة</translation></message>
+  <message><source>Top Left</source><translation>أعلى اليسار</translation></message>
+  <message><source>Top Right</source><translation>أعلى اليمين</translation></message>
+  <message><source>Bottom Left</source><translation>أسفل اليسار</translation></message>
+  <message><source>Bottom Right</source><translation>أسفل اليمين</translation></message>
+  <message><source>Left &amp; Right</source><translation>يسار ويمين</translation></message>
+  <message><source>Left &amp; Quarters</source><translation>يسار وأرباع</translation></message>
+  <message><source>Quarters</source><translation>أرباع</translation></message>
+  <message><source>Right &amp; Left</source><translation>يمين ويسار</translation></message>
+  <message><source>Right &amp; Quarters</source><translation>يمين وأرباع</translation></message>
+  <message><source>Previous Size</source><translation>الحجم السابق</translation></message>
 </context>
 </TS>

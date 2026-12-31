@@ -303,7 +303,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: button.fontSize
         font.weight: button.fontWeight
-        font.letterSpacing: Theme.trackingFor(button.fontSize)
+        font.letterSpacing: Theme.trackingFor(button.fontSize, text)
         font.variableAxes: ({ opsz: button.fontSize })
         renderType: Text.NativeRendering
     }

@@ -45,7 +45,7 @@ Window {
         copiedTimer.restart();
     }
 
-    title: name ? "About " + name : "About"
+    title: name ? qsTr("About %1").arg(name) : qsTr("About")
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
     height: 204
@@ -159,7 +159,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: px
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(px)
+            font.letterSpacing: Theme.trackingFor(px, text)
             font.variableAxes: ({ "opsz": px })
             textFormat: Text.PlainText
             renderType: Text.NativeRendering
@@ -186,12 +186,12 @@ Window {
         }
         Line { line: 126.0; text: about.name; px: 14; font.weight: Font.Bold }
         Line {
-            line: 147.0; text: about.copiedVersion ? "Copied" : ("Version " + about.version); px: 10
+            line: 147.0; text: about.copiedVersion ? qsTr("Copied") : qsTr("Version %1").arg(about.version); px: 10
             font.weight: about.dark ? 500 : 400
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: about.copyVersion() }
         }
-        Line { line: 168.5; text: "Part of Ambrosia."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
-        Line { line: 181.5; text: "Released under the MIT License."; px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
+        Line { line: 168.5; text: qsTr("Part of Ambrosia."); px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
+        Line { line: 181.5; text: qsTr("Released under the MIT License."); px: 11; font.weight: about.dark ? 500 : 400; color: about.ink }
     }
 
     Shortcut { sequences: ["Ctrl+C", "Meta+C"]; onActivated: about.copyVersion() }

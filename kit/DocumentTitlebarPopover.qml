@@ -35,14 +35,14 @@ Rectangle {
         property var field: null
         onAboutToShow: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
         onAboutToHide: { const w = root.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-        Platform.MenuItem { text: "Undo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: if (editMenu.field) editMenu.field.undo() }
-        Platform.MenuItem { text: "Redo"; enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: if (editMenu.field) editMenu.field.redo() }
+        Platform.MenuItem { text: qsTr("Undo"); enabled: editMenu.field !== null && Boolean(editMenu.field.canUndo); onTriggered: if (editMenu.field) editMenu.field.undo() }
+        Platform.MenuItem { text: qsTr("Redo"); enabled: editMenu.field !== null && Boolean(editMenu.field.canRedo); onTriggered: if (editMenu.field) editMenu.field.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.selectedText.length > 0; onTriggered: if (editMenu.field) editMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: if (editMenu.field) editMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.canPaste; onTriggered: if (editMenu.field) editMenu.field.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.selectedText.length > 0; onTriggered: if (editMenu.field) editMenu.field.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: editMenu.field !== null && editMenu.field.selectedText.length > 0; onTriggered: if (editMenu.field) editMenu.field.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: editMenu.field !== null && !editMenu.field.readOnly && editMenu.field.canPaste; onTriggered: if (editMenu.field) editMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: editMenu.field !== null && editMenu.field.text.length > 0; onTriggered: if (editMenu.field) editMenu.field.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: editMenu.field !== null && editMenu.field.text.length > 0; onTriggered: if (editMenu.field) editMenu.field.selectAll() }
     }
 
     signal locationClicked()
@@ -76,7 +76,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, Theme.dark)
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -86,12 +86,12 @@ Rectangle {
     // Name row
     Text {
         x: 17; y: root.yShift + 23; width: 45.5; height: 16
-        text: "Name:"
+        text: qsTr("Name:")
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, Theme.dark)
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -129,7 +129,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             text: root.documentName
         }
@@ -147,7 +147,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
@@ -175,12 +175,12 @@ Rectangle {
     // Tags row
     Text {
         x: 17; y: root.yShift + 56; width: 45.5; height: 16
-        text: "Tags:"
+        text: qsTr("Tags:")
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, Theme.dark)
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -213,7 +213,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             verticalAlignment: TextInput.AlignVCenter
             renderType: Text.NativeRendering
@@ -242,12 +242,12 @@ Rectangle {
     // Where row
     Text {
         x: 17.5; y: root.yShift + 88.5; width: 45.5; height: 16
-        text: "Where:"
+        text: qsTr("Where:")
         color: root.labelInk
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, Theme.dark)
         horizontalAlignment: Text.AlignRight
         verticalAlignment: Text.AlignVCenter
@@ -335,7 +335,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             verticalAlignment: Text.AlignVCenter
             elide: Text.ElideRight

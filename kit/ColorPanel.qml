@@ -132,12 +132,12 @@ Window {
     function part(key) {
         const c = panel.value, h = hue, s = saturation, v = brightness;
         switch (key) {
-        case "h": return { name: "Hue", top: 360, at: h, stops: [0, 1, 2, 3, 4, 5, 6].map(n => Qt.hsva(n === 6 ? 0 : n / 6, 1, 1, 1)) };
-        case "s": return { name: "Saturation", top: 100, at: s, stops: [Qt.hsva(h, 0, v, 1), Qt.hsva(h, 1, v, 1)] };
-        case "v": return { name: "Brightness", top: 100, at: v, stops: sliders === "gray" ? ["#000000", "#ffffff"] : ["#000000", Qt.hsva(h, s, 1, 1)] };
-        case "r": return { name: "Red", top: 255, at: c.r, stops: [Qt.rgba(0, c.g, c.b, 1), Qt.rgba(1, c.g, c.b, 1)] };
-        case "g": return { name: "Green", top: 255, at: c.g, stops: [Qt.rgba(c.r, 0, c.b, 1), Qt.rgba(c.r, 1, c.b, 1)] };
-        case "b": return { name: "Blue", top: 255, at: c.b, stops: [Qt.rgba(c.r, c.g, 0, 1), Qt.rgba(c.r, c.g, 1, 1)] };
+        case "h": return { name: qsTr("Hue"), top: 360, at: h, stops: [0, 1, 2, 3, 4, 5, 6].map(n => Qt.hsva(n === 6 ? 0 : n / 6, 1, 1, 1)) };
+        case "s": return { name: qsTr("Saturation"), top: 100, at: s, stops: [Qt.hsva(h, 0, v, 1), Qt.hsva(h, 1, v, 1)] };
+        case "v": return { name: qsTr("Brightness"), top: 100, at: v, stops: sliders === "gray" ? ["#000000", "#ffffff"] : ["#000000", Qt.hsva(h, s, 1, 1)] };
+        case "r": return { name: qsTr("Red"), top: 255, at: c.r, stops: [Qt.rgba(0, c.g, c.b, 1), Qt.rgba(1, c.g, c.b, 1)] };
+        case "g": return { name: qsTr("Green"), top: 255, at: c.g, stops: [Qt.rgba(c.r, 0, c.b, 1), Qt.rgba(c.r, 1, c.b, 1)] };
+        case "b": return { name: qsTr("Blue"), top: 255, at: c.b, stops: [Qt.rgba(c.r, c.g, 0, 1), Qt.rgba(c.r, c.g, 1, 1)] };
         }
         const k = 1 - Math.max(c.r, c.g, c.b), d = 1 - k;
         const all = [d > 0 ? (1 - c.r - k) / d : 0, d > 0 ? (1 - c.g - k) / d : 0, d > 0 ? (1 - c.b - k) / d : 0, k];
@@ -145,7 +145,7 @@ Window {
         const at = "cmyk".indexOf(key), none = all.slice(), full = all.slice();
         none[at] = 0;
         full[at] = 1;
-        return { name: ["Cyan", "Magenta", "Yellow", "Black"][at], top: 100, at: all[at], stops: [of(none), of(full)], all: all };
+        return { name: [qsTr("Cyan"), qsTr("Magenta"), qsTr("Yellow"), qsTr("Black")][at], top: 100, at: all[at], stops: [of(none), of(full)], all: all };
     }
     function hex(color) {
         const two = (n) => Math.round(n * 255).toString(16).padStart(2, "0");
@@ -229,7 +229,7 @@ Window {
     readonly property real swatchHeight: Math.max(1, swatchRows) * 19 - 2
     readonly property real bottomPad: swatchRows <= 3 ? 20 : 23
     readonly property real tall: titleBar + 38 + pageHeight + opacityHeight + 13 + swatchHeight + bottomPad
-    title: "Colors"
+    title: qsTr("Colors")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 266
     height: tall
@@ -255,7 +255,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: px
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(px)
+        font.letterSpacing: Theme.trackingFor(px, text)
         font.variableAxes: Theme.axesFor(px, panel.dark)
         color: panel.ink
         textFormat: Text.PlainText
@@ -426,7 +426,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: figure.textSize
             font.weight: 500
-            font.letterSpacing: Theme.trackingFor(figure.textSize)
+            font.letterSpacing: Theme.trackingFor(figure.textSize, displayText)
             font.variableAxes: Theme.axesFor(figure.textSize, panel.dark)
             color: panel.ink
             selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -471,14 +471,14 @@ Window {
             }
             Platform.Menu {
                 id: figCtxMenu
-                Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: input.canUndo; onTriggered: input.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: input.canRedo; onTriggered: input.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
             }
             Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } commit(); selectAll(); }
             Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = figure.value; keys.forceActiveFocus(); }
@@ -705,7 +705,7 @@ Window {
                 Words {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1.5
-                    text: "Colors"
+                    text: qsTr("Colors")
                     px: 11
                     font.weight: 500
                     color: panel.active ? (panel.dark ? "#a6a5a4" : "#646464") : (panel.dark ? "#666564" : "#b8b8b8")
@@ -736,7 +736,7 @@ Window {
                     radius: 7.5
                     color: "transparent"
                     Accessible.role: Accessible.PageTab
-                    Accessible.name: ({ wheel: "Color Wheel", sliders: "Color Sliders", palettes: "Color Palettes", spectrum: "Image Palettes", pencils: "Pencils" })[modelData]
+                    Accessible.name: ({ wheel: qsTr("Color Wheel"), sliders: qsTr("Color Sliders"), palettes: qsTr("Color Palettes"), spectrum: qsTr("Image Palettes"), pencils: qsTr("Pencils") })[modelData]
 
                     // macOS 27.3 selected mode-tab vertical specular glass rim.
                     Rectangle {
@@ -1092,7 +1092,7 @@ Window {
                 x: 20
                 y: 19
                 width: 226
-                items: [{ text: "Grayscale Slider", value: "gray" }, { text: "RGB Sliders", value: "rgb" }, { text: "CMYK Sliders", value: "cmyk" }, { text: "HSB Sliders", value: "hsb" }]
+                items: [{ text: qsTr("Grayscale Slider"), value: "gray" }, { text: qsTr("RGB Sliders"), value: "rgb" }, { text: qsTr("CMYK Sliders"), value: "cmyk" }, { text: qsTr("HSB Sliders"), value: "hsb" }]
                 current: panel.sliders
                 onChosen: (value) => panel.sliders = value
             }
@@ -1164,7 +1164,7 @@ Window {
                 visible: panel.mode === "sliders"
                 x: 182.5 - width
                 y: 208 - height / 2
-                text: "Hex Color #"
+                text: qsTr("Hex Color #")
                 color: panel.faint
             }
             Figure {
@@ -1192,10 +1192,10 @@ Window {
                 y: 19
                 width: 226
                 items: [
-                    { text: "Apple", value: "apple" },
-                    { text: "Basic", value: "basic" },
-                    { text: "Crayons", value: "crayons" },
-                    { text: "Web Safe Colors", value: "web" },
+                    { text: qsTr("Apple"), value: "apple" },
+                    { text: qsTr("Basic"), value: "basic" },
+                    { text: qsTr("Crayons"), value: "crayons" },
+                    { text: qsTr("Web Safe Colors"), value: "web" },
                 ]
                 current: panel.list
                 onChosen: (value) => panel.list = value
@@ -1239,14 +1239,14 @@ Window {
                     renderType: Text.NativeRendering
                     selectByMouse: true
                     clip: true
-                    Accessible.name: "Search"
+                    Accessible.name: qsTr("Search")
                     Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; }
                 }
                 Words {
                     x: 26
                     anchors.verticalCenter: parent.verticalCenter
                     visible: wanted.text === ""
-                    text: "Search"
+                    text: qsTr("Search")
                     color: panel.faint
                 }
             }
@@ -1371,10 +1371,10 @@ Window {
                     width: parent.width
                     current: spectrum.sourceMode
                     items: {
-                        const arr = [{ text: "Spectrum", value: "spectrum" }];
+                        const arr = [{ text: qsTr("Spectrum"), value: "spectrum" }];
                         if (panel.paletteImage !== "")
-                            arr.push({ text: spectrum.imageName || "Image", value: "image" });
-                        arr.push({ text: "New from File…", value: "browse" });
+                            arr.push({ text: spectrum.imageName || qsTr("Image"), value: "image" });
+                        arr.push({ text: qsTr("New from File…"), value: "browse" });
                         return arr;
                     }
                     onChosen: (value) => {
@@ -1390,7 +1390,7 @@ Window {
 
                 Platform.FileDialog {
                     id: imagePicker
-                    title: "Choose Image for Color Palette"
+                    title: qsTr("Choose Image for Color Palette")
                     nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)"]
                     onAccepted: {
                         const url = String(imagePicker.file);
@@ -1637,8 +1637,8 @@ Window {
 
             Words {
                 x: 0
-                y: 3
-                text: "Opacity"
+                y: Theme.hasArabicScript(text) ? -2 : 3
+                text: qsTr("Opacity")
                 px: 11
                 font.weight: 400
                 color: panel.faint
@@ -1825,16 +1825,16 @@ Window {
                 }
                 Platform.Menu {
                     id: wellMenu
-                    Platform.MenuItem { text: "Copy Hex (#" + panel.hex(panel.value) + ")"; onTriggered: panel.copyText("#" + panel.hex(panel.value)) }
+                    Platform.MenuItem { text: qsTr("Copy Hex (#%1)").arg(panel.hex(panel.value)); onTriggered: panel.copyText("#" + panel.hex(panel.value)) }
                     Platform.MenuItem {
                         visible: panel.showsAlpha && panel.colorAlpha < 0.999
-                        text: "Copy Hex with Alpha (#" + panel.hex(panel.value) + Math.round(panel.colorAlpha * 255).toString(16).padStart(2, "0").toUpperCase() + ")"
+                        text: qsTr("Copy Hex with Alpha (#%1)").arg(panel.hex(panel.value) + Math.round(panel.colorAlpha * 255).toString(16).padStart(2, "0").toUpperCase())
                         onTriggered: panel.copyText("#" + panel.hex(panel.value) + Math.round(panel.colorAlpha * 255).toString(16).padStart(2, "0").toUpperCase())
                     }
-                    Platform.MenuItem { text: "Copy RGB (" + panel.cssRgb(panel.value) + ")"; onTriggered: panel.copyText(panel.cssRgb(panel.value)) }
-                    Platform.MenuItem { text: "Copy HSL (" + panel.cssHsl(panel.value) + ")"; onTriggered: panel.copyText(panel.cssHsl(panel.value)) }
+                    Platform.MenuItem { text: qsTr("Copy RGB (%1)").arg(panel.cssRgb(panel.value)); onTriggered: panel.copyText(panel.cssRgb(panel.value)) }
+                    Platform.MenuItem { text: qsTr("Copy HSL (%1)").arg(panel.cssHsl(panel.value)); onTriggered: panel.copyText(panel.cssHsl(panel.value)) }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Paste Color"; onTriggered: panel.pasteColor() }
+                    Platform.MenuItem { text: qsTr("Paste Color"); onTriggered: panel.pasteColor() }
                 }
             }
             Rectangle {
@@ -1923,23 +1923,23 @@ Window {
                 property int index: -1
                 property string swatchColor: ""
                 Platform.MenuItem {
-                    text: "Use Swatch"
+                    text: qsTr("Use Swatch")
                     enabled: swatchMenu.swatchColor !== ""
                     onTriggered: panel.take(swatchMenu.swatchColor, true)
                 }
                 Platform.MenuItem {
-                    text: swatchMenu.swatchColor !== "" ? ("Copy Hex (" + swatchMenu.swatchColor.toUpperCase() + ")") : "Copy Hex"
+                    text: swatchMenu.swatchColor !== "" ? qsTr("Copy Hex (%1)").arg(swatchMenu.swatchColor.toUpperCase()) : qsTr("Copy Hex")
                     enabled: swatchMenu.swatchColor !== ""
                     onTriggered: panel.copyText(swatchMenu.swatchColor.toUpperCase())
                 }
                 Platform.MenuSeparator {}
                 Platform.MenuItem {
-                    text: swatchMenu.swatchColor !== "" ? "Replace with Current Color" : "Save Current Color"
+                    text: swatchMenu.swatchColor !== "" ? qsTr("Replace with Current Color") : qsTr("Save Current Color")
                     enabled: swatchMenu.index >= 0
                     onTriggered: panel.keep(swatchMenu.index, "#" + panel.hex(panel.value).toLowerCase())
                 }
                 Platform.MenuItem {
-                    text: "Remove Swatch"
+                    text: qsTr("Remove Swatch")
                     enabled: swatchMenu.swatchColor !== "" && swatchMenu.index >= 0
                     onTriggered: panel.keep(swatchMenu.index, "")
                 }

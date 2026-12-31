@@ -80,16 +80,29 @@ inline bool kitInstallTranslator(QCoreApplication *app, const QString &domain)
     searchDirs << QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("../share/ambrosia/translations"));
     searchDirs << QDir(QCoreApplication::applicationDirPath()).filePath(QStringLiteral("translations"));
 
-    auto *translator = new AmbrosiaTranslator(app);
-    for (const QString &dir : std::as_const(searchDirs)) {
-        for (const QString &code : std::as_const(langCandidates)) {
-            const QString file = QDir(dir).filePath(domain + QLatin1Char('_') + code + QLatin1String(".qm"));
-            if (QFileInfo::exists(file) && translator->load(file)) {
-                app->installTranslator(translator);
-                return true;
+    auto installDomain = [&](const QString &dom) -> bool {
+        if (dom.isEmpty())
+            return false;
+        auto *translator = new AmbrosiaTranslator(app);
+        for (const QString &dir : std::as_const(searchDirs)) {
+            for (const QString &code : std::as_const(langCandidates)) {
+                const QString file = QDir(dir).filePath(dom + QLatin1Char('_') + code + QLatin1String(".qm"));
+                if (QFileInfo::exists(file) && translator->load(file)) {
+                    app->installTranslator(translator);
+                    return true;
+                }
             }
         }
-    }
-    delete translator;
-    return false;
+        delete translator;
+        return false;
+    };
+
+    // Install shared kit catalog first (lower precedence), then app domain
+    // second (Qt searches translators in reverse installation order, so app
+    // catalogs override kit defaults when desired; Round AFL).
+    const bool kitOk = (domain != QLatin1String("ambrosia-kit"))
+        ? installDomain(QStringLiteral("ambrosia-kit"))
+        : false;
+    const bool appOk = installDomain(domain);
+    return appOk || kitOk;
 }

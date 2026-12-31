@@ -163,6 +163,7 @@ package_ambrosia-theme() {
   for size in 16x16 16x16@2 32x32 32x32@2; do
     install -Dm644 "$art/document-small.svg" "$hicolor/$size/mimetypes/ambrosia-document.svg"
   done
+  _install_translations ambrosia-kit
 }
 
 package_ambrosia-decoration() {

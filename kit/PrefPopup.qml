@@ -108,7 +108,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: button.small ? 11 : 13
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(button.small ? 11 : 13)
+        font.letterSpacing: Theme.trackingFor(button.small ? 11 : 13, text)
         font.variableAxes: Theme.axesFor(button.small ? 11 : 13, button.dark)
         renderType: Text.NativeRendering
     }

@@ -153,5 +153,9 @@
     <message><source>Gray</source><translation>رمادي</translation></message>
     <message><source>All Tags…</source><translation>كافة العلامات…</translation></message>
     <message><source>Add Tags…</source><translation>إضافة علامات…</translation></message>
+    <message><source>Save</source><translation>حفظ</translation></message>
+    <message><source>Save As:</source><translation>حفظ باسم:</translation></message>
+    <message><source>Save As</source><translation>حفظ باسم</translation></message>
+    <message><source>Tags:</source><translation>العلامات:</translation></message>
 </context>
 </TS>

@@ -154,5 +154,9 @@
     <message><source>Gray</source><translation>회색</translation></message>
     <message><source>All Tags…</source><translation>모든 태그…</translation></message>
     <message><source>Add Tags…</source><translation>태그 추가…</translation></message>
+    <message><source>Save</source><translation>저장</translation></message>
+    <message><source>Save As:</source><translation>별도 저장:</translation></message>
+    <message><source>Save As</source><translation>별도 저장</translation></message>
+    <message><source>Tags:</source><translation>태그:</translation></message>
 </context>
 </TS>

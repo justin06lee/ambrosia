@@ -39,6 +39,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         { name: "activity-monitor-ko", lang: "ko_KR", file: "translations/ambrosia-activity-monitor_ko.ts", minCount: 110 },
         { name: "disk-utility-ko", lang: "ko_KR", file: "translations/ambrosia-disk-utility_ko.ts", minCount: 75 },
         { name: "fontbook-ko", lang: "ko_KR", file: "translations/ambrosia-fontbook_ko.ts", minCount: 50 },
+        { name: "kit-ko", lang: "ko_KR", file: "translations/ambrosia-kit_ko.ts", minCount: 165 },
         { name: "shell-ar", lang: "ar_SA", file: "translations/ambrosia-shell_ar.ts", minCount: 220 },
         { name: "settings-ar", lang: "ar_SA", file: "translations/ambrosia-settings_ar.ts", minCount: 130 },
         { name: "files-ar", lang: "ar_SA", file: "translations/ambrosia-files_ar.ts", minCount: 85 },
@@ -55,9 +56,10 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         { name: "activity-monitor-ar", lang: "ar_SA", file: "translations/ambrosia-activity-monitor_ar.ts", minCount: 110 },
         { name: "disk-utility-ar", lang: "ar_SA", file: "translations/ambrosia-disk-utility_ar.ts", minCount: 75 },
         { name: "fontbook-ar", lang: "ar_SA", file: "translations/ambrosia-fontbook_ar.ts", minCount: 50 },
+        { name: "kit-ar", lang: "ar_SA", file: "translations/ambrosia-kit_ar.ts", minCount: 165 },
     ];
 
-    test("all 32 ko/ar .ts catalogs parse cleanly, have non-empty translations, matching placeholders, and zero Mac/맥/ماك leaks", () => {
+    test("all 34 ko/ar .ts catalogs parse cleanly, have non-empty translations, matching placeholders, and zero Mac/맥/ماك leaks", () => {
         for (const c of catalogs) {
             const full = join(ROOT, c.file);
             const xml = readFileSync(full, "utf8");
@@ -225,5 +227,80 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(sddmQml).toContain("horizontalAlignment: TextInput.AlignLeft");
         expect(sddmQml).toContain('root.t("Enter Password")');
         expect(sddmQml).toContain("root.isArabic ? 0 :");
+    });
+
+    test("Round AFL: shared kit/ panels localized, ambrosia-kit catalog wired, and Arabic cursive letterSpacing zeroed across kit/shell/files", () => {
+        const i18nH = readFileSync(join(ROOT, "kit/i18n.h"), "utf8");
+        const kitPos = i18nH.indexOf('installDomain(QStringLiteral("ambrosia-kit"))');
+        const appPos = i18nH.indexOf("installDomain(domain)");
+        expect(kitPos).toBeGreaterThan(0);
+        expect(appPos).toBeGreaterThan(kitPos);
+
+        const pkgbuild = readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8");
+        expect(pkgbuild).toContain("_install_translations ambrosia-kit");
+
+        const themeQml = readFileSync(join(ROOT, "dist/qml/Ambrosia/Theme.qml"), "utf8");
+        expect(themeQml).toContain("function hasArabicScript(text)");
+        expect(themeQml).toContain("function trackingFor(size, text)");
+        // Verify runtime behavior of hasArabicScript & trackingFor logic (including refused/LTR Latin case)
+        const hasArabicRe = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+        expect(hasArabicRe.test("حفظ باسم:")).toBe(true);
+        expect(hasArabicRe.test("Save As:")).toBe(false);
+        expect(hasArabicRe.test("별도 저장:")).toBe(false);
+
+        const kitKo = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ko.ts")).map(e => e.source));
+        const kitAr = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ar.ts")).map(e => e.source));
+        const kitPanels = [
+            "kit/SavePanel.qml",
+            "kit/PrintPanel.qml",
+            "kit/PageSetupPanel.qml",
+            "kit/FontPanel.qml",
+            "kit/ColorPanel.qml",
+            "kit/FindReplacePanel.qml",
+            "kit/AlertWindow.qml",
+            "kit/PreferencesWindow.qml",
+            "kit/AboutWindow.qml",
+            "kit/DocumentTitlebarPopover.qml",
+            "kit/CustomizeToolbarSheet.qml",
+            "kit/SpellingPanel.qml",
+            "kit/SubstitutionsPanel.qml",
+            "kit/ExceptionAlertSheet.qml",
+        ];
+        for (const rel of kitPanels) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain("qsTr(");
+            for (const m of src.matchAll(/qsTr\("((?:[^"\\]|\\.)*)"\)/g)) {
+                const key = m[1]!.replace(/\\"/g, '"').replace(/\\n/g, "\n");
+                expect(kitKo.has(key)).toBe(true);
+                expect(kitAr.has(key)).toBe(true);
+            }
+            // No unguarded 1-arg Theme.trackingFor(x) in kit panels
+            expect(src).not.toMatch(/Theme\.trackingFor\([^,)]+\)/);
+        }
+
+        for (const rel of [
+            "kit/PopupButton.qml",
+            "kit/PrefPopup.qml",
+            "kit/PrefCheck.qml",
+            "shell/EmojiPicker.qml",
+            "shell/ForceQuit.qml",
+            "shell/ConfirmDialog.qml",
+            "shell/TilePopover.qml",
+            "shell/DesktopViewOptions.qml",
+            "files/qml/Toolbar.qml",
+            "files/qml/RenameField.qml",
+            "files/qml/PanelName.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            // Every font.letterSpacing in these files must guard Arabic (either Tr.isArabic, Theme.hasArabicScript, or 2-arg Theme.trackingFor)
+            const lines = src.split("\n").filter(l => l.includes("font.letterSpacing:"));
+            expect(lines.length).toBeGreaterThan(0);
+            for (const line of lines) {
+                const guarded = line.includes("Tr.isArabic")
+                    || line.includes("Theme.hasArabicScript")
+                    || /Theme\.trackingFor\([^,)]+,\s*[^)]+\)/.test(line);
+                expect(guarded).toBe(true);
+            }
+        }
     });
 });

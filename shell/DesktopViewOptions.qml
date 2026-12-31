@@ -578,7 +578,7 @@ Item {
             text: hud.curIconSize + "×" + hud.curIconSize
             font.pixelSize: 11; font.weight: 400
             font.features: ({ "tnum": 1 })
-            font.letterSpacing: 0.35
+            font.letterSpacing: Theme.hasArabicScript(text) ? 0 : 0.35
             color: hud.ink
         }
 

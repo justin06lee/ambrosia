@@ -451,5 +451,17 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
   <message><source>Later</source><translation>나중에</translation></message>
   <message><source>Erase and Install</source><translation>지우고 설치</translation></message>
   <message><source>Close</source><translation>닫기</translation></message>
+  <message><source>Fill &amp; Arrange</source><translation>채우기 및 정렬</translation></message>
+  <message><source>Full Screen</source><translation>전체 화면</translation></message>
+  <message><source>Top Left</source><translation>왼쪽 상단</translation></message>
+  <message><source>Top Right</source><translation>오른쪽 상단</translation></message>
+  <message><source>Bottom Left</source><translation>왼쪽 하단</translation></message>
+  <message><source>Bottom Right</source><translation>오른쪽 하단</translation></message>
+  <message><source>Left &amp; Right</source><translation>왼쪽 및 오른쪽</translation></message>
+  <message><source>Left &amp; Quarters</source><translation>왼쪽 및 4분할</translation></message>
+  <message><source>Quarters</source><translation>4분할</translation></message>
+  <message><source>Right &amp; Left</source><translation>오른쪽 및 왼쪽</translation></message>
+  <message><source>Right &amp; Quarters</source><translation>오른쪽 및 4분할</translation></message>
+  <message><source>Previous Size</source><translation>이전 크기</translation></message>
 </context>
 </TS>
