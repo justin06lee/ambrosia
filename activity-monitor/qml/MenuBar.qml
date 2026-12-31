@@ -150,7 +150,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Minimize"); shortcut: "Ctrl+M"; onTriggered: bar.monitor.act("minimize", bar.monitor.showMinimized) }
         Platform.MenuItem { text: qsTr("Zoom"); onTriggered: bar.monitor.toggleZoom() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Activity Monitor"; shortcut: "Ctrl+1"; onTriggered: App.activate(bar.monitor) }
+        Platform.MenuItem { text: qsTr("Activity Monitor"); shortcut: "Ctrl+1"; onTriggered: App.activate(bar.monitor) }
         Platform.MenuItem { text: qsTr("CPU Usage"); shortcut: "Ctrl+2"; onTriggered: bar.monitor.act("cpuUsage", () => bar.monitor.cpuUsageRequested()) }
         Platform.MenuItem { text: qsTr("CPU History"); shortcut: "Ctrl+3"; onTriggered: bar.monitor.act("cpuHistory", () => bar.monitor.cpuHistoryRequested()) }
         Platform.MenuItem { text: qsTr("GPU History"); shortcut: "Ctrl+4"; onTriggered: bar.monitor.act("gpuHistory", () => bar.monitor.gpuHistoryRequested()) }

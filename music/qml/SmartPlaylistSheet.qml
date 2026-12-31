@@ -466,14 +466,14 @@ Item {
                                 id: splValCtxMenu
                                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                                Platform.MenuItem { text: "Undo"; enabled: splValInput.canUndo; onTriggered: { splValInput.undo(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
-                                Platform.MenuItem { text: "Redo"; enabled: splValInput.canRedo; onTriggered: { splValInput.redo(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
+                                Platform.MenuItem { text: qsTr("Undo"); enabled: splValInput.canUndo; onTriggered: { splValInput.undo(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
+                                Platform.MenuItem { text: qsTr("Redo"); enabled: splValInput.canRedo; onTriggered: { splValInput.redo(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
                                 Platform.MenuSeparator {}
-                                Platform.MenuItem { text: "Cut"; enabled: splValInput.selectedText.length > 0; onTriggered: { splValInput.cut(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
-                                Platform.MenuItem { text: "Copy"; enabled: splValInput.selectedText.length > 0; onTriggered: splValInput.copy() }
-                                Platform.MenuItem { text: "Paste"; enabled: splValInput.canPaste; onTriggered: { splValInput.paste(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
+                                Platform.MenuItem { text: qsTr("Cut"); enabled: splValInput.selectedText.length > 0; onTriggered: { splValInput.cut(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
+                                Platform.MenuItem { text: qsTr("Copy"); enabled: splValInput.selectedText.length > 0; onTriggered: splValInput.copy() }
+                                Platform.MenuItem { text: qsTr("Paste"); enabled: splValInput.canPaste; onTriggered: { splValInput.paste(); sheet.setRuleValue(ruleRow.index, splValInput.text); } }
                                 Platform.MenuSeparator {}
-                                Platform.MenuItem { text: "Select All"; enabled: splValInput.text.length > 0; onTriggered: splValInput.selectAll() }
+                                Platform.MenuItem { text: qsTr("Select All"); enabled: splValInput.text.length > 0; onTriggered: splValInput.selectAll() }
                             }
                         }
                     }
@@ -555,14 +555,14 @@ Item {
                     id: limitCtxMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: limitInput.canUndo; onTriggered: limitInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: limitInput.canRedo; onTriggered: limitInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: limitInput.canUndo; onTriggered: limitInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: limitInput.canRedo; onTriggered: limitInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: limitInput.canPaste; onTriggered: limitInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: limitInput.selectedText.length > 0; onTriggered: limitInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: limitInput.canPaste; onTriggered: limitInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: limitInput.text.length > 0; onTriggered: limitInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: limitInput.text.length > 0; onTriggered: limitInput.selectAll() }
                 }
             }
         }

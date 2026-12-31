@@ -419,9 +419,9 @@ Item {
     PopupMenu {
         id: selectionMenu
         items: [
-            { text: "Rectangular Selection", value: "" },
-            { text: "Elliptical Selection", value: "ellipse" },
-            { text: "Lasso Selection", value: "lasso" },
+            { text: qsTr("Rectangular Selection"), value: "" },
+            { text: qsTr("Elliptical Selection"), value: "ellipse" },
+            { text: qsTr("Lasso Selection"), value: "lasso" },
         ]
         current: (bar.view && (bar.view.tool === "" || bar.view.tool === "ellipse" || bar.view.tool === "lasso")) ? bar.view.tool : ""
         onChosen: (value) => bar.view.tool = value
@@ -431,16 +431,16 @@ Item {
     PopupMenu {
         id: shapes
         items: [
-            { text: "Line", value: "line" },
-            { text: "Arrow", value: "arrow" },
-            { text: "Rectangle", value: "rect" },
-            { text: "Rounded Rectangle", value: "round" },
-            { text: "Oval", value: "oval" },
-            { text: "Star", value: "star" },
-            { text: "Polygon", value: "polygon" },
-            { text: "Speech Bubble", value: "bubble" },
-            { text: "Highlight Mask", value: "mask" },
-            { text: "Loupe (2× Magnifier)", value: "loupe" },
+            { text: qsTr("Line"), value: "line" },
+            { text: qsTr("Arrow"), value: "arrow" },
+            { text: qsTr("Rectangle"), value: "rect" },
+            { text: qsTr("Rounded Rectangle"), value: "round" },
+            { text: qsTr("Oval"), value: "oval" },
+            { text: qsTr("Star"), value: "star" },
+            { text: qsTr("Polygon"), value: "polygon" },
+            { text: qsTr("Speech Bubble"), value: "bubble" },
+            { text: qsTr("Highlight Mask"), value: "mask" },
+            { text: qsTr("Loupe (2× Magnifier)"), value: "loupe" },
         ]
         onChosen: (value) => bar.view.addMark(value)
         onClosed: bar.window.takeKeys()

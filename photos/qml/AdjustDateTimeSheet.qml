@@ -293,14 +293,14 @@ Item {
                     id: adjCtxMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: adjInput.canUndo; onTriggered: { adjInput.undo(); sheet.adjustedDateText = adjInput.text; } }
-                    Platform.MenuItem { text: "Redo"; enabled: adjInput.canRedo; onTriggered: { adjInput.redo(); sheet.adjustedDateText = adjInput.text; } }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: adjInput.canUndo; onTriggered: { adjInput.undo(); sheet.adjustedDateText = adjInput.text; } }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: adjInput.canRedo; onTriggered: { adjInput.redo(); sheet.adjustedDateText = adjInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: adjInput.selectedText.length > 0; onTriggered: { adjInput.cut(); sheet.adjustedDateText = adjInput.text; } }
-                    Platform.MenuItem { text: "Copy"; enabled: adjInput.selectedText.length > 0; onTriggered: adjInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: adjInput.canPaste; onTriggered: { adjInput.paste(); sheet.adjustedDateText = adjInput.text; } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: adjInput.selectedText.length > 0; onTriggered: { adjInput.cut(); sheet.adjustedDateText = adjInput.text; } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: adjInput.selectedText.length > 0; onTriggered: adjInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: adjInput.canPaste; onTriggered: { adjInput.paste(); sheet.adjustedDateText = adjInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: adjInput.text.length > 0; onTriggered: adjInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: adjInput.text.length > 0; onTriggered: adjInput.selectAll() }
                 }
             }
         }
@@ -452,14 +452,14 @@ Item {
                     id: cityCtxMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: cityInput.canUndo; onTriggered: cityInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: cityInput.canRedo; onTriggered: cityInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: cityInput.canUndo; onTriggered: cityInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: cityInput.canRedo; onTriggered: cityInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: cityInput.canPaste; onTriggered: cityInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: cityInput.selectedText.length > 0; onTriggered: cityInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: cityInput.canPaste; onTriggered: cityInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: cityInput.text.length > 0; onTriggered: cityInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: cityInput.text.length > 0; onTriggered: cityInput.selectAll() }
                 }
             }
 

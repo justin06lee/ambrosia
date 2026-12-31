@@ -221,14 +221,14 @@ Item {
                     id: remCityMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: remCityInput.canUndo; onTriggered: remCityInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: remCityInput.canRedo; onTriggered: remCityInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: remCityInput.canUndo; onTriggered: remCityInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: remCityInput.canRedo; onTriggered: remCityInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: remCityInput.canPaste; onTriggered: remCityInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: remCityInput.selectedText.length > 0; onTriggered: remCityInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: remCityInput.canPaste; onTriggered: remCityInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: remCityInput.text.length > 0; onTriggered: remCityInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: remCityInput.text.length > 0; onTriggered: remCityInput.selectAll() }
                 }
             }
 

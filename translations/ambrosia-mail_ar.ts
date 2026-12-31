@@ -272,5 +272,21 @@
   <message><source>Delete Smart Mailbox</source><translation>حذف صندوق البريد الذكي</translation></message>
   <message><source>Delete Mailbox</source><translation>حذف صندوق البريد</translation></message>
   <message><source>Get New Mail</source><translation>إحضار بريد جديد</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Make Rich Text</source>
+        <translation>تحويل إلى نص منسق</translation>
+    </message>
+    <message>
+        <source>Make Plain Text</source>
+        <translation>تحويل إلى نص عادي</translation>
+    </message>
 </context>
 </TS>

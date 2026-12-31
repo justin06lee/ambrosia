@@ -61,7 +61,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Get Info"); shortcut: "Ctrl+I"; onTriggered: bar.finder.act("info", bar.finder.getInfo) }
         Platform.MenuItem {
-            text: bar.finder.selectedCount > 1 ? "Rename " + bar.finder.selectedCount + " Items…" : qsTr("Rename")
+            text: bar.finder.selectedCount > 1 ? qsTr("Rename %1 Items…").arg(bar.finder.selectedCount) : qsTr("Rename")
             enabled: bar.finder.hasSelection && bar.finder.localItems
             onTriggered: bar.finder.act("rename", bar.finder.renameSelection)
         }
@@ -71,7 +71,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Add to Dock"); enabled: (bar.finder.selectedIsFolder || bar.finder.local) && !bar.finder.inTrash; onTriggered: bar.finder.act("addToDock", bar.finder.addToDock) }
         Platform.MenuItem { text: qsTr("Show Original"); shortcut: "Ctrl+R"; enabled: bar.finder.selectedOriginal.toString() !== ""; onTriggered: bar.finder.act("showOriginal", bar.finder.showOriginal) }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Compress “" + String(bar.finder.model.nameAt(bar.finder.shownRow) ?? "").replace(/&/g, "&&") + "”" : bar.finder.selectedCount > 1 ? "Compress " + bar.finder.selectedCount + " Items" : qsTr("Compress")
+            text: bar.finder.selectedCount === 1 ? qsTr("Compress “%1”").arg(String(bar.finder.model.nameAt(bar.finder.shownRow) ?? "").replace(/&/g, "&&")) : bar.finder.selectedCount > 1 ? qsTr("Compress %1 Items").arg(bar.finder.selectedCount) : qsTr("Compress")
             enabled: bar.finder.hasSelection && bar.finder.local && bar.finder.localItems
             onTriggered: bar.finder.act("compress", bar.finder.compress)
         }
@@ -81,8 +81,8 @@ Platform.MenuBar {
             onTriggered: bar.finder.act("compressOptions", bar.finder.compressWithOptions)
         }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Quick Look “" + String(bar.finder.model.nameAt(bar.finder.shownRow) ?? "").replace(/&/g, "&&") + "”"
-                : bar.finder.selectedCount > 1 ? "Quick Look " + bar.finder.selectedCount + " Items" : qsTr("Quick Look")
+            text: bar.finder.selectedCount === 1 ? qsTr("Quick Look “%1”").arg(String(bar.finder.model.nameAt(bar.finder.shownRow) ?? "").replace(/&/g, "&&"))
+                : bar.finder.selectedCount > 1 ? qsTr("Quick Look %1 Items").arg(bar.finder.selectedCount) : qsTr("Quick Look")
             shortcut: "Ctrl+Y"
             enabled: bar.finder.hasSelection
             onTriggered: bar.finder.act("look", bar.finder.toggleLook)
@@ -95,9 +95,9 @@ Platform.MenuBar {
         Platform.Menu {
             title: qsTr("Share")
             enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash
-            Platform.MenuItem { text: "Mail"; enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("mail") }
-            Platform.MenuItem { text: "Messages"; enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("messages") }
-            Platform.MenuItem { text: "Notes"; enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); enabled: bar.finder.hasSelection && bar.finder.localItems && !bar.finder.inTrash; onTriggered: bar.finder.shareSelection("notes") }
         }
         Platform.MenuSeparator {}
         // In the Trash, the same key puts items back where they came from.
@@ -185,8 +185,8 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: bar.finder.selectedCount === 1 ? "Copy “" + String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&") + "” as Pathname"
-                : bar.finder.selectedCount > 1 ? "Copy " + bar.finder.selectedCount + " Items as Pathnames" : qsTr("Copy as Pathname")
+            text: bar.finder.selectedCount === 1 ? qsTr("Copy “%1” as Pathname").arg(String(bar.finder.model.nameAt(bar.finder.current) ?? "").replace(/&/g, "&&"))
+                : bar.finder.selectedCount > 1 ? qsTr("Copy %1 Items as Pathnames").arg(bar.finder.selectedCount) : qsTr("Copy as Pathname")
             shortcut: "Ctrl+Alt+C"
             enabled: bar.finder.hasSelection
             onTriggered: bar.finder.act("copyPathnames", bar.finder.copyPathnames)
@@ -194,7 +194,7 @@ Platform.MenuBar {
         Platform.MenuItem {
             text: editMenu.field !== null
                 ? qsTr("Paste")
-                : (FileOps.clipboardCount === 1 ? qsTr("Paste Item") : FileOps.clipboardCount > 1 ? "Paste " + FileOps.clipboardCount + " Items" : qsTr("Paste"))
+                : (FileOps.clipboardCount === 1 ? qsTr("Paste Item") : FileOps.clipboardCount > 1 ? qsTr("Paste %1 Items").arg(FileOps.clipboardCount) : qsTr("Paste"))
             shortcut: "Ctrl+V"
             enabled: editMenu.field !== null ? (!editMenu.field.readOnly && Boolean(editMenu.field.canPaste)) : (FileOps.clipboardCount > 0 && bar.finder.local)
             onTriggered: {
@@ -208,7 +208,7 @@ Platform.MenuBar {
         // Finder shows this one in Paste's place while Option is down; a
         // menu over DBusMenu can't swap items, so it has its own.
         Platform.MenuItem {
-            text: FileOps.clipboardCount > 1 ? "Move " + FileOps.clipboardCount + " Items Here" : qsTr("Move Item Here")
+            text: FileOps.clipboardCount > 1 ? qsTr("Move %1 Items Here").arg(FileOps.clipboardCount) : qsTr("Move Item Here")
             shortcut: "Ctrl+Alt+V"
             enabled: FileOps.clipboardCount > 0 && bar.finder.local
             onTriggered: bar.finder.act("moveHere", () => bar.finder.paste(true))

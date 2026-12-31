@@ -696,51 +696,52 @@ Item {
         const items = [];
         const sel = (view.selectedText || "").trim();
         if (view.hasSelection) {
-            items.push({ text: "Copy", value: "copy" });
+            items.push({ text: qsTr("Copy"), value: "copy" });
             if (sel !== "") {
                 const shortTxt = sel.length > 22 ? (sel.slice(0, 22) + "…") : sel;
-                items.push({ text: "Look Up “" + shortTxt + "”", value: "lookup" });
-                items.push({ text: "Search with DuckDuckGo", value: "searchWeb" });
-                items.push({ text: "Start Speaking", value: "speak" });
+                items.push({ text: qsTr("Look Up “%1”").arg(shortTxt), value: "lookup" });
+                items.push({ text: qsTr("Search with DuckDuckGo"), value: "searchWeb" });
+                items.push({ text: qsTr("Start Speaking"), value: "speak" });
                 if (view.selectedPage >= 0 && view.selectedRects.length > 0) {
                     items.push({});
-                    items.push({ text: "Highlight (Yellow)", value: "hl:yellow" });
-                    items.push({ text: "Highlight (Green)", value: "hl:green" });
-                    items.push({ text: "Highlight (Blue)", value: "hl:blue" });
-                    items.push({ text: "Highlight (Pink)", value: "hl:pink" });
-                    items.push({ text: "Highlight (Purple)", value: "hl:purple" });
-                    items.push({ text: "Underline", value: "hl:underline" });
-                    items.push({ text: "Strikethrough", value: "hl:strike" });
+                    items.push({ text: qsTr("Highlight (Yellow)"), value: "hl:yellow" });
+                    items.push({ text: qsTr("Highlight (Green)"), value: "hl:green" });
+                    items.push({ text: qsTr("Highlight (Blue)"), value: "hl:blue" });
+                    items.push({ text: qsTr("Highlight (Pink)"), value: "hl:pink" });
+                    items.push({ text: qsTr("Highlight (Purple)"), value: "hl:purple" });
+                    items.push({ text: qsTr("Underline"), value: "hl:underline" });
+                    items.push({ text: qsTr("Strikethrough"), value: "hl:strike" });
                 }
             }
             items.push({});
         }
         if (view.contextHighlightId !== "") {
-            items.push({ text: "Remove Highlight", value: "hl:remove" });
+            items.push({ text: qsTr("Remove Highlight"), value: "hl:remove" });
             items.push({});
         }
-        items.push({ text: view.window.currentPageBookmarked ? "Remove Bookmark" : "Add Bookmark", value: "bookmark" });
+        items.push({ text: view.window.currentPageBookmarked ? qsTr("Remove Bookmark") : qsTr("Add Bookmark"), value: "bookmark" });
         items.push({});
-        items.push({ text: "Continuous Scroll", value: "mode:continuous" });
-        items.push({ text: "Single Page", value: "mode:single" });
-        items.push({ text: "Two Pages", value: "mode:two" });
+        items.push({ text: qsTr("Continuous Scroll"), value: "mode:continuous" });
+        items.push({ text: qsTr("Single Page"), value: "mode:single" });
+        items.push({ text: qsTr("Two Pages"), value: "mode:two" });
         items.push({});
-        items.push({ text: "Actual Size", value: "actualSize" });
-        items.push({ text: "Zoom to Fit", value: "zoomToFit" });
-        items.push({ text: "Zoom In", value: "zoomIn" });
-        items.push({ text: "Zoom Out", value: "zoomOut" });
+        items.push({ text: qsTr("Actual Size"), value: "actualSize" });
+        items.push({ text: qsTr("Zoom to Fit"), value: "zoomToFit" });
+        items.push({ text: qsTr("Zoom In"), value: "zoomIn" });
+        items.push({ text: qsTr("Zoom Out"), value: "zoomOut" });
         items.push({});
-        items.push({ text: "Rotate Left", value: "rotateLeft" });
-        items.push({ text: "Rotate Right", value: "rotateRight" });
+        items.push({ text: qsTr("Rotate Left"), value: "rotateLeft" });
+        items.push({ text: qsTr("Rotate Right"), value: "rotateRight" });
         items.push({});
-        items.push({ text: "Slideshow", value: "slideshow" });
-        items.push({ text: "Show in Files", value: "reveal" });
+        items.push({ text: qsTr("Slideshow"), value: "slideshow" });
+        items.push({ text: qsTr("Show in Files"), value: "reveal" });
         items.push({});
-        items.push({ text: view.window.inspecting ? "Hide Inspector" : "Show Inspector", value: "inspect" });
+        items.push({ text: view.window.inspecting ? qsTr("Hide Inspector") : qsTr("Show Inspector"), value: "inspect" });
         pdfContextMenu.current = "mode:" + view.mode;
         pdfContextMenu.items = items;
-        pdfContextMenu.x = Math.max(6, Math.min(view.width - pdfContextMenu.implicitWidth - 6, vx));
-        pdfContextMenu.y = Math.max(6, Math.min(view.height - pdfContextMenu.implicitHeight - 6, vy));
+        const estH = items.reduce((h, it) => h + (it.value === undefined ? 11 : Look.menuRow), 10);
+        pdfContextMenu.x = Math.max(6, Math.min(view.width - Math.max(pdfContextMenu.implicitWidth, 196) - 6, vx));
+        pdfContextMenu.y = Math.max(6, Math.min(view.height - estH - 6, vy));
         pdfContextMenu.open();
     }
 

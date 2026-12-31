@@ -264,5 +264,89 @@
   <message><source>Write only (Drop Box)</source><translation>كتابة فقط (صندوق الإفلات)</translation></message>
   <message><source>No Access</source><translation>لا يوجد وصول</translation></message>
   <message><source>Apply to enclosed items…</source><translation>تطبيق على العناصر المضمنة…</translation></message>
+    <message>
+        <source>Rename %1 Items…</source>
+        <translation>إعادة تسمية %1 من العناصر…</translation>
+    </message>
+    <message>
+        <source>Compress “%1”</source>
+        <translation>ضغط "%1"</translation>
+    </message>
+    <message>
+        <source>Compress %1 Items</source>
+        <translation>ضغط %1 من العناصر</translation>
+    </message>
+    <message>
+        <source>Quick Look “%1”</source>
+        <translation>نظرة سريعة على "%1"</translation>
+    </message>
+    <message>
+        <source>Quick Look %1 Items</source>
+        <translation>نظرة سريعة على %1 من العناصر</translation>
+    </message>
+    <message>
+        <source>Mail</source>
+        <translation>البريد</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>الرسائل</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>الملاحظات</translation>
+    </message>
+    <message>
+        <source>Copy “%1” as Pathname</source>
+        <translation>نسخ "%1" كاسم مسار</translation>
+    </message>
+    <message>
+        <source>Copy %1 Items as Pathnames</source>
+        <translation>نسخ %1 من العناصر كأسماء مسارات</translation>
+    </message>
+    <message>
+        <source>Paste %1 Items</source>
+        <translation>لصق %1 من العناصر</translation>
+    </message>
+    <message>
+        <source>Move %1 Items Here</source>
+        <translation>نقل %1 من العناصر إلى هنا</translation>
+    </message>
+    <message>
+        <source>Copy Subject</source>
+        <translation>نسخ الموضوع</translation>
+    </message>
+    <message>
+        <source>Copy Live Text</source>
+        <translation>نسخ النص الحي</translation>
+    </message>
+    <message>
+        <source>Rotate Left</source>
+        <translation>تدوير لليسار</translation>
+    </message>
+    <message>
+        <source>Markup</source>
+        <translation>التوصيف</translation>
+    </message>
+    <message>
+        <source>Remove Background</source>
+        <translation>إزالة الخلفية</translation>
+    </message>
+    <message>
+        <source>Remove Tag “%1”</source>
+        <translation>إزالة الوسم "%1"</translation>
+    </message>
+    <message>
+        <source>Remove Tag</source>
+        <translation>إزالة الوسم</translation>
+    </message>
+    <message>
+        <source>Copy Tag Name</source>
+        <translation>نسخ اسم الوسم</translation>
+    </message>
+    <message>
+        <source>Copy Row</source>
+        <translation>نسخ الصف</translation>
+    </message>
 </context>
 </TS>

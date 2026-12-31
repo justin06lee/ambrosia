@@ -429,5 +429,21 @@
   <message><source>Yes</source><translation>예</translation></message>
   <message><source>No</source><translation>아니요</translation></message>
   <message><source>None</source><translation>없음</translation></message>
+    <message>
+        <source>Image from “%1”…</source>
+        <translation>‘%1’의 이미지…</translation>
+    </message>
+    <message>
+        <source>Mount “%1”</source>
+        <translation>‘%1’ 마운트</translation>
+    </message>
+    <message>
+        <source>Unmount “%1”</source>
+        <translation>‘%1’ 마운트 해제</translation>
+    </message>
+    <message>
+        <source>Eject “%1”</source>
+        <translation>‘%1’ 추출</translation>
+    </message>
 </context>
 </TS>

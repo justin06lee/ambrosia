@@ -239,15 +239,15 @@ Item {
                     id: gotoCtxMenu
                     onAboutToShow: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen++
                     onAboutToHide: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen = Math.max(0, sheet.finder.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: input.canUndo; onTriggered: input.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: input.canRedo; onTriggered: input.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: input.text.length > 0; onTriggered: input.text = "" }
                 }
             }
 

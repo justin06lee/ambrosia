@@ -1030,33 +1030,34 @@ Item {
                     doing = "";
                     const items = [];
                     if (!view.failed)
-                        items.push({ text: "Copy", value: "copy" });
+                        items.push({ text: qsTr("Copy"), value: "copy" });
                     if (view.editable) {
-                        items.push({ text: "Copy Subject", value: "copySubject" });
-                        items.push({ text: "Copy Live Text", value: "copyLiveText" });
-                        items.push({ text: "Remove Background", value: "removeBackground" });
+                        items.push({ text: qsTr("Copy Subject"), value: "copySubject" });
+                        items.push({ text: qsTr("Copy Live Text"), value: "copyLiveText" });
+                        items.push({ text: qsTr("Remove Background"), value: "removeBackground" });
                         if (view.selected)
-                            items.push({ text: "Crop", value: "crop" });
+                            items.push({ text: qsTr("Crop"), value: "crop" });
                     }
                     items.push({});
-                    items.push({ text: "Actual Size", value: "actualSize" });
-                    items.push({ text: "Zoom to Fit", value: "zoomToFit" });
-                    items.push({ text: "Zoom In", value: "zoomIn" });
-                    items.push({ text: "Zoom Out", value: "zoomOut" });
+                    items.push({ text: qsTr("Actual Size"), value: "actualSize" });
+                    items.push({ text: qsTr("Zoom to Fit"), value: "zoomToFit" });
+                    items.push({ text: qsTr("Zoom In"), value: "zoomIn" });
+                    items.push({ text: qsTr("Zoom Out"), value: "zoomOut" });
                     items.push({});
-                    items.push({ text: "Rotate Left", value: "rotateLeft" });
-                    items.push({ text: "Rotate Right", value: "rotateRight" });
+                    items.push({ text: qsTr("Rotate Left"), value: "rotateLeft" });
+                    items.push({ text: qsTr("Rotate Right"), value: "rotateRight" });
                     items.push({});
-                    items.push({ text: "Slideshow", value: "slideshow" });
+                    items.push({ text: qsTr("Slideshow"), value: "slideshow" });
                     if (!view.failed) {
-                        items.push({ text: "Set Desktop Picture", value: "desktopPicture" });
-                        items.push({ text: "Show in Files", value: "reveal" });
+                        items.push({ text: qsTr("Set Desktop Picture"), value: "desktopPicture" });
+                        items.push({ text: qsTr("Show in Files"), value: "reveal" });
                     }
                     items.push({});
-                    items.push({ text: view.window.inspecting ? "Hide Inspector" : "Show Inspector", value: "inspect" });
+                    items.push({ text: view.window.inspecting ? qsTr("Hide Inspector") : qsTr("Show Inspector"), value: "inspect" });
                     imageContextMenu.items = items;
-                    imageContextMenu.x = Math.max(6, Math.min(view.width - imageContextMenu.implicitWidth - 6, mouse.x - flick.contentX));
-                    imageContextMenu.y = Math.max(6, Math.min(view.height - imageContextMenu.implicitHeight - 6, mouse.y - flick.contentY));
+                    const estH = items.reduce((h, it) => h + (it.value === undefined ? 11 : Look.menuRow), 10);
+                    imageContextMenu.x = Math.max(6, Math.min(view.width - Math.max(imageContextMenu.implicitWidth, 180) - 6, mouse.x - flick.contentX));
+                    imageContextMenu.y = Math.max(6, Math.min(view.height - estH - 6, mouse.y - flick.contentY));
                     imageContextMenu.open();
                     return;
                 }

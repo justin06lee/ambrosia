@@ -761,7 +761,7 @@ Rectangle {
                             Platform.MenuItem {
                                 readonly property string sel: String(bodyEdit.selectedText || "").trim()
                                 visible: sel !== ""
-                                text: "Look Up “" + (sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&") + "”"
+                                text: qsTr("Look Up “%1”").arg((sel.length > 22 ? (sel.slice(0, 22) + "…") : sel).replace(/&/g, "&&"))
                                 onTriggered: Qt.openUrlExternally("https://en.wiktionary.org/wiki/" + encodeURIComponent(sel.split(/\s+/)[0]))
                             }
                             Platform.MenuItem {
@@ -781,7 +781,7 @@ Rectangle {
                             Platform.MenuSeparator {}
                             Platform.MenuItem { text: qsTr("Add Link…"); onTriggered: sheet.openAddLink() }
                             Platform.MenuItem {
-                                text: sheet.plainFormat ? "Make Rich Text" : "Make Plain Text"
+                                text: sheet.plainFormat ? qsTr("Make Rich Text") : qsTr("Make Plain Text")
                                 onTriggered: sheet.plainFormat = !sheet.plainFormat
                             }
                             Platform.Menu {

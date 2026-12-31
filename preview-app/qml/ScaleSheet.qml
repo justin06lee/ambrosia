@@ -168,14 +168,14 @@ Item {
                     id: scaleInputMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: scaleInput.canUndo; onTriggered: { scaleInput.undo(); sheet.scaleText = scaleInput.text; } }
-                    Platform.MenuItem { text: "Redo"; enabled: scaleInput.canRedo; onTriggered: { scaleInput.redo(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: scaleInput.canUndo; onTriggered: { scaleInput.undo(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: scaleInput.canRedo; onTriggered: { scaleInput.redo(); sheet.scaleText = scaleInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: scaleInput.selectedText.length > 0; onTriggered: { scaleInput.cut(); sheet.scaleText = scaleInput.text; } }
-                    Platform.MenuItem { text: "Copy"; enabled: scaleInput.selectedText.length > 0; onTriggered: scaleInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: scaleInput.canPaste; onTriggered: { scaleInput.paste(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: scaleInput.selectedText.length > 0; onTriggered: { scaleInput.cut(); sheet.scaleText = scaleInput.text; } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: scaleInput.selectedText.length > 0; onTriggered: scaleInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: scaleInput.canPaste; onTriggered: { scaleInput.paste(); sheet.scaleText = scaleInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: scaleInput.text.length > 0; onTriggered: scaleInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: scaleInput.text.length > 0; onTriggered: scaleInput.selectAll() }
                 }
             }
         }

@@ -565,5 +565,13 @@
   <message><source>Activity Monitor</source><translation>활성 상태 보기</translation></message>
   <message><source>Keep CPU History on Top</source><translation>CPU 기록을 항상 위에 표시</translation></message>
   <message><source>Keep GPU History on Top</source><translation>GPU 기록을 항상 위에 표시</translation></message>
+    <message>
+        <source>Copy Full Sample</source>
+        <translation>전체 샘플 복사</translation>
+    </message>
+    <message>
+        <source>Copy All Open Files</source>
+        <translation>열린 파일 모두 복사</translation>
+    </message>
 </context>
 </TS>

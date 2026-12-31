@@ -205,14 +205,14 @@ Item {
                     id: sfNameCtxMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: sfNameInput.canUndo; onTriggered: { sfNameInput.undo(); root.folderName = sfNameInput.text; } }
-                    Platform.MenuItem { text: "Redo"; enabled: sfNameInput.canRedo; onTriggered: { sfNameInput.redo(); root.folderName = sfNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: sfNameInput.canUndo; onTriggered: { sfNameInput.undo(); root.folderName = sfNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: sfNameInput.canRedo; onTriggered: { sfNameInput.redo(); root.folderName = sfNameInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: sfNameInput.selectedText.length > 0; onTriggered: { sfNameInput.cut(); root.folderName = sfNameInput.text; } }
-                    Platform.MenuItem { text: "Copy"; enabled: sfNameInput.selectedText.length > 0; onTriggered: sfNameInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: sfNameInput.canPaste; onTriggered: { sfNameInput.paste(); root.folderName = sfNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: sfNameInput.selectedText.length > 0; onTriggered: { sfNameInput.cut(); root.folderName = sfNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: sfNameInput.selectedText.length > 0; onTriggered: sfNameInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: sfNameInput.canPaste; onTriggered: { sfNameInput.paste(); root.folderName = sfNameInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: sfNameInput.text.length > 0; onTriggered: sfNameInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: sfNameInput.text.length > 0; onTriggered: sfNameInput.selectAll() }
                 }
             }
         }
@@ -388,14 +388,14 @@ Item {
                                 id: sfRuleCtxMenu
                                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                                Platform.MenuItem { text: "Undo"; enabled: sfRuleInput.canUndo; onTriggered: { sfRuleInput.undo(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
-                                Platform.MenuItem { text: "Redo"; enabled: sfRuleInput.canRedo; onTriggered: { sfRuleInput.redo(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
+                                Platform.MenuItem { text: qsTr("Undo"); enabled: sfRuleInput.canUndo; onTriggered: { sfRuleInput.undo(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
+                                Platform.MenuItem { text: qsTr("Redo"); enabled: sfRuleInput.canRedo; onTriggered: { sfRuleInput.redo(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
                                 Platform.MenuSeparator {}
-                                Platform.MenuItem { text: "Cut"; enabled: sfRuleInput.selectedText.length > 0; onTriggered: { sfRuleInput.cut(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
-                                Platform.MenuItem { text: "Copy"; enabled: sfRuleInput.selectedText.length > 0; onTriggered: sfRuleInput.copy() }
-                                Platform.MenuItem { text: "Paste"; enabled: sfRuleInput.canPaste; onTriggered: { sfRuleInput.paste(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
+                                Platform.MenuItem { text: qsTr("Cut"); enabled: sfRuleInput.selectedText.length > 0; onTriggered: { sfRuleInput.cut(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
+                                Platform.MenuItem { text: qsTr("Copy"); enabled: sfRuleInput.selectedText.length > 0; onTriggered: sfRuleInput.copy() }
+                                Platform.MenuItem { text: qsTr("Paste"); enabled: sfRuleInput.canPaste; onTriggered: { sfRuleInput.paste(); root.setRuleValue(ruleRow.index, sfRuleInput.text); } }
                                 Platform.MenuSeparator {}
-                                Platform.MenuItem { text: "Select All"; enabled: sfRuleInput.text.length > 0; onTriggered: sfRuleInput.selectAll() }
+                                Platform.MenuItem { text: qsTr("Select All"); enabled: sfRuleInput.text.length > 0; onTriggered: sfRuleInput.selectAll() }
                             }
                             Text {
                                 visible: parent.text === ""

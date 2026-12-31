@@ -87,14 +87,14 @@ Item {
         property var targetField: null
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-        Platform.MenuItem { text: "Undo"; enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.canUndo); onTriggered: localCalMenu.targetField.undo() }
-        Platform.MenuItem { text: "Redo"; enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.canRedo); onTriggered: localCalMenu.targetField.redo() }
+        Platform.MenuItem { text: qsTr("Undo"); enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.canUndo); onTriggered: localCalMenu.targetField.undo() }
+        Platform.MenuItem { text: qsTr("Redo"); enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.canRedo); onTriggered: localCalMenu.targetField.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.selectedText.length > 0); onTriggered: localCalMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.selectedText.length > 0); onTriggered: localCalMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.canPaste); onTriggered: localCalMenu.targetField.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.selectedText.length > 0); onTriggered: localCalMenu.targetField.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.selectedText.length > 0); onTriggered: localCalMenu.targetField.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.canPaste); onTriggered: localCalMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.text.length > 0); onTriggered: localCalMenu.targetField.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: Boolean(localCalMenu.targetField && localCalMenu.targetField.text.length > 0); onTriggered: localCalMenu.targetField.selectAll() }
     }
 
     Rectangle {

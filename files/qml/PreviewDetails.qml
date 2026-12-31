@@ -167,7 +167,7 @@ Item {
             onTriggered: FileOps.copyText(metaMenu.fieldValue)
         }
         Platform.MenuItem {
-            text: "Copy Row"
+            text: qsTr("Copy Row")
             enabled: metaMenu.fieldName !== "" && metaMenu.fieldValue !== ""
             onTriggered: FileOps.copyText(metaMenu.fieldName + ": " + metaMenu.fieldValue)
         }

@@ -179,14 +179,14 @@ Item {
                     id: annotLinesMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: linesInput.canUndo; onTriggered: linesInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: linesInput.canRedo; onTriggered: linesInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: linesInput.canUndo; onTriggered: linesInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: linesInput.canRedo; onTriggered: linesInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: linesInput.canPaste; onTriggered: linesInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: linesInput.selectedText.length > 0; onTriggered: linesInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: linesInput.canPaste; onTriggered: linesInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: linesInput.text.length > 0; onTriggered: linesInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: linesInput.text.length > 0; onTriggered: linesInput.selectAll() }
                 }
             }
         }

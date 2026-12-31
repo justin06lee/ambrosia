@@ -35,7 +35,7 @@ Platform.MenuBar {
             Platform.MenuItem { text: qsTr("Blank Image…"); shortcut: "Ctrl+N"; onTriggered: bar.disks.act("new", bar.disks.askImage) }
             Platform.MenuItem { text: qsTr("Image from Folder…"); shortcut: "Ctrl+Shift+N"; onTriggered: bar.disks.act("imageFromFolder", bar.disks.askImageFromFolder) }
             Platform.MenuItem {
-                text: bar.disks.item ? ("Image from “" + String(bar.disks.item.name ?? "").replace(/&/g, "&&") + "”…") : qsTr("Image from Device…")
+                text: bar.disks.item ? qsTr("Image from “%1”…").arg(String(bar.disks.item.name ?? "").replace(/&/g, "&&")) : qsTr("Image from Device…")
                 enabled: bar.disks.item !== null && !!(bar.disks.item.block && bar.disks.item.block.path)
                 onTriggered: bar.disks.act("imageFromDevice", bar.disks.askImageFromDevice)
             }
@@ -56,13 +56,13 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Show in Files"); shortcut: "Ctrl+R"; enabled: bar.disks.item?.mounted ?? false; onTriggered: bar.disks.act("reveal", bar.disks.reveal) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: bar.disks.item ? (bar.disks.may.mountLabel + " “" + String(bar.disks.item.name ?? "").replace(/&/g, "&&") + "”") : qsTr("Unmount")
+            text: bar.disks.item ? (bar.disks.may.mountLabel === "Mount" ? qsTr("Mount “%1”") : qsTr("Unmount “%1”")).arg(String(bar.disks.item.name ?? "").replace(/&/g, "&&")) : qsTr("Unmount")
             shortcut: "Ctrl+Shift+U"
             enabled: bar.disks.may.mount
             onTriggered: bar.disks.act("mount", bar.disks.toggleMount)
         }
         Platform.MenuItem {
-            text: bar.disks.item ? ("Eject “" + String(bar.disks.item.name ?? "").replace(/&/g, "&&") + "”") : qsTr("Eject")
+            text: bar.disks.item ? qsTr("Eject “%1”").arg(String(bar.disks.item.name ?? "").replace(/&/g, "&&")) : qsTr("Eject")
             shortcut: "Ctrl+E"
             enabled: bar.disks.may.eject
             onTriggered: bar.disks.act("eject", () => bar.disks.eject(bar.disks.chosen))

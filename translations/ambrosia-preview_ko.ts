@@ -240,5 +240,65 @@
   <message><source>Remove Highlight</source><translation>하이라이트 제거</translation></message>
   <message><source>Remove All Highlights</source><translation>모든 하이라이트 제거</translation></message>
   <message><source>Remove All Bookmarks</source><translation>모든 책갈피 제거</translation></message>
+    <message>
+        <source>Mail</source>
+        <translation>Mail</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>메시지</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>메모</translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Rounded Rectangle</source>
+        <translation>둥근 사각형</translation>
+    </message>
+    <message>
+        <source>Loupe (2× Magnifier)</source>
+        <translation>확대경(2배 확대)</translation>
+    </message>
+    <message>
+        <source>Copy Path</source>
+        <translation>경로 복사</translation>
+    </message>
+    <message>
+        <source>Look Up “%1”</source>
+        <translation>‘%1’ 찾아보기</translation>
+    </message>
+    <message>
+        <source>Search with DuckDuckGo</source>
+        <translation>DuckDuckGo로 검색</translation>
+    </message>
+    <message>
+        <source>Highlight (Yellow)</source>
+        <translation>하이라이트(노란색)</translation>
+    </message>
+    <message>
+        <source>Highlight (Green)</source>
+        <translation>하이라이트(초록색)</translation>
+    </message>
+    <message>
+        <source>Highlight (Blue)</source>
+        <translation>하이라이트(파란색)</translation>
+    </message>
+    <message>
+        <source>Highlight (Pink)</source>
+        <translation>하이라이트(분홍색)</translation>
+    </message>
+    <message>
+        <source>Highlight (Purple)</source>
+        <translation>하이라이트(보라색)</translation>
+    </message>
 </context>
 </TS>

@@ -71,9 +71,9 @@ Platform.MenuBar {
         Menu {
             title: qsTr("Share")
             enabled: bar.preview.showsDocument
-            Platform.MenuItem { text: "Mail"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("mail") }
-            Platform.MenuItem { text: "Messages"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("messages") }
-            Platform.MenuItem { text: "Notes"; enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); enabled: bar.preview.showsDocument; onTriggered: bar.preview.shareDocument("notes") }
             Platform.MenuItem { text: qsTr("Add to Photos"); enabled: bar.preview.showsDocument && !bar.preview.pdf; onTriggered: bar.preview.shareDocument("photos") }
         }
         Platform.MenuItem { text: qsTr("Revert to Saved"); enabled: bar.preview.edited; onTriggered: bar.preview.revert() }
@@ -92,13 +92,13 @@ Platform.MenuBar {
         }
         readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
-            text: editMenu.field === null && (bar.view?.undoLabel ?? "") !== "" ? ("Undo " + bar.view.undoLabel) : "Undo"
+            text: editMenu.field === null && (bar.view?.undoLabel ?? "") !== "" ? qsTr("Undo %1").arg(bar.view.undoLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : (bar.view?.canUndo ?? false)
             onTriggered: editMenu.field !== null ? (editMenu.field.canUndo ? editMenu.field.undo() : undefined) : bar.preview.act("undo", () => bar.view.undo())
         }
         Platform.MenuItem {
-            text: editMenu.field === null && (bar.view?.redoLabel ?? "") !== "" ? ("Redo " + bar.view.redoLabel) : "Redo"
+            text: editMenu.field === null && (bar.view?.redoLabel ?? "") !== "" ? qsTr("Redo %1").arg(bar.view.redoLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : (bar.view?.canRedo ?? false)
             onTriggered: editMenu.field !== null ? (editMenu.field.canRedo ? editMenu.field.redo() : undefined) : bar.preview.act("redo", () => bar.view.redo())

@@ -345,14 +345,14 @@ Item {
                         id: addrCtxMenu
                         onAboutToShow: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen++
                         onAboutToHide: if (sheet.finder && sheet.finder.menusOpen !== undefined) sheet.finder.menusOpen = Math.max(0, sheet.finder.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: addressInput.canUndo; onTriggered: addressInput.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: addressInput.canRedo; onTriggered: addressInput.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: addressInput.canUndo; onTriggered: addressInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: addressInput.canRedo; onTriggered: addressInput.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: addressInput.canPaste; onTriggered: addressInput.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: addressInput.selectedText.length > 0; onTriggered: addressInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: addressInput.canPaste; onTriggered: addressInput.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: addressInput.text.length > 0; onTriggered: addressInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: addressInput.text.length > 0; onTriggered: addressInput.selectAll() }
                     }
                 }
                 Label {

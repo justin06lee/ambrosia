@@ -93,5 +93,17 @@
   <message><source>All Clear</source><translation>مسح الكل</translation></message>
   <message><source>Hide Binary</source><translation>إخفاء الثنائي</translation></message>
   <message><source>Show Binary</source><translation>إظهار الثنائي</translation></message>
+    <message>
+        <source>Insert Example</source>
+        <translation>إدراج مثال</translation>
+    </message>
+    <message>
+        <source>Clear Math Notes</source>
+        <translation>مسح ملاحظات الرياضيات</translation>
+    </message>
+    <message>
+        <source>Start Speaking</source>
+        <translation>بدء النطق</translation>
+    </message>
 </context>
 </TS>

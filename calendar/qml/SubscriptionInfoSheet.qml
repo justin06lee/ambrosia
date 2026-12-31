@@ -109,14 +109,14 @@ Item {
         property var targetField: null
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-        Platform.MenuItem { text: "Undo"; enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.canUndo); onTriggered: subInfoMenu.targetField.undo() }
-        Platform.MenuItem { text: "Redo"; enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.canRedo); onTriggered: subInfoMenu.targetField.redo() }
+        Platform.MenuItem { text: qsTr("Undo"); enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.canUndo); onTriggered: subInfoMenu.targetField.undo() }
+        Platform.MenuItem { text: qsTr("Redo"); enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.canRedo); onTriggered: subInfoMenu.targetField.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.selectedText.length > 0); onTriggered: subInfoMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.selectedText.length > 0); onTriggered: subInfoMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.canPaste); onTriggered: subInfoMenu.targetField.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.selectedText.length > 0); onTriggered: subInfoMenu.targetField.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.selectedText.length > 0); onTriggered: subInfoMenu.targetField.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.canPaste); onTriggered: subInfoMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.text.length > 0); onTriggered: subInfoMenu.targetField.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: Boolean(subInfoMenu.targetField && subInfoMenu.targetField.text.length > 0); onTriggered: subInfoMenu.targetField.selectAll() }
     }
 
     Rectangle {

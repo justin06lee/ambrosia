@@ -250,5 +250,17 @@
   <message><source>Highlight Orange</source><translation>주황색 하이라이트</translation></message>
   <message><source>Highlight Mint</source><translation>민트색 하이라이트</translation></message>
   <message><source>Highlight Blue</source><translation>파란색 하이라이트</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation>메모</translation>
+    </message>
 </context>
 </TS>

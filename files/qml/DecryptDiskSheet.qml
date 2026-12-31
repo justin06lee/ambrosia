@@ -206,9 +206,9 @@ Item {
                     id: decPwMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Paste"; enabled: pwInput.canPaste; onTriggered: pwInput.paste() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: pwInput.canPaste; onTriggered: pwInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: pwInput.text.length > 0; onTriggered: pwInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: pwInput.text.length > 0; onTriggered: pwInput.selectAll() }
                 }
             }
         }

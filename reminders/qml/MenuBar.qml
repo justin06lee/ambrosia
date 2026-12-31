@@ -124,9 +124,9 @@ Platform.MenuBar {
         Menu {
             title: qsTr("Share")
             enabled: bar.one
-            Platform.MenuItem { text: "Mail"; enabled: bar.one; onTriggered: bar.reminders.sharePicked("mail") }
-            Platform.MenuItem { text: "Messages"; enabled: bar.one; onTriggered: bar.reminders.sharePicked("messages") }
-            Platform.MenuItem { text: "Notes"; enabled: bar.one; onTriggered: bar.reminders.sharePicked("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); enabled: bar.one; onTriggered: bar.reminders.sharePicked("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); enabled: bar.one; onTriggered: bar.reminders.sharePicked("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); enabled: bar.one; onTriggered: bar.reminders.sharePicked("notes") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
@@ -145,13 +145,13 @@ Platform.MenuBar {
         title: qsTr("Edit")
         // In a field the words typed are undone; elsewhere the last change.
         Platform.MenuItem {
-            text: bar.field === null && bar.reminders.undoLabel !== "" ? ("Undo " + bar.reminders.undoLabel) : "Undo"
+            text: bar.field === null && bar.reminders.undoLabel !== "" ? qsTr("Undo %1").arg(bar.reminders.undoLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.reminders.undone.length > 0
             onTriggered: bar.reminders.act("undo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.undo() : undefined) : bar.reminders.undo())
         }
         Platform.MenuItem {
-            text: bar.field === null && bar.reminders.redoLabel !== "" ? ("Redo " + bar.reminders.redoLabel) : "Redo"
+            text: bar.field === null && bar.reminders.redoLabel !== "" ? qsTr("Redo %1").arg(bar.reminders.redoLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.reminders.redone.length > 0
             onTriggered: bar.reminders.act("redo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.redo() : undefined) : bar.reminders.redo())
@@ -179,7 +179,7 @@ Platform.MenuBar {
             onTriggered: bar.field !== null ? (!bar.field.readOnly ? bar.field.paste() : undefined) : bar.reminders.act("paste", bar.reminders.pasteRows)
         }
         Platform.MenuItem {
-            text: bar.count > 1 ? "Duplicate " + bar.count + " Reminders" : "Duplicate"
+            text: bar.count > 1 ? qsTr("Duplicate %1 Reminders").arg(bar.count) : qsTr("Duplicate")
             shortcut: "Ctrl+D"
             enabled: !bar.reminders.alertOpen && bar.one && bar.field === null
             onTriggered: bar.reminders.act("duplicate", bar.reminders.duplicatePicked)
@@ -217,13 +217,13 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         // A reminder under the one above it, and out from under it.
         Platform.MenuItem {
-            text: bar.count > 1 ? "Indent " + bar.count + " Reminders" : "Indent Reminder"
+            text: bar.count > 1 ? qsTr("Indent %1 Reminders").arg(bar.count) : qsTr("Indent Reminder")
             shortcut: "Ctrl+]"
             enabled: bar.reminders.canIndent
             onTriggered: bar.reminders.act("indent", bar.reminders.indent)
         }
         Platform.MenuItem {
-            text: bar.count > 1 ? "Outdent " + bar.count + " Reminders" : "Outdent Reminder"
+            text: bar.count > 1 ? qsTr("Outdent %1 Reminders").arg(bar.count) : qsTr("Outdent Reminder")
             shortcut: "Ctrl+["
             enabled: bar.reminders.canOutdent
             onTriggered: bar.reminders.act("outdent", bar.reminders.outdent)

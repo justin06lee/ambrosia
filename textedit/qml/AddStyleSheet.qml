@@ -189,15 +189,15 @@ Item {
                     id: styleNameMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: styleNameInput.canUndo; onTriggered: { styleNameInput.undo(); root.styleName = styleNameInput.text; } }
-                    Platform.MenuItem { text: "Redo"; enabled: styleNameInput.canRedo; onTriggered: { styleNameInput.redo(); root.styleName = styleNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: styleNameInput.canUndo; onTriggered: { styleNameInput.undo(); root.styleName = styleNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: styleNameInput.canRedo; onTriggered: { styleNameInput.redo(); root.styleName = styleNameInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: styleNameInput.selectedText.length > 0; onTriggered: { styleNameInput.cut(); root.styleName = styleNameInput.text; } }
-                    Platform.MenuItem { text: "Copy"; enabled: styleNameInput.selectedText.length > 0; onTriggered: styleNameInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: styleNameInput.canPaste; onTriggered: { styleNameInput.paste(); root.styleName = styleNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: styleNameInput.selectedText.length > 0; onTriggered: { styleNameInput.cut(); root.styleName = styleNameInput.text; } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: styleNameInput.selectedText.length > 0; onTriggered: styleNameInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: styleNameInput.canPaste; onTriggered: { styleNameInput.paste(); root.styleName = styleNameInput.text; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: styleNameInput.text.length > 0; onTriggered: styleNameInput.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: styleNameInput.text.length > 0; onTriggered: { styleNameInput.text = ""; root.styleName = ""; } }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: styleNameInput.text.length > 0; onTriggered: styleNameInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: styleNameInput.text.length > 0; onTriggered: { styleNameInput.text = ""; root.styleName = ""; } }
                 }
             }
         }

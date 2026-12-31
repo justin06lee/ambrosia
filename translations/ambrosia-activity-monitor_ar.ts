@@ -565,5 +565,13 @@
   <message><source>Activity Monitor</source><translation>مراقب النشاط</translation></message>
   <message><source>Keep CPU History on Top</source><translation>إبقاء سجل المعالج في المقدمة</translation></message>
   <message><source>Keep GPU History on Top</source><translation>إبقاء سجل معالج الرسومات في المقدمة</translation></message>
+    <message>
+        <source>Copy Full Sample</source>
+        <translation>نسخ العينة الكاملة</translation>
+    </message>
+    <message>
+        <source>Copy All Open Files</source>
+        <translation>نسخ جميع الملفات المفتوحة</translation>
+    </message>
 </context>
 </TS>

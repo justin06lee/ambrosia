@@ -1172,4 +1172,77 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(amAlert).toContain('qsTr("Force Quit")');
         expect(amAlert).toContain('qsTr("Send")');
     });
+
+    test("Round AHG/AHH: zero bare English Platform.Menu title or Platform.MenuItem text literals in reachable QML", () => {
+        const APP_ROOT_MENUS = new Set([
+            "Activity Monitor", "Calculator", "Calendar", "Disk Utility", "Files",
+            "Font Book", "Mail", "Messages", "Music", "Notes", "Photos", "Preview",
+            "Reminders", "System Settings", "TextEdit",
+        ]);
+        const reach = scanReachability(ROOT);
+        const files = Array.from(reach.reachableSet)
+            .filter((f) => f.endsWith(".qml") && !f.startsWith("shell/"))
+            .sort();
+        const violations: string[] = [];
+
+        for (const rel of files) {
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            let braceDepth = 0;
+            let seenRootMenu = 0;
+            const stack: { kind: string; depth: number; isRootAppMenu: boolean }[] = [];
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i]!;
+                let commentIdx = -1;
+                let inStr = false;
+                for (let k = 0; k < line.length - 1; k++) {
+                    if (line[k] === "\\" && inStr) { k++; continue; }
+                    if (line[k] === '"') inStr = !inStr;
+                    if (!inStr && line[k] === "/" && line[k + 1] === "/") { commentIdx = k; break; }
+                }
+                const code = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+                const mStart = /\bcomponent\s+\w+\s*:/.test(code) ? null : code.match(/(?:^|[\s;])Platform\.(MenuItem|Menu)\b[^{]*\{/);
+                if (mStart) {
+                    let isRootAppMenu = false;
+                    if (mStart[1] === "Menu" && rel.endsWith("/MenuBar.qml") && seenRootMenu === 0 && braceDepth === 1) {
+                        isRootAppMenu = true;
+                        seenRootMenu++;
+                    }
+                    stack.push({ kind: mStart[1]!, depth: braceDepth, isRootAppMenu });
+                }
+                const openCount = (code.match(/\{/g) || []).length;
+                const closeCount = (code.match(/\}/g) || []).length;
+                const top = stack[stack.length - 1];
+                const inSelf = top && ((mStart && braceDepth === top.depth) || (!mStart && braceDepth === top.depth + 1));
+
+                if (inSelf) {
+                    const propRe = top.kind === "Menu" ? /\btitle\s*:\s*([^;{}]+)/ : /\btext\s*:\s*([^;{}]+)/;
+                    const pm = code.match(propRe);
+                    if (pm) {
+                        const rhs = pm[1]!.trim();
+                        const rootLit = rhs.match(/^"([^"]+)"$/);
+                        if (!(top.isRootAppMenu && rootLit && APP_ROOT_MENUS.has(rootLit[1]!))) {
+                            // Files " Item)" / " Items)" will be cleaned in Round AHJ
+                            if (!(rel === "files/qml/MenuBar.qml" && rhs.includes(" Item)"))) {
+                                const stripped = rhs.replace(/qsTr\s*\(\s*"(?:[^"\\]|\\.)*"\s*\)/g, "QSTR");
+                                const lits = stripped.match(/"(?:[^"\\]|\\.)*"/g) || [];
+                                for (const lit of lits) {
+                                    const inner = lit.slice(1, -1);
+                                    if (!/[A-Za-z]{2,}/.test(inner) || /^(?:mailto:|https?:|file:|#)/.test(inner)) continue;
+                                    const esc = lit.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                                    if (new RegExp(`(?:===|!==|==|!=)\\s*${esc}`).test(stripped)) continue;
+                                    if (new RegExp(`${esc}\\s*(?:===|!==|==|!=)`).test(stripped)) continue;
+                                    violations.push(`${rel}:${i + 1} [${top.kind}] ${line.trim()}`);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                braceDepth += openCount - closeCount;
+                while (stack.length && braceDepth <= stack[stack.length - 1]!.depth) stack.pop();
+            }
+        }
+        expect(violations).toEqual([]);
+    });
 });

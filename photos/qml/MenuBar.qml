@@ -40,7 +40,7 @@ Platform.MenuBar {
     Menu {
         title: qsTr("File")
         Platform.MenuItem {
-            text: bar.some > 0 && !bar.photos.viewing ? "New Album with Selection (" + bar.count("1 Photo", "% Photos") + ")" : qsTr("New Album")
+            text: bar.some > 0 && !bar.photos.viewing ? (bar.some === 1 ? qsTr("New Album with Selection (1 Photo)") : qsTr("New Album with Selection (%1 Photos)").arg(bar.some)) : qsTr("New Album")
             shortcut: "Ctrl+N"
             onTriggered: bar.photos.act("new", bar.photos.newAlbum)
         }
@@ -58,13 +58,13 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Import…"); shortcut: "Ctrl+Shift+I"; onTriggered: bar.photos.act("import", bar.photos.importFiles) }
         Platform.MenuItem { text: qsTr("Choose Library…"); onTriggered: bar.photos.act("chooseLibrary", bar.photos.openLibraryChooser) }
         Platform.MenuItem {
-            text: bar.some === 0 ? qsTr("Export…") : bar.count("Export 1 Photo…", "Export % Photos…")
+            text: bar.some === 0 ? qsTr("Export…") : (bar.some === 1 ? qsTr("Export 1 Photo…") : qsTr("Export %1 Photos…").arg(bar.some))
             shortcut: "Ctrl+Shift+E"
             enabled: bar.some > 0
             onTriggered: bar.photos.act("export", bar.photos.exportPicked)
         }
         Platform.MenuItem {
-            text: bar.some === 0 ? qsTr("Export Unmodified Original…") : bar.count("Export Unmodified Original for 1 Photo…", "Export Unmodified Original for % Photos…")
+            text: bar.some === 0 ? qsTr("Export Unmodified Original…") : (bar.some === 1 ? qsTr("Export Unmodified Original for 1 Photo…") : qsTr("Export Unmodified Original for %1 Photos…").arg(bar.some))
             enabled: bar.some > 0
             onTriggered: bar.photos.act("exportOriginal", bar.photos.exportOriginals)
         }
@@ -77,9 +77,9 @@ Platform.MenuBar {
         Menu {
             title: qsTr("Share")
             enabled: bar.some > 0
-            Platform.MenuItem { text: "Mail"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("mail") }
-            Platform.MenuItem { text: "Messages"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("messages") }
-            Platform.MenuItem { text: "Notes"; enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); enabled: bar.some > 0; onTriggered: bar.photos.sharePicked("notes") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Print…"); shortcut: "Ctrl+P"; enabled: bar.some > 0; onTriggered: bar.photos.act("print", bar.photos.printPicked) }
@@ -91,7 +91,7 @@ Platform.MenuBar {
         title: qsTr("Edit")
         // In a field, its words; elsewhere the chosen pictures.
         Platform.MenuItem {
-            text: bar.field === null && bar.photos.undoPhotoActionLabel !== "" ? ("Undo " + bar.photos.undoPhotoActionLabel) : qsTr("Undo")
+            text: bar.field === null && bar.photos.undoPhotoActionLabel !== "" ? qsTr("Undo %1").arg(bar.photos.undoPhotoActionLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.photos.canUndoPhotoAction
             onTriggered: {
@@ -100,7 +100,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: bar.field === null && bar.photos.redoPhotoActionLabel !== "" ? ("Redo " + bar.photos.redoPhotoActionLabel) : qsTr("Redo")
+            text: bar.field === null && bar.photos.redoPhotoActionLabel !== "" ? qsTr("Redo %1").arg(bar.photos.redoPhotoActionLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.photos.canRedoPhotoAction
             onTriggered: {
@@ -144,7 +144,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Paste Adjustments"); shortcut: "Ctrl+Shift+V"; enabled: bar.some > 0 && bar.photos.copiedAdjustments !== null; onTriggered: bar.photos.act("pasteAdj", bar.photos.pasteAdjustments) }
         Platform.MenuItem { text: qsTr("Revert to Original"); enabled: bar.some > 0; onTriggered: bar.photos.revertEditsPicked() }
         Platform.MenuItem {
-            text: bar.some === 0 ? qsTr("Duplicate Photo") : bar.count("Duplicate 1 Photo", "Duplicate % Photos")
+            text: bar.some === 0 ? qsTr("Duplicate Photo") : (bar.some === 1 ? qsTr("Duplicate 1 Photo") : qsTr("Duplicate %1 Photos").arg(bar.some))
             shortcut: "Ctrl+D"
             enabled: bar.some > 0
             onTriggered: bar.photos.act("duplicate", bar.photos.duplicatePicked)
@@ -182,7 +182,9 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         // (A period, likewise.)
         Platform.MenuItem {
-            text: bar.photos.targetFavorite ? bar.count("Unfavorite Photo", "Unfavorite % Photos") : bar.count("Favorite Photo", "Favorite % Photos")
+            text: bar.photos.targetFavorite
+                ? (bar.some <= 1 ? qsTr("Unfavorite Photo") : qsTr("Unfavorite %1 Photos").arg(bar.some))
+                : (bar.some <= 1 ? qsTr("Favorite Photo") : qsTr("Favorite %1 Photos").arg(bar.some))
             enabled: bar.some > 0
             onTriggered: bar.photos.toggleFavorite()
         }
@@ -207,7 +209,9 @@ Platform.MenuBar {
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: bar.photos.source === "hidden" ? bar.count("Unhide Photo", "Unhide % Photos") : bar.count("Hide Photo", "Hide % Photos")
+            text: bar.photos.source === "hidden"
+                ? (bar.some <= 1 ? qsTr("Unhide Photo") : qsTr("Unhide %1 Photos").arg(bar.some))
+                : (bar.some <= 1 ? qsTr("Hide Photo") : qsTr("Hide %1 Photos").arg(bar.some))
             shortcut: "Ctrl+L"
             enabled: bar.some > 0
             onTriggered: bar.photos.act("hide", () => bar.photos.setHidden(bar.photos.source !== "hidden"))
@@ -216,7 +220,7 @@ Platform.MenuBar {
         // album it takes a picture out of the album; with Command, or
         // from here, it goes to the Trash.)
         Platform.MenuItem {
-            text: bar.count("Delete Photo", "Delete % Photos")
+            text: bar.some <= 1 ? qsTr("Delete Photo") : qsTr("Delete %1 Photos").arg(bar.some)
             enabled: bar.some > 0
             onTriggered: bar.photos.deletePicked(true)
         }

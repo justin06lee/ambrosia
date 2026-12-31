@@ -91,11 +91,11 @@ Item {
         property var targetField: null
         onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
         onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password && pwEntryMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pwEntryMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password && pwEntryMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pwEntryMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.canPaste); onTriggered: pwEntryMenu.targetField.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password && pwEntryMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pwEntryMenu.targetField.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.selectedText.length > 0 && pwEntryMenu.targetField.echoMode !== TextInput.Password && pwEntryMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pwEntryMenu.targetField.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.canPaste); onTriggered: pwEntryMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.text.length > 0); onTriggered: pwEntryMenu.targetField.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: Boolean(pwEntryMenu.targetField && pwEntryMenu.targetField.text.length > 0); onTriggered: pwEntryMenu.targetField.selectAll() }
     }
 
     Rectangle {

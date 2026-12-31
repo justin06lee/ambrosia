@@ -82,9 +82,9 @@ Platform.MenuBar {
         Menu {
             title: qsTr("Share")
             enabled: bar.calendar.chosenEvent !== null
-            Platform.MenuItem { text: "Mail"; enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("mail") }
-            Platform.MenuItem { text: "Messages"; enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("messages") }
-            Platform.MenuItem { text: "Notes"; enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("notes") }
+            Platform.MenuItem { text: qsTr("Mail"); enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("messages") }
+            Platform.MenuItem { text: qsTr("Notes"); enabled: bar.calendar.chosenEvent !== null; onTriggered: bar.calendar.shareChosen("notes") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Print…"); shortcut: "Ctrl+P"; onTriggered: bar.calendar.act("print", bar.calendar.printCurrent) }
@@ -96,13 +96,13 @@ Platform.MenuBar {
         title: qsTr("Edit")
         // In a field the words typed are undone; elsewhere the last change.
         Platform.MenuItem {
-            text: bar.field === null && bar.calendar.undoLabel !== "" ? ("Undo " + bar.calendar.undoLabel) : "Undo"
+            text: bar.field === null && bar.calendar.undoLabel !== "" ? qsTr("Undo %1").arg(bar.calendar.undoLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canUndo) : bar.calendar.undone.length > 0
             onTriggered: bar.calendar.act("undo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.undo() : undefined) : bar.calendar.undo())
         }
         Platform.MenuItem {
-            text: bar.field === null && bar.calendar.redoLabel !== "" ? ("Redo " + bar.calendar.redoLabel) : "Redo"
+            text: bar.field === null && bar.calendar.redoLabel !== "" ? qsTr("Redo %1").arg(bar.calendar.redoLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: bar.field !== null ? (!bar.field.readOnly && bar.field.canRedo) : bar.calendar.redone.length > 0
             onTriggered: bar.calendar.act("redo", () => bar.field !== null ? (!bar.field.readOnly ? bar.field.redo() : undefined) : bar.calendar.redo())
@@ -136,7 +136,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         Platform.MenuItem { text: bar.calendar.chosenReminder ? qsTr("Edit Reminder") : qsTr("Edit Event"); shortcut: "Ctrl+E"; enabled: bar.one || bar.calendar.chosenReminder; onTriggered: bar.calendar.act("edit", bar.calendar.editEvent) }
         Platform.MenuItem {
-            text: bar.calendar.chosenReminder && bar.calendar.chosenEvent?.done ? "Mark as Not Completed" : "Mark as Completed"
+            text: bar.calendar.chosenReminder && bar.calendar.chosenEvent?.done ? qsTr("Mark as Not Completed") : qsTr("Mark as Completed")
             shortcut: "Ctrl+Shift+C"
             enabled: bar.calendar.chosenReminder
             onTriggered: bar.calendar.act("tick", bar.calendar.toggleReminder)

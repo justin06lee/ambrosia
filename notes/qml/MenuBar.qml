@@ -50,7 +50,7 @@ Platform.MenuBar {
             onTriggered: bar.notes.newSubfolder(bar.notes.folder)
         }
         Platform.MenuItem {
-            text: (bar.notes.selectedTags ?? []).length > 0 ? "Create Smart Folder…" : "New Smart Folder…"
+            text: (bar.notes.selectedTags ?? []).length > 0 ? qsTr("Create Smart Folder…") : qsTr("New Smart Folder…")
             shortcut: "Ctrl+Alt+N"
             onTriggered: bar.notes.act("newSmartFolder", () => (bar.notes.selectedTags ?? []).length > 0 ? bar.notes.newSmartFolderFromTags(bar.notes.selectedTags) : bar.notes.newSmartFolder())
         }
@@ -102,8 +102,8 @@ Platform.MenuBar {
         Menu {
             title: qsTr("Share")
             enabled: bar.notes.open !== null && !bar.notes.isChosenLocked
-            Platform.MenuItem { text: "Mail"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.shareNote("mail") }
-            Platform.MenuItem { text: "Messages"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.shareNote("messages") }
+            Platform.MenuItem { text: qsTr("Mail"); enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.shareNote("mail") }
+            Platform.MenuItem { text: qsTr("Messages"); enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.shareNote("messages") }
         }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Print…"); shortcut: "Ctrl+P"; enabled: bar.notes.open !== null && !bar.notes.isChosenLocked; onTriggered: bar.notes.act("print", bar.notes.printOut) }
@@ -121,7 +121,7 @@ Platform.MenuBar {
         readonly property bool preferNoteUndo: !bar.notes.sketchOpen && editMenu.field === null && !(bar.edit?.activeFocus && editHasUndo) && Boolean(bar.notes.canUndoNoteAction)
         readonly property bool preferNoteRedo: !bar.notes.sketchOpen && editMenu.field === null && !(bar.edit?.activeFocus && editHasRedo) && Boolean(bar.notes.canRedoNoteAction)
         Platform.MenuItem {
-            text: editMenu.preferNoteUndo && bar.notes.undoNoteActionLabel !== "" ? ("Undo " + bar.notes.undoNoteActionLabel) : "Undo"
+            text: editMenu.preferNoteUndo && bar.notes.undoNoteActionLabel !== "" ? qsTr("Undo %1").arg(bar.notes.undoNoteActionLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: bar.notes.sketchOpen
                 ? bar.notes.canUndoSketch
@@ -141,7 +141,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: editMenu.preferNoteRedo && bar.notes.redoNoteActionLabel !== "" ? ("Redo " + bar.notes.redoNoteActionLabel) : "Redo"
+            text: editMenu.preferNoteRedo && bar.notes.redoNoteActionLabel !== "" ? qsTr("Redo %1").arg(bar.notes.redoNoteActionLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: !bar.notes.sketchOpen
                 && (editMenu.field !== null
@@ -330,7 +330,7 @@ Platform.MenuBar {
         Platform.MenuSeparator {}
         // The main window back, once it was closed with notes in windows
         // of their own (while it is up, the menu bar lists it below).
-        Platform.MenuItem { text: "Notes"; shortcut: "Ctrl+0"; visible: !bar.notes.mainShown; onTriggered: bar.notes.act("main", bar.notes.showMain) }
+        Platform.MenuItem { text: qsTr("Notes"); shortcut: "Ctrl+0"; visible: !bar.notes.mainShown; onTriggered: bar.notes.act("main", bar.notes.showMain) }
         Platform.MenuItem { text: qsTr("Open Note in New Window"); enabled: bar.notes.canWindow; onTriggered: bar.notes.openWindow(bar.notes.chosen) }
     }
 }

@@ -205,5 +205,25 @@
   <message><source>Show Only This Calendar</source><translation>إظهار هذا التقويم فقط</translation></message>
   <message><source>Show All Calendars</source><translation>إظهار جميع التقاويم</translation></message>
   <message><source>Open Reminders</source><translation>فتح التذكيرات</translation></message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Mark as Not Completed</source>
+        <translation>تمييز كغير مكتمل</translation>
+    </message>
+    <message>
+        <source>Mark as Completed</source>
+        <translation>تمييز كمكتمل</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>مسح</translation>
+    </message>
 </context>
 </TS>

@@ -91,11 +91,11 @@ Item {
         property var targetField: null
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; enabled: Boolean(pubMenu.targetField && pubMenu.targetField.selectedText.length > 0 && pubMenu.targetField.echoMode !== TextInput.Password && pubMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pubMenu.targetField.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: Boolean(pubMenu.targetField && pubMenu.targetField.selectedText.length > 0 && pubMenu.targetField.echoMode !== TextInput.Password && pubMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pubMenu.targetField.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: Boolean(pubMenu.targetField && pubMenu.targetField.canPaste); onTriggered: pubMenu.targetField.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: Boolean(pubMenu.targetField && pubMenu.targetField.selectedText.length > 0 && pubMenu.targetField.echoMode !== TextInput.Password && pubMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pubMenu.targetField.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: Boolean(pubMenu.targetField && pubMenu.targetField.selectedText.length > 0 && pubMenu.targetField.echoMode !== TextInput.Password && pubMenu.targetField.echoMode !== TextInput.PasswordEchoOnEdit); onTriggered: pubMenu.targetField.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: Boolean(pubMenu.targetField && pubMenu.targetField.canPaste); onTriggered: pubMenu.targetField.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: Boolean(pubMenu.targetField && pubMenu.targetField.text.length > 0); onTriggered: pubMenu.targetField.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: Boolean(pubMenu.targetField && pubMenu.targetField.text.length > 0); onTriggered: pubMenu.targetField.selectAll() }
     }
 
     Rectangle {

@@ -44,7 +44,7 @@ Platform.MenuBar {
         readonly property var field: (bar.win.activeFocusItem, bar.win.activeTextField())
         readonly property bool secret: !!(field && (field.echoMode === TextInput.Password || field.echoMode === TextInput.PasswordEchoOnEdit))
         Platform.MenuItem {
-            text: editMenu.field === null && bar.win.undoActionLabel !== "" ? ("Undo " + bar.win.undoActionLabel) : "Undo"
+            text: editMenu.field === null && bar.win.undoActionLabel !== "" ? qsTr("Undo %1").arg(bar.win.undoActionLabel) : qsTr("Undo")
             shortcut: "Ctrl+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canUndo) : bar.win.canUndoAction
             onTriggered: {
@@ -54,7 +54,7 @@ Platform.MenuBar {
             }
         }
         Platform.MenuItem {
-            text: editMenu.field === null && bar.win.redoActionLabel !== "" ? ("Redo " + bar.win.redoActionLabel) : "Redo"
+            text: editMenu.field === null && bar.win.redoActionLabel !== "" ? qsTr("Redo %1").arg(bar.win.redoActionLabel) : qsTr("Redo")
             shortcut: "Ctrl+Shift+Z"
             enabled: editMenu.field !== null ? Boolean(editMenu.field.canRedo) : bar.win.canRedoAction
             onTriggered: {
