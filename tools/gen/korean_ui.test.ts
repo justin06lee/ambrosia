@@ -809,4 +809,21 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>%1 Selected</source>");
         }
     });
+
+    test("Round AGP: Calculator localizes History date headers, delete confirmation, and UnitPicker categories with RTL-safe anchors", () => {
+        const hist = readFileSync(join(ROOT, "calculator/qml/HistorySidebar.qml"), "utf8");
+        expect(hist).toContain('qsTr(row.modelData.heading ?? "")');
+        expect(hist).not.toContain("\n                x: 16\n                width: parent.width - 32");
+        const picker = readFileSync(join(ROOT, "calculator/qml/UnitPicker.qml"), "utf8");
+        expect(picker).toContain("LayoutMirroring.enabled:");
+        expect(picker).toContain("qsTr(kind.modelData.name)");
+        const calc = readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8");
+        expect(calc).toContain('qsTr("Are you sure you want to delete this calculation?")');
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-calculator_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>Today</source>");
+            expect(ts).toContain("<source>Previous 7 Days</source>");
+            expect(ts).toContain("<source>Currency</source>");
+        }
+    });
 });

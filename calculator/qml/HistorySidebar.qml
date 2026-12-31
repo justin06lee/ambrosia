@@ -212,7 +212,7 @@ Rectangle {
                 y: 1
                 height: 15
                 verticalAlignment: Text.AlignVCenter
-                text: row.modelData.heading ?? ""
+                text: qsTr(row.modelData.heading ?? "")
                 color: "#847e7a"
                 font.family: Theme.uiFont
                 font.pixelSize: 12
@@ -243,8 +243,11 @@ Rectangle {
             }
             Text {
                 visible: !row.heading
-                x: 16
-                width: parent.width - 32
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                horizontalAlignment: Text.AlignLeft
                 y: 29 - baselineOffset
                 elide: Text.ElideLeft
                 // A sum that was converted: what it came to with its
@@ -259,8 +262,11 @@ Rectangle {
             }
             Text {
                 visible: !row.heading
-                x: 16
-                width: parent.width - 32
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                anchors.rightMargin: 16
+                horizontalAlignment: Text.AlignLeft
                 y: 44 - baselineOffset
                 elide: Text.ElideRight
                 text: row.heading ? "" : sidebar.written(row.modelData.entry.unit

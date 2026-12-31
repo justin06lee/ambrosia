@@ -1275,7 +1275,11 @@ Window {
                     horizontalAlignment: Text.AlignLeft
                     y: 20
                     wrapMode: Text.WordWrap
-                    text: History.deleteWords(win.chosen.length, win.history.length).title
+                    text: win.chosen.length > 1 && win.chosen.length >= win.history.length
+                        ? qsTr("Are you sure you want to delete all calculations?")
+                        : win.chosen.length > 1
+                            ? qsTr("Are you sure you want to delete %1 calculations?").arg(win.chosen.length)
+                            : qsTr("Are you sure you want to delete this calculation?")
                     color: "#e4e4e4"
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -1303,7 +1307,7 @@ Window {
                     spacing: 8
                     Repeater {
                         model: [{ text: qsTr("Cancel"), destructive: false, act: () => win.deleting = false },
-                                { text: History.deleteWords(win.chosen.length, win.history.length).button, destructive: true, act: () => win.deleteEntry() }]
+                                { text: qsTr(History.deleteWords(win.chosen.length, win.history.length).button), destructive: true, act: () => win.deleteEntry() }]
                         Rectangle {
                             id: answer
                             required property var modelData
