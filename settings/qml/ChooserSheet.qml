@@ -50,12 +50,13 @@ Sheet {
         width: parent.width
         height: 26
         Label {
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             text: sheet.title
             font.weight: 600
         }
         Rectangle {
-            x: parent.width - width
+            anchors.right: parent.right
             width: 162
             height: 26
             radius: 13

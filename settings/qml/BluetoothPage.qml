@@ -170,7 +170,8 @@ Page {
         visible: Bluetooth.enabled
         text: qsTr("Nearby Devices")
         Spinner {
-            x: parent.width - 10 - width
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             anchors.bottom: parent.bottom
             running: Bluetooth.discovering
         }

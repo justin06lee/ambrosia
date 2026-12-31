@@ -309,7 +309,7 @@ Page {
 
                     // Miniature right-edge scroll bar matching macOS 27.3 preview card
                     Rectangle {
-                        x: parent.width - 13; y: 52; width: 10; height: Look.dark ? 86 : 112; radius: 5
+                        anchors.right: parent.right; anchors.rightMargin: 3; y: 52; width: 10; height: Look.dark ? 86 : 112; radius: 5
                         color: Look.dark ? "#28ffffff" : "#1c000000"
                         Rectangle {
                             y: 2; width: parent.width; height: 20; radius: 5

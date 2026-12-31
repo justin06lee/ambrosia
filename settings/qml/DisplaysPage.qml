@@ -355,7 +355,8 @@ Item {
             width: parent.width
             height: 37.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Use as")
             }
@@ -392,7 +393,8 @@ Item {
             width: parent.width
             height: 37.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Color profile")
             }
@@ -413,7 +415,8 @@ Item {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Refresh rate")
             }
@@ -434,7 +437,8 @@ Item {
             enabled: canHdr
             opacity: canHdr ? 1 : 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 11
                 width: (parent.canHdr ? hdrSwitch.x : hdrUnavailable.x) - x - 14
                 spacing: 1.5
@@ -450,7 +454,8 @@ Item {
                 id: hdrSwitch
                 objectName: "displaysHdrSwitch"
                 visible: parent.canHdr
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11
                 checked: page.display?.hdr ?? false
                 onToggled: Displays.setHdr(page.display.id, !checked)
@@ -458,7 +463,8 @@ Item {
             Label {
                 id: hdrUnavailable
                 visible: !parent.canHdr
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 12.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -471,7 +477,8 @@ Item {
             width: parent.width
             height: 37.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Rotation")
             }
@@ -499,9 +506,11 @@ Item {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 11
-                width: Math.min(256, tvUnavailable.x - x - 14)
+                anchors.right: tvUnavailable.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("When connected to TV") }
                 Label {
@@ -529,7 +538,7 @@ Item {
         width: Look.boxWidth
         height: 37
         Row {
-            x: parent.width - width
+            anchors.right: parent.right
             y: 10
             spacing: Look.footerSpacing
             PushButton {

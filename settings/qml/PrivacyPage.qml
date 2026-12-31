@@ -91,14 +91,16 @@ Page {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Location Services: Not available")
             PaneIcon {
-                x: 10
+                anchors.left: parent.left
+                anchors.leftMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 size: Look.icon
                 glyph: "locationArrow"
                 tint: "blue"
             }
             Label {
-                x: 40.5
+                anchors.left: parent.left
+                anchors.leftMargin: 40.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Location Services")
@@ -140,7 +142,8 @@ Page {
                     border.color: Look.focusRing
                 }
                 PaneIcon {
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     size: Look.icon
                     glyph: row.modelData.glyph
@@ -148,7 +151,8 @@ Page {
                     glyphColor: row.modelData.glyphColor
                 }
                 Column {
-                    x: 40.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 40.5
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 1
                     Label { text: row.modelData.name }
@@ -161,7 +165,8 @@ Page {
                 Glyph {
                     id: chevron
                     visible: row.modelData.portal
-                    x: row.width - Look.chevronRight - width + 3
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.chevronRight - 3
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronRight"
                     size: 14.5
@@ -281,15 +286,15 @@ Page {
                 anchors.fill: parent; anchors.margins: 2; radius: 6
                 color: "transparent"; border.width: 2; border.color: Look.focusRing
             }
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "lockHouse"; tint: "gray" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Disk Encryption") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "lockHouse"; tint: "gray" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Disk Encryption") }
             Label {
                 anchors.right: encChevron.left; anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
                 text: Privacy.diskEncryption === "on" ? qsTr("On") : Privacy.diskEncryption === "off" ? qsTr("Off") : qsTr("Unknown")
             }
-            Glyph { id: encChevron; x: parent.width - Look.chevronRight - width + 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
+            Glyph { id: encChevron; anchors.right: parent.right; anchors.rightMargin: Look.chevronRight - 3; anchors.verticalCenter: parent.verticalCenter; name: "chevronRight"; size: 14.5; color: Look.dark ? "#686767" : "#bfbfbf" }
             MouseArea { anchors.fill: parent; onClicked: securitySheet.open = true }
         }
         Item {
@@ -333,7 +338,8 @@ Page {
         width: Look.boxWidth
         height: 42
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             y: 0.5
             width: parent.width - 2 * Look.boxPadding
             wrapMode: Text.WordWrap

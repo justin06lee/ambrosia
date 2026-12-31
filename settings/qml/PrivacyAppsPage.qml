@@ -32,7 +32,8 @@ Page {
             height: lead.implicitHeight + 2 * Look.boxPadding
             Label {
                 id: lead
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: Look.boxPadding
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
@@ -57,7 +58,8 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: Look.navRow
                 Image {
-                    x: Look.navIconX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.navIconX
                     anchors.verticalCenter: parent.verticalCenter
                     width: 22
                     height: 22
@@ -65,15 +67,18 @@ Page {
                     source: "image://icon/" + (row.modelData.icon || "application-x-executable")
                 }
                 Label {
-                    x: Look.navLabelX
-                    width: toggle.x - x - 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.navLabelX
+                    anchors.right: toggle.left
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.name
                     elide: Text.ElideRight
                 }
                 Switch {
                     id: toggle
-                    x: row.width - Look.boxPadding - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     checked: row.modelData.allowed
                     onToggled: Privacy.setAllowed(row.modelData.kind, row.modelData.app, !checked)

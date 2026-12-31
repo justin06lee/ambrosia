@@ -21,7 +21,8 @@ Page {
             topInset: 2
             plain: true
             PushButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 10
                 width: 76
                 enabled: page.configured

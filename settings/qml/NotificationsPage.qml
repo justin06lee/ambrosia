@@ -68,13 +68,15 @@ Page {
         width: Look.boxWidth
         height: 65.5
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             y: 20
             text: qsTr("Notification Center")
             font.weight: 600
         }
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             y: 38
             width: parent.width - 2 * Look.boxPadding
             style: Theme.text.caption
@@ -106,7 +108,8 @@ Page {
             width: parent.width
             height: 36
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show Notifications:")
             }
@@ -116,13 +119,15 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: 40.5
+                anchors.left: parent.left
+                anchors.leftMargin: 40.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("when display is sleeping")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: page.allowWhenSleeping
                 onToggled: Preferences.set("notificationsWhenSleeping", !page.allowWhenSleeping)
@@ -133,13 +138,15 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: 40.5
+                anchors.left: parent.left
+                anchors.leftMargin: 40.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("when screen is locked")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: page.allowWhenLocked
                 onToggled: Preferences.set("notificationsWhenLocked", !page.allowWhenLocked)
@@ -149,13 +156,15 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: 40.5
+                anchors.left: parent.left
+                anchors.leftMargin: 40.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("when mirroring or sharing the display")
             }
             PopUpButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Notifications Off"), value: "off" },
@@ -186,13 +195,15 @@ Page {
                 border.color: Look.focusRing
             }
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Summarize notifications")
             }
             Label {
-                x: summarizeChevron.x - width - 6
+                anchors.right: summarizeChevron.left
+                anchors.rightMargin: 6
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: page.summarizeOn ? qsTr("On") : qsTr("Off")
@@ -200,7 +211,8 @@ Page {
             }
             Glyph {
                 id: summarizeChevron
-                x: parent.width - Look.chevronRight - width + 3
+                anchors.right: parent.right
+                anchors.rightMargin: Look.chevronRight - 3
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronRight"
                 size: 14.5
@@ -220,7 +232,8 @@ Page {
             width: parent.width
             height: 52
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.color.label.secondary
                 text: qsTr("Apps appear here once they've sent a notification.")
@@ -256,7 +269,8 @@ Page {
                 }
                 Image {
                     id: appIcon
-                    x: 7.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7.5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 33
                     height: 33
@@ -269,7 +283,8 @@ Page {
                     }
                 }
                 PaneIcon {
-                    x: 10.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10.5
                     anchors.verticalCenter: parent.verticalCenter
                     size: 27
                     visible: !appIcon.visible
@@ -277,7 +292,8 @@ Page {
                     tint: "red"
                 }
                 Column {
-                    x: 48
+                    anchors.left: parent.left
+                    anchors.leftMargin: 48
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: -0.5
                     spacing: 2
@@ -298,7 +314,8 @@ Page {
                     }
                 }
                 Glyph {
-                    x: parent.width - Look.chevronRight - width + 3
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.chevronRight - 3
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronRight"
                     size: 14.5

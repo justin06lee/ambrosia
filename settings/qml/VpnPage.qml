@@ -28,16 +28,20 @@ Page {
                 width: parent.width
                 height: 52
                 PaneIcon {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     y: 10
                     size: 32
                     glyph: "network"
                     tint: "blue"
                 }
                 Label {
-                    x: 54
+                    anchors.left: parent.left
+                    anchors.leftMargin: 54
                     y: 10.5
-                    width: toggle.x - x - 8
+                    anchors.right: toggle.left
+                    anchors.rightMargin: 8
+                    horizontalAlignment: Text.AlignLeft
                     text: vpn.modelData.name
                     elide: Text.ElideRight
                 }
@@ -48,7 +52,8 @@ Page {
                 }
                 Switch {
                     id: toggle
-                    x: info.x - width - 12
+                    anchors.right: info.left
+                    anchors.rightMargin: 12
                     y: 11
                     large: true
                     checked: vpn.modelData.state !== "disconnected"
@@ -57,7 +62,8 @@ Page {
                 }
                 Glyph {
                     id: info
-                    x: parent.width - 12.5 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12.5
                     y: 11.5
                     name: "info"
                     size: 17

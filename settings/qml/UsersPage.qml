@@ -41,7 +41,8 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: 54
                 UserPicture {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     width: 32
                     height: 32
@@ -60,7 +61,8 @@ Page {
                 }
                 InfoButton {
                     objectName: "userInfoBtn_" + row.modelData.name
-                    x: row.width - Look.boxPadding - width - 2
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding + 2
                     y: 11.5
                     onClicked: {
                         page.shown = row.modelData;
@@ -76,7 +78,8 @@ Page {
             enabled: false
             opacity: 0.55
             UserPicture {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 width: 32
                 height: 32
@@ -102,7 +105,8 @@ Page {
                 width: parent ? parent.width : Look.boxWidth
                 height: 54
                 PaneIcon {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
                     size: 28
                     glyph: "users"
@@ -656,7 +660,8 @@ Page {
                 width: parent.width
                 height: 40
                 Label {
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
                     y: 4
                     style: Theme.text.caption
                     color: Theme.color.label.secondary

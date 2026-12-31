@@ -24,21 +24,26 @@ Item {
 
     Glyph {
         visible: row.network.current
-        x: 18.2
+        anchors.left: parent.left
+        anchors.leftMargin: 18.2
         y: (row.height - 16) / 2 + 0.5
         name: "tick"
         size: 16
     }
     Label {
-        x: 41
+        anchors.left: parent.left
+        anchors.leftMargin: 41
         anchors.verticalCenter: parent.verticalCenter
-        width: connectButton.x - x - 8
+        anchors.right: connectButton.left
+        anchors.rightMargin: 8
+        horizontalAlignment: Text.AlignLeft
         text: row.network.ssid
         elide: Text.ElideRight
     }
     PushButton {
         id: connectButton
-        x: 291
+        anchors.right: sig.left
+        anchors.rightMargin: 7
         anchors.verticalCenter: parent.verticalCenter
         width: 76
         visible: hover.hovered && !row.network.current
@@ -46,14 +51,17 @@ Item {
         onClicked: row.connect()
     }
     NetworkSignal {
-        x: 374
+        id: sig
+        anchors.right: moreButton.left
+        anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         secure: row.network.secure
         bars: row.network.bars
     }
     Glyph {
         id: moreButton
-        x: 421.5 - (size - 17) / 2
+        anchors.right: parent.right
+        anchors.rightMargin: 28
         anchors.verticalCenter: parent.verticalCenter
         name: "more"
         size: 18.7

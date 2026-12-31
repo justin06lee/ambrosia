@@ -65,18 +65,21 @@ Page {
             width: parent.width
             height: 70.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10.5
                 text: qsTr("Show Related Content")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 9
                 checked: page.relatedContent
                 onToggled: Preferences.set("searchRelatedContent", !page.relatedContent)
             }
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 31.5
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
@@ -98,21 +101,25 @@ Page {
             width: parent.width
             height: 51.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 11
                 text: qsTr("Reset Quick Keys")
             }
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 28
-                width: resetKeysBtn.x - x - 12
+                anchors.right: resetKeysBtn.left
+                anchors.rightMargin: 12
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
                 text: qsTr("Restore Spotlight Quick Keys to their default settings.")
             }
             PushButton {
                 id: resetKeysBtn
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Reset Quick Keys…")
                 onClicked: confirmSheet.ask("keys", qsTr("Reset Spotlight Quick Keys?"), qsTr("This restores all custom Spotlight Quick Keys to their default settings."), qsTr("Reset"))
@@ -122,13 +129,15 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Save Recent Searches")
             }
             Switch {
                 objectName: "spotlightSaveHistorySwitch"
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: page.saveSearchHistory
                 onToggled: Preferences.set("searchSaveHistory", !page.saveSearchHistory)
@@ -138,12 +147,14 @@ Page {
             width: parent.width
             height: 44
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Spotlight Search History")
             }
             PushButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Delete Search History…")
                 onClicked: confirmSheet.ask("history", qsTr("Delete Spotlight Search History?"), qsTr("All recent Spotlight searches stored on this computer will be permanently cleared."), qsTr("Delete"))
@@ -159,12 +170,14 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Help Improve Search")
             }
             Label {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -174,7 +187,8 @@ Page {
             width: parent.width
             height: 86
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 7
                 width: parent.width - 2 * Look.boxPadding
                 wrapMode: Text.WordWrap
@@ -198,12 +212,14 @@ Page {
             width: parent.width
             height: 51.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 11
                 text: qsTr("Results from System")
             }
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 28
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -247,14 +263,17 @@ Page {
             width: parent.width
             height: 65.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10.5
                 text: qsTr("Results from Clipboard")
             }
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 29
-                width: clipboardSwitch.x - x - 12
+                anchors.right: clipboardSwitch.left
+                anchors.rightMargin: 12
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -265,7 +284,8 @@ Page {
             Switch {
                 id: clipboardSwitch
                 objectName: "spotlightClipboardSwitch"
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 25.5
                 checked: page.clipboardSearch
                 onToggled: Preferences.set("searchClipboard", !page.clipboardSearch)
@@ -275,14 +295,16 @@ Page {
             width: parent.width
             height: 41
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Clipboard history is available in Spotlight")
             }
             PopUpButton {
                 objectName: "spotlightClipboardDurationPop"
                 enabled: page.clipboardSearch
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("30 minutes"), value: "30m" },

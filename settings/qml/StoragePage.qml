@@ -55,7 +55,8 @@ Page {
         width: parent ? parent.width : Look.boxWidth
         height: 42
         PaneIcon {
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
             anchors.verticalCenter: parent.verticalCenter
             size: Look.icon
             glyph: catRow.iconInfo.glyph
@@ -65,7 +66,8 @@ Page {
                 : "white"
         }
         Label {
-            x: 40
+            anchors.left: parent.left
+            anchors.leftMargin: 40
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: modelData.name
@@ -90,7 +92,8 @@ Page {
             id: catInfo
             objectName: "storageCatInfoBtn_" + catRow.modelData.name
             visible: !catRow.busy
-            x: parent.width - 12 - width
+            anchors.right: parent.right
+            anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 1.0
             onClicked: {
@@ -106,21 +109,25 @@ Page {
             width: parent.width
             height: 87.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 13.5
                 text: Storage.volume
             }
             Label {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 13.5
                 text: Storage.usedText
                 color: Theme.color.label.secondary
             }
             Rectangle {
                 id: bar
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 40
-                width: parent.width - 2 * x
                 height: 21
                 radius: 4
                 clip: true
@@ -226,7 +233,8 @@ Page {
                 z: 20
             }
             Row {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 68.5
                 spacing: 10
                 Repeater {
@@ -278,7 +286,8 @@ Page {
             width: parent.width
             height: 94
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 14
                 size: Look.largeRowIcon
                 glyph: "cloud"
@@ -286,9 +295,11 @@ Page {
                 glyphColor: "#2e9df7"
             }
             Column {
-                x: Look.boxPadding + 28 + 10
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding + 28 + 10
                 y: 11
-                width: icloudBtn.x - x - 14
+                anchors.right: icloudBtn.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Store in iCloud") }
                 Label {
@@ -303,7 +314,8 @@ Page {
             }
             PushButton {
                 id: icloudBtn
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 6
                 text: qsTr("Store in iCloud…")
                 onClicked: page.settings.choose("appleaccount")
@@ -317,7 +329,8 @@ Page {
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Optimize Storage: Not available")
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 14
                 size: Look.largeRowIcon
                 glyph: "tvScreen"
@@ -325,9 +338,11 @@ Page {
                 glyphColor: "white"
             }
             Column {
-                x: Look.boxPadding + 28 + 10
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding + 28 + 10
                 y: 11
-                width: optUnavailable.x - x - 14
+                anchors.right: optUnavailable.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Optimize Storage") }
                 Label {
@@ -353,7 +368,8 @@ Page {
             width: parent.width
             height: 70
             PaneIcon {
-                x: 11
+                anchors.left: parent.left
+                anchors.leftMargin: 11
                 y: 14
                 size: Look.largeRowIcon
                 glyph: "trashCan"
@@ -361,9 +377,11 @@ Page {
                 glyphColor: "white"
             }
             Column {
-                x: Look.boxPadding + 28 + 10
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding + 28 + 10
                 y: 12.5
-                width: trashBtn.x - x - 8
+                anchors.right: trashBtn.left
+                anchors.rightMargin: 8
                 spacing: 3
                 Label { text: qsTr("Empty Trash automatically") }
                 Label {
@@ -378,7 +396,8 @@ Page {
             }
             PushButton {
                 id: trashBtn
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 9.5
                 text: Storage.emptyTrash ? qsTr("Turn Off") : qsTr("Turn On…")
                 onClicked: Storage.emptyTrash = !Storage.emptyTrash
@@ -505,15 +524,18 @@ Page {
                             height: 44
                             Rectangle {
                                 visible: detRow.index > 0
-                                x: Look.boxPadding
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.boxPadding
                                 width: parent.width - 2 * Look.boxPadding
                                 height: 0.5
                                 color: Look.hairline
                             }
                             Column {
-                                x: Look.boxPadding
+                                anchors.left: parent.left
+                                anchors.leftMargin: Look.boxPadding
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: detActions.x - x - 10
+                                anchors.right: detActions.left
+                                anchors.rightMargin: 10
                                 spacing: 1
                                 Label {
                                     width: parent.width

@@ -33,7 +33,8 @@ Page {
             width: parent.width
             height: 69
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10.5
                 spacing: 1.5
                 Label { text: qsTr("Size") }
@@ -47,7 +48,8 @@ Page {
                 }
             }
             Column {
-                x: 238
+                anchors.left: parent.left
+                anchors.leftMargin: 238
                 y: 10.5
                 spacing: 1.5
                 Label { text: qsTr("Magnification") }
@@ -66,7 +68,8 @@ Page {
                         model: [34.75, 209.75]
                         Rectangle {
                             required property real modelData
-                            x: modelData - width / 2
+                            anchors.left: parent.left
+                            anchors.leftMargin: modelData - width / 2
                             y: (Look.sliderKnobHeight + Look.sliderTrack) / 2 + 2.5
                             width: 2
                             height: 2
@@ -75,7 +78,8 @@ Page {
                         }
                     }
                     Label {
-                        x: 24.5
+                        anchors.left: parent.left
+                        anchors.leftMargin: 24.5
                         y: Look.sliderKnobHeight + 2.5
                         style: Theme.text.caption
                         font.pixelSize: 10
@@ -92,7 +96,8 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Dock position on screen")
@@ -115,7 +120,8 @@ Page {
             width: parent.width
             height: 37.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Minimized window animation")
@@ -137,7 +143,8 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Window title bar double-click action")
@@ -160,13 +167,15 @@ Page {
             width: parent.width
             height: 37
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Minimize windows into application icon")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.dockMinimizeToApp ?? false
                 onToggled: Preferences.set("dockMinimizeToApp", !checked)
@@ -178,12 +187,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Automatically hide and show the Dock")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.dockAutohide
                 onToggled: Preferences.dockAutohide = !Preferences.dockAutohide
@@ -193,12 +204,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Animate opening applications")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.dockBounce
                 onToggled: Preferences.dockBounce = !Preferences.dockBounce
@@ -208,12 +221,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show indicators for open applications")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.dockIndicators
                 onToggled: Preferences.dockIndicators = !Preferences.dockIndicators
@@ -223,12 +238,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show suggested and recent apps in Dock")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.dockRecents ?? true
                 onToggled: Preferences.set("dockRecents", !checked)
@@ -242,7 +259,8 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Show items")
             }
@@ -267,9 +285,11 @@ Page {
             width: parent.width
             height: 66
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: wallClickPop.x - x - 14
+                anchors.right: wallClickPop.left
+                anchors.rightMargin: 14
                 spacing: 2
                 Label { text: qsTr("Click wallpaper to show desktop") }
                 Label {
@@ -299,12 +319,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Stage Manager")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.stageManager ?? false
                 onToggled: Preferences.set("stageManager", !checked)
@@ -314,12 +336,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Use Stacks on Desktop")
             }
             Switch {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 checked: Preferences.all.desktopStacks ?? false
                 onToggled: Preferences.set("desktopStacks", !checked)
@@ -329,12 +353,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Group Stacks by")
             }
             PopUpButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 enabled: Preferences.all.desktopStacks ?? false
                 items: [
@@ -349,12 +375,14 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Desktop icon size")
             }
             PopUpButton {
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 items: [
                     { text: qsTr("Small"), value: 48 },
@@ -413,7 +441,8 @@ Page {
             width: parent.width
             height: 36.5
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Pinned Dock folders")
             }
@@ -453,9 +482,11 @@ Page {
             enabled: false
             opacity: 0.55
             Column {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: closeWinUnavailable.x - x - 12
+                anchors.right: closeWinUnavailable.left
+                anchors.rightMargin: 12
                 spacing: 2
                 Label { text: qsTr("Close windows when quitting an application") }
                 Label {
@@ -470,7 +501,8 @@ Page {
             }
             Label {
                 id: closeWinUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")
@@ -523,13 +555,15 @@ Page {
         bottomPadding: 0
         spacing: 2
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             text: qsTr("Mission Control")
             style: Theme.text.headline
             font.weight: 600
         }
         Label {
-            x: Look.boxPadding
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxPadding
             width: 440
             wrapMode: Text.WordWrap
             style: Theme.text.caption
@@ -558,9 +592,11 @@ Page {
             enabled: false
             opacity: 0.55
             Label {
-                x: Look.boxPadding
+                anchors.left: parent.left
+                anchors.leftMargin: Look.boxPadding
                 y: 10
-                width: mcSwitchSpaceUnavailable.x - x - 12
+                anchors.right: mcSwitchSpaceUnavailable.left
+                anchors.rightMargin: 12
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
@@ -568,7 +604,8 @@ Page {
             }
             Label {
                 id: mcSwitchSpaceUnavailable
-                x: parent.width - Look.boxPadding - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.boxPadding
                 y: 11.5
                 color: Theme.color.label.secondary
                 text: qsTr("Not available")

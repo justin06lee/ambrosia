@@ -92,7 +92,8 @@ Item {
 
         Canvas {
             id: popChevron
-            x: parent.width - 19
+            anchors.right: parent.right
+            anchors.rightMargin: 7
             y: 6
             width: 12
             height: 12

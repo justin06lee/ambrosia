@@ -157,7 +157,8 @@ Page {
                             text: row.modelData.name
                         }
                         Glyph {
-                            x: row.width - Look.chevronRight - width + 3
+                            anchors.right: parent.right
+                            anchors.rightMargin: Look.chevronRight - 3
                             anchors.verticalCenter: parent.verticalCenter
                             name: "chevronRight"
                             size: 14.5

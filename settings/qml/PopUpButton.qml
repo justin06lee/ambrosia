@@ -55,12 +55,14 @@ Item {
     }
     Label {
         id: label
-        x: button.filled ? 11 : 0
+        anchors.left: parent.left
+        anchors.leftMargin: button.filled ? 11 : 0
         anchors.verticalCenter: parent.verticalCenter
         text: button.text
     }
     Rectangle {
-        x: parent.width - Look.popupEnd - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.popupEnd
         anchors.verticalCenter: parent.verticalCenter
         width: Look.popupChevronWidth
         height: Look.popupChevronHeight
