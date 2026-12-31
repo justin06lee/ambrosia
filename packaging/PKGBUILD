@@ -265,6 +265,7 @@ package_ambrosia-shell() {
   # Running shells restart after an upgrade; they don't reload themselves.
   install -Dm644 session/ambrosia-shell-restart.hook -t "$pkgdir/usr/share/libalpm/hooks/"
   install -Dm755 session/ambrosia-shell-restart -t "$pkgdir/usr/share/libalpm/scripts/"
+  install -Dm755 session/prune-quickshell-logs -t "$pkgdir/usr/lib/ambrosia/"
 
   # Plasma writes its look-and-feel's defaults into ~/.config/kdedefaults,
   # ahead of /etc/xdg/ambrosia, so the session's colors live in one of ours.

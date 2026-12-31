@@ -140,7 +140,7 @@ Item {
         // 11pt body (x=98, y=60.5, w=370)
         Text {
             x: 98; y: 60.5; width: 370
-            text: "You can use this disc on any Mac or Windows computer. To eject the disc without burning it, click Eject."
+            text: qsTr("You can use this disc on any Ambrosia, Linux, or Windows computer. To eject the disc without burning it, click Eject.")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
             lineHeight: 14; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap

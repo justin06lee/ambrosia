@@ -716,4 +716,28 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(calTb).toContain('qsTr("From %1 · ")');
         expect(calTb).toContain("Logic.localeTime(");
     });
+
+    test("Round AGK: zero reachable QML files leak user-facing Mac/macOS branding outside explicit compat/encoding/filesystem/UA allowlist", async () => {
+        const { scanReachability } = await import("../reachability");
+        const report = scanReachability(ROOT);
+        const allowlist = new Set([
+            "calendar/qml/SubscriptionInfoSheet.qml", // legacy "On My Mac" -> "On My Computer" migration check
+            "disk-utility/qml/PartitionSheet.qml",    // HFS+ "Mac OS Extended" filesystem format name
+            "mail/qml/MailWindow.qml",                // legacy "account:On My Mac" migration guards
+            "music/qml/AppleMusicView.qml",           // Safari/Macintosh HTTP User-Agent
+            "textedit/qml/EncodingsView.qml",         // standard IANA "Mac OS Roman" encoding names
+        ]);
+        const leakRe = /"[^"]*(?:\bOn My Mac\b|\bon your Mac\b|\bThis Mac\b|\bmacOS\b|\bany Mac\b|\byour Mac\b)[^"]*"/;
+        const leaks: string[] = [];
+        for (const rel of [...report.reachableSet].sort()) {
+            if (!rel.endsWith(".qml") || allowlist.has(rel)) continue;
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                if (!line.trim().startsWith("//") && leakRe.test(line)) {
+                    leaks.push(`${rel}:${idx + 1}: ${line.trim()}`);
+                }
+            });
+        }
+        expect(leaks).toEqual([]);
+    });
 });

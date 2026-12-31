@@ -1,0 +1,62 @@
+#!/bin/sh
+# Prune dead Quickshell instance directories under $XDG_RUNTIME_DIR/quickshell
+# so accumulated per-instance logs never fill the /run/user/$UID tmpfs.
+# Safety: refuses symlinks for quickshell/, by-id/, by-pid/, or any by-id/*
+# entry, and never removes any instance referenced by a live PID in by-pid/.
+set -eu
+
+rt="${XDG_RUNTIME_DIR:-}"
+case "$rt" in
+  /*) ;;
+  *) exit 0 ;;
+esac
+
+qs="$rt/quickshell"
+[ -d "$qs" ] && [ ! -L "$qs" ] || exit 0
+
+by_id="$qs/by-id"
+by_pid="$qs/by-pid"
+[ -d "$by_id" ] && [ ! -L "$by_id" ] || exit 0
+
+live_ids=" "
+
+if [ -d "$by_pid" ] && [ ! -L "$by_pid" ]; then
+  for link in "$by_pid"/*; do
+    [ -L "$link" ] || [ -e "$link" ] || continue
+    pid="${link##*/}"
+    case "$pid" in
+      ''|*[!0-9]*) continue ;;
+    esac
+    if kill -0 "$pid" 2>/dev/null; then
+      if [ -L "$link" ]; then
+        target="$(readlink "$link" 2>/dev/null || true)"
+        case "$target" in
+          "$by_id"/*)
+            id="${target#"$by_id"/}"
+            case "$id" in
+              ''|*/*|.|..) ;;
+              *) live_ids="$live_ids$id " ;;
+            esac
+            ;;
+        esac
+      fi
+    else
+      [ -L "$link" ] && rm -f -- "$link"
+    fi
+  done
+fi
+
+for entry in "$by_id"/*; do
+  [ -e "$entry" ] || [ -L "$entry" ] || continue
+  # Never follow or delete symlinks inside by-id/
+  [ ! -L "$entry" ] || continue
+  [ -d "$entry" ] || continue
+  id="${entry##*/}"
+  case "$id" in
+    ''|*/*|.|..) continue ;;
+  esac
+  case "$live_ids" in
+    *" $id "*) continue ;;
+  esac
+  rm -rf -- "$entry"
+done

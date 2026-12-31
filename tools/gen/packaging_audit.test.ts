@@ -535,4 +535,62 @@ sys.exit(rc)
     expect(isoPkgs).toMatch(/^ambrosia-desktop$/m);
     expect(installSys).toMatch(/packages=\([^)]*\bambrosia-desktop\b/);
   });
+
+  test("Round AGK: prune-quickshell-logs prunes dead & orphan quickshell instances while refusing live PIDs, symlinks, and missing XDG_RUNTIME_DIR", () => {
+    const script = join(ROOT, "session/prune-quickshell-logs");
+    expect(existsSync(script)).toBe(true);
+    const svc = readFileSync(join(ROOT, "session/ambrosia-shell.service"), "utf8");
+    expect(svc).toContain("ExecStartPre=-/usr/lib/ambrosia/prune-quickshell-logs");
+    expect(PKGBUILD).toContain('install -Dm755 session/prune-quickshell-logs -t "$pkgdir/usr/lib/ambrosia/"');
+    const vmShot = readFileSync(join(ROOT, "tools/vm-shot.sh"), "utf8");
+    expect(vmShot).toContain("prune-quickshell-logs");
+
+    const tmp = mkdtempSync(join(tmpdir(), "ambrosia-agk-qs-"));
+    try {
+      // 1. Empty / non-absolute XDG_RUNTIME_DIR -> exits 0 safely
+      expect(spawnSync("/bin/sh", [script], { env: { PATH: process.env.PATH ?? "", XDG_RUNTIME_DIR: "" } }).status).toBe(0);
+      expect(spawnSync("/bin/sh", [script], { env: { PATH: process.env.PATH ?? "", XDG_RUNTIME_DIR: "relative/path" } }).status).toBe(0);
+
+      // 2. Normal tree: live PID, dead PID, orphan dir, and symlink escape trap inside by-id
+      const rt = join(tmp, "rt");
+      const byId = join(rt, "quickshell/by-id");
+      const byPid = join(rt, "quickshell/by-pid");
+      const outside = join(tmp, "outside-secret");
+      mkdirSync(join(byId, "live-inst"), { recursive: true });
+      mkdirSync(join(byId, "dead-inst"), { recursive: true });
+      mkdirSync(join(byId, "orphan-inst"), { recursive: true });
+      mkdirSync(byPid, { recursive: true });
+      mkdirSync(outside, { recursive: true });
+      writeFileSync(join(byId, "live-inst/log.qslog"), "live");
+      writeFileSync(join(byId, "dead-inst/log.qslog"), "dead");
+      writeFileSync(join(byId, "orphan-inst/log.qslog"), "orphan");
+      writeFileSync(join(outside, "keep.txt"), "precious");
+      symlinkSync(join(byId, "live-inst"), join(byPid, String(process.pid)));
+      symlinkSync(join(byId, "dead-inst"), join(byPid, "99999999"));
+      symlinkSync(outside, join(byId, "evil-link"));
+
+      const r1 = spawnSync("/bin/sh", [script], { env: { PATH: process.env.PATH ?? "", XDG_RUNTIME_DIR: rt }, encoding: "utf8" });
+      expect(r1.status).toBe(0);
+      expect(existsSync(join(byId, "live-inst/log.qslog"))).toBe(true);
+      expect(lstatSync(join(byPid, String(process.pid))).isSymbolicLink()).toBe(true);
+      expect(existsSync(join(byId, "dead-inst"))).toBe(false);
+      expect(existsSync(join(byPid, "99999999"))).toBe(false);
+      expect(existsSync(join(byId, "orphan-inst"))).toBe(false);
+      // Symlink escape inside by-id must be untouched and outside target preserved
+      expect(lstatSync(join(byId, "evil-link")).isSymbolicLink()).toBe(true);
+      expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("precious");
+
+      // 3. Refused case: $XDG_RUNTIME_DIR/quickshell itself is a symlink -> refuses and touches nothing
+      const rtSym = join(tmp, "rt-sym");
+      mkdirSync(rtSym, { recursive: true });
+      const realTarget = join(tmp, "real-target");
+      mkdirSync(join(realTarget, "by-id/should-stay"), { recursive: true });
+      symlinkSync(realTarget, join(rtSym, "quickshell"));
+      const r2 = spawnSync("/bin/sh", [script], { env: { PATH: process.env.PATH ?? "", XDG_RUNTIME_DIR: rtSym }, encoding: "utf8" });
+      expect(r2.status).toBe(0);
+      expect(existsSync(join(realTarget, "by-id/should-stay"))).toBe(true);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

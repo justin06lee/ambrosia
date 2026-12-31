@@ -402,6 +402,11 @@ cleanup() {
     sudo systemctl stop ambrosia-vm-session.service 2>/dev/null || true
     sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
     systemctl --user reset-failed 2>/dev/null || true
+    if [ -x /usr/lib/ambrosia/prune-quickshell-logs ]; then
+      /usr/lib/ambrosia/prune-quickshell-logs 2>/dev/null || true
+    elif [ -x "$(dirname "$0")/../session/prune-quickshell-logs" ]; then
+      "$(dirname "$0")/../session/prune-quickshell-logs" 2>/dev/null || true
+    fi
   fi
   if [ "$STARTED_PTR" = "1" ]; then
     sudo systemctl stop ambrosia-vm-ptr.service 2>/dev/null || true

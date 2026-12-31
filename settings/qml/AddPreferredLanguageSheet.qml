@@ -234,7 +234,7 @@ Item {
         visible: root.showUnsupportedNotice
         lineHeight: 14
         lineHeightMode: Text.FixedHeight
-        text: "While some applications and web pages can use the selected language, it is not fully\nsupported by macOS."
+        text: qsTr("While some applications and web pages can use the selected language, it is not fully\nsupported by Ambrosia.")
         color: root.textColor
         font.family: Theme.uiFont
         font.pixelSize: 11
