@@ -2,6 +2,7 @@
 #include "../../kit/clock.h"
 #include "../../kit/reveal.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
@@ -296,10 +297,10 @@ void MessagesClient::seedWelcome()
             {QStringLiteral("guid"), guid},
             {QStringLiteral("name"), QStringLiteral("Ambrosia iMessage")},
             {QStringLiteral("initials"), QStringLiteral("AM")},
-            {QStringLiteral("address"), QStringLiteral("my-mac.local")},
+            {QStringLiteral("address"), QStringLiteral("relay.local")},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
-            {QStringLiteral("preview"), QStringLiteral("Connect BlueBubbles on your Mac to send & receive blue-bubble iMessages.")},
-            {QStringLiteral("timeLabel"), QStringLiteral("Now")},
+            {QStringLiteral("preview"), QCoreApplication::translate("Ambrosia", "Connect a BlueBubbles server to send & receive blue-bubble iMessages.")},
+            {QStringLiteral("timeLabel"), QCoreApplication::translate("Ambrosia", "Now")},
             {QStringLiteral("unread"), true},
             {QStringLiteral("tint"), QStringLiteral("#007AFF")},
         },
@@ -307,7 +308,7 @@ void MessagesClient::seedWelcome()
     m_localMessages[guid] = {
         QVariantMap{
             {QStringLiteral("guid"), QStringLiteral("w-1")},
-            {QStringLiteral("text"), QStringLiteral("Welcome to Ambrosia Messages! 👋")},
+            {QStringLiteral("text"), QCoreApplication::translate("Ambrosia", "Welcome to Ambrosia Messages! 👋")},
             {QStringLiteral("isFromMe"), false},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("timeLabel"), formatTimestamp(now - 120000)},
@@ -317,7 +318,7 @@ void MessagesClient::seedWelcome()
         },
         QVariantMap{
             {QStringLiteral("guid"), QStringLiteral("w-2")},
-            {QStringLiteral("text"), QStringLiteral("Install BlueBubbles Server on your Mac, then click the settings icon in the sidebar to enter its address & password.")},
+            {QStringLiteral("text"), QCoreApplication::translate("Ambrosia", "Run BlueBubbles Server on a relay host, then click the connection status in the sidebar to enter its address & password.")},
             {QStringLiteral("isFromMe"), false},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("timeLabel"), formatTimestamp(now - 60000)},
@@ -327,7 +328,7 @@ void MessagesClient::seedWelcome()
         },
         QVariantMap{
             {QStringLiteral("guid"), QStringLiteral("w-3")},
-            {QStringLiteral("text"), QStringLiteral("Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.")},
+            {QStringLiteral("text"), QCoreApplication::translate("Ambrosia", "Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.")},
             {QStringLiteral("isFromMe"), true},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("timeLabel"), formatTimestamp(now)},
@@ -913,7 +914,7 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text, co
             QVariantMap c = m_chats[i].toMap();
             if (c.value(QStringLiteral("guid")).toString() == chatGuid) {
                 c[QStringLiteral("preview")] = trimmed;
-                c[QStringLiteral("timeLabel")] = QStringLiteral("Now");
+                c[QStringLiteral("timeLabel")] = QCoreApplication::translate("Ambrosia", "Now");
                 m_chats[i] = c;
             }
         }
@@ -1143,7 +1144,7 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
             QVariantMap c = m_chats[i].toMap();
             if (c.value(QStringLiteral("guid")).toString() == chatGuid) {
                 c[QStringLiteral("preview")] = summary;
-                c[QStringLiteral("timeLabel")] = QStringLiteral("Now");
+                c[QStringLiteral("timeLabel")] = QCoreApplication::translate("Ambrosia", "Now");
                 m_chats[i] = c;
             }
         }
@@ -1510,7 +1511,7 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
             {QStringLiteral("address"), addr},
             {QStringLiteral("service"), QStringLiteral("iMessage")},
             {QStringLiteral("preview"), msg},
-            {QStringLiteral("timeLabel"), QStringLiteral("Now")},
+            {QStringLiteral("timeLabel"), QCoreApplication::translate("Ambrosia", "Now")},
             {QStringLiteral("unread"), false},
             {QStringLiteral("tint"), QStringLiteral("#34c759")},
         });

@@ -965,7 +965,7 @@ Window {
                         // Unread blue dot
                         Rectangle {
                             visible: modelData.unread === true && !chatRow.selected
-                            x: 13; anchors.verticalCenter: parent.verticalCenter
+                            anchors { left: parent.left; leftMargin: 13; verticalCenter: parent.verticalCenter }
                             width: 8; height: 8; radius: 4
                             color: Look.imessageBlue
                         }
@@ -973,7 +973,7 @@ Window {
                         // Circular avatar
                         Rectangle {
                             id: av
-                            x: 24; anchors.verticalCenter: parent.verticalCenter
+                            anchors { left: parent.left; leftMargin: 24; verticalCenter: parent.verticalCenter }
                             width: 42; height: 42; radius: 21
                             color: modelData.tint || Look.imessageBlue
                             border.width: chatRow.activeSelected ? 1.5 : 0
@@ -989,17 +989,16 @@ Window {
                         }
 
                         Column {
-                            x: av.x + av.width + 10
-                            width: parent.width - x - 16
-                            anchors.verticalCenter: parent.verticalCenter
+                            anchors { left: av.right; leftMargin: 10; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
                             spacing: 2
 
                             Item {
                                 width: parent.width; height: 18
                                 Text {
+                                    anchors { left: parent.left; right: timeLbl.left; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                                    horizontalAlignment: Text.AlignLeft
                                     text: modelData.name || "Unknown"
                                     textFormat: Text.PlainText
-                                    width: parent.width - timeLbl.implicitWidth - 8
                                     elide: Text.ElideRight
                                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
                                     color: chatRow.activeSelected ? "#ffffff" : Look.ink
@@ -1007,7 +1006,7 @@ Window {
                                 }
                                 Text {
                                     id: timeLbl
-                                    anchors.right: parent.right
+                                    anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                                     text: modelData.timeLabel || ""
                                     textFormat: Text.PlainText
                                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -1017,6 +1016,7 @@ Window {
                             }
                             Text {
                                 width: parent.width
+                                horizontalAlignment: Text.AlignLeft
                                 text: modelData.preview || ""
                                 textFormat: Text.PlainText
                                 maximumLineCount: 2
@@ -1195,7 +1195,7 @@ Window {
                                    || String(MessagesClient.statusText || "").indexOf("failed") >= 0
                                    || String(MessagesClient.statusText || "").indexOf("Couldn’t") >= 0)
                                 ? MessagesClient.statusText
-                                : qsTr("Connect Mac Relay…")
+                                : qsTr("Connect BlueBubbles Server…")
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Medium
                             color: Look.secondary
@@ -2460,7 +2460,9 @@ Window {
                 TextInput {
                     id: composeInput
                     objectName: "messagesComposeInput"
-                    anchors { left: parent.left; leftMargin: 16; right: emojiBtn.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
+                    anchors { left: parent.left; leftMargin: 16; right: emojiBtn.left; rightMargin: 6; top: parent.top; bottom: parent.bottom }
+                    verticalAlignment: TextInput.AlignVCenter
+                    horizontalAlignment: TextInput.AlignLeft
                     font.family: Theme.uiFont; font.pixelSize: 14; color: Look.ink; clip: true
                     selectByMouse: true
                     selectionColor: Theme.textHighlight
@@ -2554,6 +2556,8 @@ Window {
                     Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } win.dispatchComposer(); }
                     Text {
                         visible: composeInput.text === ""
+                        anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                        horizontalAlignment: Text.AlignLeft
                         text: detailPane.isImessage ? qsTr("iMessage") : "Text Message · SMS"
                         font.family: Theme.uiFont; font.pixelSize: 14; color: Look.tertiary
                     }

@@ -12,7 +12,7 @@
         <translation>الإعدادات…</translation>
     </message>
     <message>
-        <source>Connect Mac Relay…</source>
+        <source>Connect BlueBubbles Server…</source>
         <translation>الاتصال بخادم BlueBubbles…</translation>
     </message>
     <message>
@@ -386,5 +386,13 @@
   <message><source>Ambrosia Messages syncs iMessage, SMS, and tapbacks securely through your BlueBubbles relay server over Tailscale.</source><translation>يزامن Ambrosia Messages رسائل iMessage والرسائل النصية والتفاعلات بأمان عبر خادم BlueBubbles من خلال Tailscale.</translation></message>
   <message><source>Connect iMessage Relay</source><translation>توصيل مرحّل iMessage</translation></message>
   <message><source>Run BlueBubbles Server on a relay host and enter its network address &amp; server password to send and receive blue-bubble iMessages.</source><translation>شغّل خادم BlueBubbles على مضيف الترحيل وأدخل عنوان الشبكة وكلمة سر الخادم لإرسال واستقبال رسائل iMessage.</translation></message>
+  <message><source>Now</source><translation>الآن</translation></message>
+  <message><source>Delivered</source><translation>تم التسليم</translation></message>
+  <message><source>Read</source><translation>تمت القراءة</translation></message>
+  <message><source>Sending…</source><translation>جاري الإرسال…</translation></message>
+  <message><source>Connect a BlueBubbles server to send &amp; receive blue-bubble iMessages.</source><translation>قم بتوصيل خادم BlueBubbles لإرسال واستقبال رسائل iMessage.</translation></message>
+  <message><source>Welcome to Ambrosia Messages! 👋</source><translation>مرحبًا بك في Ambrosia Messages! 👋</translation></message>
+  <message><source>Run BlueBubbles Server on a relay host, then click the connection status in the sidebar to enter its address &amp; password.</source><translation>شغّل خادم BlueBubbles على مضيف الترحيل، ثم انقر على حالة الاتصال في الشريط الجانبي لإدخال عنوانه وكلمة سره.</translation></message>
+  <message><source>Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.</source><translation>يبدو رائعًا! الفقاعات الزرقاء والتفاعلات والإكمال التلقائي لجهات اتصال iCloud جاهزة للاستخدام.</translation></message>
 </context>
 </TS>
