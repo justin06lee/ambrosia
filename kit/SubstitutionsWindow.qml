@@ -31,7 +31,7 @@ Window {
     readonly property int titleBar: 24
     readonly property bool looksActive: active || forceActive
 
-    title: "Substitutions"
+    title: qsTr("Substitutions")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 359
     height: 126 + titleBar

@@ -193,5 +193,7 @@
     <message><source>Color Palettes</source><translation>لوحات الألوان</translation></message>
     <message><source>Image Palettes</source><translation>لوحات الصور</translation></message>
     <message><source>Pencils</source><translation>أقلام رصاص</translation></message>
+  <message><source>Spelling and Grammar</source><translation>الإملاء والنحو</translation></message>
+  <message><source>Substitutions</source><translation>الاستبدالات</translation></message>
 </context>
 </TS>

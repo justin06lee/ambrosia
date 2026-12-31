@@ -545,5 +545,18 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
   <message><source>This screenshot will be deleted immediately. You can’t undo this action.</source><translation>이 스크린샷은 즉시 삭제됩니다. 이 동작은 취소할 수 없습니다.</translation></message>
   <message><source>Trackpad Disabled</source><translation>트랙패드 비활성화됨</translation></message>
   <message><source>Trackpad Enabled</source><translation>트랙패드 활성화됨</translation></message>
+  <message><source>New Note from Clipboard</source><translation>클립보드에서 새로운 메모</translation></message>
+  <message><source>New TextEdit Document</source><translation>새로운 텍스트 편집기 문서</translation></message>
+  <message><source>Open URL from Clipboard</source><translation>클립보드의 URL 열기</translation></message>
+  <message><source>New Email from Clipboard</source><translation>클립보드에서 새로운 이메일</translation></message>
+  <message><source>Open Image from Clipboard in Preview</source><translation>미리보기에서 클립보드 이미지 열기</translation></message>
+  <message><source>Speak Clipboard Text</source><translation>클립보드 텍스트 말하기</translation></message>
+  <message><source>Stop Speaking</source><translation>말하기 중단</translation></message>
+  <message><source>Search Web for Clipboard</source><translation>클립보드 내용 웹에서 검색</translation></message>
+  <message><source>Capture Screen…</source><translation>화면 캡처…</translation></message>
+  <message><source>Extract Text from Screen</source><translation>화면에서 텍스트 추출</translation></message>
+  <message><source>Pick Screen Color</source><translation>화면 색상 선택</translation></message>
+  <message><source>Search with Spotlight</source><translation>Spotlight로 검색</translation></message>
+  <message><source>Services Settings…</source><translation>서비스 설정…</translation></message>
 </context>
 </TS>

@@ -186,5 +186,30 @@
   <message><source>Recover</source><translation>복구</translation></message>
   <message><source>Delete</source><translation>삭제</translation></message>
   <message><source>Delete Permanently…</source><translation>영구 삭제…</translation></message>
+  <message><source>The note “%1” has been changed outside this window.</source><translation>“%1” 메모가 이 윈도우 외부에서 변경되었습니다.</translation></message>
+  <message><source>Another application or window saved newer changes to this note. You can keep both versions as separate notes, overwrite the version on disk, or revert to the version on disk.</source><translation>다른 응용 프로그램이나 윈도우가 이 메모에 최신 변경사항을 저장했습니다. 두 버전을 별도의 메모로 모두 유지하거나, 디스크의 버전을 덮어쓰거나, 디스크의 버전으로 복귀할 수 있습니다.</translation></message>
+  <message><source>Keep Both</source><translation>모두 유지</translation></message>
+  <message><source>Overwrite</source><translation>덮어쓰기</translation></message>
+  <message><source>Revert to Disk</source><translation>디스크 버전으로 복귀</translation></message>
+  <message><source>The note “%1” could not be saved.</source><translation>“%1” 메모를 저장할 수 없습니다.</translation></message>
+  <message><source>Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes.</source><translation>메모 폴더에 쓰기 권한이 있고 여유 공간이 있는지 확인하십시오. 이 메모에 머무르거나 다른 위치로 복사본을 내보내거나 저장하지 않은 변경사항을 폐기할 수 있습니다.</translation></message>
+  <message><source>Stay</source><translation>유지</translation></message>
+  <message><source>Export Copy…</source><translation>복사본 내보내기…</translation></message>
+  <message><source>Discard Changes</source><translation>변경사항 폐기</translation></message>
+  <message><source>Invalid Tag Name</source><translation>유효하지 않은 태그 이름</translation></message>
+  <message><source>Tags must start with a letter and use only letters, numbers, hyphens, or underscores.</source><translation>태그는 문자로 시작해야 하며 문자, 숫자, 하이픈 또는 밑줄만 사용할 수 있습니다.</translation></message>
+  <message><source>Delete “#%1”?</source><translation>“#%1” 태그를 삭제하겠습니까?</translation></message>
+  <message><source>This tag will be removed from all notes that contain it.</source><translation>이 태그는 해당 태그가 포함된 모든 메모에서 제거됩니다.</translation></message>
+  <message><source>Delete Tag</source><translation>태그 삭제</translation></message>
+  <message><source>Are you sure you want to permanently delete 1 note in Recently Deleted?</source><translation>최근 삭제된 항목에 있는 메모 1개를 영구적으로 삭제하겠습니까?</translation></message>
+  <message><source>Are you sure you want to permanently delete all %1 notes in Recently Deleted?</source><translation>최근 삭제된 항목에 있는 메모 %1개를 모두 영구적으로 삭제하겠습니까?</translation></message>
+  <message><source>You can’t undo this action.</source><translation>이 동작은 실행 취소할 수 없습니다.</translation></message>
+  <message><source>Delete All</source><translation>모두 삭제</translation></message>
+  <message><source>Are you sure you want to delete this note permanently?</source><translation>이 메모를 영구적으로 삭제하겠습니까?</translation></message>
+  <message><source>A folder needs a name.</source><translation>폴더에는 이름이 필요합니다.</translation></message>
+  <message><source>The name “%1” can’t be used.</source><translation>“%1” 이름은 사용할 수 없습니다.</translation></message>
+  <message><source>Choose a different name.</source><translation>다른 이름을 선택하십시오.</translation></message>
+  <message><source>Are you sure you want to delete “%1”?</source><translation>“%1” 폴더를 삭제하겠습니까?</translation></message>
+  <message><source>Its notes and subfolders will be moved to Recently Deleted.</source><translation>포함된 메모와 하위 폴더가 최근 삭제된 항목으로 이동됩니다.</translation></message>
 </context>
 </TS>

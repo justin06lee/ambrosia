@@ -746,11 +746,11 @@ Window {
     }
     function askDiscardEditChanges(onDiscard) {
         alert.ask(
-            "Changes to this reminder could not be saved.",
-            "Check that the Reminders folder is writable and has free space. You can keep editing or discard your unsaved changes.",
+            qsTr("Changes to this reminder could not be saved."),
+            qsTr("Check that the Reminders folder is writable and has free space. You can keep editing or discard your unsaved changes."),
             [
-                { text: "Keep Editing", role: "cancel", primary: true, cancel: true },
-                { text: "Discard Changes", role: "discard", discard: true }
+                { text: qsTr("Keep Editing"), role: "cancel", primary: true, cancel: true },
+                { text: qsTr("Discard Changes"), role: "discard", discard: true }
             ],
             (role) => {
                 if (role === "discard") {
@@ -884,9 +884,9 @@ Window {
             go();
             return;
         }
-        alert.ask(keys.length === 1 ? "Delete Reminder and Subtasks?" : "Delete Reminders and Subtasks?",
-                  keys.length === 1 ? "This will also delete this reminder’s subtasks." : "This will also delete these reminders’ subtasks.",
-                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(keys.length === 1 ? qsTr("Delete Reminder and Subtasks?") : qsTr("Delete Reminders and Subtasks?"),
+                  keys.length === 1 ? qsTr("This will also delete this reminder’s subtasks.") : qsTr("This will also delete these reminders’ subtasks."),
+                  [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "delete")
                           go();
@@ -1131,9 +1131,9 @@ Window {
         }
         if (errors.length > 0) {
             alert.ask(
-                "Reminders can’t open “" + errors[0].name + "”.",
+                qsTr("Reminders can’t open “%1”.").arg(errors[0].name),
                 errors[0].reason,
-                [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }],
                 null
             );
         }
@@ -1341,8 +1341,9 @@ Window {
         const count = holding.reduce((sum, list) => sum + list.reminders.filter(each => Logic.hasTag(each, name)).length, 0);
         if (count === 0)
             return;
-        alert.ask("Delete Tag “#" + name + "”?", "#" + name + " is used in " + (count === 1 ? "1 reminder." : count + " reminders."),
-                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Delete Tag “#%1”?").arg(name),
+                  count === 1 ? qsTr("#%1 is used in 1 reminder.").arg(name) : qsTr("#%1 is used in %2 reminders.").arg(name).arg(count),
+                  [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "delete")
                           change(holding.map(list => list.id), () => Logic.dropTag(lists, name, Date.now()));
@@ -1628,8 +1629,8 @@ Window {
             go();
             return;
         }
-        alert.ask("Delete “" + list.name + "”?", "This will delete all reminders in this list.",
-                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Delete “%1”?").arg(list.name), qsTr("This will delete all reminders in this list."),
+                  [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "delete")
                           go();

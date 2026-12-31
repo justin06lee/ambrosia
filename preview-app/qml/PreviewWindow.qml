@@ -283,8 +283,8 @@ Window {
                 const targetUrl = String(Places.url(path));
                 const err = App.relocate(cur, targetUrl);
                 if (err !== "") {
-                    alert.ask(mode === "rename" ? "Could not rename document." : "Could not move document.",
-                              err, [{ text: "OK", role: "ok", primary: true }], () => {});
+                    alert.ask(mode === "rename" ? qsTr("Could not rename document.") : qsTr("Could not move document."),
+                              err, [{ text: qsTr("OK"), role: "ok", primary: true }], () => {});
                     return;
                 }
                 const next = files.slice();
@@ -337,7 +337,7 @@ Window {
             const targetUrl = String(Places.url(targetPath));
             const err = App.relocate(cur, targetUrl);
             if (err !== "") {
-                alert.ask("Could not rename document.", err, [{ text: "OK", role: "ok", primary: true }], () => {});
+                alert.ask(qsTr("Could not rename document."), err, [{ text: qsTr("OK"), role: "ok", primary: true }], () => {});
                 return;
             }
             const next = files.slice();
@@ -358,8 +358,8 @@ Window {
             return;
         const dup = App.duplicateFile(cur);
         if (String(dup) === "") {
-            alert.ask("Could not duplicate document.", "Check permissions on the destination folder.",
-                      [{ text: "OK", role: "ok", primary: true }], () => {});
+            alert.ask(qsTr("Could not duplicate document."), qsTr("Check permissions on the destination folder."),
+                      [{ text: qsTr("OK"), role: "ok", primary: true }], () => {});
             return;
         }
         App.noteRecent([String(dup)]);
@@ -372,8 +372,8 @@ Window {
         if (!cur || !showsDocument)
             return;
         if (!App.moveToTrash(cur)) {
-            alert.ask("Could not move document to Trash.", "The file could not be trashed.",
-                      [{ text: "OK", role: "ok", primary: true }], () => {});
+            alert.ask(qsTr("Could not move document to Trash."), qsTr("The file could not be trashed."),
+                      [{ text: qsTr("OK"), role: "ok", primary: true }], () => {});
             return;
         }
         if (pdf || files.length <= 1) {
@@ -462,36 +462,36 @@ Window {
             if (totalConflicts > 0) {
                 let heading = "";
                 let detail = "";
-                let actionLabel = "Overwrite";
+                let actionLabel = qsTr("Overwrite");
                 if (totalConflicts === 1 && missingNames.length === 1) {
-                    heading = "The document " + missingNames[0] + " was moved or deleted.";
-                    detail = "Another application moved or deleted this file. Do you want to save a new copy at the original location?";
-                    actionLabel = "Save Again";
+                    heading = qsTr("The document %1 was moved or deleted.").arg(missingNames[0]);
+                    detail = qsTr("Another application moved or deleted this file. Do you want to save a new copy at the original location?");
+                    actionLabel = qsTr("Save Again");
                 } else if (totalConflicts === 1 && changedNames.length === 1) {
-                    heading = "The document " + changedNames[0] + " has been changed by another application.";
-                    detail = "Saving will overwrite the changes made on disk since you opened or last saved it.";
-                    actionLabel = "Overwrite";
+                    heading = qsTr("The document %1 has been changed by another application.").arg(changedNames[0]);
+                    detail = qsTr("Saving will overwrite the changes made on disk since you opened or last saved it.");
+                    actionLabel = qsTr("Overwrite");
                 } else {
                     heading = missingNames.length === 0
-                        ? (changedNames.length + " documents have been changed by another application.")
+                        ? qsTr("%1 documents have been changed by another application.").arg(changedNames.length)
                         : changedNames.length === 0
-                            ? (missingNames.length + " documents were moved or deleted.")
-                            : (totalConflicts + " documents were changed or removed on disk.");
+                            ? qsTr("%1 documents were moved or deleted.").arg(missingNames.length)
+                            : qsTr("%1 documents were changed or removed on disk.").arg(totalConflicts);
                     const parts = [];
                     if (changedNames.length > 0)
-                        parts.push("Changed on disk: " + changedNames.join(", ") + ".");
+                        parts.push(qsTr("Changed on disk: %1.").arg(changedNames.join(", ")));
                     if (missingNames.length > 0)
-                        parts.push("Moved or deleted: " + missingNames.join(", ") + ".");
-                    parts.push("Saving will overwrite or recreate every listed file.");
+                        parts.push(qsTr("Moved or deleted: %1.").arg(missingNames.join(", ")));
+                    parts.push(qsTr("Saving will overwrite or recreate every listed file."));
                     detail = parts.join(" ");
-                    actionLabel = changedNames.length > 0 ? "Overwrite All" : "Save All";
+                    actionLabel = changedNames.length > 0 ? qsTr("Overwrite All") : qsTr("Save All");
                 }
                 const nextApproved = Object.assign({}, priorApproved, conflictStamps);
                 addSaveContinuation(then);
                 alert.ask(heading,
                           detail,
                           [{ text: actionLabel, role: "overwrite", primary: true },
-                           { text: "Cancel", role: "cancel", cancel: true }],
+                           { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                           (role) => {
                               if (role === "overwrite") {
                                   const run = takeSaveContinuations();
@@ -565,11 +565,11 @@ Window {
                 ? "The document " + unrecoverableMissingNames[0] + " was moved or deleted and cannot be saved again."
                 : unrecoverableMissingNames.length + " documents were moved or deleted and cannot be saved again.";
             const detail = unrecoverableMissingNames.length === 1
-                ? "The original file is gone and Preview has no edited pixel copy in memory to recreate it."
-                : "The original files are gone and Preview has no edited pixel copy in memory to recreate them: " + unrecoverableMissingNames.join(", ") + ".";
+                ? qsTr("The original file is gone and Preview has no edited pixel copy in memory to recreate it.")
+                : qsTr("The original files are gone and Preview has no edited pixel copy in memory to recreate them: %1.").arg(unrecoverableMissingNames.join(", "));
             alert.ask(heading,
                       detail,
-                      [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                      [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }],
                       null,
                       "diskMissingUnrecoverable");
         }
@@ -617,9 +617,9 @@ Window {
                 ? "The document " + failedNames[0] + " could not be reverted."
                 : failedNames.length + " documents could not be reverted.";
             const detail = failedNames.length === 1
-                ? "The file could not be read from disk. It may have been moved, deleted, or made unreadable."
-                : "Could not read from disk: " + failedNames.join(", ") + ".";
-            alert.ask(heading, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                ? qsTr("The file could not be read from disk. It may have been moved, deleted, or made unreadable.")
+                : qsTr("Could not read from disk: %1.").arg(failedNames.join(", "));
+            alert.ask(heading, detail, [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
         }
     }
     // Discard edits when closing a window ("Revert Changes"): drop in-memory
@@ -690,12 +690,12 @@ Window {
     function askClose(then) {
         addCloseContinuation(then);
         const ones = changedOnes();
-        alert.ask(ones.length === 1 ? "Do you want to save the changes made to the document “" + App.name(files[ones[0]]) + "”?"
-                                    : "Do you want to save the changes made to " + ones.length + " documents?",
-                  "Your changes will be lost if you don’t save them.",
-                  [{ text: "Save", role: "save", primary: true },
-                   { text: "Revert Changes", role: "discard", discard: true },
-                   { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(ones.length === 1 ? qsTr("Do you want to save the changes made to the document “%1”?").arg(App.name(files[ones[0]]))
+                                    : qsTr("Do you want to save the changes made to %1 documents?").arg(ones.length),
+                  qsTr("Your changes will be lost if you don’t save them."),
+                  [{ text: qsTr("Save"), role: "save", primary: true },
+                   { text: qsTr("Revert Changes"), role: "discard", discard: true },
+                   { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "save") {
                           const run = takeCloseContinuations();
@@ -1057,9 +1057,9 @@ Window {
                 win.exportSet("size", win.sizeWords(bytes));
         }
         function onRecentsCorrupt(path) {
-            alert.ask("Recent items couldn’t be updated.",
-                      "“" + path + "” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.",
-                      [{ text: "OK", role: "ok", primary: true, cancel: true }], null, "recentsCorrupt");
+            alert.ask(qsTr("Recent items couldn’t be updated."),
+                      qsTr("“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.").arg(path),
+                      [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null, "recentsCorrupt");
         }
     }
     function exportAs(onlyPdf) {
@@ -1220,8 +1220,8 @@ Window {
             Platform.MenuItem { visible: !win.pdf; text: "Set Desktop Picture"; enabled: win.showsDocument; onTriggered: win.setDesktopPicture() }
             Platform.MenuItem { text: win.inspecting ? "Hide Inspector" : "Show Inspector"; enabled: win.showsDocument; onTriggered: win.inspect() }
             Platform.MenuSeparator {}
-            Platform.MenuItem { text: "Duplicate"; enabled: win.showsDocument; onTriggered: win.duplicateDocument() }
-            Platform.MenuItem { text: "Move to Trash"; enabled: win.showsDocument && !win.edited; onTriggered: win.trashDocument() }
+            Platform.MenuItem { text: qsTr("Duplicate"); enabled: win.showsDocument; onTriggered: win.duplicateDocument() }
+            Platform.MenuItem { text: qsTr("Move to Trash"); enabled: win.showsDocument && !win.edited; onTriggered: win.trashDocument() }
         }
 
         // Under the toolbar: the document on its ground and the sidebar,
@@ -1749,9 +1749,9 @@ Window {
                     } else {
                         titlePopover.locked = Places.isLocked(local);
                         win.titlePopoverOpen = false;
-                        alert.ask("Could not change lock state.",
-                                  "Check permissions for “" + win.name + "”.",
-                                  [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
+                        alert.ask(qsTr("Could not change lock state."),
+                                  qsTr("Check permissions for “%1”.").arg(win.name),
+                                  [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], () => {});
                     }
                 }
             }

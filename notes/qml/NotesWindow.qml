@@ -506,12 +506,12 @@ Window {
         const isMain = !fromWindow && key === chosen;
         saver.stop();
         alert.ask(
-            "The note “" + title + "” has been changed outside this window.",
-            "Another application or window saved newer changes to this note. You can keep both versions as separate notes, overwrite the version on disk, or revert to the version on disk.",
+            qsTr("The note “%1” has been changed outside this window.").arg(title),
+            qsTr("Another application or window saved newer changes to this note. You can keep both versions as separate notes, overwrite the version on disk, or revert to the version on disk."),
             [
-                { text: "Keep Both", role: "both", primary: true },
-                { text: "Overwrite", role: "overwrite", discard: true },
-                { text: "Revert to Disk", role: "revert", cancel: true }
+                { text: qsTr("Keep Both"), role: "both", primary: true },
+                { text: qsTr("Overwrite"), role: "overwrite", discard: true },
+                { text: qsTr("Revert to Disk"), role: "revert", cancel: true }
             ],
             (role) => {
                 const curRow = rowOf(key) || row;
@@ -726,12 +726,12 @@ Window {
         if (!flush()) {
             const title = rowOf(chosen)?.title || "Untitled";
             alert.ask(
-                "The note “" + title + "” could not be saved.",
-                "Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes.",
+                qsTr("The note “%1” could not be saved.").arg(title),
+                qsTr("Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes."),
                 [
-                    { text: "Stay", role: "cancel", primary: true, cancel: true },
-                    { text: "Export Copy…", role: "export" },
-                    { text: "Discard Changes", role: "discard", discard: true }
+                    { text: qsTr("Stay"), role: "cancel", primary: true, cancel: true },
+                    { text: qsTr("Export Copy…"), role: "export" },
+                    { text: qsTr("Discard Changes"), role: "discard", discard: true }
                 ],
                 (role) => {
                     if (role === "export") {
@@ -865,8 +865,8 @@ Window {
         renameSheet.ask(oldTag, (wanted) => {
             const clean = String(wanted || "").replace(/^#+/, "").trim();
             if (!/^[A-Za-z][A-Za-z0-9_-]*$/.test(clean)) {
-                alert.ask("Invalid Tag Name", "Tags must start with a letter and use only letters, numbers, hyphens, or underscores.",
-                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                alert.ask(qsTr("Invalid Tag Name"), qsTr("Tags must start with a letter and use only letters, numbers, hyphens, or underscores."),
+                    [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 return;
             }
             if (clean === oldTag)
@@ -877,8 +877,8 @@ Window {
     function deleteTag(tag) {
         if (!tag)
             return;
-        alert.ask("Delete “#" + tag + "”?", "This tag will be removed from all notes that contain it.",
-            [{ text: "Delete Tag", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Delete “#%1”?").arg(tag), qsTr("This tag will be removed from all notes that contain it."),
+            [{ text: qsTr("Delete Tag"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role === "delete")
                     applyTagEdit(tag, "");
@@ -968,10 +968,10 @@ Window {
         if (trashed.length === 0)
             return;
         const msg = trashed.length === 1
-            ? "Are you sure you want to permanently delete 1 note in Recently Deleted?"
-            : ("Are you sure you want to permanently delete all " + trashed.length + " notes in Recently Deleted?");
-        alert.ask(msg, "You can’t undo this action.",
-            [{ text: "Delete All", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            ? qsTr("Are you sure you want to permanently delete 1 note in Recently Deleted?")
+            : qsTr("Are you sure you want to permanently delete all %1 notes in Recently Deleted?").arg(trashed.length);
+        alert.ask(msg, qsTr("You can’t undo this action."),
+            [{ text: qsTr("Delete All"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role !== "delete")
                     return;
@@ -984,8 +984,8 @@ Window {
         if (!row)
             return;
         if (row.folder === Logic.deleted) {
-            alert.ask("Are you sure you want to delete this note permanently?", "You can’t undo this action.",
-                [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            alert.ask(qsTr("Are you sure you want to delete this note permanently?"), qsTr("You can’t undo this action."),
+                [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                 (role) => {
                     if (role === "delete")
                         drop(key, true);
@@ -1330,12 +1330,12 @@ Window {
     function newFolder() {
         endSearch();
         const suggested = Logic.freeName(folderNames);
-        folderSheet.ask("New Folder", suggested, (wanted) => {
+        folderSheet.ask(qsTr("New Folder"), suggested, (wanted) => {
             const fault = Logic.nameFault(wanted, folderNames);
             if (fault !== "") {
-                alert.ask(wanted === "" ? "A folder needs a name." : "The name “" + wanted + "” can’t be used.",
-                    fault === "That name is taken." ? "Choose a different name." : "",
-                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                alert.ask(wanted === "" ? qsTr("A folder needs a name.") : qsTr("The name “%1” can’t be used.").arg(wanted),
+                    fault === "That name is taken." ? qsTr("Choose a different name.") : "",
+                    [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 return;
             }
             if (!Store.createFolder(wanted)) {
@@ -1383,9 +1383,9 @@ Window {
             const leaf = String(wanted).trim();
             const fault = Logic.subfolderFault(leaf, parentKey, folderNames);
             if (fault !== "") {
-                alert.ask(leaf === "" ? "A folder needs a name." : "The name “" + leaf + "” can’t be used.",
-                    fault === "That name is taken." ? "Choose a different name." : "",
-                    [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                alert.ask(leaf === "" ? qsTr("A folder needs a name.") : qsTr("The name “%1” can’t be used.").arg(leaf),
+                    fault === "That name is taken." ? qsTr("Choose a different name.") : "",
+                    [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 return;
             }
             const full = parentKey + "/" + leaf;
@@ -1490,8 +1490,8 @@ Window {
             return;
         const fault = Logic.subfolderFault(Logic.folderLeaf(wanted), Logic.folderParent(wanted), folderNames.filter(name => name !== from));
         if (fault !== "") {
-            alert.ask(leaf === "" ? "A folder needs a name." : "The name “" + leaf + "” can’t be used.", fault === "That name is taken." ? "Choose a different name." : "",
-                [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            alert.ask(leaf === "" ? qsTr("A folder needs a name.") : qsTr("The name “%1” can’t be used.").arg(leaf), fault === "That name is taken." ? qsTr("Choose a different name.") : "",
+                [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
             return;
         }
         flush();
@@ -1554,8 +1554,8 @@ Window {
             go();
             return;
         }
-        alert.ask("Are you sure you want to delete “" + Logic.folderLeaf(name) + "”?", "Its notes and subfolders will be moved to Recently Deleted.",
-            [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Are you sure you want to delete “%1”?").arg(Logic.folderLeaf(name)), qsTr("Its notes and subfolders will be moved to Recently Deleted."),
+            [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role === "delete")
                     go();

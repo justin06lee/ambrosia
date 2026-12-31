@@ -1613,7 +1613,7 @@ Window {
     Shortcut { sequences: ["Ctrl+6", "Meta+6"]; enabled: win.mainShortcutsReady; onActivated: win.selectMailbox("archive"); onActivatedAmbiguously: win.selectMailbox("archive") }
     Platform.FileDialog {
         id: saveDialog
-        title: "Save Message"
+        title: qsTr("Save Message")
         fileMode: Platform.FileDialog.SaveFile
         nameFilters: ["Email Message (*.eml)", "Plain Text (*.txt)", "All Files (*)"]
         onAccepted: {
@@ -2136,7 +2136,7 @@ Window {
                     onTriggered: win.toggleFlagSelected()
                 }
                 Platform.MenuItem {
-                    text: win.currentSenderIsVip ? "Remove Sender from VIPs" : "Add Sender to VIPs"
+                    text: win.currentSenderIsVip ? qsTr("Remove Sender from VIPs") : qsTr("Add Sender to VIPs")
                     enabled: win.selectedId !== ""
                     onTriggered: win.toggleVipSelected()
                 }
@@ -2913,9 +2913,9 @@ Window {
                     id: remindMeLaterSheet
                     objectName: "remindMeLaterSheet"
                     anchors.fill: parent
-                    title: "Remind Me"
-                    subtitle: "Set a reminder for when Mail should remind you to reply to this message."
-                    confirmLabel: "Remind Me"
+                    title: qsTr("Remind Me")
+                    subtitle: qsTr("Set a reminder for when Mail should remind you to reply to this message.")
+                    confirmLabel: qsTr("Remind Me")
                     showRemove: false
                     disallowPast: true
                     onScheduled: (y, m, d, h12, min, pm) => win.remindSelectedAt(y, m, d, h12, min, pm)

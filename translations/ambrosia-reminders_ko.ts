@@ -162,5 +162,19 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
   <message><source>Couldn’t restore list “%1”. Check disk space and permissions.</source><translation>“%1” 목록을 복원할 수 없습니다. 디스크 공간과 권한을 확인하십시오.</translation></message>
   <message><source>Couldn’t save template “%1”. Check disk space and permissions.</source><translation>“%1” 템플릿을 저장할 수 없습니다. 디스크 공간과 권한을 확인하십시오.</translation></message>
   <message><source>Couldn’t remove template “%1”. Check permissions.</source><translation>“%1” 템플릿을 제거할 수 없습니다. 권한을 확인하십시오.</translation></message>
+  <message><source>Changes to this reminder could not be saved.</source><translation>이 미리 알림의 변경사항을 저장할 수 없습니다.</translation></message>
+  <message><source>Check that the Reminders folder is writable and has free space. You can keep editing or discard your unsaved changes.</source><translation>미리 알림 폴더에 쓰기 권한이 있고 여유 공간이 있는지 확인하십시오. 계속 편집하거나 저장하지 않은 변경사항을 폐기할 수 있습니다.</translation></message>
+  <message><source>Keep Editing</source><translation>계속 편집</translation></message>
+  <message><source>Discard Changes</source><translation>변경사항 폐기</translation></message>
+  <message><source>Delete Reminder and Subtasks?</source><translation>미리 알림 및 하위 작업을 삭제하겠습니까?</translation></message>
+  <message><source>Delete Reminders and Subtasks?</source><translation>미리 알림 및 하위 작업을 삭제하겠습니까?</translation></message>
+  <message><source>This will also delete this reminder’s subtasks.</source><translation>이 미리 알림의 하위 작업도 함께 삭제됩니다.</translation></message>
+  <message><source>This will also delete these reminders’ subtasks.</source><translation>이 미리 알림들의 하위 작업도 함께 삭제됩니다.</translation></message>
+  <message><source>Reminders can’t open “%1”.</source><translation>미리 알림에서 “%1”을(를) 열 수 없습니다.</translation></message>
+  <message><source>Delete Tag “#%1”?</source><translation>“#%1” 태그를 삭제하겠습니까?</translation></message>
+  <message><source>#%1 is used in 1 reminder.</source><translation>#%1 태그가 미리 알림 1개에서 사용 중입니다.</translation></message>
+  <message><source>#%1 is used in %2 reminders.</source><translation>#%1 태그가 미리 알림 %2개에서 사용 중입니다.</translation></message>
+  <message><source>Delete “%1”?</source><translation>“%1” 목록을 삭제하겠습니까?</translation></message>
+  <message><source>This will delete all reminders in this list.</source><translation>이 목록의 모든 미리 알림이 삭제됩니다.</translation></message>
 </context>
 </TS>

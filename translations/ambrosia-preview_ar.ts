@@ -193,5 +193,37 @@
   <message><source>%1 matches</source><translation>%1 من النتائج المطابقة</translation></message>
   <message><source>%1 matches…</source><translation>%1 من النتائج المطابقة…</translation></message>
   <message><source>Page %1</source><translation>صفحة %1</translation></message>
+  <message><source>Could not rename document.</source><translation>تعذر إعادة تسمية المستند.</translation></message>
+  <message><source>Could not move document.</source><translation>تعذر نقل المستند.</translation></message>
+  <message><source>Could not duplicate document.</source><translation>تعذر تكرار المستند.</translation></message>
+  <message><source>Check permissions on the destination folder.</source><translation>تحقق من أذونات المجلد الوجهة.</translation></message>
+  <message><source>Could not move document to Trash.</source><translation>تعذر نقل المستند إلى سلة المهملات.</translation></message>
+  <message><source>The file could not be trashed.</source><translation>تعذر نقل الملف إلى سلة المهملات.</translation></message>
+  <message><source>Overwrite</source><translation>الكتابة فوق الملف</translation></message>
+  <message><source>The document %1 was moved or deleted.</source><translation>تم نقل المستند %1 أو حذفه.</translation></message>
+  <message><source>Another application moved or deleted this file. Do you want to save a new copy at the original location?</source><translation>قام تطبيق آخر بنقل هذا الملف أو حذفه. هل تريد حفظ نسخة جديدة في الموقع الأصلي؟</translation></message>
+  <message><source>Save Again</source><translation>الحفظ مرة أخرى</translation></message>
+  <message><source>The document %1 has been changed by another application.</source><translation>تم تغيير المستند %1 بواسطة تطبيق آخر.</translation></message>
+  <message><source>Saving will overwrite the changes made on disk since you opened or last saved it.</source><translation>سيؤدي الحفظ إلى الكتابة فوق التغييرات التي أُجريت على القرص منذ فتحه أو آخر حفظ له.</translation></message>
+  <message><source>%1 documents have been changed by another application.</source><translation>تم تغيير %1 مستندات بواسطة تطبيق آخر.</translation></message>
+  <message><source>%1 documents were moved or deleted.</source><translation>تم نقل %1 مستندات أو حذفها.</translation></message>
+  <message><source>%1 documents were changed or removed on disk.</source><translation>تم تغيير %1 مستندات أو إزالتها من القرص.</translation></message>
+  <message><source>Changed on disk: %1.</source><translation>تم التغيير على القرص: %1.</translation></message>
+  <message><source>Moved or deleted: %1.</source><translation>تم النقل أو الحذف: %1.</translation></message>
+  <message><source>Saving will overwrite or recreate every listed file.</source><translation>سيؤدي الحفظ إلى الكتابة فوق كل ملف مدرج أو إعادة إنشائه.</translation></message>
+  <message><source>Overwrite All</source><translation>الكتابة فوق الكل</translation></message>
+  <message><source>Save All</source><translation>حفظ الكل</translation></message>
+  <message><source>The original file is gone and Preview has no edited pixel copy in memory to recreate it.</source><translation>لم يعد الملف الأصلي موجودًا ولا تحتفظ المعاينة بنسخة بكسل معدّلة في الذاكرة لإعادة إنشائه.</translation></message>
+  <message><source>The original files are gone and Preview has no edited pixel copy in memory to recreate them: %1.</source><translation>لم تعد الملفات الأصلية موجودة ولا تحتفظ المعاينة بنسخة بكسل معدّلة في الذاكرة لإعادة إنشائها: %1.</translation></message>
+  <message><source>The file could not be read from disk. It may have been moved, deleted, or made unreadable.</source><translation>تعذرت قراءة الملف من القرص. ربما تم نقله أو حذفه أو أصبح غير قابل للقراءة.</translation></message>
+  <message><source>Could not read from disk: %1.</source><translation>تعذرت القراءة من القرص: %1.</translation></message>
+  <message><source>Do you want to save the changes made to the document “%1”?</source><translation>هل تريد حفظ التغييرات التي أجريتها على المستند “%1”؟</translation></message>
+  <message><source>Do you want to save the changes made to %1 documents?</source><translation>هل تريد حفظ التغييرات التي أجريتها على %1 مستندات؟</translation></message>
+  <message><source>Your changes will be lost if you don’t save them.</source><translation>ستُفقد تغييراتك إذا لم تحفظها.</translation></message>
+  <message><source>Revert Changes</source><translation>التراجع عن التغييرات</translation></message>
+  <message><source>Recent items couldn’t be updated.</source><translation>تعذر تحديث العناصر الحديثة.</translation></message>
+  <message><source>“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.</source><translation>الملف “%1” غير قابل للقراءة أو تالف وتم تركه دون تغيير. اختر ملف ▸ فتح الحديث ▸ مسح القائمة (أو انقل الملف جانبًا) لإعادة تعيينه.</translation></message>
+  <message><source>Could not change lock state.</source><translation>تعذر تغيير حالة القفل.</translation></message>
+  <message><source>Check permissions for “%1”.</source><translation>تحقق من الأذونات الخاصة بـ “%1”.</translation></message>
 </context>
 </TS>

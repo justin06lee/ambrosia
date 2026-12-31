@@ -367,38 +367,38 @@ PanelWindow {
 
     function servicesMenu() {
         return [
-            { text: "New Note", action: () => Session.run(["ambrosia-notes", "--new"]) },
-            { text: "New Note from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+            { text: Tr.t("New Note"), action: () => Session.run(["ambrosia-notes", "--new"]) },
+            { text: Tr.t("New Note from Clipboard"), action: () => Quickshell.execDetached(["sh", "-c",
                 'umask 077; txt=$(wl-paste --no-newline 2>/dev/null | head -c 32000); '
                 + 'if [ -n "$txt" ]; then dir="${XDG_RUNTIME_DIR:-/tmp}"; out=$(mktemp "$dir/ambrosia-note-XXXXXX.txt") || exit 1; printf "%s\\n" "$txt" > "$out"; ambrosia-notes -- "$out" >/dev/null 2>&1 & '
                 + 'else ambrosia-notes --new >/dev/null 2>&1 & fi']) },
-            { text: "New TextEdit Document", action: () => Session.run(["ambrosia-textedit", "--new"]) },
-            { text: "Open URL from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+            { text: Tr.t("New TextEdit Document"), action: () => Session.run(["ambrosia-textedit", "--new"]) },
+            { text: Tr.t("Open URL from Clipboard"), action: () => Quickshell.execDetached(["sh", "-c",
                 'url=$(wl-paste --no-newline 2>/dev/null | head -n 1 | tr -d "\\r\\n" | sed "s/^[[:space:]]*//;s/[[:space:]]*$//"); '
                 + 'case "$url" in http://*|https://*) xdg-open "$url" >/dev/null 2>&1 & ;; esac']) },
-            { text: "New Email from Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+            { text: Tr.t("New Email from Clipboard"), action: () => Quickshell.execDetached(["sh", "-c",
                 'body=$(wl-paste --no-newline 2>/dev/null | head -c 4000); '
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=\\"\\"))" "$body" 2>/dev/null) || exit 0; '
                 + 'ambrosia-mail -- "mailto:?body=$enc" >/dev/null 2>&1 &']) },
-            { text: "Open Image from Clipboard in Preview", action: () => Quickshell.execDetached(["sh", "-c",
+            { text: Tr.t("Open Image from Clipboard in Preview"), action: () => Quickshell.execDetached(["sh", "-c",
                 'umask 077; dir="${XDG_RUNTIME_DIR:-/tmp}"; '
                 + 'for spec in "image/png:png" "image/jpeg:jpg" "image/webp:webp"; do '
                 + 'mime=${spec%%:*}; ext=${spec#*:}; out=$(mktemp "$dir/ambrosia-clip-XXXXXX.$ext") || exit 1; '
                 + 'if wl-paste --type "$mime" > "$out" 2>/dev/null && [ -s "$out" ]; then ambrosia-preview -- "$out" >/dev/null 2>&1 & exit 0; fi; '
                 + 'rm -f -- "$out"; done; ambrosia-preview >/dev/null 2>&1 &']) },
-            { text: "Speak Clipboard Text", action: () => Session.speakClipboard() },
-            { text: "Stop Speaking", action: () => Session.stopSpeaking() },
-            { text: "Search Web for Clipboard", action: () => Quickshell.execDetached(["sh", "-c",
+            { text: Tr.t("Speak Clipboard Text"), action: () => Session.speakClipboard() },
+            { text: Tr.t("Stop Speaking"), action: () => Session.stopSpeaking() },
+            { text: Tr.t("Search Web for Clipboard"), action: () => Quickshell.execDetached(["sh", "-c",
                 'q=$(wl-paste --no-newline 2>/dev/null | head -c 400 | tr "\\r\\n" " "); [ -n "$q" ] || exit 0; '
                 + 'enc=$(python3 -c "import sys,urllib.parse; print(urllib.parse.quote_plus(sys.argv[1].strip()))" "$q" 2>/dev/null); [ -n "$enc" ] || exit 0; '
                 + 'xdg-open "https://www.google.com/search?q=$enc" >/dev/null 2>&1 &']) },
             { separator: true },
-            { text: "Capture Screen…", shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
-            { text: "Extract Text from Screen", action: () => Session.extractTextFromScreen() },
-            { text: "Pick Screen Color", action: () => Session.pickScreenColor() },
-            { text: "Search with Spotlight", shortcut: "⌘Space", action: () => Popups.toggleSearch(bar.screen) },
+            { text: Tr.t("Capture Screen…"), shortcut: "⇧⌘5", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+            { text: Tr.t("Extract Text from Screen"), action: () => Session.extractTextFromScreen() },
+            { text: Tr.t("Pick Screen Color"), action: () => Session.pickScreenColor() },
+            { text: Tr.t("Search with Spotlight"), shortcut: "⌘Space", action: () => Popups.toggleSearch(bar.screen) },
             { separator: true },
-            { text: "Services Settings…", action: () => Session.settings("keyboard") },
+            { text: Tr.t("Services Settings…"), action: () => Session.settings("keyboard") },
         ];
     }
 

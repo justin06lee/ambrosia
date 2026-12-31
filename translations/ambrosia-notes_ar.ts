@@ -186,5 +186,30 @@
   <message><source>Recover</source><translation>استرداد</translation></message>
   <message><source>Delete</source><translation>حذف</translation></message>
   <message><source>Delete Permanently…</source><translation>حذف نهائيًا…</translation></message>
+  <message><source>The note “%1” has been changed outside this window.</source><translation>تم تغيير الملاحظة “%1” خارج هذه النافذة.</translation></message>
+  <message><source>Another application or window saved newer changes to this note. You can keep both versions as separate notes, overwrite the version on disk, or revert to the version on disk.</source><translation>قام تطبيق آخر أو نافذة أخرى بحفظ تغييرات أحدث على هذه الملاحظة. يمكنك الاحتفاظ بكلا الإصدارين كملاحظتين منفصلتين، أو الكتابة فوق الإصدار على القرص، أو الرجوع إلى الإصدار على القرص.</translation></message>
+  <message><source>Keep Both</source><translation>الاحتفاظ بالاثنين</translation></message>
+  <message><source>Overwrite</source><translation>الكتابة فوق الملف</translation></message>
+  <message><source>Revert to Disk</source><translation>الرجوع إلى نسخة القرص</translation></message>
+  <message><source>The note “%1” could not be saved.</source><translation>تعذر حفظ الملاحظة “%1”.</translation></message>
+  <message><source>Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes.</source><translation>تحقق من أن مجلد الملاحظات قابل للكتابة ويحتوي على مساحة فارغة. يمكنك البقاء في هذه الملاحظة أو تصدير نسخة إلى موقع آخر أو تجاهل التغييرات غير المحفوظة.</translation></message>
+  <message><source>Stay</source><translation>البقاء</translation></message>
+  <message><source>Export Copy…</source><translation>تصدير نسخة…</translation></message>
+  <message><source>Discard Changes</source><translation>تجاهل التغييرات</translation></message>
+  <message><source>Invalid Tag Name</source><translation>اسم وسم غير صالح</translation></message>
+  <message><source>Tags must start with a letter and use only letters, numbers, hyphens, or underscores.</source><translation>يجب أن تبدأ الوسوم بحرف وأن تستخدم الأحرف والأرقام والشرطات والشرطات السفلية فقط.</translation></message>
+  <message><source>Delete “#%1”?</source><translation>هل تريد حذف “#%1”؟</translation></message>
+  <message><source>This tag will be removed from all notes that contain it.</source><translation>ستتم إزالة هذا الوسم من جميع الملاحظات التي تحتوي عليه.</translation></message>
+  <message><source>Delete Tag</source><translation>حذف الوسم</translation></message>
+  <message><source>Are you sure you want to permanently delete 1 note in Recently Deleted?</source><translation>هل تريد بالتأكيد حذف ملاحظة واحدة نهائيًا من المحذوفة مؤخرًا؟</translation></message>
+  <message><source>Are you sure you want to permanently delete all %1 notes in Recently Deleted?</source><translation>هل تريد بالتأكيد حذف جميع الملاحظات الـ %1 نهائيًا من المحذوفة مؤخرًا؟</translation></message>
+  <message><source>You can’t undo this action.</source><translation>لا يمكنك التراجع عن هذا الإجراء.</translation></message>
+  <message><source>Delete All</source><translation>حذف الكل</translation></message>
+  <message><source>Are you sure you want to delete this note permanently?</source><translation>هل تريد بالتأكيد حذف هذه الملاحظة نهائيًا؟</translation></message>
+  <message><source>A folder needs a name.</source><translation>يجب تسمية المجلد.</translation></message>
+  <message><source>The name “%1” can’t be used.</source><translation>لا يمكن استخدام الاسم “%1”.</translation></message>
+  <message><source>Choose a different name.</source><translation>اختر اسمًا مختلفًا.</translation></message>
+  <message><source>Are you sure you want to delete “%1”?</source><translation>هل تريد بالتأكيد حذف “%1”؟</translation></message>
+  <message><source>Its notes and subfolders will be moved to Recently Deleted.</source><translation>سيتم نقل ملاحظاته ومجلداته الفرعية إلى المحذوفة مؤخرًا.</translation></message>
 </context>
 </TS>

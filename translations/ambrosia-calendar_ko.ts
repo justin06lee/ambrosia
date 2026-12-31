@@ -180,5 +180,19 @@
   <message><source>Import Invitation</source><translation>초대 가져오기</translation></message>
   <message><source>No Results</source><translation>결과 없음</translation></message>
   <message><source>Destination calendar</source><translation>대상 캘린더</translation></message>
+  <message><source>Changes to this event could not be saved.</source><translation>이 이벤트의 변경사항을 저장할 수 없습니다.</translation></message>
+  <message><source>Check that the calendar folder is writable and has free space. You can keep editing or discard your unsaved changes.</source><translation>캘린더 폴더에 쓰기 권한이 있고 여유 공간이 있는지 확인하십시오. 계속 편집하거나 저장하지 않은 변경사항을 폐기할 수 있습니다.</translation></message>
+  <message><source>Keep Editing</source><translation>계속 편집</translation></message>
+  <message><source>Discard Changes</source><translation>변경사항 폐기</translation></message>
+  <message><source>You’re changing a repeating event.</source><translation>반복되는 이벤트를 변경하고 있습니다.</translation></message>
+  <message><source>Do you want to change only this occurrence of the event, or this and all future occurrences?</source><translation>이 이벤트만 변경하겠습니까, 아니면 이후의 모든 이벤트도 함께 변경하겠습니까?</translation></message>
+  <message><source>Only This Event</source><translation>이 이벤트만</translation></message>
+  <message><source>All Future Events</source><translation>이후의 모든 이벤트</translation></message>
+  <message><source>You’re deleting a repeating event.</source><translation>반복되는 이벤트를 삭제하고 있습니다.</translation></message>
+  <message><source>Do you want to delete only this occurrence of the event, or this and all future occurrences?</source><translation>이 이벤트만 삭제하겠습니까, 아니면 이후의 모든 이벤트도 함께 삭제하겠습니까?</translation></message>
+  <message><source>Delete Only This Event</source><translation>이 이벤트만 삭제</translation></message>
+  <message><source>Delete All Future Events</source><translation>이후의 모든 이벤트 삭제</translation></message>
+  <message><source>Are you sure you want to delete the calendar “%1”?</source><translation>“%1” 캘린더를 삭제하겠습니까?</translation></message>
+  <message><source>If you delete this calendar, all events associated with it will also be deleted.</source><translation>이 캘린더를 삭제하면 관련된 모든 이벤트도 함께 삭제됩니다.</translation></message>
 </context>
 </TS>

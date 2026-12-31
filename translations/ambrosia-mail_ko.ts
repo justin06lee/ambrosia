@@ -252,5 +252,7 @@
   <message><source>%1 unread</source><translation>%1개 읽지 않음</translation></message>
   <message><source>Unknown Sender</source><translation>알 수 없는 발신자</translation></message>
   <message><source>(No Subject)</source><translation>(제목 없음)</translation></message>
+  <message><source>Save Message</source><translation>메시지 저장</translation></message>
+  <message><source>Set a reminder for when Mail should remind you to reply to this message.</source><translation>Mail에서 이 메시지에 답장하도록 알림을 보낼 시간을 설정하십시오.</translation></message>
 </context>
 </TS>

@@ -49,16 +49,16 @@ Window {
         }
         close.accepted = false;
         const what = Library.exportingSlideshow
-            ? "Photos is exporting a slideshow."
+            ? qsTr("Photos is exporting a slideshow.")
             : (Library.prepareLabel === "export"
-                ? "Photos is exporting photos."
-                : "Photos is preparing photos for an action.");
+                ? qsTr("Photos is exporting photos.")
+                : qsTr("Photos is preparing photos for an action."));
         alert.ask(
             what,
-            "If you quit now, the active job and any queued jobs will be canceled.",
+            qsTr("If you quit now, the active job and any queued jobs will be canceled."),
             [
-                { text: "Keep Running", role: "keep", primary: true, cancel: true },
-                { text: "Cancel & Quit", role: "quit" }
+                { text: qsTr("Keep Running"), role: "keep", primary: true, cancel: true },
+                { text: qsTr("Cancel & Quit"), role: "quit" }
             ],
             role => {
                 if (role !== "quit")
@@ -672,9 +672,9 @@ Window {
                 pushPhotoUndo({ kind: "removeFromAlbum", label: qsTr("Remove from Album"), albumId: albumId, entries: removedEntries });
             return;
         }
-        alert.ask(named(all.length === 1 ? "Are you sure you want to delete this photo?" : "Are you sure you want to delete these " + all.length + " photos?"),
-                  all.length === 1 ? "Its file will be moved to the Trash." : "Their files will be moved to the Trash.",
-                  [{ text: qsTr("Delete"), role: qsTr("delete"), primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
+        alert.ask(all.length === 1 ? qsTr("Are you sure you want to delete this photo?") : qsTr("Are you sure you want to delete these %1 photos?").arg(all.length),
+                  all.length === 1 ? qsTr("Its file will be moved to the Trash.") : qsTr("Their files will be moved to the Trash."),
+                  [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role !== "delete")
                           return;
@@ -710,9 +710,9 @@ Window {
             Library.renameAlbumFolder(id, name);
     }
     function deleteAlbumFolder(id) {
-        alert.ask("Are you sure you want to delete the folder “" + Library.albumFolderName(id) + "”?",
-            "Albums inside this folder will be moved to the top level of Albums.",
-            [{ text: qsTr("Delete"), role: qsTr("delete"), primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
+        alert.ask(qsTr("Are you sure you want to delete the folder “%1”?").arg(Library.albumFolderName(id)),
+            qsTr("Albums inside this folder will be moved to the top level of Albums."),
+            [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role !== "delete")
                     return;
@@ -754,9 +754,9 @@ Window {
             Library.renameAlbum(id, name);
     }
     function deleteAlbum(id) {
-        alert.ask("Are you sure you want to delete the album “" + Library.albumName(id) + "”?",
-                  "The photos in it stay in your library.",
-                  [{ text: qsTr("Delete"), role: qsTr("delete"), primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
+        alert.ask(qsTr("Are you sure you want to delete the album “%1”?").arg(Library.albumName(id)),
+                  qsTr("The photos in it stay in your library."),
+                  [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role !== "delete")
                           return;
@@ -776,9 +776,9 @@ Window {
         const n = Library.countOf("duplicates");
         if (n <= 0)
             return;
-        alert.ask("Merge all duplicate items?",
-                  "The highest quality version of each duplicate set will be kept and the extra copies moved to Trash.",
-                  [{ text: "Merge All", role: "merge", primary: true }, { text: qsTr("Cancel"), role: qsTr("cancel"), cancel: true }],
+        alert.ask(qsTr("Merge all duplicate items?"),
+                  qsTr("The highest quality version of each duplicate set will be kept and the extra copies moved to Trash."),
+                  [{ text: qsTr("Merge All"), role: "merge", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "merge")
                           Library.mergeAllDuplicates();
@@ -1686,9 +1686,9 @@ Window {
                     if (extra <= 0)
                         return;
                     alert.ask(
-                        "Merge " + extra + (extra === 1 ? " Duplicate?" : " Duplicates?"),
-                        "Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash.",
-                        "Merge All", "Cancel", false,
+                        extra === 1 ? qsTr("Merge 1 Duplicate?") : qsTr("Merge %1 Duplicates?").arg(extra),
+                        qsTr("Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash."),
+                        qsTr("Merge All"), qsTr("Cancel"), false,
                         () => { Library.mergeAllDuplicates(); }
                     );
                 }

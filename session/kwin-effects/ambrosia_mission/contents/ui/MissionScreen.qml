@@ -463,7 +463,12 @@ Item {
                             Text {
                                 id: splitBadgeText
                                 anchors.centerIn: parent
-                                text: "Split View"
+                                text: {
+                                    const loc = String(Qt.locale().name || "");
+                                    if (/^ko(?:$|[_-])/i.test(loc)) return "화면 분할";
+                                    if (/^ar(?:$|[_-])/i.test(loc)) return "العرض المقسّم";
+                                    return "Split View";
+                                }
                                 color: Theme.color.label.primary
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
