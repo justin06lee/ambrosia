@@ -45,4 +45,19 @@ describe("fontconfig local SF Pro preference", () => {
       expect(src).toContain("\\u0600-\\u06FF");
     }
   });
+
+  test("Round AFK: every font family referenced by 50-ambrosia.conf has an explicit Arch package dependency in PKGBUILD", () => {
+    const xml = fontconfig();
+    const pkgbuild = readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8");
+    const themeBlock = pkgbuild.match(/package_ambrosia-theme\(\)\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
+    const desktopBlock = pkgbuild.match(/package_ambrosia-desktop\(\)\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
+    expect(xml).toContain("<family>Noto Sans Arabic UI</family>");
+    expect(xml).toContain("<family>Noto Sans Arabic</family>");
+    expect(xml).toContain("<family>Noto Sans CJK KR</family>");
+    expect(xml).toContain("<family>Noto Sans</family>");
+    expect(themeBlock).toMatch(/\bnoto-fonts\b/);
+    expect(themeBlock).toMatch(/\binter-font\b/);
+    expect(themeBlock).toMatch(/\bttf-jetbrains-mono\b/);
+    expect(desktopBlock).toMatch(/\bnoto-fonts-cjk\b/);
+  });
 });

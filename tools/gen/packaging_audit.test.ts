@@ -521,4 +521,18 @@ sys.exit(rc)
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  test("Round AFK: ambrosia-theme and ambrosia-desktop explicitly declare noto-fonts alongside CJK and emoji fonts", () => {
+    const themeBlock = PKGBUILD.match(/package_ambrosia-theme\(\)\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
+    const shellBlock = PKGBUILD.match(/package_ambrosia-shell\(\)\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
+    const desktopBlock = PKGBUILD.match(/package_ambrosia-desktop\(\)\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
+    expect(themeBlock).toMatch(/depends=\([^)]*\binter-font\b[^)]*\bttf-jetbrains-mono\b[^)]*\bnoto-fonts\b/);
+    expect(shellBlock).toMatch(/depends=\([^)]*\bambrosia-theme\b[\s\S]*?\bnoto-fonts-emoji\b/);
+    expect(desktopBlock).toMatch(/depends=\([\s\S]*?\bnoto-fonts\b[\s\S]*?\bnoto-fonts-cjk\b/);
+    // Both ISO live image and installed system pull ambrosia-desktop (and thus noto-fonts, noto-fonts-cjk, noto-fonts-emoji)
+    const isoPkgs = readFileSync(join(ROOT, "iso/packages.x86_64"), "utf8");
+    const installSys = readFileSync(join(ROOT, "iso/airootfs/usr/local/bin/ambrosia-install-system"), "utf8");
+    expect(isoPkgs).toMatch(/^ambrosia-desktop$/m);
+    expect(installSys).toMatch(/packages=\([^)]*\bambrosia-desktop\b/);
+  });
 });

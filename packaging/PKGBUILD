@@ -119,7 +119,9 @@ package_ambrosia-theme() {
   pkgdesc="Ambrosia's design tokens as Qt/QML, KDE, GTK and fontconfig themes"
   arch=(any)
   # libpulse: paplay, which /usr/lib/ambrosia/sound plays with.
-  depends=(inter-font ttf-jetbrains-mono libpulse)
+  # noto-fonts: provides Noto Sans Arabic UI, Noto Sans Arabic, Noto Sans &
+  # Noto Serif referenced directly by 50-ambrosia.conf (Round AFK).
+  depends=(inter-font ttf-jetbrains-mono noto-fonts libpulse)
   optdepends=('ocean-sound-theme: the sounds Ambrosia has none of its own for')
   cd "$_root/dist"
 
@@ -530,8 +532,8 @@ package_ambrosia-desktop() {
     # X11 windows can name their menu: KWin has no gtk_shell1, so Wayland
     # GTK windows keep theirs; GTK 4 has no modules.
     appmenu-gtk-module
-    # The apps a new install starts with, Discover to get more, and CJK font coverage.
-    firefox ark discover packagekit-qt6 flatpak noto-fonts-cjk
+    # The apps a new install starts with, Discover to get more, and Arabic/global/CJK font coverage.
+    firefox ark discover packagekit-qt6 flatpak noto-fonts noto-fonts-cjk
   )
   # Not a dependency: an installed system gets it by asking
   # (/usr/lib/ambrosia/boot-picture), a new one from the installer.
