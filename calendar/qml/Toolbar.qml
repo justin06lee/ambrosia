@@ -428,8 +428,7 @@ Item {
                 visible: finder.wide
                 anchors.left: parent.left
                 anchors.leftMargin: 35
-                anchors.right: parent.right
-                anchors.rightMargin: 30
+                width: Math.max(0, parent.width - 65)
                 anchors.verticalCenter: parent.verticalCenter
                 horizontalAlignment: TextInput.AlignLeft
                 clip: true

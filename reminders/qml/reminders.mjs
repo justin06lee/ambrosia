@@ -45,6 +45,17 @@ export const smart = [
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+// ---- days and times (../../kit/days.mjs, shared with Calendar) ----
+
+const two = Days.two;
+const parts = Days.parts;
+export const dayOf = Days.dayOf;
+export const timeOf = Days.timeOf;
+export const addDays = Days.addDays;
+export const daysBetween = Days.daysBetween;
+export const weekdayOf = Days.weekdayOf;
+export const timeText = Days.timeText;
+
 function activeLocale(loc) {
     if (loc && typeof loc.name === "string")
         return loc;
@@ -72,17 +83,6 @@ function localeTime(time, hour24, loc) {
         return (hour < 12 ? "오전 " : "오후 ") + h12 + ":" + two(minute);
     return h12 + ":" + two(minute) + (hour < 12 ? "\u202Fص" : "\u202Fم");
 }
-
-// ---- days and times (../../kit/days.mjs, shared with Calendar) ----
-
-const two = Days.two;
-const parts = Days.parts;
-export const dayOf = Days.dayOf;
-export const timeOf = Days.timeOf;
-export const addDays = Days.addDays;
-export const daysBetween = Days.daysBetween;
-export const weekdayOf = Days.weekdayOf;
-export const timeText = Days.timeText;
 
 // When a reminder is due, as a moment: a day's is the day's start.
 export function dueMoment(due) {

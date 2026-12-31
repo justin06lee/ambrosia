@@ -93,7 +93,9 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         }
 
         const noteListQml = readFileSync(join(ROOT, "notes/qml/NoteList.qml"), "utf8");
-        expect(noteListQml).toContain("Math.max(0, parent.width - x - Look.listInset - 12 - (thumb.visible ? 46 : 0))");
+        expect(noteListQml).toContain("anchors.left: date.right");
+        expect(noteListQml).toContain("anchors.rightMargin: Look.listInset + 12 + (thumb.visible ? 46 : 0)");
+        expect(noteListQml).toContain("elide: Text.ElideRight");
     });
 
     test("Round ADW: MenuBarItem highlights only when active (never stuck on idle hover) and notification banners avoid double top offset", () => {

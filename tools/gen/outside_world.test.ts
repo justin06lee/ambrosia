@@ -1164,7 +1164,7 @@ Item {
             compare(Logic.localeMonth(11, false, ko), "12월");
             compare(Logic.localeWeekday(0, "long", ko), "일요일");
             compare(Logic.localeWeekday(0, "short", ko), "일");
-            compare(Logic.title("month", "2026-12-30", ko).bold, "12월");
+            compare(Logic.title("month", "2026-12-30", ko).bold, "2026년 12월");
             compare(Logic.localeMonth(11, false, ar), "ديسمبر");
             compare(Logic.localeWeekday(0, "long", ar), "الأحد");
             compare(Logic.localeWeekday(6, "long", ar), "السبت");
