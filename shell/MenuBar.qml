@@ -28,11 +28,24 @@ PanelWindow {
     // don't get a Window menu of ours.
     readonly property var appEntries: appMenu.item?.entries ?? []
     readonly property bool hasAppMenu: Apps.activeName !== "" && appEntries.length > 0
+    // Match canonical menu titles across languages so per-app AMBROSIA_LANG overrides
+    // never cause duplicate Window/Help entries or skip Edit/Window composition.
+    function isKnownMenuTitle(text, canonical) {
+        if (text === canonical || text === Tr.t(canonical))
+            return true;
+        if (canonical === "Window")
+            return text === "윈도우" || text === "نافذة";
+        if (canonical === "Help")
+            return text === "도움말" || text === "مساعدة";
+        if (canonical === "Edit")
+            return text === "편집" || text === "تحرير" || text === "تعديل";
+        return false;
+    }
     // Help is the last title on a Mac, after Window, for every app: an
     // app's own, where it is its last, gives the rows under our field.
-    readonly property var appHelp: hasAppMenu && (appEntries[appEntries.length - 1]?.text === "Help" || appEntries[appEntries.length - 1]?.text === Tr.t("Help")) ? appEntries[appEntries.length - 1] : null
+    readonly property var appHelp: hasAppMenu && bar.isKnownMenuTitle(appEntries[appEntries.length - 1]?.text, "Help") ? appEntries[appEntries.length - 1] : null
     readonly property var appTitles: !hasAppMenu ? [] : appEntries.filter(entry => entry !== appHelp && entry !== lifted.own)
-    readonly property bool appHasWindowMenu: appTitles.some(entry => entry.text === "Window" || entry.text === Tr.t("Window"))
+    readonly property bool appHasWindowMenu: appTitles.some(entry => bar.isKnownMenuTitle(entry.text, "Window"))
 
     // Adaptive menu bar ink matching macOS 27.3: adapts to the top-strip luminance
     // behind the transparent menu bar (white over medium/dark wallpapers such as
@@ -611,8 +624,8 @@ PanelWindow {
         };
         walk(bar.appNameMenu(), [Apps.activeName || "Files"]);
         for (const top of bar.appTitles) {
-            if (top.text === "Window") walk(bar.appWindowMenu(top.loadedChildren?.values ?? []), ["Window"]);
-            else if (top.text === "Edit") walk(bar.appEditMenu(top.loadedChildren?.values ?? []), ["Edit"]);
+            if (bar.isKnownMenuTitle(top.text, "Window")) walk(bar.appWindowMenu(top.loadedChildren?.values ?? []), [top.text]);
+            else if (bar.isKnownMenuTitle(top.text, "Edit")) walk(bar.appEditMenu(top.loadedChildren?.values ?? []), [top.text]);
             else walk(top.loadedChildren?.values, [top.text]);
         }
         if (fileTitle.visible) walk(bar.desktopFileMenu(), ["File"]);
@@ -1055,8 +1068,8 @@ PanelWindow {
                 text: modelData.text
                 lightInk: bar.lightInk
                 inkColor: bar.inkColor
-                menu: (modelData.text === "Window" || modelData.text === Tr.t("Window")) ? ({ handle: modelData, compose: bar.appWindowMenu })
-                    : (modelData.text === "Edit" || modelData.text === Tr.t("Edit")) ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
+                menu: bar.isKnownMenuTitle(modelData.text, "Window") ? ({ handle: modelData, compose: bar.appWindowMenu })
+                    : bar.isKnownMenuTitle(modelData.text, "Edit") ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
             }
         }
         readonly property bool showDesktopMenus: Apps.activeName === "" || (Apps.activeName === "Files" && bar.appTitles.length === 0)

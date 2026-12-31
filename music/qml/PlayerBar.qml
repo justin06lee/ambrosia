@@ -42,6 +42,10 @@ Item {
 
     Rectangle {
         id: pill
+        // Keep the floating media player pill strictly physical LTR in Arabic RTL
+        // (transport prev/play/next, left-to-right scrub timeline, and volume controls).
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: Look.playerRadius
         color: Look.playerFill
@@ -184,7 +188,7 @@ Item {
 
                 Rectangle {
                     id: cover
-                    x: 0
+                    anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     width: 38
                     height: 38
