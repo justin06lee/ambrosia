@@ -151,5 +151,16 @@
   <message><source>No Templates Yet
 Choose File ▸ Save as Template… to turn any list into a reusable template.</source><translation>아직 템플릿이 없습니다
 파일 ▸ 템플릿으로 저장…을 선택하여 목록을 재사용 가능한 템플릿으로 만드십시오.</translation></message>
+  <message><source>Couldn’t save reminders.</source><translation>미리 알림을 저장할 수 없습니다.</translation></message>
+  <message><source>Couldn’t save list “%1”: another list with that name already exists.</source><translation>“%1” 목록을 저장할 수 없습니다. 같은 이름의 다른 목록이 이미 있습니다.</translation></message>
+  <message><source>Couldn’t save list “%1”: it was changed elsewhere.</source><translation>“%1” 목록을 저장할 수 없습니다. 다른 곳에서 변경되었습니다.</translation></message>
+  <message><source>Couldn’t save list “%1”. Check disk space and permissions.</source><translation>“%1” 목록을 저장할 수 없습니다. 디스크 공간과 권한을 확인하십시오.</translation></message>
+  <message><source>Couldn’t remove list “%1”: it was changed elsewhere.</source><translation>“%1” 목록을 제거할 수 없습니다. 다른 곳에서 변경되었습니다.</translation></message>
+  <message><source>Couldn’t remove list “%1”. Check permissions.</source><translation>“%1” 목록을 제거할 수 없습니다. 권한을 확인하십시오.</translation></message>
+  <message><source>Couldn’t undo: this reminder or list was changed elsewhere.</source><translation>실행 취소할 수 없습니다. 이 미리 알림 또는 목록이 다른 곳에서 변경되었습니다.</translation></message>
+  <message><source>Couldn’t remove list “%1” while undoing. Check permissions.</source><translation>실행 취소하는 동안 “%1” 목록을 제거할 수 없습니다. 권한을 확인하십시오.</translation></message>
+  <message><source>Couldn’t restore list “%1”. Check disk space and permissions.</source><translation>“%1” 목록을 복원할 수 없습니다. 디스크 공간과 권한을 확인하십시오.</translation></message>
+  <message><source>Couldn’t save template “%1”. Check disk space and permissions.</source><translation>“%1” 템플릿을 저장할 수 없습니다. 디스크 공간과 권한을 확인하십시오.</translation></message>
+  <message><source>Couldn’t remove template “%1”. Check permissions.</source><translation>“%1” 템플릿을 제거할 수 없습니다. 권한을 확인하십시오.</translation></message>
 </context>
 </TS>

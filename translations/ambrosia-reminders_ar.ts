@@ -151,5 +151,16 @@
   <message><source>No Templates Yet
 Choose File ▸ Save as Template… to turn any list into a reusable template.</source><translation>لا توجد قوالب بعد
 اختر ملف ▸ حفظ كقالب… لتحويل أي قائمة إلى قالب قابل لإعادة الاستخدام.</translation></message>
+  <message><source>Couldn’t save reminders.</source><translation>تعذر حفظ التذكيرات.</translation></message>
+  <message><source>Couldn’t save list “%1”: another list with that name already exists.</source><translation>تعذر حفظ القائمة “%1”: توجد قائمة أخرى بهذا الاسم بالفعل.</translation></message>
+  <message><source>Couldn’t save list “%1”: it was changed elsewhere.</source><translation>تعذر حفظ القائمة “%1”: تم تغييرها في مكان آخر.</translation></message>
+  <message><source>Couldn’t save list “%1”. Check disk space and permissions.</source><translation>تعذر حفظ القائمة “%1”. تحقق من مساحة القرص والأذونات.</translation></message>
+  <message><source>Couldn’t remove list “%1”: it was changed elsewhere.</source><translation>تعذر إزالة القائمة “%1”: تم تغييرها في مكان آخر.</translation></message>
+  <message><source>Couldn’t remove list “%1”. Check permissions.</source><translation>تعذر إزالة القائمة “%1”. تحقق من الأذونات.</translation></message>
+  <message><source>Couldn’t undo: this reminder or list was changed elsewhere.</source><translation>تعذر التراجع: تم تغيير هذا التذكير أو القائمة في مكان آخر.</translation></message>
+  <message><source>Couldn’t remove list “%1” while undoing. Check permissions.</source><translation>تعذر إزالة القائمة “%1” أثناء التراجع. تحقق من الأذونات.</translation></message>
+  <message><source>Couldn’t restore list “%1”. Check disk space and permissions.</source><translation>تعذر استعادة القائمة “%1”. تحقق من مساحة القرص والأذونات.</translation></message>
+  <message><source>Couldn’t save template “%1”. Check disk space and permissions.</source><translation>تعذر حفظ القالب “%1”. تحقق من مساحة القرص والأذونات.</translation></message>
+  <message><source>Couldn’t remove template “%1”. Check permissions.</source><translation>تعذر إزالة القالب “%1”. تحقق من الأذونات.</translation></message>
 </context>
 </TS>

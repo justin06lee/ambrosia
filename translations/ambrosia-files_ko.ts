@@ -247,5 +247,13 @@
   <message><source>Open with %1</source><translation>%1(으)로 열기</translation></message>
   <message><source>Created</source><translation>생성일</translation></message>
   <message><source>Modified</source><translation>수정일</translation></message>
+  <message><source>iCloud</source><translation>iCloud</translation></message>
+  <message><source>Eject</source><translation>추출</translation></message>
+  <message><source>New Files Window</source><translation>새로운 파일 윈도우</translation></message>
+  <message><source>You can use this disc on any Ambrosia, Linux, or Windows computer. To eject the disc without burning it, click Eject.</source><translation>이 디스크는 모든 Ambrosia, Linux 또는 Windows 컴퓨터에서 사용할 수 있습니다. 디스크를 굽지 않고 추출하려면 추출을 클릭하십시오.</translation></message>
+  <message><source>Search:</source><translation>검색:</translation></message>
+  <message><source>Sort</source><translation>정렬</translation></message>
+  <message><source>Show browser</source><translation>브라우저 보기</translation></message>
+  <message><source>Hide browser</source><translation>브라우저 가리기</translation></message>
 </context>
 </TS>

@@ -428,5 +428,6 @@
   <message><source>sparse disk image</source><translation>스파스 디스크 이미지</translation></message>
   <message><source>Yes</source><translation>예</translation></message>
   <message><source>No</source><translation>아니요</translation></message>
+  <message><source>None</source><translation>없음</translation></message>
 </context>
 </TS>

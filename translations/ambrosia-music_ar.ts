@@ -591,5 +591,6 @@
   <message><source>Add a matching .lrc file alongside the audio file for time-synced lyrics.</source><translation>أضف ملف ‎.lrc مطابقًا بجانب الملف الصوتي لعرض الكلمات المتزامنة مع الوقت.</translation></message>
   <message><source>Play Now</source><translation>تشغيل الآن</translation></message>
   <message><source>Remove from Playing Next</source><translation>إزالة من قائمة التشغيل التالي</translation></message>
+  <message><source>Couldn’t save library changes.</source><translation>تعذر حفظ تغييرات المكتبة.</translation></message>
 </context>
 </TS>

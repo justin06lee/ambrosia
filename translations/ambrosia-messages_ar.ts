@@ -394,5 +394,19 @@
   <message><source>Welcome to Ambrosia Messages! 👋</source><translation>مرحبًا بك في Ambrosia Messages! 👋</translation></message>
   <message><source>Run BlueBubbles Server on a relay host, then click the connection status in the sidebar to enter its address &amp; password.</source><translation>شغّل خادم BlueBubbles على مضيف الترحيل، ثم انقر على حالة الاتصال في الشريط الجانبي لإدخال عنوانه وكلمة سره.</translation></message>
   <message><source>Looks clean! Blue bubbles, tapbacks, and iCloud Contacts autocomplete are ready to go.</source><translation>يبدو رائعًا! الفقاعات الزرقاء والتفاعلات والإكمال التلقائي لجهات اتصال iCloud جاهزة للاستخدام.</translation></message>
+  <message><source>Couldn’t save scheduled messages: stored schedule is corrupt and was left unchanged.</source><translation>تعذر حفظ الرسائل المجدولة: الجدول المحفوظ تالف وتم تركه دون تغيير.</translation></message>
+  <message><source>Couldn’t save scheduled messages to disk. Check permissions and disk space.</source><translation>تعذر حفظ الرسائل المجدولة على القرص. تحقق من الأذونات ومساحة القرص.</translation></message>
+  <message><source>Scheduled time has already passed. Pick a future time or press Return to send now.</source><translation>لقد مرّ الوقت المجدول بالفعل. اختر وقتًا لاحقًا أو اضغط على Return للإرسال الآن.</translation></message>
+  <message><source>Connect to BlueBubbles before sending scheduled messages.</source><translation>اتصل بـ BlueBubbles قبل إرسال الرسائل المجدولة.</translation></message>
+  <message><source>Send was interrupted before confirmation — check if it arrived before retrying.</source><translation>انقطع الإرسال قبل التأكيد — تحقق مما إذا كانت قد وصلت قبل إعادة المحاولة.</translation></message>
+  <message><source>A scheduled send was interrupted — check if it arrived before retrying.</source><translation>انقطع إرسال مجدول — تحقق مما إذا كان قد وصل قبل إعادة المحاولة.</translation></message>
+  <message><source>Request timed out — message may have been sent.</source><translation>انتهت مهلة الطلب — ربما تم إرسال الرسالة.</translation></message>
+  <message><source>Not Delivered</source><translation>لم يتم التسليم</translation></message>
+  <message><source>Scheduled send timed out — check if it arrived before retrying.</source><translation>انتهت مهلة الإرسال المجدول — تحقق مما إذا كان قد وصل قبل إعادة المحاولة.</translation></message>
+  <message><source>Scheduled send failed: %1</source><translation>فشل الإرسال المجدول: %1</translation></message>
+  <message><source>Send timed out — check if it arrived before retrying.</source><translation>انتهت مهلة الإرسال — تحقق مما إذا كان قد وصل قبل إعادة المحاولة.</translation></message>
+  <message><source>Not Delivered: %1</source><translation>لم يتم التسليم: %1</translation></message>
+  <message><source>Couldn’t save Messages settings.</source><translation>تعذر حفظ إعدادات الرسائل.</translation></message>
+  <message><source>Timed Out — May Have Been Sent</source><translation>انتهت المهلة — ربما تم الإرسال</translation></message>
 </context>
 </TS>

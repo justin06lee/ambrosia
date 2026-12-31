@@ -200,5 +200,73 @@
     <message><source>Do Nothing</source><translation>لا تفعل شيئًا</translation></message>
     <message><source>Type</source><translation>النوع</translation></message>
     <message><source>Languages</source><translation>اللغات</translation></message>
+  <message><source>Allow wallpaper tinting in windows</source><translation>السماح بتلوين خلفية الشاشة في النوافذ</translation></message>
+  <message><source>Changes take effect the next time you log in.</source><translation>تسري التغييرات في المرة القادمة التي تسجّل فيها الدخول.</translation></message>
+  <message><source>More in Accessibility Settings…</source><translation>المزيد في إعدادات تسهيلات الاستخدام…</translation></message>
+  <message><source>Welcome to Ambrosia</source><translation>مرحبًا بك في Ambrosia</translation></message>
+  <message><source>Built on Arch Linux with Liquid Glass</source><translation>مبني على Arch Linux بتصميم Liquid Glass</translation></message>
+  <message><source>Open-source desktop</source><translation>سطح مكتب مفتوح المصدر</translation></message>
+  <message><source>About Dictation &amp; Privacy…</source><translation>حول الإملاء والخصوصية…</translation></message>
+  <message><source>Automatically replace short phrases with longer text as you type in TextEdit and Notes.</source><translation>استبدال العبارات القصيرة تلقائيًا بنص أطول أثناء الكتابة في محرر النصوص والملاحظات.</translation></message>
+  <message><source>Change Keyboard Type…</source><translation>تغيير نوع لوحة المفاتيح…</translation></message>
+  <message><source>Dictation speech-to-text is not available in Ambrosia.</source><translation>الإملاء الصوتي غير متوفر في Ambrosia.</translation></message>
+  <message><source>Microphone source</source><translation>مصدر الميكروفون</translation></message>
+  <message><source>Press</source><translation>اضغط</translation></message>
+  <message><source>key to</source><translation>مفتاح من أجل</translation></message>
+  <message><source>Replace</source><translation>استبدال</translation></message>
+  <message><source>With</source><translation>بـ</translation></message>
+  <message><source>With phrase</source><translation>بالعبارة</translation></message>
+  <message><source>Set Up Keyboard…</source><translation>إعداد لوحة المفاتيح…</translation></message>
+  <message><source>Shortcut</source><translation>الاختصار</translation></message>
+  <message><source>Text Replacements</source><translation>استبدالات النص</translation></message>
+  <message><source>Use keyboard navigation to move focus between controls. Press the Tab key to move focus forward and Shift Tab to move focus backward.</source><translation>استخدم التنقل بلوحة المفاتيح لنقل التركيز بين عناصر التحكم. اضغط على مفتاح Tab لنقل التركيز للأمام وShift-Tab لنقله للخلف.</translation></message>
+  <message><source>Celsius (°C)</source><translation>درجة مئوية (°C)</translation></message>
+  <message><source>Fahrenheit (°F)</source><translation>فهرنهايت (°F)</translation></message>
+  <message><source>US</source><translation>الولايات المتحدة</translation></message>
+  <message><source>UK</source><translation>المملكة المتحدة</translation></message>
+  <message><source>Minimized window animation</source><translation>تأثير تصغير النافذة</translation></message>
+  <message><source>Genie Effect</source><translation>تأثير المارد</translation></message>
+  <message><source>Scale Effect</source><translation>تأثير التحجيم</translation></message>
+  <message><source>Window title bar double-click action</source><translation>إجراء النقر المزدوج على شريط عنوان النافذة</translation></message>
+  <message><source>Minimize windows into application icon</source><translation>تصغير النوافذ داخل أيقونة التطبيق</translation></message>
+  <message><source>Animate opening applications</source><translation>تحريك التطبيقات عند فتحها</translation></message>
+  <message><source>Show indicators for open applications</source><translation>إظهار مؤشرات للتطبيقات المفتوحة</translation></message>
+  <message><source>Show suggested and recent apps in Dock</source><translation>إظهار التطبيقات المقترحة والأخيرة في شريط الأيقونات</translation></message>
+  <message><source>Desktop &amp; Stage Manager</source><translation>سطح المكتب ومنظم الواجهة</translation></message>
+  <message><source>Show items</source><translation>إظهار العناصر</translation></message>
+  <message><source>On Desktop</source><translation>على سطح المكتب</translation></message>
+  <message><source>In Stage Manager</source><translation>في منظم الواجهة</translation></message>
+  <message><source>Click wallpaper to reveal desktop</source><translation>النقر على خلفية الشاشة لإظهار سطح المكتب</translation></message>
+  <message><source>Click wallpaper to show desktop</source><translation>النقر على خلفية الشاشة لإظهار سطح المكتب</translation></message>
+  <message><source>Click wallpaper to move windows out of the way, revealing your desktop items and widgets.</source><translation>انقر على خلفية الشاشة لإبعاد النوافذ وإظهار عناصر سطح المكتب والأدوات.</translation></message>
+  <message><source>Only in Stage Manager</source><translation>في منظم الواجهة فقط</translation></message>
+  <message><source>Widgets</source><translation>الأدوات</translation></message>
+  <message><source>Widget style</source><translation>نمط الأدوات</translation></message>
+  <message><source>Notification Center widgets</source><translation>أدوات مركز الإشعارات</translation></message>
+  <message><source>Reset Widgets</source><translation>إعادة تعيين الأدوات</translation></message>
+  <message><source>Use Stacks on Desktop</source><translation>استخدام المجموعات المكدسة على سطح المكتب</translation></message>
+  <message><source>Group Stacks by</source><translation>تجميع المكدسات حسب</translation></message>
+  <message><source>Kind</source><translation>النوع</translation></message>
+  <message><source>Date Modified</source><translation>تاريخ التعديل</translation></message>
+  <message><source>Desktop icon size</source><translation>حجم أيقونات سطح المكتب</translation></message>
+  <message><source>Pinned Dock folders</source><translation>مجلدات شريط الأيقونات المثبتة</translation></message>
+  <message><source>Documents</source><translation>المستندات</translation></message>
+  <message><source>Desktop</source><translation>سطح المكتب</translation></message>
+  <message><source>Pictures</source><translation>الصور</translation></message>
+  <message><source>Default web browser</source><translation>متصفح الويب الافتراضي</translation></message>
+  <message><source>Close windows when quitting an application</source><translation>إغلاق النوافذ عند إنهاء تطبيق</translation></message>
+  <message><source>When enabled, open documents and windows will not be restored when you re-open an application.</source><translation>عند التمكين، لن تتم استعادة المستندات والنوافذ المفتوحة عند إعادة فتح تطبيق.</translation></message>
+  <message><source>Drag windows to left or right edge of screen to tile</source><translation>سحب النوافذ إلى الحافة اليسرى أو اليمنى للشاشة لترتيبها بجانب بعضها</translation></message>
+  <message><source>Drag windows to menu bar to fill screen</source><translation>سحب النوافذ إلى شريط القوائم لملء الشاشة</translation></message>
+  <message><source>Hold ⌥ key while dragging windows to tile</source><translation>الضغط مع الاستمرار على مفتاح ⌥ أثناء سحب النوافذ لترتيبها</translation></message>
+  <message><source>Tiled windows have margins</source><translation>للنوافذ المرتبة بجانب بعضها هوامش</translation></message>
+  <message><source>Mission Control shows an overview of your open windows and thumbnails of full-screen applications, all arranged in a unified view.</source><translation>يعرض Mission Control نظرة عامة على النوافذ المفتوحة والصور المصغرة لتطبيقات ملء الشاشة في عرض موحد.</translation></message>
+  <message><source>Automatically rearrange Spaces based on most recent use</source><translation>إعادة ترتيب المساحات تلقائيًا حسب أحدث استخدام</translation></message>
+  <message><source>When switching to an application, switch to a Space with open windows for the application</source><translation>عند التبديل إلى تطبيق، التبديل إلى مساحة تحتوي على نوافذ مفتوحة للتطبيق</translation></message>
+  <message><source>Group windows by application</source><translation>تجميع النوافذ حسب التطبيق</translation></message>
+  <message><source>Displays have separate Spaces</source><translation>للشاشات مساحات منفصلة</translation></message>
+  <message><source>Drag windows to top of screen to enter Mission Control</source><translation>سحب النوافذ إلى أعلى الشاشة للدخول إلى Mission Control</translation></message>
+  <message><source>Shortcuts…</source><translation>الاختصارات…</translation></message>
+  <message><source>Hot Corners…</source><translation>الزوايا النشطة…</translation></message>
 </context>
 </TS>

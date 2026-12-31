@@ -565,5 +565,7 @@
   <message><source>%1 Selected</source><translation>تم تحديد %1</translation></message>
   <message><source>%1 at %2</source><translation>%1 الساعة %2</translation></message>
   <message><source>%1 Items</source><translation>%1 عناصر</translation></message>
+  <message><source>Are you sure you want to delete the keyword “%1”?</source><translation>هل تريد بالتأكيد حذف الكلمة المفتاحية “%1”؟</translation></message>
+  <message><source>This keyword will be removed from all photos in your library.</source><translation>ستتم إزالة هذه الكلمة المفتاحية من جميع الصور في مكتبتك.</translation></message>
 </context>
 </TS>
