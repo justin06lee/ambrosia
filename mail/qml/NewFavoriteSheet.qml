@@ -143,7 +143,7 @@ Item {
         // Title: Add Favorite (x=109.5, y=20.5)
         Text {
             x: 109.5; y: 20.5; width: 290
-            text: "Add Favorite"
+            text: qsTr("Add Favorite")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -153,7 +153,7 @@ Item {
         // Subtitle: Select a mailbox to add to your favorites. (x=109.5, y=49.5)
         Text {
             x: 109.5; y: 49.5; width: 292
-            text: "Select a mailbox to add to your favorites."
+            text: qsTr("Select a mailbox to add to your favorites.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
@@ -165,7 +165,7 @@ Item {
             x: 14; y: 87; width: 87.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
-            text: "Mailbox to Add:"
+            text: qsTr("Mailbox to Add:")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk
@@ -233,7 +233,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -250,7 +250,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk
@@ -275,7 +275,7 @@ Item {
             Text {
                 anchors.fill: parent; anchors.margins: 8
                 wrapMode: Text.WordWrap
-                text: "Favorite mailboxes appear at the top of the Mail sidebar for quick access."
+                text: qsTr("Favorite mailboxes appear at the top of the Mail sidebar for quick access.")
                 font.family: Theme.uiFont; font.pixelSize: 11
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering

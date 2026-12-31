@@ -106,8 +106,8 @@ Item {
                         spacing: 3
                         Text {
                             text: view.groups.length === 1
-                                ? "1 Duplicate Group · Save " + view.formatBytes(view.totalSavedBytes)
-                                : view.groups.length + " Duplicate Groups · Save " + view.formatBytes(view.totalSavedBytes)
+                                ? qsTr("1 Duplicate Group · Save %1").arg(view.formatBytes(view.totalSavedBytes))
+                                : qsTr("%1 Duplicate Groups · Save %2").arg(view.groups.length).arg(view.formatBytes(view.totalSavedBytes))
                             font.family: Theme.uiFont
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
@@ -116,7 +116,7 @@ Item {
                         Text {
                             width: parent.width
                             wrapMode: Text.Wrap
-                            text: "Merging keeps the highest quality version and combines favorites, titles, captions, keywords, edits, and albums before moving extra copies to the Trash."
+                            text: qsTr("Merging keeps the highest quality version and combines favorites, titles, captions, keywords, edits, and albums before moving extra copies to the Trash.")
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             color: view.labelSecondary
@@ -147,7 +147,7 @@ Item {
                         Text {
                             id: mergeAllText
                             anchors.centerIn: parent
-                            text: "Merge All (" + view.totalExtras + ")"
+                            text: qsTr("Merge All (%1)").arg(view.totalExtras)
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             font.weight: Font.DemiBold
@@ -214,7 +214,7 @@ Item {
                                     Text {
                                         id: kindLabel
                                         anchors.centerIn: parent
-                                        text: card.modelData.exact ? "Exact Copy" : "Similar"
+                                        text: card.modelData.exact ? qsTr("Exact Copy") : qsTr("Similar")
                                         font.family: Theme.uiFont
                                         font.pixelSize: 11
                                         font.weight: Font.Medium
@@ -223,7 +223,7 @@ Item {
                                 }
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: (card.modelData.count ?? 0) + " Items · Save " + view.formatBytes(card.modelData.savedBytes)
+                                    text: qsTr("%1 Items · Save %2").arg(card.modelData.count ?? 0).arg(view.formatBytes(card.modelData.savedBytes))
                                     font.family: Theme.uiFont
                                     font.pixelSize: 12
                                     color: view.labelSecondary
@@ -240,7 +240,7 @@ Item {
                                 Text {
                                     id: mergeBtnLabel
                                     anchors.centerIn: parent
-                                    text: "Merge " + (card.modelData.count ?? 2) + " Items"
+                                    text: qsTr("Merge %1 Items").arg(card.modelData.count ?? 2)
                                     font.family: Theme.uiFont
                                     font.pixelSize: 12
                                     font.weight: Font.Medium
@@ -313,7 +313,7 @@ Item {
                                                 Text {
                                                     id: bestTxt
                                                     anchors.centerIn: parent
-                                                    text: "Keep"
+                                                    text: qsTr("Keep")
                                                     font.family: Theme.uiFont
                                                     font.pixelSize: 10
                                                     font.weight: Font.DemiBold

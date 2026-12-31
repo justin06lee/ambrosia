@@ -25,7 +25,7 @@ Item {
     readonly property color stopFill: dark ? "#9c9b9b" : "#7f7f7f"
 
     function open(title, cb) {
-        heading = title || "Working…";
+        heading = title || qsTr("Working…");
         progress = 0.0;
         onCancel = cb || null;
         visible = true;

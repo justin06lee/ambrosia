@@ -101,7 +101,7 @@ Item {
         Text {
             x: 20; y: 20.5
             width: 325
-            text: "Enter the Internet address (URL) for this link."
+            text: qsTr("Enter the Internet address (URL) for this link.")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
@@ -183,7 +183,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -1
                 anchors.verticalCenterOffset: 0.5
-                text: "Remove Link"
+                text: qsTr("Remove Link")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -219,7 +219,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -253,7 +253,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: (sheet.activeControls && sheet.canConfirm) ? 500 : 400

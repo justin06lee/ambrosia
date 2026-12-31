@@ -65,8 +65,24 @@ Item {
             loadRules(rules);
     }
 
-    readonly property var fieldChoices: ["Photo", "Keyword", "Title", "Filename", "Date Captured", "Camera Model", "Aperture", "ISO"]
-    readonly property var opChoices: ["is", "is not", "contains", "does not contain", "begins with", "ends with"]
+    readonly property var fieldChoices: [
+        { text: qsTr("Photo"), value: "Photo" },
+        { text: qsTr("Keyword"), value: "Keyword" },
+        { text: qsTr("Title"), value: "Title" },
+        { text: qsTr("Filename"), value: "Filename" },
+        { text: qsTr("Date Captured"), value: "Date Captured" },
+        { text: qsTr("Camera Model"), value: "Camera Model" },
+        { text: qsTr("Aperture"), value: "Aperture" },
+        { text: qsTr("ISO"), value: "ISO" }
+    ]
+    readonly property var opChoices: [
+        { text: qsTr("is"), value: "is" },
+        { text: qsTr("is not"), value: "is not" },
+        { text: qsTr("contains"), value: "contains" },
+        { text: qsTr("does not contain"), value: "does not contain" },
+        { text: qsTr("begins with"), value: "begins with" },
+        { text: qsTr("ends with"), value: "ends with" }
+    ]
 
     readonly property int extraHeight: showRules ? (Math.max(1, rulesModel.count) * 32 + 8) : 0
     readonly property int sheetHeight: 145 + extraHeight
@@ -90,7 +106,7 @@ Item {
 
     function open() {
         editingId = "";
-        albumName = "Untitled Smart Album";
+        albumName = qsTr("Untitled Smart Album");
         nameInput.text = albumName;
         matchMode = "all";
         loadRules([{ field: "Photo", op: "is", value: "favorite" }]);
@@ -105,7 +121,7 @@ Item {
         if (!album || !album.id)
             return;
         editingId = album.id;
-        albumName = album.name || "Untitled Smart Album";
+        albumName = album.name || qsTr("Untitled Smart Album");
         nameInput.text = albumName;
         matchMode = album.matchMode === "any" ? "any" : "all";
         const src = Array.isArray(album.rules) && album.rules.length > 0 ? album.rules : [{ field: "Photo", op: "is", value: "favorite" }];
@@ -152,7 +168,7 @@ Item {
     }
 
     function submit() {
-        const nm = nameInput.text.trim() || "Untitled Smart Album";
+        const nm = nameInput.text.trim() || qsTr("Untitled Smart Album");
         const r = [];
         for (let i = 0; i < rulesModel.count; ++i) {
             const it = rulesModel.get(i);
@@ -209,22 +225,27 @@ Item {
 
         // Row 1: Smart Album Name
         Text {
-            x: 20; y: 16.5; height: 24
+            id: smartAlbumNameLabel
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 16.5; height: 24
             verticalAlignment: Text.AlignVCenter
-            text: "Smart Album Name:"
+            text: qsTr("Smart Album Name:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 148; y: 16; width: 349; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(148, smartAlbumNameLabel.implicitWidth + 28)
+            y: 16; width: Math.min(349, parent.width - anchors.leftMargin - 20); height: 24; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
             TextInput {
                 id: nameInput
                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.albumName
                 onTextEdited: sheet.albumName = text
@@ -265,8 +286,9 @@ Item {
         // Row 2: Match condition label (or real [all|any] PopupButton when multiple rules exist)
         Text {
             visible: !(sheet.showRules && rulesModel.count > 1)
-            x: 20; y: 48.5; width: 340
-            text: "Match the following condition:"
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 48.5; width: 340
+            text: qsTr("Match the following condition:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -274,10 +296,11 @@ Item {
         }
         Row {
             visible: sheet.showRules && rulesModel.count > 1
-            x: 20; y: 45; spacing: 6
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 45; spacing: 6
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "Match"
+                text: qsTr("Match")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk
@@ -292,14 +315,17 @@ Item {
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.labelInk
                 accessibleLabel: "Match mode"
-                items: ["all", "any"]
+                items: [
+                    { text: qsTr("all"), value: "all" },
+                    { text: qsTr("any"), value: "any" }
+                ]
                 current: sheet.matchMode
                 onChosen: (v) => sheet.matchMode = v
                 onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
             }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: "of the following conditions:"
+                text: qsTr("of the following conditions:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk
@@ -330,8 +356,9 @@ Item {
 
                         // Field selector pop-up
                         PopupButton {
+                            id: fieldPop
                             objectName: "photosSmartRuleField_" + ruleRow.index
-                            x: 0; y: 0; width: 132; height: 24; small: true; radius: 6.5
+                            anchors.left: parent.left; y: 0; width: 132; height: 24; small: true; radius: 6.5
                             dark: sheet.dark
                             fillColor: sheet.ctrlFill
                             pressedColor: sheet.ctrlPressed
@@ -345,8 +372,9 @@ Item {
 
                         // Operator selector pop-up
                         PopupButton {
+                            id: opPop
                             objectName: "photosSmartRuleOp_" + ruleRow.index
-                            x: 140; y: 0; width: 132; height: 24; small: true; radius: 6.5
+                            anchors.left: fieldPop.right; anchors.leftMargin: 8; y: 0; width: 132; height: 24; small: true; radius: 6.5
                             dark: sheet.dark
                             fillColor: sheet.ctrlFill
                             pressedColor: sheet.ctrlPressed
@@ -360,13 +388,15 @@ Item {
 
                         // Value field
                         Rectangle {
-                            x: 280; y: 0; width: 232; height: 24; radius: 6.5
+                            id: valBox
+                            anchors.left: opPop.right; anchors.leftMargin: 8; y: 0; width: 232; height: 24; radius: 6.5
                             color: sheet.fieldFill
                             border.width: 1; border.color: saValInput.activeFocus ? "#017aff" : sheet.fieldRim
                             TextInput {
                                 id: saValInput
                                 objectName: "photosSmartRuleInput_" + ruleRow.index
                                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                                horizontalAlignment: TextInput.AlignLeft
                                 verticalAlignment: Text.AlignVCenter
                                 text: ruleRow.value
                                 onTextEdited: sheet.setRuleValue(ruleRow.index, text)
@@ -406,14 +436,15 @@ Item {
 
                         // Remove (-) and Add (+) buttons
                         Rectangle {
-                            x: 520; y: 2; width: 22; height: 20; radius: 10
+                            id: rmBtn
+                            anchors.left: valBox.right; anchors.leftMargin: 8; y: 2; width: 22; height: 20; radius: 10
                             color: sheet.ctrlFill
                             opacity: rulesModel.count > 1 ? 1.0 : 0.45
                             Text { anchors.centerIn: parent; text: "−"; font.pixelSize: 13; color: sheet.labelInk }
                             MouseArea { anchors.fill: parent; onClicked: sheet.removeRule(ruleRow.index) }
                         }
                         Rectangle {
-                            x: 548; y: 2; width: 22; height: 20; radius: 10
+                            anchors.left: rmBtn.right; anchors.leftMargin: 6; y: 2; width: 22; height: 20; radius: 10
                             color: sheet.ctrlFill
                             Text { anchors.centerIn: parent; text: "+"; font.pixelSize: 13; color: sheet.labelInk }
                             MouseArea { anchors.fill: parent; onClicked: sheet.addRule(ruleRow.index) }
@@ -426,8 +457,9 @@ Item {
         // Bottom-left match count (at runtime)
         Text {
             visible: sheet.showRules
-            x: 20; y: card.height - 40; width: 266
-            text: rulesModel.count === 1 ? "1 condition active" : (rulesModel.count + " conditions active")
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: card.height - 40; width: 266
+            text: rulesModel.count === 1 ? qsTr("1 condition active") : qsTr("%1 conditions active").arg(rulesModel.count)
             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400; font.variableAxes: ({ opsz: 12 })
             color: sheet.dark ? "#9a9a9a" : "#707070"
             renderType: Text.NativeRendering
@@ -437,7 +469,8 @@ Item {
         Rectangle {
             id: cancelBtn
             objectName: "photosSmartCancelBtn"
-            x: 462; y: card.height - 44; width: 70; height: 24; radius: 7
+            anchors.right: parent.right; anchors.rightMargin: 102
+            y: card.height - 44; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -455,7 +488,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -467,7 +500,8 @@ Item {
         Rectangle {
             id: okBtn
             objectName: "photosSmartOkBtn"
-            x: 544; y: card.height - 44; width: 70; height: 24; radius: 7
+            anchors.right: parent.right; anchors.rightMargin: 20
+            y: card.height - 44; width: 70; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
@@ -487,7 +521,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk

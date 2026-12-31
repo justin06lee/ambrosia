@@ -29,7 +29,7 @@ Rectangle {
     // SELECTED MUSIC heading (x=24, y=78.5, h=16)
     Text {
         x: 24; y: 78.5; width: 191; height: 16
-        text: "SELECTED MUSIC"
+        text: qsTr("SELECTED MUSIC")
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -84,7 +84,7 @@ Rectangle {
     // MUSIC LIBRARY heading (x=24, y=377.5, h=17) + toggle pill (x=188, y=371, 29×23.5, r=6)
     Text {
         x: 24; y: 377.5; width: 158; height: 17
-        text: "MUSIC LIBRARY"
+        text: qsTr("MUSIC LIBRARY")
         color: root.headingInk
         font.family: Theme.uiFont
         font.pixelSize: 13

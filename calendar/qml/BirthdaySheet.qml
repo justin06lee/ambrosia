@@ -151,7 +151,7 @@ Item {
         // Description (x=104, y=42.5, 11 pt Regular)
         Text {
             x: 104; y: 42.5; width: 405
-            text: "This calendar automatically displays birthdays listed in your contacts."
+            text: qsTr("This calendar automatically displays birthdays listed in your contacts.")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
@@ -196,7 +196,7 @@ Item {
                 x: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Ignore alerts"
+                text: qsTr("Ignore alerts")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -217,7 +217,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.matchNib ? "Open Contacts..." : "Open Contacts…"
+                text: sheet.matchNib ? "Open Contacts..." : qsTr("Open Contacts…")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.bodyInk
@@ -241,7 +241,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })

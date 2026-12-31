@@ -125,7 +125,7 @@ Item {
             x: 100
             y: 17.5
             width: 360
-            text: "Would you like to make Calendar your default calendar application?"
+            text: qsTr("Would you like to make Calendar your default calendar application?")
             color: sheet.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -142,7 +142,7 @@ Item {
             x: 100
             y: 57.5
             width: 360
-            text: "Calendar will be used to open calendars, event invitations, and calendar subscriptions."
+            text: qsTr("Calendar will be used to open calendars, event invitations, and calendar subscriptions.")
             color: sheet.bodyInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -195,7 +195,7 @@ Item {
                 x: 17.5
                 y: 0
                 height: 14
-                text: "Don’t show this dialog again"
+                text: qsTr("Don’t show this dialog again")
                 color: sheet.checkLabelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -222,7 +222,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -249,7 +249,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Make Default"
+                text: qsTr("Make Default")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

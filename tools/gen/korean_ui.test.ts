@@ -1695,4 +1695,50 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src, `${rel} should not use x: rightEdge - implicitWidth`).not.toMatch(/\bx:\s*(?:rightEdge|edge|149|120\.5)\s*-\s*implicitWidth/);
         }
     });
+
+    test("Round AHW: Mail, Photos & Calendar visible UI sheets/toolbars/views are localized and Photos undo kinds never wrap in qsTr()", () => {
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailWin).toContain('label: qsTr("New Message")');
+        expect(mailWin).toContain('label: qsTr("Reply All")');
+        expect(mailWin).toContain('qsTr("Unknown Sender")');
+        expect(mailWin).not.toContain('label: "New Message"');
+        const mailSmart = readFileSync(join(ROOT, "mail/qml/SmartMailboxSheet.qml"), "utf8");
+        expect(mailSmart).toContain('qsTr("Smart Mailbox Name:")');
+        expect(mailSmart).toContain('qsTr("Date Received")');
+        expect(mailSmart).toContain("anchors.leftMargin: Math.max(156.5, smartNameLabel.implicitWidth + 28)");
+        expect(mailSmart).not.toContain('text: "Smart Mailbox Name:"');
+
+        const phWin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        expect(phWin).toContain('kind: "favorite"');
+        expect(phWin).toContain('kind: "rotate"');
+        expect(phWin).not.toMatch(/pushPhotoUndo\(\{\s*kind:\s*qsTr\(/);
+        expect(phWin).toContain('qsTr("No Photos in “%1”")');
+        expect(phWin).toContain('case "duplicates": return qsTr("Duplicates");');
+        expect(phWin).toContain('[{ text: qsTr("Merge All"), role: "merge", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }]');
+        const phDup = readFileSync(join(ROOT, "photos/qml/DuplicatesView.qml"), "utf8");
+        expect(phDup).toContain('qsTr("Merge All (%1)")');
+        expect(phDup).toContain('qsTr("Exact Copy")');
+        expect(phDup).not.toContain('text: "Exact Copy"');
+        const phSmart = readFileSync(join(ROOT, "photos/qml/SmartAlbumSheet.qml"), "utf8");
+        expect(phSmart).toContain('qsTr("Smart Album Name:")');
+        expect(phSmart).toContain('qsTr("Untitled Smart Album")');
+        expect(phSmart).toContain("anchors.left: fieldPop.right");
+
+        const calDay = readFileSync(join(ROOT, "calendar/qml/DayCard.qml"), "utf8");
+        expect(calDay).toContain('qsTr("No Events")');
+        expect(calDay).not.toContain('text: "No Events"');
+        const calDef = readFileSync(join(ROOT, "calendar/qml/DefaultAppSheet.qml"), "utf8");
+        expect(calDef).toContain('qsTr("Make Default")');
+        const calSet = readFileSync(join(ROOT, "calendar/qml/SettingsWindow.qml"), "utf8");
+        expect(calSet).toContain('qsTr("System Setting (%1)")');
+        expect(calSet).toContain('qsTr("1 hour")');
+        expect(calSet).toContain('qsTr("Noon")');
+
+        // Never wrap programmatic undo entry kinds in qsTr()
+        const { reachableSet } = scanReachability(ROOT);
+        for (const rel of reachableSet) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} wraps undo kind in qsTr()`).not.toMatch(/push\w*Undo\s*\(\s*\{[^}]*\bkind\s*:\s*qsTr\(/);
+        }
+    });
 });

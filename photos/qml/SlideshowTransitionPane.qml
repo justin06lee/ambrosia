@@ -68,7 +68,7 @@ Item {
             }
         }
 
-        Text { x: 17.5; y: 18; width: 61; horizontalAlignment: Text.AlignRight; text: "Transition:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { x: 17.5; y: 18; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Transition:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Transition popup (84, 14.5, 108x24, r=7)
         Rectangle {
@@ -97,7 +97,7 @@ Item {
             }
         }
 
-        Text { x: 32; y: 49.5; width: 46.5; horizontalAlignment: Text.AlignRight; text: "Speed:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { x: 32; y: 49.5; width: 46.5; horizontalAlignment: Text.AlignRight; text: qsTr("Speed:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Tick slider (84, 57, 108x4)
         Item {
@@ -143,10 +143,10 @@ Item {
             }
         }
 
-        Text { x: 84; y: 68.5; text: "Fast"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
-        Text { x: 161; y: 68.5; text: "Slow"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+        Text { x: 84; y: 68.5; text: qsTr("Fast"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+        Text { x: 161; y: 68.5; text: qsTr("Slow"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
 
-        Text { x: 20; y: 86; width: 58.5; horizontalAlignment: Text.AlignRight; text: "Direction:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { x: 20; y: 86; width: 58.5; horizontalAlignment: Text.AlignRight; text: qsTr("Direction:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // U | D | L | R segmented control (102, 85.5, 85x20, r=5)
         Rectangle {
@@ -193,7 +193,7 @@ Item {
             }
         }
 
-        Text { x: 26; y: 111; width: 52.5; horizontalAlignment: Text.AlignRight; text: "Preview:"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { x: 26; y: 111; width: 52.5; horizontalAlignment: Text.AlignRight; text: qsTr("Preview:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Dropdown menu for transitionChoices (above sliders)
         Rectangle {

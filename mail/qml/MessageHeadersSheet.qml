@@ -106,7 +106,7 @@ Item {
             // Header label
             Text {
                 x: 10; y: 8.5
-                text: "Header"
+                text: qsTr("Header")
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -194,7 +194,7 @@ Item {
                 Text {
                     visible: headerInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Add header (e.g. X-Mailer, List-Id)"
+                    text: qsTr("Add header (e.g. X-Mailer, List-Id)")
                     color: root.dark ? "#7a7a7a" : "#8c8c8c"
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -280,7 +280,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -304,7 +304,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 13

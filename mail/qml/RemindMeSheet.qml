@@ -10,8 +10,8 @@ Item {
 
     property bool dark: Theme.dark
     property bool activeControls: true
-    property string title: "Remind Me"
-    property string subtitle: "Set a reminder for when Mail should remind you to reply to this message."
+    property string title: qsTr("Remind Me")
+    property string subtitle: qsTr("Set a reminder for when Mail should remind you to reply to this message.")
     property int year: 2026
     property int month: 12          // 1..12
     property int selectedDay: 3
@@ -21,7 +21,7 @@ Item {
     property int hour12: 12         // 1..12
     property int minute: 52         // 0..59
     property bool isPM: true
-    property string confirmLabel: "Schedule"
+    property string confirmLabel: qsTr("Schedule")
     property bool showRemove: true
     property bool disallowPast: false
     property double minEpochMs: 0
@@ -549,7 +549,7 @@ Item {
                 objectName: "ampmToggle"
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 69
-                text: root.isPM ? "PM" : "AM"
+                text: root.isPM ? qsTr("PM") : qsTr("AM")
                 color: "#9a9a9a"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -579,7 +579,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Remove"
+                text: qsTr("Remove")
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -612,7 +612,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13

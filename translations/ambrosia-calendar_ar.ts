@@ -645,5 +645,45 @@
         <source>Next Month</source>
         <translation>الشهر التالي</translation>
     </message>
+    <message><source>%1 minutes</source><translation>%1 دقيقة</translation></message>
+    <message><source>%1 · All-day</source><translation>%1 · طوال اليوم</translation></message>
+    <message><source>%1:00 AM</source><translation>%1:00 ص</translation></message>
+    <message><source>%1:00 PM</source><translation>%1:00 م</translation></message>
+    <message><source>AM</source><translation>ص</translation></message>
+    <message><source>Authentication required</source><translation>المصادقة مطلوبة</translation></message>
+    <message><source>Calendar will be used to open calendars, event invitations, and calendar subscriptions.</source><translation>سيُستخدم التقويم لفتح التقاويم ودعوات الأحداث واشتراكات التقاويم.</translation></message>
+    <message><source>Choose a holiday calendar to add.</source><translation>اختر تقويم عطلات لإضافته.</translation></message>
+    <message><source>Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear.</source><translation>اختر عدد الأيام المعروضة في عرض الأسبوع، واليوم الذي يبدأ به أسبوعك، وساعات عملك، والتقويم الافتراضي للأحداث الجديدة، وما إذا كانت أعياد الميلاد أو العطلات أو التقاويم القمرية البديلة تظهر.</translation></message>
+    <message><source>Click your part of the world, and then choose a city from the pop-up menu.</source><translation>انقر فوق منطقتك من العالم، ثم اختر مدينة من القائمة المنبثقة.</translation></message>
+    <message><source>Closest city:</source><translation>أقرب مدينة:</translation></message>
+    <message><source>Don’t show this dialog again</source><translation>عدم إظهار مربع الحوار هذا مجددًا</translation></message>
+    <message><source>Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view.</source><translation>فعّل دعم المنطقة الزمنية لعرض الأحداث وجدولتها في المنطقة الزمنية لأي مدينة، أو إظهار أرقام أسابيع ISO في عرض الشهر والسنة، أو إظهار الأحداث مباشرة في عرض السنة.</translation></message>
+    <message><source>Enter your login and password to access this calendar.</source><translation>أدخل اسم تسجيل الدخول وكلمة السر للوصول إلى هذا التقويم.</translation></message>
+    <message><source>Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu.</source><translation>تُحفظ التقاويم المحلية كملفات iCalendar (.ics) قياسية في مجلد المنزل. يمكنك استيراد أو تصدير ملفات .ics وأرشيفات التقويم (.icbu) من قائمة ملف.</translation></message>
+    <message><source>Make Default</source><translation>تعيين كافتراضي</translation></message>
+    <message><source>Movie at 7pm on Friday</source><translation>فيلم يوم الجمعة الساعة 7 مساءً</translation></message>
+    <message><source>No Event Selected</source><translation>لم يتم تحديد حدث</translation></message>
+    <message><source>No Events</source><translation>لا توجد أحداث</translation></message>
+    <message><source>Noon</source><translation>الظهر</translation></message>
+    <message><source>Open Contacts…</source><translation>فتح جهات الاتصال…</translation></message>
+    <message><source>Open Reminders…</source><translation>فتح التذكيرات…</translation></message>
+    <message><source>Region:</source><translation>المنطقة:</translation></message>
+    <message><source>Remember this password in my keychain</source><translation>تذكر كلمة السر هذه في سلسلة المفاتيح</translation></message>
+    <message><source>Reminders: %1</source><translation>التذكيرات: %1</translation></message>
+    <message><source>Repeats</source><translation>يتكرر</translation></message>
+    <message><source>Resend Invitations</source><translation>إعادة إرسال الدعوات</translation></message>
+    <message><source>Select a new time zone.</source><translation>حدد منطقة زمنية جديدة.</translation></message>
+    <message><source>Send Mail</source><translation>إرسال بريد</translation></message>
+    <message><source>Send new calendar invitations to:</source><translation>إرسال دعوات التقويم الجديدة إلى:</translation></message>
+    <message><source>Set default reminder times for timed events, all-day events, and birthdays.</source><translation>عيّن أوقات التذكير الافتراضية للأحداث المحددة بوقت وأحداث اليوم الكامل وأعياد الميلاد.</translation></message>
+    <message><source>Settings</source><translation>الإعدادات</translation></message>
+    <message><source>Sharing Settings…</source><translation>إعدادات المشاركة…</translation></message>
+    <message><source>System Setting (%1)</source><translation>إعداد النظام (%1)</translation></message>
+    <message><source>This calendar automatically displays birthdays listed in your contacts.</source><translation>يعرض هذا التقويم تلقائيًا أعياد الميلاد المدرجة في جهات اتصالك.</translation></message>
+    <message><source>This calendar automatically displays scheduled reminders.</source><translation>يعرض هذا التقويم تلقائيًا التذكيرات المجدولة.</translation></message>
+    <message><source>Time zone:</source><translation>المنطقة الزمنية:</translation></message>
+    <message><source>Type a city name:</source><translation>اكتب اسم مدينة:</translation></message>
+    <message><source>Visit Page</source><translation>زيارة الصفحة</translation></message>
+    <message><source>Would you like to make Calendar your default calendar application?</source><translation>هل تريد جعل التقويم تطبيق التقويم الافتراضي لديك؟</translation></message>
 </context>
 </TS>

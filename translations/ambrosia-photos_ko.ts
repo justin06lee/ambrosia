@@ -832,5 +832,79 @@
         <source>Revert</source>
         <translation>복귀</translation>
     </message>
+    <message><source>%1 Duplicate Groups · Save %2</source><translation>중복 항목 그룹 %1개 · %2 절약</translation></message>
+    <message><source>%1 Items · Save %2</source><translation>항목 %1개 · %2 절약</translation></message>
+    <message><source>%1 conditions active</source><translation>조건 %1개 활성</translation></message>
+    <message><source>1 Duplicate Group · Save %1</source><translation>중복 항목 그룹 1개 · %1 절약</translation></message>
+    <message><source>1 condition active</source><translation>조건 1개 활성</translation></message>
+    <message><source>Add X Photos to Item</source><translation>항목에 사진 추가</translation></message>
+    <message><source>Ambrosia Photos keeps your library locally in %1. Enable iCloud Photos in the iCloud tab to configure shared library preferences.</source><translation>Ambrosia 사진 앱은 %1에 보관함을 로컬로 저장합니다. 공유 보관함 설정을 구성하려면 iCloud 탭에서 iCloud 사진을 활성화하십시오.</translation></message>
+    <message><source>Apply to all duplicates</source><translation>모든 중복 항목에 적용</translation></message>
+    <message><source>Aspect:</source><translation>화면비:</translation></message>
+    <message><source>Authenticating…</source><translation>인증 중…</translation></message>
+    <message><source>Camera Model</source><translation>카메라 모델</translation></message>
+    <message><source>Cannot Import Items</source><translation>항목을 가져올 수 없음</translation></message>
+    <message><source>Choose Photo Library</source><translation>사진 보관함 선택</translation></message>
+    <message><source>Choose a photo library from the list, find another library on your computer, or create a new library.</source><translation>목록에서 사진 보관함을 선택하거나 컴퓨터에서 다른 보관함을 찾거나 새로운 보관함을 생성하십시오.</translation></message>
+    <message><source>Create New…</source><translation>새로 생성…</translation></message>
+    <message><source>Custom</source><translation>사용자 설정</translation></message>
+    <message><source>DURATION</source><translation>실행 시간</translation></message>
+    <message><source>Date Captured</source><translation>촬영 날짜</translation></message>
+    <message><source>Direction:</source><translation>방향:</translation></message>
+    <message><source>Don’t Import</source><translation>가져오지 않음</translation></message>
+    <message><source>Enter a name for the new album.</source><translation>새로운 앨범의 이름을 입력하십시오.</translation></message>
+    <message><source>Errors</source><translation>오류</translation></message>
+    <message><source>Exact Copy</source><translation>완전 일치</translation></message>
+    <message><source>Existing</source><translation>기존 항목</translation></message>
+    <message><source>Fast</source><translation>빠르게</translation></message>
+    <message><source>File Name</source><translation>파일 이름</translation></message>
+    <message><source>Filenames</source><translation>파일 이름</translation></message>
+    <message><source>Fit to Music</source><translation>음악에 맞추기</translation></message>
+    <message><source>Hide Info</source><translation>정보 가리기</translation></message>
+    <message><source>Importing</source><translation>가져오는 중</translation></message>
+    <message><source>Item Name:</source><translation>항목 이름:</translation></message>
+    <message><source>Item:</source><translation>항목:</translation></message>
+    <message><source>Keep</source><translation>유지</translation></message>
+    <message><source>Ken Burns</source><translation>Ken Burns</translation></message>
+    <message><source>Keyword</source><translation>키워드</translation></message>
+    <message><source>Last Modified</source><translation>최근 수정일</translation></message>
+    <message><source>Learn More</source><translation>더 알아보기</translation></message>
+    <message><source>Library Name</source><translation>보관함 이름</translation></message>
+    <message><source>MUSIC LIBRARY</source><translation>음악 보관함</translation></message>
+    <message><source>Match</source><translation>일치</translation></message>
+    <message><source>Match the following condition:</source><translation>다음 조건과 일치:</translation></message>
+    <message><source>Merge %1 Items</source><translation>항목 %1개 병합</translation></message>
+    <message><source>Merge All (%1)</source><translation>모두 병합(%1)</translation></message>
+    <message><source>Merging keeps the highest quality version and combines favorites, titles, captions, keywords, edits, and albums before moving extra copies to the Trash.</source><translation>병합하면 최고 화질 버전이 유지되고 즐겨찾기, 제목, 캡션, 키워드, 편집 내용 및 앨범이 합쳐진 뒤 나머지 복사본이 휴지통으로 이동합니다.</translation></message>
+    <message><source>No Photos in “%1”</source><translation>‘%1’에 사진 없음</translation></message>
+    <message><source>No photos were imported.</source><translation>가져온 사진이 없습니다.</translation></message>
+    <message><source>Orientation:</source><translation>방향:</translation></message>
+    <message><source>Other Library…</source><translation>다른 보관함…</translation></message>
+    <message><source>Photo</source><translation>사진</translation></message>
+    <message><source>Preview:</source><translation>미리보기:</translation></message>
+    <message><source>Reason</source><translation>이유</translation></message>
+    <message><source>Rename</source><translation>이름 변경</translation></message>
+    <message><source>SELECTED MUSIC</source><translation>선택한 음악</translation></message>
+    <message><source>Shortcut</source><translation>단축키</translation></message>
+    <message><source>Similar</source><translation>유사함</translation></message>
+    <message><source>Slideshow</source><translation>슬라이드쇼</translation></message>
+    <message><source>Slideshow will play for as long as the music plays.</source><translation>음악이 재생되는 동안 슬라이드쇼가 재생됩니다.</translation></message>
+    <message><source>Slow</source><translation>느리게</translation></message>
+    <message><source>Smart Album Name:</source><translation>스마트 앨범 이름:</translation></message>
+    <message><source>Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data.</source><translation>일부 항목은 인식할 수 없는 파일 포맷이거나 유효한 데이터가 포함되어 있지 않아 사진 보관함에 추가할 수 없습니다.</translation></message>
+    <message><source>Speed:</source><translation>속도:</translation></message>
+    <message><source>The files chosen are in the library already, or aren’t pictures Photos can show.</source><translation>선택한 파일이 이미 보관함에 있거나 사진 앱에서 표시할 수 없는 형식입니다.</translation></message>
+    <message><source>Transition:</source><translation>전환 효과:</translation></message>
+    <message><source>Untitled Smart Album</source><translation>무제 스마트 앨범</translation></message>
+    <message><source>View Album</source><translation>앨범 보기</translation></message>
+    <message><source>Working…</source><translation>작업 중…</translation></message>
+    <message><source>any</source><translation>어느 하나라도</translation></message>
+    <message><source>begins with</source><translation>다음으로 시작</translation></message>
+    <message><source>contains</source><translation>포함</translation></message>
+    <message><source>does not contain</source><translation>포함하지 않음</translation></message>
+    <message><source>ends with</source><translation>다음으로 끝남</translation></message>
+    <message><source>is</source><translation>다음과 같음</translation></message>
+    <message><source>is not</source><translation>다음과 같지 않음</translation></message>
+    <message><source>of the following conditions:</source><translation>다음 조건 중:</translation></message>
 </context>
 </TS>

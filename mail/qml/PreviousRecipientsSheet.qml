@@ -237,7 +237,7 @@ Item {
                 x: 25
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 1.5
-                text: "Search"
+                text: qsTr("Search")
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 font.variableAxes: ({ opsz: 12 })
                 color: sheet.placeholderInk
@@ -292,7 +292,7 @@ Item {
                 x: 33; width: 112; elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Name"
+                text: qsTr("Name")
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
@@ -303,7 +303,7 @@ Item {
                 x: 155; width: 82; elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Email"
+                text: qsTr("Email")
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
@@ -314,7 +314,7 @@ Item {
                 x: 247; width: 138; elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                text: "Last Used"
+                text: qsTr("Last Used")
                 font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
                 font.variableAxes: ({ opsz: 11 })
                 color: sheet.bodyInk
@@ -395,7 +395,7 @@ Item {
             border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
-                text: "Mail remembers addresses you have sent email to so they auto-complete when composing."
+                text: qsTr("Mail remembers addresses you have sent email to so they auto-complete when composing.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
                 renderType: Text.NativeRendering
@@ -425,7 +425,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Remove From List"
+                text: qsTr("Remove From List")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk
@@ -449,7 +449,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Add to Contacts"
+                text: qsTr("Add to Contacts")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: !sheet.activeControls ? sheet.bodyInk

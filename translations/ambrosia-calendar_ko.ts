@@ -645,5 +645,45 @@
         <source>Next Month</source>
         <translation>다음 달</translation>
     </message>
+    <message><source>%1 minutes</source><translation>%1분</translation></message>
+    <message><source>%1 · All-day</source><translation>%1 · 하루 종일</translation></message>
+    <message><source>%1:00 AM</source><translation>오전 %1:00</translation></message>
+    <message><source>%1:00 PM</source><translation>오후 %1:00</translation></message>
+    <message><source>AM</source><translation>오전</translation></message>
+    <message><source>Authentication required</source><translation>인증 필요</translation></message>
+    <message><source>Calendar will be used to open calendars, event invitations, and calendar subscriptions.</source><translation>캘린더는 캘린더 파일, 이벤트 초대 및 캘린더 구독을 여는 데 사용됩니다.</translation></message>
+    <message><source>Choose a holiday calendar to add.</source><translation>추가할 공휴일 캘린더를 선택하십시오.</translation></message>
+    <message><source>Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear.</source><translation>주별 보기에서 표시할 일수, 주 시작 요일, 근무 시간, 새 이벤트의 기본 캘린더, 그리고 생일·공휴일·대체 음력 캘린더 표시 여부를 선택하십시오.</translation></message>
+    <message><source>Click your part of the world, and then choose a city from the pop-up menu.</source><translation>지도에서 해당 지역을 클릭한 다음 팝업 메뉴에서 도시를 선택하십시오.</translation></message>
+    <message><source>Closest city:</source><translation>가장 가까운 도시:</translation></message>
+    <message><source>Don’t show this dialog again</source><translation>이 대화상자를 다시 표시하지 않음</translation></message>
+    <message><source>Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view.</source><translation>시간대 지원을 활성화하여 원하는 도시의 시간대로 이벤트를 보고 예약하거나, 월별 및 연별 보기에서 ISO 주 번호를 표시하거나, 연별 보기에서 이벤트를 바로 표시하십시오.</translation></message>
+    <message><source>Enter your login and password to access this calendar.</source><translation>이 캘린더에 접근하려면 로그인 이름과 암호를 입력하십시오.</translation></message>
+    <message><source>Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu.</source><translation>로컬 캘린더는 홈 폴더에 표준 iCalendar(.ics) 파일로 저장됩니다. 파일 메뉴에서 .ics 파일과 캘린더 아카이브(.icbu)를 가져오거나 내보낼 수 있습니다.</translation></message>
+    <message><source>Make Default</source><translation>기본으로 설정</translation></message>
+    <message><source>Movie at 7pm on Friday</source><translation>금요일 오후 7시 영화</translation></message>
+    <message><source>No Event Selected</source><translation>선택한 이벤트 없음</translation></message>
+    <message><source>No Events</source><translation>이벤트 없음</translation></message>
+    <message><source>Noon</source><translation>정오</translation></message>
+    <message><source>Open Contacts…</source><translation>연락처 열기…</translation></message>
+    <message><source>Open Reminders…</source><translation>미리 알림 열기…</translation></message>
+    <message><source>Region:</source><translation>지역:</translation></message>
+    <message><source>Remember this password in my keychain</source><translation>내 키체인에 이 암호 기억</translation></message>
+    <message><source>Reminders: %1</source><translation>미리 알림: %1</translation></message>
+    <message><source>Repeats</source><translation>반복</translation></message>
+    <message><source>Resend Invitations</source><translation>초대 다시 보내기</translation></message>
+    <message><source>Select a new time zone.</source><translation>새로운 시간대를 선택하십시오.</translation></message>
+    <message><source>Send Mail</source><translation>메일 보내기</translation></message>
+    <message><source>Send new calendar invitations to:</source><translation>새 캘린더 초대 보낼 대상:</translation></message>
+    <message><source>Set default reminder times for timed events, all-day events, and birthdays.</source><translation>시간 지정 이벤트, 하루 종일 이벤트 및 생일의 기본 알림 시간을 설정하십시오.</translation></message>
+    <message><source>Settings</source><translation>설정</translation></message>
+    <message><source>Sharing Settings…</source><translation>공유 설정…</translation></message>
+    <message><source>System Setting (%1)</source><translation>시스템 설정(%1)</translation></message>
+    <message><source>This calendar automatically displays birthdays listed in your contacts.</source><translation>이 캘린더에는 연락처에 등록된 생일이 자동으로 표시됩니다.</translation></message>
+    <message><source>This calendar automatically displays scheduled reminders.</source><translation>이 캘린더에는 예정된 미리 알림이 자동으로 표시됩니다.</translation></message>
+    <message><source>Time zone:</source><translation>시간대:</translation></message>
+    <message><source>Type a city name:</source><translation>도시 이름 입력:</translation></message>
+    <message><source>Visit Page</source><translation>페이지 방문</translation></message>
+    <message><source>Would you like to make Calendar your default calendar application?</source><translation>캘린더를 기본 캘린더 앱으로 설정하시겠습니까?</translation></message>
 </context>
 </TS>

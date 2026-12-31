@@ -122,7 +122,7 @@ Item {
         Text {
             x: 30.5; y: 54.5; width: 145
             horizontalAlignment: Text.AlignHCenter
-            text: "Importing"
+            text: qsTr("Importing")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -156,7 +156,7 @@ Item {
         Text {
             x: 200.5; y: 54.5; width: 145
             horizontalAlignment: Text.AlignHCenter
-            text: "Existing"
+            text: qsTr("Existing")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
             color: sheet.headingInk
@@ -216,7 +216,7 @@ Item {
             Text {
                 x: 22; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
-                text: "Apply to all duplicates"
+                text: qsTr("Apply to all duplicates")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.labelInk
@@ -232,7 +232,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -247,7 +247,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Don’t Import"
+                text: qsTr("Don’t Import")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk
@@ -264,7 +264,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Import"
+                text: qsTr("Import")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? 500 : 400
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk

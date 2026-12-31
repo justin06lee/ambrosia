@@ -15,7 +15,7 @@ Rectangle {
     property bool dark: Theme.dark
     property string queryText: ""
     onQueryTextChanged: if (queryInput.text !== queryText) queryInput.text = queryText
-    property string placeholderText: "Open Mailbox Quickly"
+    property string placeholderText: qsTr("Open Mailbox Quickly")
     function focusInput() {
         queryInput.forceActiveFocus();
         queryInput.selectAll();

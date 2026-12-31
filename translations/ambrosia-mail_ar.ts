@@ -608,5 +608,61 @@
         <source>Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read.</source>
         <translation>تحكّم في طول معاينة قائمة الرسائل وتجميع المحادثات وصور جهات الاتصال وخلفيات الرسائل الداكنة ووقت تمييز الرسائل المرئية كمقروءة.</translation>
     </message>
+    <message><source>AM</source><translation>ص</translation></message>
+    <message><source>Account</source><translation>الحساب</translation></message>
+    <message><source>Add Favorite</source><translation>إضافة مفضلة</translation></message>
+    <message><source>Add header (e.g. X-Mailer, List-Id)</source><translation>إضافة ترويسة (مثل X-Mailer وList-Id)</translation></message>
+    <message><source>Add to Contacts</source><translation>إضافة إلى جهات الاتصال</translation></message>
+    <message><source>Choose another outgoing SMTP server or run Connection Doctor to diagnose mail server connectivity.</source><translation>اختر خادم SMTP صادرًا آخر أو شغّل مدقق الاتصال لتشخيص اتصال خادم البريد.</translation></message>
+    <message><source>Contains messages that match</source><translation>تحتوي على رسائل تطابق</translation></message>
+    <message><source>Create a local mailbox on your computer or inside an IMAP account.</source><translation>أنشئ صندوق بريد محليًا على هذا الكمبيوتر أو داخل حساب IMAP.</translation></message>
+    <message><source>Currently in use:</source><translation>قيد الاستخدام حاليًا:</translation></message>
+    <message><source>Date Received</source><translation>تاريخ الاستلام</translation></message>
+    <message><source>Edit Message</source><translation>تحرير الرسالة</translation></message>
+    <message><source>Edit SMTP Server List</source><translation>تحرير قائمة خوادم SMTP</translation></message>
+    <message><source>Email</source><translation>البريد الإلكتروني</translation></message>
+    <message><source>Ending</source><translation>النهاية</translation></message>
+    <message><source>Enter the Internet address (URL) for this link.</source><translation>أدخل عنوان الإنترنت (URL) لهذا الرابط.</translation></message>
+    <message><source>Entire Message</source><translation>الرسالة بأكملها</translation></message>
+    <message><source>External Reply:</source><translation>الرد الخارجي:</translation></message>
+    <message><source>Favorite mailboxes appear at the top of the Mail sidebar for quick access.</source><translation>تظهر صناديق البريد المفضلة أعلى الشريط الجانبي للبريد للوصول السريع.</translation></message>
+    <message><source>Header</source><translation>الترويسة</translation></message>
+    <message><source>Include messages from Sent</source><translation>تضمين الرسائل من البريد المرسل</translation></message>
+    <message><source>Include messages from Trash</source><translation>تضمين الرسائل من سلة المهملات</translation></message>
+    <message><source>Internal Reply:</source><translation>الرد الداخلي:</translation></message>
+    <message><source>Last Used</source><translation>آخر استخدام</translation></message>
+    <message><source>Location:</source><translation>الموقع:</translation></message>
+    <message><source>Mail Message</source><translation>رسالة بريد</translation></message>
+    <message><source>Mail remembers addresses you have sent email to so they auto-complete when composing.</source><translation>يتذكر البريد العناوين التي أرسلت إليها بريدًا إلكترونيًا لإكمالها تلقائيًا عند الإنشاء.</translation></message>
+    <message><source>Mailbox to Add:</source><translation>صندوق البريد المراد إضافته:</translation></message>
+    <message><source>Messages</source><translation>الرسائل</translation></message>
+    <message><source>Move</source><translation>نقل</translation></message>
+    <message><source>Name</source><translation>الاسم</translation></message>
+    <message><source>New Mailbox</source><translation>صندوق بريد جديد</translation></message>
+    <message><source>Open Mailbox Quickly</source><translation>فتح صندوق البريد بسرعة</translation></message>
+    <message><source>PM</source><translation>م</translation></message>
+    <message><source>Quota:</source><translation>الحصة:</translation></message>
+    <message><source>Remove</source><translation>إزالة</translation></message>
+    <message><source>Remove From List</source><translation>إزالة من القائمة</translation></message>
+    <message><source>Remove Link</source><translation>إزالة الرابط</translation></message>
+    <message><source>Schedule</source><translation>جدولة</translation></message>
+    <message><source>Select a mailbox to add to your favorites.</source><translation>حدد صندوق بريد لإضافته إلى المفضلة.</translation></message>
+    <message><source>Send Out of Office replies:</source><translation>إرسال ردود خارج المكتب:</translation></message>
+    <message><source>Set a date and time for when Mail should send this message.</source><translation>عيّن تاريخًا ووقتًا لإرسال هذه الرسالة بواسطة البريد.</translation></message>
+    <message><source>Show Messages</source><translation>إظهار الرسائل</translation></message>
+    <message><source>Smart Mailbox Name:</source><translation>اسم صندوق البريد الذكي:</translation></message>
+    <message><source>Starting</source><translation>البداية</translation></message>
+    <message><source>To</source><translation>إلى</translation></message>
+    <message><source>Total available:</source><translation>الإجمالي المتاح:</translation></message>
+    <message><source>Try Later</source><translation>المحاولة لاحقًا</translation></message>
+    <message><source>Try With Selected Server</source><translation>المحاولة بالخادم المحدد</translation></message>
+    <message><source>all</source><translation>كل</translation></message>
+    <message><source>any</source><translation>أي</translation></message>
+    <message><source>begins with</source><translation>يبدأ بـ</translation></message>
+    <message><source>contains</source><translation>يحتوي على</translation></message>
+    <message><source>does not contain</source><translation>لا يحتوي على</translation></message>
+    <message><source>ends with</source><translation>ينتهي بـ</translation></message>
+    <message><source>is equal to</source><translation>يساوي</translation></message>
+    <message><source>of the following conditions:</source><translation>من الشروط التالية:</translation></message>
 </context>
 </TS>

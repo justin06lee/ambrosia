@@ -94,7 +94,7 @@ Item {
             x: 19
             y: 13
             height: 21
-            text: "Resend Invitations"
+            text: qsTr("Resend Invitations")
             color: sheet.headingInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -109,7 +109,7 @@ Item {
             x: 18.5
             y: 42
             height: 15
-            text: "Send new calendar invitations to:"
+            text: qsTr("Send new calendar invitations to:")
             color: sheet.labelInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -216,7 +216,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: 0.5
                 anchors.verticalCenterOffset: 0.5
-                text: sheet.matchNib ? "Sharing Settings..." : "Sharing Settings…"
+                text: sheet.matchNib ? "Sharing Settings..." : qsTr("Sharing Settings…")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -249,7 +249,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -277,7 +277,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.defaultInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont

@@ -120,7 +120,7 @@ Item {
             y: 20.5
             width: 506
             height: 16
-            text: "Cannot Import Items"
+            text: qsTr("Cannot Import Items")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -136,7 +136,7 @@ Item {
             x: 107
             y: 44.5
             width: 516
-            text: "Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data."
+            text: qsTr("Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
@@ -170,7 +170,7 @@ Item {
                     y: 0.5
                     width: 230
                     height: 27
-                    text: "File Name"
+                    text: qsTr("File Name")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -194,7 +194,7 @@ Item {
                     y: 0.5
                     width: parent.width - 256
                     height: 27
-                    text: "Reason"
+                    text: qsTr("Reason")
                     textFormat: Text.PlainText
                     font.family: Theme.uiFont
                     font.pixelSize: 11
@@ -281,7 +281,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13

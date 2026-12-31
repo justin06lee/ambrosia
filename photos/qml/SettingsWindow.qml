@@ -358,7 +358,7 @@ PreferencesWindow {
             }
             PushButton {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 119; width: 93
-                text: sharedLibPane.showInfo ? "Hide Info" : "Learn More"
+                text: sharedLibPane.showInfo ? qsTr("Hide Info") : qsTr("Learn More")
                 onClicked: sharedLibPane.showInfo = !sharedLibPane.showInfo
             }
             SubNote {
@@ -366,7 +366,7 @@ PreferencesWindow {
                 anchors.horizontalCenter: parent.horizontalCenter; y: 156; width: 412
                 horizontalAlignment: Text.AlignHCenter
                 color: settings.colors.label.secondary
-                text: "Ambrosia Photos keeps your library locally in " + Library.root + ". Enable iCloud Photos in the iCloud tab to configure shared library preferences."
+                text: qsTr("Ambrosia Photos keeps your library locally in %1. Enable iCloud Photos in the iCloud tab to configure shared library preferences.").arg(Library.root)
             }
         }
     }

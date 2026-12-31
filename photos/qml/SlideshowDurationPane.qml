@@ -35,7 +35,7 @@ Item {
 
         Text {
             x: 2; y: 0.5
-            text: "DURATION"
+            text: qsTr("DURATION")
             color: root.matchNib ? "#000000" : root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 10
@@ -56,7 +56,7 @@ Item {
                     color: root.ctrlDot
                 }
             }
-            Text { x: 22; y: 0.5; height: 16; verticalAlignment: Text.AlignVCenter; text: "Fit to Music"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { x: 22; y: 0.5; height: 16; verticalAlignment: Text.AlignVCenter; text: qsTr("Fit to Music"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 objectName: "slideshowFitToMusicRadio"
                 anchors.fill: parent
@@ -72,7 +72,7 @@ Item {
         Text {
             x: 21; y: 56.5; width: 170
             wrapMode: Text.WordWrap
-            text: "Slideshow will play for as long as the music plays."
+            text: qsTr("Slideshow will play for as long as the music plays.")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -95,7 +95,7 @@ Item {
                     color: root.ctrlDot
                 }
             }
-            Text { x: 22; y: 0.5; height: 16; verticalAlignment: Text.AlignVCenter; text: "Custom"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { x: 22; y: 0.5; height: 16; verticalAlignment: Text.AlignVCenter; text: qsTr("Custom"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea {
                 objectName: "slideshowCustomDurationRadio"
                 anchors.fill: parent
@@ -142,7 +142,7 @@ Item {
 
         Text {
             x: 80.5; y: 140.5
-            text: "Fast"
+            text: qsTr("Fast")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 10
@@ -152,7 +152,7 @@ Item {
 
         Text {
             x: 165; y: 140.5
-            text: "Slow"
+            text: qsTr("Slow")
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 10

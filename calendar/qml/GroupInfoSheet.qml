@@ -172,7 +172,7 @@ Item {
             y: 49.5
             width: 74.5
             height: 16
-            text: "Name:"
+            text: qsTr("Name:")
             color: sheet.labelInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -229,7 +229,7 @@ Item {
             y: 79.5
             width: 74.5
             height: 16
-            text: "Description:"
+            text: qsTr("Description:")
             color: sheet.labelInk
             renderType: Text.NativeRendering
             font.family: Theme.uiFont
@@ -288,7 +288,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -316,7 +316,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 color: sheet.activeControls ? "#ffffff" : sheet.btnInk
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
