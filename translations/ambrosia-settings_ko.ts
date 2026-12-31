@@ -739,5 +739,430 @@ Ambrosia에서는 완전히 지원되지 않습니다.</translation></message>
     <message><source>Disconnect</source><translation>연결 해제</translation></message>
     <message><source>Connect</source><translation>연결</translation></message>
     <message><source>Devices</source><translation>기기</translation></message>
+    <message><source>Set up Wi‑Fi to wirelessly connect your computer to the internet. Turn on Wi‑Fi, then choose a network to join.</source><translation>컴퓨터를 무선으로 인터넷에 연결하도록 Wi‑Fi를 설정합니다. Wi‑Fi를 켠 다음 연결할 네트워크를 선택하십시오.</translation></message>
+    <message><source>Weak Security</source><translation>보안 취약</translation></message>
+    <message><source>Details…</source><translation>세부사항…</translation></message>
+    <message><source>Known Network</source><translation>알려진 네트워크</translation></message>
+    <message><source>Known Networks</source><translation>알려진 네트워크</translation></message>
+    <message><source>Other Networks</source><translation>기타 네트워크</translation></message>
+    <message><source>Auto-Join</source><translation>자동 연결</translation></message>
+    <message><source>Copy Password</source><translation>암호 복사</translation></message>
+    <message><source>Network Settings…</source><translation>네트워크 설정…</translation></message>
+    <message><source>Forget This Network…</source><translation>이 네트워크 지우기…</translation></message>
+    <message><source>Forget “%1”?</source><translation>“%1” 네트워크를 지우겠습니까?</translation></message>
+    <message><source>This computer will no longer join this Wi‑Fi network on its own.</source><translation>이 컴퓨터는 더 이상 이 Wi‑Fi 네트워크에 자동으로 연결되지 않습니다.</translation></message>
+    <message><source>Forget</source><translation>지우기</translation></message>
+    <message><source>Enter the username and password for “%1”.</source><translation>“%1”의 사용자 이름과 암호를 입력하십시오.</translation></message>
+    <message><source>Enter the password for “%1”.</source><translation>“%1”의 암호를 입력하십시오.</translation></message>
+    <message><source>Username</source><translation>사용자 이름</translation></message>
+    <message><source>Show password</source><translation>암호 보기</translation></message>
+    <message><source>Join</source><translation>연결</translation></message>
+    <message><source>Could not join “%1”.</source><translation>“%1”에 연결할 수 없습니다.</translation></message>
+    <message><source>The Wi-Fi network couldn’t be joined. Check that it is in range and try again.</source><translation>Wi-Fi 네트워크에 연결할 수 없습니다. 네트워크가 범위 내에 있는지 확인하고 다시 시도하십시오.</translation></message>
+    <message><source>Weak Security on “%1”</source><translation>“%1”의 보안이 취약함</translation></message>
+    <message><source>This Wi-Fi network does not use encryption. Information sent over this network may be visible to others.</source><translation>이 Wi-Fi 네트워크는 암호화를 사용하지 않습니다. 이 네트워크를 통해 전송되는 정보가 다른 사람에게 보일 수 있습니다.</translation></message>
+    <message><source>Security for “%1” has been downgraded.</source><translation>“%1”의 보안 수준이 낮아졌습니다.</translation></message>
+    <message><source>The security settings for “%1” have changed.</source><translation>“%1”의 보안 설정이 변경되었습니다.</translation></message>
+    <message><source>This network previously required %1 and now uses %2. A sudden drop in encryption can indicate a fake hotspot. Join anyway?</source><translation>이 네트워크는 이전에 %1이(가) 필요했지만 지금은 %2을(를) 사용합니다. 암호화 수준이 갑자기 낮아지면 위장 핫스팟일 수 있습니다. 그래도 연결하겠습니까?</translation></message>
+    <message><source>This network previously used %1 and now uses %2. Join anyway?</source><translation>이 네트워크는 이전에 %1을(를) 사용했지만 지금은 %2을(를) 사용합니다. 그래도 연결하겠습니까?</translation></message>
+    <message><source>Show legacy networks and options</source><translation>레거시 네트워크 및 옵션 보기</translation></message>
+    <message><source>Wi‑Fi MAC address</source><translation>Wi‑Fi MAC 주소</translation></message>
+    <message><source>Network Name</source><translation>네트워크 이름</translation></message>
+    <message><source>Security Type</source><translation>보안 유형</translation></message>
+    <message><source>Enhanced Open</source><translation>Enhanced Open</translation></message>
+    <message><source>WEP</source><translation>WEP</translation></message>
+    <message><source>Dynamic WEP</source><translation>동적 WEP</translation></message>
+    <message><source>WPA/WPA2 Personal</source><translation>WPA/WPA2 개인용</translation></message>
+    <message><source>WPA2/WPA3 Personal</source><translation>WPA2/WPA3 개인용</translation></message>
+    <message><source>WPA3 Personal</source><translation>WPA3 개인용</translation></message>
+    <message><source>WPA2 Enterprise</source><translation>WPA2 기업용</translation></message>
+    <message><source>WPA/WPA2 Enterprise</source><translation>WPA/WPA2 기업용</translation></message>
+    <message><source>WPA3 Enterprise</source><translation>WPA3 기업용</translation></message>
+    <message><source>Remove From List</source><translation>목록에서 제거</translation></message>
+    <message><source>Add a Wi‑Fi Network Profile</source><translation>Wi‑Fi 네트워크 프로필 추가</translation></message>
+    <message><source>Enter the name and the security type of the profile you want to add.</source><translation>추가할 프로필의 이름과 보안 유형을 입력하십시오.</translation></message>
+    <message><source>Security</source><translation>보안</translation></message>
+    <message><source>Mode</source><translation>모드</translation></message>
+    <message><source>Private Wi‑Fi address</source><translation>비공개 Wi‑Fi 주소</translation></message>
+    <message><source>Using a private address helps reduce tracking of your computer by Wi‑Fi network operators. A fixed private address allows this network to track this computer, but helps reduce tracking across other networks.</source><translation>비공개 주소를 사용하면 Wi‑Fi 네트워크 운영자가 사용자의 컴퓨터를 추적하는 것을 줄일 수 있습니다. 고정 비공개 주소를 사용하면 이 네트워크에서는 이 컴퓨터를 추적할 수 있지만 다른 네트워크 간 추적은 줄일 수 있습니다.</translation></message>
+    <message><source>Fixed</source><translation>고정</translation></message>
+    <message><source>Rotating</source><translation>순환</translation></message>
+    <message><source>Wi‑Fi address</source><translation>Wi‑Fi 주소</translation></message>
+    <message><source>Connect to accessories you can use for activities such as streaming music, typing, and gaming.</source><translation>음악 스트리밍, 타이핑, 게임과 같은 활동에 사용할 수 있는 액세서리에 연결합니다.</translation></message>
+    <message><source>Learn more…</source><translation>더 알아보기…</translation></message>
+    <message><source>This computer is discoverable as “%1” while Bluetooth Settings is open.</source><translation>Bluetooth 설정이 열려 있는 동안 이 컴퓨터가 “%1”(으)로 검색됩니다.</translation></message>
+    <message><source>My Devices</source><translation>나의 기기</translation></message>
+    <message><source>Nearby Devices</source><translation>주변 기기</translation></message>
+    <message><source>Searching…</source><translation>검색 중…</translation></message>
+    <message><source>Blocked Devices</source><translation>차단된 기기</translation></message>
+    <message><source>Unblock</source><translation>차단 해제</translation></message>
+    <message><source>Device Type</source><translation>기기 유형</translation></message>
+    <message><source>Headphones</source><translation>헤드폰</translation></message>
+    <message><source>Speaker</source><translation>스피커</translation></message>
+    <message><source>Gamepad</source><translation>게임패드</translation></message>
+    <message><source>Phone</source><translation>전화</translation></message>
+    <message><source>Computer</source><translation>컴퓨터</translation></message>
+    <message><source>Watch</source><translation>시계</translation></message>
+    <message><source>Device</source><translation>기기</translation></message>
+    <message><source>Version</source><translation>버전</translation></message>
+    <message><source>Forget This Device…</source><translation>이 기기 지우기…</translation></message>
+    <message><source>You&apos;ll need to pair it again to use it with this computer.</source><translation>이 컴퓨터와 함께 사용하려면 다시 페어링해야 합니다.</translation></message>
+    <message><source>Forget Device</source><translation>기기 지우기</translation></message>
+    <message><source>Couldn’t connect to “%1”. Make sure it is turned on and in range.</source><translation>“%1”에 연결할 수 없습니다. 전원이 켜져 있고 범위 내에 있는지 확인하십시오.</translation></message>
+    <message><source>Couldn’t connect to the Bluetooth device. Make sure it is turned on and in range.</source><translation>Bluetooth 기기에 연결할 수 없습니다. 전원이 켜져 있고 범위 내에 있는지 확인하십시오.</translation></message>
+    <message><source>Pair with “%1”</source><translation>“%1”과(와) 페어링</translation></message>
+    <message><source>Type this code on “%1”, then press Return to complete pairing.</source><translation>“%1”에서 이 코드를 입력한 다음 Return 키를 눌러 페어링을 완료하십시오.</translation></message>
+    <message><source>the device</source><translation>기기</translation></message>
+    <message><source>Entered %1 of %2 digits</source><translation>%2자리 중 %1자리 입력됨</translation></message>
+    <message><source>Firewall: </source><translation>방화벽: </translation></message>
+    <message><source>Active</source><translation>활성</translation></message>
+    <message><source>Firewall</source><translation>방화벽</translation></message>
+    <message><source>Other Services</source><translation>기타 서비스</translation></message>
+    <message><source>Set Service Order…</source><translation>서비스 순서 설정…</translation></message>
+    <message><source>Add Service…</source><translation>서비스 추가…</translation></message>
+    <message><source>Add VPN Configuration…</source><translation>VPN 구성 추가…</translation></message>
+    <message><source>Couldn&apos;t save service order.</source><translation>서비스 순서를 저장할 수 없습니다.</translation></message>
+    <message><source>Block unwanted incoming network connections (%1).</source><translation>원치 않는 들어오는 네트워크 연결 차단(%1).</translation></message>
+    <message><source>Not available (no firewall service installed).</source><translation>사용할 수 없음(설치된 방화벽 서비스 없음).</translation></message>
+    <message><source>Block all incoming connections</source><translation>들어오는 연결 모두 차단</translation></message>
+    <message><source>Blocks all incoming connections except those required for basic internet services.</source><translation>기본 인터넷 서비스에 필요한 연결을 제외하고 들어오는 모든 연결을 차단합니다.</translation></message>
+    <message><source>Enable stealth mode</source><translation>은폐 모드 활성화</translation></message>
+    <message><source>Do not respond to or acknowledge attempts to access this computer from the network by test applications using ICMP (such as Ping).</source><translation>ICMP(예: Ping)를 사용하는 테스트 응용 프로그램이 네트워크에서 이 컴퓨터에 접근하려는 시도에 응답하거나 확인하지 않습니다.</translation></message>
+    <message><source>No VPN Configurations</source><translation>VPN 구성 없음</translation></message>
+    <message><source>VPN Info</source><translation>VPN 정보</translation></message>
+    <message><source>About VPNs &amp; Privacy…</source><translation>VPN 및 개인정보 보호에 관하여…</translation></message>
+    <message><source>Add VPN Configuration</source><translation>VPN 구성 추가</translation></message>
+    <message><source>Add WireGuard Configuration…</source><translation>WireGuard 구성 추가…</translation></message>
+    <message><source>Add OpenVPN Configuration…</source><translation>OpenVPN 구성 추가…</translation></message>
+    <message><source>Add L2TP over IPSec Configuration…</source><translation>L2TP over IPSec 구성 추가…</translation></message>
+    <message><source>Add IKEv2 Configuration…</source><translation>IKEv2 구성 추가…</translation></message>
+    <message><source>VPNs &amp; Privacy</source><translation>VPN 및 개인정보 보호</translation></message>
+    <message><source>A Virtual Private Network (VPN) routes your network traffic through a configured provider or private server. Network connections are managed by NetworkManager.</source><translation>가상 사설망(VPN)은 구성된 제공업체 또는 개인 서버를 통해 네트워크 트래픽을 라우팅합니다. 네트워크 연결은 NetworkManager에서 관리합니다.</translation></message>
+    <message><source>Delete Service…</source><translation>서비스 삭제…</translation></message>
+    <message><source>Make Active</source><translation>활성화</translation></message>
+    <message><source>Make Inactive</source><translation>비활성화</translation></message>
+    <message><source>Delete “%1”?</source><translation>“%1” 서비스를 삭제하겠습니까?</translation></message>
+    <message><source>Its settings will be removed. It stays in the list, not configured.</source><translation>설정이 제거됩니다. 구성되지 않은 상태로 목록에 유지됩니다.</translation></message>
+    <message><source>TCP/IP</source><translation>TCP/IP</translation></message>
+    <message><source>DNS</source><translation>DNS</translation></message>
+    <message><source>Hardware</source><translation>하드웨어</translation></message>
+    <message><source>Automatically join this network</source><translation>이 네트워크에 자동으로 연결</translation></message>
+    <message><source>Low data mode</source><translation>저데이터 모드</translation></message>
+    <message><source>Low data mode helps reduce your computer&apos;s data usage over specific Wi‑Fi networks you select.</source><translation>저데이터 모드는 선택한 특정 Wi‑Fi 네트워크에서 컴퓨터의 데이터 사용량을 줄이는 데 도움이 됩니다.</translation></message>
+    <message><source>IP address</source><translation>IP 주소</translation></message>
+    <message><source>Router</source><translation>라우터</translation></message>
+    <message><source>Configure IPv4</source><translation>IPv4 구성</translation></message>
+    <message><source>Using DHCP</source><translation>DHCP 사용</translation></message>
+    <message><source>Manually</source><translation>수동</translation></message>
+    <message><source>Subnet mask</source><translation>서브넷 마스크</translation></message>
+    <message><source>DHCP client ID (if required)</source><translation>DHCP 클라이언트 ID(필요한 경우)</translation></message>
+    <message><source>DHCP client ID</source><translation>DHCP 클라이언트 ID</translation></message>
+    <message><source>Configure IPv6</source><translation>IPv6 구성</translation></message>
+    <message><source>Automatically</source><translation>자동으로</translation></message>
+    <message><source>Link-local only</source><translation>링크 로컬만</translation></message>
+    <message><source>IPv6 address</source><translation>IPv6 주소</translation></message>
+    <message><source>Prefix length</source><translation>접두사 길이</translation></message>
+    <message><source>DNS Servers</source><translation>DNS 서버</translation></message>
+    <message><source>IP addresses</source><translation>IP 주소</translation></message>
+    <message><source>Search Domains</source><translation>검색 도메인</translation></message>
+    <message><source>MAC address</source><translation>MAC 주소</translation></message>
+    <message><source>MTU</source><translation>MTU</translation></message>
+    <message><source>Standard (1500)</source><translation>표준(1500)</translation></message>
+    <message><source>Custom MTU</source><translation>사용자 지정 MTU</translation></message>
+    <message><source>Launchpad &amp; Dock</source><translation>Launchpad 및 Dock</translation></message>
+    <message><source>Screenshots</source><translation>스크린샷</translation></message>
+    <message><source>System</source><translation>시스템</translation></message>
+    <message><source>Modifier Keys</source><translation>보조 키</translation></message>
+    <message><source>Turn Dock Hiding On/Off</source><translation>Dock 가리기 켜기/끄기</translation></message>
+    <message><source>Show Desktop</source><translation>데스크탑 보기</translation></message>
+    <message><source>Move left a space</source><translation>왼쪽 Space로 이동</translation></message>
+    <message><source>Move right a space</source><translation>오른쪽 Space로 이동</translation></message>
+    <message><source>Switch to Desktop 1</source><translation>데스크탑 1로 전환</translation></message>
+    <message><source>Switch to Desktop 2</source><translation>데스크탑 2로 전환</translation></message>
+    <message><source>Switch to Desktop 3</source><translation>데스크탑 3으로 전환</translation></message>
+    <message><source>Switch to Desktop 4</source><translation>데스크탑 4로 전환</translation></message>
+    <message><source>Save picture of screen as a file</source><translation>화면 그림을 파일로 저장</translation></message>
+    <message><source>Copy picture of screen to clipboard</source><translation>화면 그림을 클립보드에 복사</translation></message>
+    <message><source>Save picture of selected area as a file</source><translation>선택한 영역의 그림을 파일로 저장</translation></message>
+    <message><source>Copy picture of selected area to clipboard</source><translation>선택한 영역의 그림을 클립보드에 복사</translation></message>
+    <message><source>Screenshot and recording options</source><translation>스크린샷 및 기록 옵션</translation></message>
+    <message><source>Show Spotlight search</source><translation>Spotlight 검색 보기</translation></message>
+    <message><source>Show Finder search window</source><translation>파일 검색 윈도우 보기</translation></message>
+    <message><source>Turn zoom on or off</source><translation>확대/축소 켜기 또는 끄기</translation></message>
+    <message><source>Turn VoiceOver on or off</source><translation>VoiceOver 켜기 또는 끄기</translation></message>
+    <message><source>Tile Window to Left of Screen</source><translation>윈도우를 화면 왼쪽으로 타일 정렬</translation></message>
+    <message><source>Tile Window to Right of Screen</source><translation>윈도우를 화면 오른쪽으로 타일 정렬</translation></message>
+    <message><source>Fill Window</source><translation>윈도우 채우기</translation></message>
+    <message><source>Center Window</source><translation>윈도우 중앙 배치</translation></message>
+    <message><source>Return to Previous Size</source><translation>이전 크기로 되돌리기</translation></message>
+    <message><source>Switch Between Applications</source><translation>응용 프로그램 전환</translation></message>
+    <message><source>Move Focus to Next Window</source><translation>다음 윈도우로 초점 이동</translation></message>
+    <message><source>Emoji &amp; Symbols</source><translation>이모티콘 및 기호</translation></message>
+    <message><source>Force Quit Applications</source><translation>응용 프로그램 강제 종료</translation></message>
+    <message><source>Ambrosia’s built-in shortcuts (read-only). Open System Shortcuts… to customize or disable KWin shortcuts.</source><translation>Ambrosia의 기본 단축키입니다(읽기 전용). KWin 단축키를 사용자화하거나 비활성화하려면 시스템 단축키…를 여십시오.</translation></message>
+    <message><source>Caps Lock (⇪) key</source><translation>Caps Lock(⇪) 키</translation></message>
+    <message><source>Control (⌃) key</source><translation>Control(⌃) 키</translation></message>
+    <message><source>Option (⌥) key</source><translation>Option(⌥) 키</translation></message>
+    <message><source>Command (⌘) key</source><translation>Command(⌘) 키</translation></message>
+    <message><source>In-sheet modifier remapping is not available. Ambrosia maps Command (⌘) via keyd; use KDE Keyboard settings for XKB layout options.</source><translation>시트 내 보조 키 재매핑은 사용할 수 없습니다. Ambrosia는 keyd를 통해 Command(⌘)를 매핑합니다. XKB 레이아웃 옵션은 KDE 키보드 설정을 사용하십시오.</translation></message>
+    <message><source>System Shortcuts…</source><translation>시스템 단축키…</translation></message>
+    <message><source>Keyboard Settings…</source><translation>키보드 설정…</translation></message>
+    <message><source>Point &amp; Click</source><translation>포인트 및 클릭</translation></message>
+    <message><source>Scroll &amp; Zoom</source><translation>스크롤 및 확대/축소</translation></message>
+    <message><source>More Gestures</source><translation>추가 제스처</translation></message>
+    <message><source>One-finger tap</source><translation>한 손가락으로 탭하기</translation></message>
+    <message><source>Two-finger click</source><translation>두 손가락으로 클릭하기</translation></message>
+    <message><source>Two-finger scroll</source><translation>두 손가락으로 스크롤하기</translation></message>
+    <message><source>Three-finger swipe</source><translation>세 손가락으로 쓸어넘기기</translation></message>
+    <message><source>Four-finger spread</source><translation>네 손가락 펼치기</translation></message>
+    <message><source>Four-finger pinch</source><translation>네 손가락 오므리기</translation></message>
+    <message><source>Four-finger swipe down</source><translation>네 손가락으로 아래로 쓸어내리기</translation></message>
+    <message><source>Three-finger swipe down</source><translation>세 손가락으로 아래로 쓸어내리기</translation></message>
+    <message><source>Four-finger swipe up</source><translation>네 손가락으로 위로 쓸어올리기</translation></message>
+    <message><source>Three-finger swipe up</source><translation>세 손가락으로 위로 쓸어올리기</translation></message>
+    <message><source>Tracking speed</source><translation>이동 속도</translation></message>
+    <message><source>Secondary click</source><translation>보조 클릭</translation></message>
+    <message><source>Click or Tap with Two Fingers</source><translation>두 손가락으로 클릭하거나 탭하기</translation></message>
+    <message><source>Click in Bottom Right Corner</source><translation>오른쪽 하단 모서리 클릭</translation></message>
+    <message><source>Tap to click</source><translation>탭하여 클릭하기</translation></message>
+    <message><source>Tap with one finger</source><translation>한 손가락으로 탭하기</translation></message>
+    <message><source>Natural scrolling</source><translation>자연스러운 스크롤</translation></message>
+    <message><source>Content tracks finger movement</source><translation>콘텐츠가 손가락 움직임 방향으로 이동</translation></message>
+    <message><source>Zoom in or out</source><translation>확대 또는 축소</translation></message>
+    <message><source>Pinch with two fingers in supported apps</source><translation>지원되는 앱에서 두 손가락으로 오므리거나 펼치기</translation></message>
+    <message><source>Enabled</source><translation>활성화됨</translation></message>
+    <message><source>Swipe between full-screen apps</source><translation>전체 화면 응용 프로그램 사이 쓸어넘기기</translation></message>
+    <message><source>Swipe left or right with three or four fingers</source><translation>세 손가락 또는 네 손가락으로 왼쪽 또는 오른쪽으로 쓸어넘기기</translation></message>
+    <message><source>Three or Four Fingers</source><translation>세 손가락 또는 네 손가락</translation></message>
+    <message><source>Swipe Up with Three Fingers</source><translation>세 손가락으로 위로 쓸어올리기</translation></message>
+    <message><source>Swipe Up with Four Fingers</source><translation>네 손가락으로 위로 쓸어올리기</translation></message>
+    <message><source>App Exposé</source><translation>앱 Exposé</translation></message>
+    <message><source>Swipe Down with Three Fingers</source><translation>세 손가락으로 아래로 쓸어내리기</translation></message>
+    <message><source>Swipe Down with Four Fingers</source><translation>네 손가락으로 아래로 쓸어내리기</translation></message>
+    <message><source>Pinch with thumb and three fingers</source><translation>엄지와 세 손가락 오므리기</translation></message>
+    <message><source>Spread with thumb and three fingers</source><translation>엄지와 세 손가락 펼치기</translation></message>
+    <message><source>Click Right Side</source><translation>오른쪽 클릭</translation></message>
+    <message><source>Click Left Side</source><translation>왼쪽 클릭</translation></message>
+    <message><source>Double-Click Speed</source><translation>이중 클릭 속도</translation></message>
+    <message><source>Scrolling Speed</source><translation>스크롤 속도</translation></message>
+    <message><source>Set Up Bluetooth Mouse…</source><translation>Bluetooth 마우스 설정…</translation></message>
+    <message><source>Pointer acceleration</source><translation>포인터 가속</translation></message>
+    <message><source>The faster you move the mouse, the farther the pointer goes.</source><translation>마우스를 더 빠르게 움직일수록 포인터가 더 멀리 이동합니다.</translation></message>
+    <message><source>Printing, %1 jobs</source><translation>인쇄 중, 작업 %1개</translation></message>
+    <message><source>Printing</source><translation>인쇄 중</translation></message>
+    <message><source>Paused</source><translation>일시 정지됨</translation></message>
+    <message><source>On the network</source><translation>네트워크상</translation></message>
+    <message><source>Idle</source><translation>대기 중</translation></message>
+    <message><source>%1, Default</source><translation>%1, 기본값</translation></message>
+    <message><source>Default printer</source><translation>기본 프린터</translation></message>
+    <message><source>Last Printer Used</source><translation>마지막으로 사용한 프린터</translation></message>
+    <message><source>Default paper size</source><translation>기본 용지 크기</translation></message>
+    <message><source>No Printers</source><translation>프린터 없음</translation></message>
+    <message><source>Printing isn&apos;t running on this computer</source><translation>이 컴퓨터에서 인쇄 서비스가 실행되고 있지 않습니다</translation></message>
+    <message><source>Add Printer, Scanner, or Fax…</source><translation>프린터, 스캐너 또는 팩스 추가…</translation></message>
+    <message><source>Address</source><translation>주소</translation></message>
+    <message><source>Share this printer on the network</source><translation>네트워크에서 이 프린터 공유</translation></message>
+    <message><source>Unknown</source><translation>알 수 없음</translation></message>
+    <message><source>Print Queue (%1)</source><translation>프린트 대기열(%1)</translation></message>
+    <message><source>Cancel All</source><translation>모두 취소</translation></message>
+    <message><source>Remove Printer…</source><translation>프린터 제거…</translation></message>
+    <message><source>Resume</source><translation>재개</translation></message>
+    <message><source>Pause</source><translation>일시 정지</translation></message>
+    <message><source>Utility…</source><translation>유틸리티…</translation></message>
+    <message><source>Print Test Page</source><translation>테스트 페이지 인쇄</translation></message>
+    <message><source>Remove the printer “%1”?</source><translation>“%1” 프린터를 제거하겠습니까?</translation></message>
+    <message><source>Its waiting jobs are canceled. You can add it again later.</source><translation>대기 중인 작업이 취소됩니다. 나중에 다시 추가할 수 있습니다.</translation></message>
+    <message><source>Remove Printer</source><translation>프린터 제거</translation></message>
+    <message><source>Bonjour</source><translation>Bonjour</translation></message>
+    <message><source>Generic IPP Everywhere</source><translation>일반 IPP Everywhere</translation></message>
+    <message><source>IP</source><translation>IP</translation></message>
+    <message><source>Setting up “%1”…</source><translation>“%1” 설정 중…</translation></message>
+    <message><source>Printer protocol</source><translation>프린터 프로토콜</translation></message>
+    <message><source>Admin</source><translation>관리자</translation></message>
+    <message><source>Guest User</source><translation>방문 사용자</translation></message>
+    <message><source>Group</source><translation>그룹</translation></message>
+    <message><source>Group · 1 member</source><translation>그룹 · 구성원 1명</translation></message>
+    <message><source>Group · %1 members</source><translation>그룹 · 구성원 %1명</translation></message>
+    <message><source>Add Group…</source><translation>그룹 추가…</translation></message>
+    <message><source>Add User…</source><translation>사용자 추가…</translation></message>
+    <message><source>Automatically log in as</source><translation>자동 로그인 사용자</translation></message>
+    <message><source>Automatic login can’t be turned on because disk encryption is enabled.</source><translation>디스크 암호화가 활성화되어 있어 자동 로그인을 켤 수 없습니다.</translation></message>
+    <message><source>Automatically sign in to this account when this computer starts.</source><translation>이 컴퓨터가 시동될 때 이 계정으로 자동 로그인합니다.</translation></message>
+    <message><source>Network account server</source><translation>네트워크 계정 서버</translation></message>
+    <message><source>New Group</source><translation>새로운 그룹</translation></message>
+    <message><source>Group name</source><translation>그룹 이름</translation></message>
+    <message><source>lowercase, e.g. developers</source><translation>소문자, 예: developers</translation></message>
+    <message><source>Create Group</source><translation>그룹 생성</translation></message>
+    <message><source>Delete Group</source><translation>그룹 삭제</translation></message>
+    <message><source>User name</source><translation>사용자 이름</translation></message>
+    <message><source>Change…</source><translation>변경…</translation></message>
+    <message><source>Reset…</source><translation>재설정…</translation></message>
+    <message><source>Allow this user to administer this computer</source><translation>사용자가 이 컴퓨터를 관리하도록 허용</translation></message>
+    <message><source>Delete User…</source><translation>사용자 삭제…</translation></message>
+    <message><source>Choose a picture</source><translation>사진 선택</translation></message>
+    <message><source>Couldn&apos;t save the cropped picture.</source><translation>자른 사진을 저장할 수 없습니다.</translation></message>
+    <message><source>Delete the user “%1”?</source><translation>“%1” 사용자를 삭제하겠습니까?</translation></message>
+    <message><source>They won&apos;t be able to log in to this computer any more.</source><translation>이 사용자는 더 이상 이 컴퓨터에 로그인할 수 없게 됩니다.</translation></message>
+    <message><source>Delete their home folder too</source><translation>홈 폴더도 함께 삭제</translation></message>
+    <message><source>Delete User</source><translation>사용자 삭제</translation></message>
+    <message><source>New User</source><translation>새로운 사용자</translation></message>
+    <message><source>Full name</source><translation>전체 이름</translation></message>
+    <message><source>Account name</source><translation>계정 이름</translation></message>
+    <message><source>This will be the name of the home folder.</source><translation>홈 폴더의 이름이 됩니다.</translation></message>
+    <message><source>Strength</source><translation>강도</translation></message>
+    <message><source>Verify</source><translation>확인</translation></message>
+    <message><source>The passwords don&apos;t match.</source><translation>암호가 일치하지 않습니다.</translation></message>
+    <message><source>Create User</source><translation>사용자 생성</translation></message>
+    <message><source>A login password has been set for this user.</source><translation>이 사용자에 대한 로그인 암호가 설정되었습니다.</translation></message>
+    <message><source>No login password has been set for this user.</source><translation>이 사용자에 대한 로그인 암호가 설정되지 않았습니다.</translation></message>
+    <message><source>The old password is incorrect.</source><translation>이전 암호가 올바르지 않습니다.</translation></message>
+    <message><source>Change Password</source><translation>암호 변경</translation></message>
+    <message><source>Old Password</source><translation>이전 암호</translation></message>
+    <message><source>Old password</source><translation>이전 암호</translation></message>
+    <message><source>New Password</source><translation>새 암호</translation></message>
+    <message><source>New password</source><translation>새 암호</translation></message>
+    <message><source>Suggest…</source><translation>추천…</translation></message>
+    <message><source>Use Password</source><translation>암호 사용</translation></message>
+    <message><source>Enter a new password.</source><translation>새 암호를 입력하십시오.</translation></message>
+    <message><source>Password type</source><translation>암호 유형</translation></message>
+    <message><source>Weak</source><translation>약함</translation></message>
+    <message><source>Fair</source><translation>보통</translation></message>
+    <message><source>Good</source><translation>좋음</translation></message>
+    <message><source>Strong</source><translation>강함</translation></message>
+    <message><source>iCloud Drive</source><translation>iCloud Drive</translation></message>
+    <message><source>Notes</source><translation>메모</translation></message>
+    <message><source> · partial list</source><translation> · 일부 목록</translation></message>
+    <message><source>%1 calendars · %2 events</source><translation>캘린더 %1개 · 이벤트 %2개</translation></message>
+    <message><source>2-way CalDAV sync</source><translation>양방향 CalDAV 동기화</translation></message>
+    <message><source>%1 contacts synced</source><translation>연락처 %1개 동기화됨</translation></message>
+    <message><source>CardDAV sync &amp; Mail autocomplete</source><translation>CardDAV 동기화 및 Mail 자동 완성</translation></message>
+    <message><source>Configured in Ambrosia Mail</source><translation>Ambrosia Mail에서 구성됨</translation></message>
+    <message><source>IMAP / SMTP via App-Specific Password</source><translation>앱 전용 암호를 통한 IMAP / SMTP</translation></message>
+    <message><source>%1 files in ~/iCloud Drive (download-only)</source><translation>~/iCloud Drive에 파일 %1개(다운로드 전용)</translation></message>
+    <message><source>Downloads to ~/iCloud Drive (local changes stay on this computer)</source><translation>~/iCloud Drive로 다운로드(로컬 변경사항은 이 컴퓨터에 유지됨)</translation></message>
+    <message><source>%1 photos in ~/Pictures/iCloud Photos (download-only)</source><translation>~/Pictures/iCloud Photos에 사진 %1장(다운로드 전용)</translation></message>
+    <message><source>Downloads to ~/Pictures/iCloud Photos (download-only)</source><translation>~/Pictures/iCloud Photos로 다운로드(다운로드 전용)</translation></message>
+    <message><source>%1 notes downloaded (download-only)</source><translation>메모 %1개 다운로드됨(다운로드 전용)</translation></message>
+    <message><source>Downloads iCloud notes into Ambrosia Notes (download-only)</source><translation>iCloud 메모를 Ambrosia 메모로 다운로드(다운로드 전용)</translation></message>
+    <message><source>%1 reminders downloaded (download-only)</source><translation>미리 알림 %1개 다운로드됨(다운로드 전용)</translation></message>
+    <message><source>Downloads iCloud reminders into Ambrosia Reminders (download-only)</source><translation>iCloud 미리 알림을 Ambrosia 미리 알림으로 다운로드(다운로드 전용)</translation></message>
+    <message><source>Sign in inside Ambrosia Music</source><translation>Ambrosia 음악에서 로그인</translation></message>
+    <message><source>Apple Account connected. Syncing iCloud data…</source><translation>Apple 계정이 연결되었습니다. iCloud 데이터를 동기화하는 중…</translation></message>
+    <message><source>Sign in to sync Mail, Calendar, Contacts, Drive, Photos &amp; more</source><translation>로그인하여 Mail, 캘린더, 연락처, Drive, 사진 등을 동기화하십시오</translation></message>
+    <message><source>Advanced Data Protection</source><translation>고급 데이터 보호</translation></message>
+    <message><source>Sync Notice</source><translation>동기화 알림</translation></message>
+    <message><source>Partial sync for %1 — some items could not be fetched from iCloud.</source><translation>%1 일부 동기화 — 일부 항목을 iCloud에서 가져올 수 없었습니다.</translation></message>
+    <message><source>Sign-In &amp; Connections</source><translation>로그인 및 연결</translation></message>
+    <message><source>Mail, Calendar &amp; Contacts</source><translation>Mail, 캘린더 및 연락처</translation></message>
+    <message><source>Connected via official IMAP, CalDAV &amp; CardDAV</source><translation>공식 IMAP, CalDAV 및 CardDAV로 연결됨</translation></message>
+    <message><source>Uses an Apple App-Specific Password (recommended)</source><translation>Apple 앱 전용 암호 사용(권장)</translation></message>
+    <message><source>Update…</source><translation>업데이트…</translation></message>
+    <message><source>Sign In…</source><translation>로그인…</translation></message>
+    <message><source>iCloud Web (Drive, Photos, Notes, Reminders)</source><translation>iCloud 웹(Drive, 사진, 메모, 미리 알림)</translation></message>
+    <message><source>Connected with trusted 2FA session</source><translation>신뢰할 수 있는 이중 인증 세션으로 연결됨</translation></message>
+    <message><source>Signs in with Apple ID + 6-digit verification code</source><translation>Apple ID와 6자리 확인 코드로 로그인</translation></message>
+    <message><source>Re-verify…</source><translation>다시 확인…</translation></message>
+    <message><source>Connect…</source><translation>연결…</translation></message>
+    <message><source>Saved to iCloud</source><translation>iCloud에 저장됨</translation></message>
+    <message><source>Mail</source><translation>Mail</translation></message>
+    <message><source>Reminders</source><translation>미리 알림</translation></message>
+    <message><source>Apple Music</source><translation>Apple Music</translation></message>
+    <message><source>iCloud Sync</source><translation>iCloud 동기화</translation></message>
+    <message><source>Syncing with iCloud…</source><translation>iCloud와 동기화하는 중…</translation></message>
+    <message><source>Automatically syncs every 5 minutes in the background</source><translation>백그라운드에서 5분마다 자동으로 동기화</translation></message>
+    <message><source>Sync Now</source><translation>지금 동기화</translation></message>
+    <message><source>Reset Apple Account State</source><translation>Apple 계정 상태 재설정</translation></message>
+    <message><source>Sign Out of Apple Account</source><translation>Apple 계정에서 로그아웃</translation></message>
+    <message><source>Backs up the corrupt state file and clears saved iCloud credentials; keeps all local files</source><translation>손상된 상태 파일을 백업하고 저장된 iCloud 자격 증명을 지웁니다. 모든 로컬 파일은 유지됩니다</translation></message>
+    <message><source>Clears saved credentials from your keyring; keeps local files</source><translation>키링에서 저장된 자격 증명을 지웁니다. 로컬 파일은 유지됩니다</translation></message>
+    <message><source>Sign Out &amp; Reset…</source><translation>로그아웃 및 재설정…</translation></message>
+    <message><source>Sign Out…</source><translation>로그아웃…</translation></message>
+    <message><source>Sign in with App-Specific Password</source><translation>앱 전용 암호로 로그인</translation></message>
+    <message><source>Connects iCloud Mail, 2-way CalDAV Calendars, and CardDAV Contacts using Apple&apos;s official protocols. Generate a password at account.apple.com ▸ Sign-In and Security ▸ App-Specific Passwords.</source><translation>Apple의 공식 프로토콜을 사용하여 iCloud Mail, 양방향 CalDAV 캘린더 및 CardDAV 연락처를 연결합니다. account.apple.com ▸ 로그인 및 보안 ▸ 앱용 암호에서 암호를 생성하십시오.</translation></message>
+    <message><source>Apple ID</source><translation>Apple ID</translation></message>
+    <message><source>App-Specific Password</source><translation>앱 전용 암호</translation></message>
+    <message><source>Open account.apple.com…</source><translation>account.apple.com 열기…</translation></message>
+    <message><source>Sign In</source><translation>로그인</translation></message>
+    <message><source>Connect iCloud Web Session</source><translation>iCloud 웹 세션 연결</translation></message>
+    <message><source>Sign in with your Apple Account for download-only sync of iCloud Drive, iCloud Photos, Notes, and Reminders. Local edits and deletions stay on this computer and are not uploaded to Apple. Apple will send a 6-digit verification code to your trusted devices.</source><translation>Apple 계정으로 로그인하여 iCloud Drive, iCloud 사진, 메모 및 미리 알림을 다운로드 전용으로 동기화합니다. 로컬 편집 및 삭제 내용은 이 컴퓨터에 유지되며 Apple에 업로드되지 않습니다. Apple이 신뢰하는 기기로 6자리 확인 코드를 보냅니다.</translation></message>
+    <message><source>Apple Account Password</source><translation>Apple 계정 암호</translation></message>
+    <message><source>Apple Account Verification Code</source><translation>Apple 계정 확인 코드</translation></message>
+    <message><source>A message with a verification code has been sent to your Apple devices. Enter the 6-digit code to continue.</source><translation>확인 코드가 포함된 메시지가 사용자의 Apple 기기로 전송되었습니다. 계속하려면 6자리 코드를 입력하십시오.</translation></message>
+    <message><source>Six-digit verification code</source><translation>6자리 확인 코드</translation></message>
+    <message><source>AirDrop &amp; Handoff</source><translation>AirDrop 및 Handoff</translation></message>
+    <message><source>No One</source><translation>수신 끔</translation></message>
+    <message><source>Contacts Only</source><translation>연락처만</translation></message>
+    <message><source>Everyone</source><translation>모든 사람</translation></message>
+    <message><source>Allow Handoff between this computer and your devices</source><translation>이 컴퓨터와 사용자의 기기 간에 Handoff 허용</translation></message>
+    <message><source>Content &amp; Media</source><translation>콘텐츠 및 미디어</translation></message>
+    <message><source>File Sharing</source><translation>파일 공유</translation></message>
+    <message><source>Media Sharing</source><translation>미디어 공유</translation></message>
+    <message><source>Screen Sharing</source><translation>화면 공유</translation></message>
+    <message><source>Content Caching</source><translation>콘텐츠 캐싱</translation></message>
+    <message><source>Accessories &amp; Internet</source><translation>액세서리 및 인터넷</translation></message>
+    <message><source>Bluetooth Sharing</source><translation>Bluetooth 공유</translation></message>
+    <message><source>Printer Sharing</source><translation>프린터 공유</translation></message>
+    <message><source>Internet Sharing</source><translation>인터넷 공유</translation></message>
+    <message><source>Advanced</source><translation>고급</translation></message>
+    <message><source>Remote Management</source><translation>원격 관리</translation></message>
+    <message><source>Remote Login</source><translation>원격 로그인</translation></message>
+    <message><source>Remote Application Scripting</source><translation>원격 응용 프로그램 스크립팅</translation></message>
+    <message><source>Local hostname</source><translation>로컬 호스트 이름</translation></message>
+    <message><source>Computers on your local network can access your computer at this address.</source><translation>로컬 네트워크에 있는 컴퓨터가 이 주소로 사용자의 컴퓨터에 접근할 수 있습니다.</translation></message>
+    <message><source>Printer Sharing is On</source><translation>프린터 공유가 켜져 있음</translation></message>
+    <message><source>Printer Sharing is Off</source><translation>프린터 공유가 꺼져 있음</translation></message>
+    <message><source>Everyone — Can Print (CUPS network sharing)</source><translation>모든 사람 — 인쇄 가능(CUPS 네트워크 공유)</translation></message>
+    <message><source>Turn off Remote Login?</source><translation>원격 로그인을 끄겠습니까?</translation></message>
+    <message><source>Anyone connected over SSH, and anyone relying on it to reach this computer, will be cut off.</source><translation>SSH를 통해 연결되어 있거나 이 컴퓨터에 접근하기 위해 SSH를 사용하는 모든 연결이 끊어집니다.</translation></message>
+    <message><source>Until </source><translation>종료 시간: </translation></message>
+    <message><source>Do Not Disturb</source><translation>방해 금지 모드</translation></message>
+    <message><source>Holds back notifications, except urgent ones.</source><translation>긴급한 알림을 제외한 모든 알림을 보류합니다.</translation></message>
+    <message><source>Reduce Interruptions</source><translation>방해 줄이기</translation></message>
+    <message><source>Silences non-urgent notifications during deep work.</source><translation>집중 작업 중에 긴급하지 않은 알림을 무음으로 설정합니다.</translation></message>
+    <message><source>Sleep</source><translation>수면</translation></message>
+    <message><source>Silences notifications overnight during your Sleep schedule.</source><translation>수면 일정 동안 밤새 알림을 무음으로 설정합니다.</translation></message>
+    <message><source>Custom Focus mode silencing notifications while active.</source><translation>활성화된 동안 알림을 무음으로 설정하는 사용자 지정 집중 모드입니다.</translation></message>
+    <message><source>Add Focus…</source><translation>집중 모드 추가…</translation></message>
+    <message><source>Share across devices</source><translation>기기 간 공유</translation></message>
+    <message><source>Focus is shared across your devices, and turning one on for this device will turn it on for all of them.</source><translation>집중 모드는 사용자의 모든 기기에서 공유되며 이 기기에서 집중 모드를 켜면 모든 기기에서 켜집니다.</translation></message>
+    <message><source>Focus status: Not available</source><translation>집중 모드 상태: 사용할 수 없음</translation></message>
+    <message><source>Focus status</source><translation>집중 모드 상태</translation></message>
+    <message><source>When you give an app permission, it can share that you have notifications silenced when using Focus.</source><translation>앱에 권한을 부여하면 집중 모드를 사용하는 동안 알림이 꺼져 있음을 공유할 수 있습니다.</translation></message>
+    <message><source>Duration</source><translation>기간</translation></message>
+    <message><source>Until Turned Off</source><translation>끌 때까지</translation></message>
+    <message><source>For 1 Hour</source><translation>1시간 동안</translation></message>
+    <message><source>Until Tomorrow Morning</source><translation>내일 아침까지</translation></message>
+    <message><source>Until This Evening</source><translation>오늘 저녁까지</translation></message>
+    <message><source>Turn on automatically</source><translation>자동으로 켜기</translation></message>
+    <message><source>Activate this Focus on a daily time schedule.</source><translation>매일 일정한 시간에 이 집중 모드를 활성화합니다.</translation></message>
+    <message><source>Delete Focus</source><translation>집중 모드 삭제</translation></message>
+    <message><source>New Custom Focus</source><translation>새 사용자 지정 집중 모드</translation></message>
+    <message><source>Work, Reading, Gaming…</source><translation>업무, 독서, 게임…</translation></message>
+    <message><source>Indigo</source><translation>남색</translation></message>
+    <message><source>Teal</source><translation>청록색</translation></message>
+    <message><source>Customize when and how notifications appear, if they play a sound, and which apps can send them.</source><translation>알림이 표시되는 시기와 방법, 사운드 재생 여부 및 알림을 보낼 수 있는 앱을 사용자화합니다.</translation></message>
+    <message><source>Notification Center shows your notifications in the top-right corner of your screen.
+You can show and hide Notification Center by clicking the clock in the menu bar.</source><translation>알림 센터는 화면 오른쪽 상단 모서리에 알림을 표시합니다.
+메뉴 막대의 시계를 클릭하여 알림 센터를 보거나 가릴 수 있습니다.</translation></message>
+    <message><source>Show previews</source><translation>미리보기 보기</translation></message>
+    <message><source>When Unlocked</source><translation>잠겨 있지 않을 때</translation></message>
+    <message><source>Show Notifications:</source><translation>알림 보기:</translation></message>
+    <message><source>when display is sleeping</source><translation>디스플레이가 잠자기 상태일 때</translation></message>
+    <message><source>when screen is locked</source><translation>화면이 잠겨 있을 때</translation></message>
+    <message><source>when mirroring or sharing the display</source><translation>디스플레이를 미러링하거나 공유할 때</translation></message>
+    <message><source>Notifications Off</source><translation>알림 끔</translation></message>
+    <message><source>Allow Notifications</source><translation>알림 허용</translation></message>
+    <message><source>Summarize notifications</source><translation>알림 요약</translation></message>
+    <message><source>Application Notifications</source><translation>응용 프로그램 알림</translation></message>
+    <message><source>Apps appear here once they&apos;ve sent a notification.</source><translation>앱이 알림을 한 번 보내면 여기에 표시됩니다.</translation></message>
+    <message><source>Alerts</source><translation>알림</translation></message>
+    <message><source>Banners</source><translation>배너</translation></message>
+    <message><source>Sounds</source><translation>사운드</translation></message>
+    <message><source>Badges</source><translation>배지</translation></message>
+    <message><source>Allow notifications from %1</source><translation>%1의 알림 허용</translation></message>
+    <message><source>Alert style</source><translation>알림 스타일</translation></message>
+    <message><source>Banners appear briefly; Alerts stay on screen until dismissed.</source><translation>배너는 잠시 표시되며, 알림은 닫을 때까지 화면에 유지됩니다.</translation></message>
+    <message><source>Badge application icon</source><translation>응용 프로그램 아이콘에 배지 표시</translation></message>
+    <message><source>Play sound for notification</source><translation>알림 사운드 재생</translation></message>
 </context>
 </TS>

@@ -735,5 +735,430 @@ supported by Ambrosia.</source><translation>رغم أن بعض التطبيقا�
     <message><source>Disconnect</source><translation>قطع الاتصال</translation></message>
     <message><source>Connect</source><translation>اتصال</translation></message>
     <message><source>Devices</source><translation>الأجهزة</translation></message>
+    <message><source>Set up Wi‑Fi to wirelessly connect your computer to the internet. Turn on Wi‑Fi, then choose a network to join.</source><translation>قم بإعداد Wi‑Fi لتوصيل الكمبيوتر بالإنترنت لاسلكيًا. شغّل Wi‑Fi ثم اختر شبكة للانضمام إليها.</translation></message>
+    <message><source>Weak Security</source><translation>أمن ضعيف</translation></message>
+    <message><source>Details…</source><translation>التفاصيل…</translation></message>
+    <message><source>Known Network</source><translation>شبكة معروفة</translation></message>
+    <message><source>Known Networks</source><translation>الشبكات المعروفة</translation></message>
+    <message><source>Other Networks</source><translation>شبكات أخرى</translation></message>
+    <message><source>Auto-Join</source><translation>انضمام تلقائي</translation></message>
+    <message><source>Copy Password</source><translation>نسخ كلمة السر</translation></message>
+    <message><source>Network Settings…</source><translation>إعدادات الشبكة…</translation></message>
+    <message><source>Forget This Network…</source><translation>نسيان هذه الشبكة…</translation></message>
+    <message><source>Forget “%1”?</source><translation>هل تريد نسيان “%1”؟</translation></message>
+    <message><source>This computer will no longer join this Wi‑Fi network on its own.</source><translation>لن ينضم هذا الكمبيوتر إلى شبكة Wi‑Fi هذه تلقائيًا بعد الآن.</translation></message>
+    <message><source>Forget</source><translation>نسيان</translation></message>
+    <message><source>Enter the username and password for “%1”.</source><translation>أدخل اسم المستخدم وكلمة السر للشبكة “%1”.</translation></message>
+    <message><source>Enter the password for “%1”.</source><translation>أدخل كلمة السر للشبكة “%1”.</translation></message>
+    <message><source>Username</source><translation>اسم المستخدم</translation></message>
+    <message><source>Show password</source><translation>إظهار كلمة السر</translation></message>
+    <message><source>Join</source><translation>انضمام</translation></message>
+    <message><source>Could not join “%1”.</source><translation>تعذر الانضمام إلى “%1”.</translation></message>
+    <message><source>The Wi-Fi network couldn’t be joined. Check that it is in range and try again.</source><translation>تعذر الانضمام إلى شبكة Wi-Fi. تحقق من أنها ضمن النطاق وحاول مرة أخرى.</translation></message>
+    <message><source>Weak Security on “%1”</source><translation>أمن ضعيف على “%1”</translation></message>
+    <message><source>This Wi-Fi network does not use encryption. Information sent over this network may be visible to others.</source><translation>لا تستخدم شبكة Wi-Fi هذه التشفير. قد تكون المعلومات المرسلة عبر هذه الشبكة مرئية للآخرين.</translation></message>
+    <message><source>Security for “%1” has been downgraded.</source><translation>تم خفض مستوى أمان “%1”.</translation></message>
+    <message><source>The security settings for “%1” have changed.</source><translation>تغيّرت إعدادات الأمان الخاصة بـ “%1”.</translation></message>
+    <message><source>This network previously required %1 and now uses %2. A sudden drop in encryption can indicate a fake hotspot. Join anyway?</source><translation>كانت هذه الشبكة تتطلب سابقًا %1 وتستخدم الآن %2. قد يشير الانخفاض المفاجئ في التشفير إلى نقطة اتصال مزيفة. هل تريد الانضمام على أي حال؟</translation></message>
+    <message><source>This network previously used %1 and now uses %2. Join anyway?</source><translation>كانت هذه الشبكة تستخدم سابقًا %1 وتستخدم الآن %2. هل تريد الانضمام على أي حال؟</translation></message>
+    <message><source>Show legacy networks and options</source><translation>إظهار الشبكات والخيارات القديمة</translation></message>
+    <message><source>Wi‑Fi MAC address</source><translation>عنوان MAC لـ Wi‑Fi</translation></message>
+    <message><source>Network Name</source><translation>اسم الشبكة</translation></message>
+    <message><source>Security Type</source><translation>نوع الأمن</translation></message>
+    <message><source>Enhanced Open</source><translation>مفتوحة محسّنة</translation></message>
+    <message><source>WEP</source><translation>WEP</translation></message>
+    <message><source>Dynamic WEP</source><translation>WEP ديناميكي</translation></message>
+    <message><source>WPA/WPA2 Personal</source><translation>WPA/WPA2 شخصي</translation></message>
+    <message><source>WPA2/WPA3 Personal</source><translation>WPA2/WPA3 شخصي</translation></message>
+    <message><source>WPA3 Personal</source><translation>WPA3 شخصي</translation></message>
+    <message><source>WPA2 Enterprise</source><translation>WPA2 للمؤسسات</translation></message>
+    <message><source>WPA/WPA2 Enterprise</source><translation>WPA/WPA2 للمؤسسات</translation></message>
+    <message><source>WPA3 Enterprise</source><translation>WPA3 للمؤسسات</translation></message>
+    <message><source>Remove From List</source><translation>إزالة من القائمة</translation></message>
+    <message><source>Add a Wi‑Fi Network Profile</source><translation>إضافة ملف تعريف شبكة Wi‑Fi</translation></message>
+    <message><source>Enter the name and the security type of the profile you want to add.</source><translation>أدخل اسم ملف التعريف ونوع الأمان الذي تريد إضافته.</translation></message>
+    <message><source>Security</source><translation>الأمن</translation></message>
+    <message><source>Mode</source><translation>النمط</translation></message>
+    <message><source>Private Wi‑Fi address</source><translation>عنوان Wi‑Fi خاص</translation></message>
+    <message><source>Using a private address helps reduce tracking of your computer by Wi‑Fi network operators. A fixed private address allows this network to track this computer, but helps reduce tracking across other networks.</source><translation>يساعد استخدام عنوان خاص على تقليل تتبع مشغّلي شبكات Wi‑Fi للكمبيوتر. يسمح العنوان الخاص الثابت لهذه الشبكة بتتبع هذا الكمبيوتر، ولكنه يقلل التتبع عبر الشبكات الأخرى.</translation></message>
+    <message><source>Fixed</source><translation>ثابت</translation></message>
+    <message><source>Rotating</source><translation>متغير</translation></message>
+    <message><source>Wi‑Fi address</source><translation>عنوان Wi‑Fi</translation></message>
+    <message><source>Connect to accessories you can use for activities such as streaming music, typing, and gaming.</source><translation>اتصل بالملحقات التي يمكنك استخدامها في أنشطة مثل بث الموسيقى والكتابة والألعاب.</translation></message>
+    <message><source>Learn more…</source><translation>معرفة المزيد…</translation></message>
+    <message><source>This computer is discoverable as “%1” while Bluetooth Settings is open.</source><translation>يمكن اكتشاف هذا الكمبيوتر باسم “%1” أثناء فتح إعدادات Bluetooth.</translation></message>
+    <message><source>My Devices</source><translation>أجهزتي</translation></message>
+    <message><source>Nearby Devices</source><translation>الأجهزة القريبة</translation></message>
+    <message><source>Searching…</source><translation>جارٍ البحث…</translation></message>
+    <message><source>Blocked Devices</source><translation>الأجهزة المحظورة</translation></message>
+    <message><source>Unblock</source><translation>إلغاء الحظر</translation></message>
+    <message><source>Device Type</source><translation>نوع الجهاز</translation></message>
+    <message><source>Headphones</source><translation>سماعات الرأس</translation></message>
+    <message><source>Speaker</source><translation>مكبر صوت</translation></message>
+    <message><source>Gamepad</source><translation>ذراع تحكم</translation></message>
+    <message><source>Phone</source><translation>هاتف</translation></message>
+    <message><source>Computer</source><translation>كمبيوتر</translation></message>
+    <message><source>Watch</source><translation>ساعة</translation></message>
+    <message><source>Device</source><translation>جهاز</translation></message>
+    <message><source>Version</source><translation>الإصدار</translation></message>
+    <message><source>Forget This Device…</source><translation>نسيان هذا الجهاز…</translation></message>
+    <message><source>You&apos;ll need to pair it again to use it with this computer.</source><translation>ستحتاج إلى إقرانه مرة أخرى لاستخدامه مع هذا الكمبيوتر.</translation></message>
+    <message><source>Forget Device</source><translation>نسيان الجهاز</translation></message>
+    <message><source>Couldn’t connect to “%1”. Make sure it is turned on and in range.</source><translation>تعذر الاتصال بـ “%1”. تأكد من تشغيله ووجوده ضمن النطاق.</translation></message>
+    <message><source>Couldn’t connect to the Bluetooth device. Make sure it is turned on and in range.</source><translation>تعذر الاتصال بجهاز Bluetooth. تأكد من تشغيله ووجوده ضمن النطاق.</translation></message>
+    <message><source>Pair with “%1”</source><translation>الإقران مع “%1”</translation></message>
+    <message><source>Type this code on “%1”, then press Return to complete pairing.</source><translation>اكتب هذا الرمز على “%1” ثم اضغط على Return لإكمال الإقران.</translation></message>
+    <message><source>the device</source><translation>الجهاز</translation></message>
+    <message><source>Entered %1 of %2 digits</source><translation>تم إدخال %1 من %2 أرقام</translation></message>
+    <message><source>Firewall: </source><translation>جدار الحماية: </translation></message>
+    <message><source>Active</source><translation>نشط</translation></message>
+    <message><source>Firewall</source><translation>جدار الحماية</translation></message>
+    <message><source>Other Services</source><translation>خدمات أخرى</translation></message>
+    <message><source>Set Service Order…</source><translation>تعيين ترتيب الخدمات…</translation></message>
+    <message><source>Add Service…</source><translation>إضافة خدمة…</translation></message>
+    <message><source>Add VPN Configuration…</source><translation>إضافة تكوين VPN…</translation></message>
+    <message><source>Couldn&apos;t save service order.</source><translation>تعذر حفظ ترتيب الخدمات.</translation></message>
+    <message><source>Block unwanted incoming network connections (%1).</source><translation>حظر اتصالات الشبكة الواردة غير المرغوب فيها (%1).</translation></message>
+    <message><source>Not available (no firewall service installed).</source><translation>غير متوفر (لم يتم تثبيت خدمة جدار حماية).</translation></message>
+    <message><source>Block all incoming connections</source><translation>حظر جميع الاتصالات الواردة</translation></message>
+    <message><source>Blocks all incoming connections except those required for basic internet services.</source><translation>يحظر جميع الاتصالات الواردة باستثناء تلك المطلوبة لخدمات الإنترنت الأساسية.</translation></message>
+    <message><source>Enable stealth mode</source><translation>تمكين نمط التخفي</translation></message>
+    <message><source>Do not respond to or acknowledge attempts to access this computer from the network by test applications using ICMP (such as Ping).</source><translation>عدم الاستجابة أو الإقرار بمحاولات الوصول إلى هذا الكمبيوتر من الشبكة عبر تطبيقات الاختبار التي تستخدم ICMP (مثل Ping).</translation></message>
+    <message><source>No VPN Configurations</source><translation>لا توجد تكوينات VPN</translation></message>
+    <message><source>VPN Info</source><translation>معلومات VPN</translation></message>
+    <message><source>About VPNs &amp; Privacy…</source><translation>حول شبكات VPN والخصوصية…</translation></message>
+    <message><source>Add VPN Configuration</source><translation>إضافة تكوين VPN</translation></message>
+    <message><source>Add WireGuard Configuration…</source><translation>إضافة تكوين WireGuard…</translation></message>
+    <message><source>Add OpenVPN Configuration…</source><translation>إضافة تكوين OpenVPN…</translation></message>
+    <message><source>Add L2TP over IPSec Configuration…</source><translation>إضافة تكوين L2TP عبر IPSec…</translation></message>
+    <message><source>Add IKEv2 Configuration…</source><translation>إضافة تكوين IKEv2…</translation></message>
+    <message><source>VPNs &amp; Privacy</source><translation>شبكات VPN والخصوصية</translation></message>
+    <message><source>A Virtual Private Network (VPN) routes your network traffic through a configured provider or private server. Network connections are managed by NetworkManager.</source><translation>تقوم الشبكة الافتراضية الخاصة (VPN) بتوجيه حركة مرور الشبكة عبر مزوّد مكوّن أو خادم خاص. تتم إدارة اتصالات الشبكة بواسطة NetworkManager.</translation></message>
+    <message><source>Delete Service…</source><translation>حذف الخدمة…</translation></message>
+    <message><source>Make Active</source><translation>تفعيل</translation></message>
+    <message><source>Make Inactive</source><translation>إلغاء التفعيل</translation></message>
+    <message><source>Delete “%1”?</source><translation>هل تريد حذف “%1”؟</translation></message>
+    <message><source>Its settings will be removed. It stays in the list, not configured.</source><translation>ستتم إزالة إعداداتها. وستبقى في القائمة كغير مكوّنة.</translation></message>
+    <message><source>TCP/IP</source><translation>TCP/IP</translation></message>
+    <message><source>DNS</source><translation>DNS</translation></message>
+    <message><source>Hardware</source><translation>العتاد</translation></message>
+    <message><source>Automatically join this network</source><translation>الانضمام إلى هذه الشبكة تلقائيًا</translation></message>
+    <message><source>Low data mode</source><translation>نمط البيانات المنخفضة</translation></message>
+    <message><source>Low data mode helps reduce your computer&apos;s data usage over specific Wi‑Fi networks you select.</source><translation>يساعد نمط البيانات المنخفضة في تقليل استهلاك الكمبيوتر للبيانات عبر شبكات Wi‑Fi معينة تختارها.</translation></message>
+    <message><source>IP address</source><translation>عنوان IP</translation></message>
+    <message><source>Router</source><translation>الموجّه</translation></message>
+    <message><source>Configure IPv4</source><translation>تكوين IPv4</translation></message>
+    <message><source>Using DHCP</source><translation>باستخدام DHCP</translation></message>
+    <message><source>Manually</source><translation>يدويًا</translation></message>
+    <message><source>Subnet mask</source><translation>قناع الشبكة الفرعية</translation></message>
+    <message><source>DHCP client ID (if required)</source><translation>معرّف عميل DHCP (إن لزم الأمر)</translation></message>
+    <message><source>DHCP client ID</source><translation>معرّف عميل DHCP</translation></message>
+    <message><source>Configure IPv6</source><translation>تكوين IPv6</translation></message>
+    <message><source>Automatically</source><translation>تلقائيًا</translation></message>
+    <message><source>Link-local only</source><translation>محلي للارتباط فقط</translation></message>
+    <message><source>IPv6 address</source><translation>عنوان IPv6</translation></message>
+    <message><source>Prefix length</source><translation>طول البادئة</translation></message>
+    <message><source>DNS Servers</source><translation>خوادم DNS</translation></message>
+    <message><source>IP addresses</source><translation>عناوين IP</translation></message>
+    <message><source>Search Domains</source><translation>نطاقات البحث</translation></message>
+    <message><source>MAC address</source><translation>عنوان MAC</translation></message>
+    <message><source>MTU</source><translation>MTU</translation></message>
+    <message><source>Standard (1500)</source><translation>قياسي (1500)</translation></message>
+    <message><source>Custom MTU</source><translation>MTU مخصص</translation></message>
+    <message><source>Launchpad &amp; Dock</source><translation>Launchpad وشريط الأيقونات</translation></message>
+    <message><source>Screenshots</source><translation>لقطات الشاشة</translation></message>
+    <message><source>System</source><translation>النظام</translation></message>
+    <message><source>Modifier Keys</source><translation>مفاتيح التعديل</translation></message>
+    <message><source>Turn Dock Hiding On/Off</source><translation>تشغيل/إيقاف إخفاء شريط الأيقونات</translation></message>
+    <message><source>Show Desktop</source><translation>إظهار سطح المكتب</translation></message>
+    <message><source>Move left a space</source><translation>الانتقال مساحة لليسار</translation></message>
+    <message><source>Move right a space</source><translation>الانتقال مساحة لليمين</translation></message>
+    <message><source>Switch to Desktop 1</source><translation>التبديل إلى سطح المكتب 1</translation></message>
+    <message><source>Switch to Desktop 2</source><translation>التبديل إلى سطح المكتب 2</translation></message>
+    <message><source>Switch to Desktop 3</source><translation>التبديل إلى سطح المكتب 3</translation></message>
+    <message><source>Switch to Desktop 4</source><translation>التبديل إلى سطح المكتب 4</translation></message>
+    <message><source>Save picture of screen as a file</source><translation>حفظ صورة الشاشة كملف</translation></message>
+    <message><source>Copy picture of screen to clipboard</source><translation>نسخ صورة الشاشة إلى الحافظة</translation></message>
+    <message><source>Save picture of selected area as a file</source><translation>حفظ صورة المنطقة المحددة كملف</translation></message>
+    <message><source>Copy picture of selected area to clipboard</source><translation>نسخ صورة المنطقة المحددة إلى الحافظة</translation></message>
+    <message><source>Screenshot and recording options</source><translation>خيارات لقطة الشاشة والتسجيل</translation></message>
+    <message><source>Show Spotlight search</source><translation>إظهار بحث Spotlight</translation></message>
+    <message><source>Show Finder search window</source><translation>إظهار نافذة بحث الملفات</translation></message>
+    <message><source>Turn zoom on or off</source><translation>تشغيل التكبير أو إيقافه</translation></message>
+    <message><source>Turn VoiceOver on or off</source><translation>تشغيل VoiceOver أو إيقافه</translation></message>
+    <message><source>Tile Window to Left of Screen</source><translation>ترتيب النافذة يسار الشاشة</translation></message>
+    <message><source>Tile Window to Right of Screen</source><translation>ترتيب النافذة يمين الشاشة</translation></message>
+    <message><source>Fill Window</source><translation>ملء النافذة</translation></message>
+    <message><source>Center Window</source><translation>توسيط النافذة</translation></message>
+    <message><source>Return to Previous Size</source><translation>العودة إلى الحجم السابق</translation></message>
+    <message><source>Switch Between Applications</source><translation>التبديل بين التطبيقات</translation></message>
+    <message><source>Move Focus to Next Window</source><translation>نقل التركيز إلى النافذة التالية</translation></message>
+    <message><source>Emoji &amp; Symbols</source><translation>الإيموجي والرموز</translation></message>
+    <message><source>Force Quit Applications</source><translation>إنهاء التطبيقات إجباريًا</translation></message>
+    <message><source>Ambrosia’s built-in shortcuts (read-only). Open System Shortcuts… to customize or disable KWin shortcuts.</source><translation>اختصارات Ambrosia المدمجة (للقراءة فقط). افتح «اختصارات النظام…» لتخصيص اختصارات KWin أو تعطيلها.</translation></message>
+    <message><source>Caps Lock (⇪) key</source><translation>مفتاح Caps Lock (⇪)</translation></message>
+    <message><source>Control (⌃) key</source><translation>مفتاح Control (⌃)</translation></message>
+    <message><source>Option (⌥) key</source><translation>مفتاح Option (⌥)</translation></message>
+    <message><source>Command (⌘) key</source><translation>مفتاح Command (⌘)</translation></message>
+    <message><source>In-sheet modifier remapping is not available. Ambrosia maps Command (⌘) via keyd; use KDE Keyboard settings for XKB layout options.</source><translation>إعادة تعيين مفاتيح التعديل داخل هذه النافذة غير متوفرة. يعيّن Ambrosia مفتاح Command (⌘) عبر keyd؛ استخدم إعدادات لوحة مفاتيح KDE لخيارات تخطيط XKB.</translation></message>
+    <message><source>System Shortcuts…</source><translation>اختصارات النظام…</translation></message>
+    <message><source>Keyboard Settings…</source><translation>إعدادات لوحة المفاتيح…</translation></message>
+    <message><source>Point &amp; Click</source><translation>التأشير والنقر</translation></message>
+    <message><source>Scroll &amp; Zoom</source><translation>التمرير والتكبير</translation></message>
+    <message><source>More Gestures</source><translation>المزيد من الإيماءات</translation></message>
+    <message><source>One-finger tap</source><translation>الضغط بإصبع واحد</translation></message>
+    <message><source>Two-finger click</source><translation>النقر بإصبعين</translation></message>
+    <message><source>Two-finger scroll</source><translation>التمرير بإصبعين</translation></message>
+    <message><source>Three-finger swipe</source><translation>السحب بثلاثة أصابع</translation></message>
+    <message><source>Four-finger spread</source><translation>المباعدة بأربعة أصابع</translation></message>
+    <message><source>Four-finger pinch</source><translation>الضم بأربعة أصابع</translation></message>
+    <message><source>Four-finger swipe down</source><translation>السحب للأسفل بأربعة أصابع</translation></message>
+    <message><source>Three-finger swipe down</source><translation>السحب للأسفل بثلاثة أصابع</translation></message>
+    <message><source>Four-finger swipe up</source><translation>السحب للأعلى بأربعة أصابع</translation></message>
+    <message><source>Three-finger swipe up</source><translation>السحب للأعلى بثلاثة أصابع</translation></message>
+    <message><source>Tracking speed</source><translation>سرعة التتبع</translation></message>
+    <message><source>Secondary click</source><translation>النقر الثانوي</translation></message>
+    <message><source>Click or Tap with Two Fingers</source><translation>النقر أو الضغط بإصبعين</translation></message>
+    <message><source>Click in Bottom Right Corner</source><translation>النقر في الزاوية السفلية اليمنى</translation></message>
+    <message><source>Tap to click</source><translation>الضغط للنقر</translation></message>
+    <message><source>Tap with one finger</source><translation>اضغط بإصبع واحد</translation></message>
+    <message><source>Natural scrolling</source><translation>التمرير الطبيعي</translation></message>
+    <message><source>Content tracks finger movement</source><translation>يتتبع المحتوى حركة الإصبع</translation></message>
+    <message><source>Zoom in or out</source><translation>التكبير أو التصغير</translation></message>
+    <message><source>Pinch with two fingers in supported apps</source><translation>الضم أو المباعدة بإصبعين في التطبيقات المدعومة</translation></message>
+    <message><source>Enabled</source><translation>مُمكّن</translation></message>
+    <message><source>Swipe between full-screen apps</source><translation>السحب بين تطبيقات ملء الشاشة</translation></message>
+    <message><source>Swipe left or right with three or four fingers</source><translation>السحب لليسار أو اليمين بثلاثة أو أربعة أصابع</translation></message>
+    <message><source>Three or Four Fingers</source><translation>ثلاثة أو أربعة أصابع</translation></message>
+    <message><source>Swipe Up with Three Fingers</source><translation>السحب للأعلى بثلاثة أصابع</translation></message>
+    <message><source>Swipe Up with Four Fingers</source><translation>السحب للأعلى بأربعة أصابع</translation></message>
+    <message><source>App Exposé</source><translation>إظهار نوافذ التطبيق</translation></message>
+    <message><source>Swipe Down with Three Fingers</source><translation>السحب للأسفل بثلاثة أصابع</translation></message>
+    <message><source>Swipe Down with Four Fingers</source><translation>السحب للأسفل بأربعة أصابع</translation></message>
+    <message><source>Pinch with thumb and three fingers</source><translation>الضم بالإبهام وثلاثة أصابع</translation></message>
+    <message><source>Spread with thumb and three fingers</source><translation>المباعدة بالإبهام وثلاثة أصابع</translation></message>
+    <message><source>Click Right Side</source><translation>النقر على الجانب الأيمن</translation></message>
+    <message><source>Click Left Side</source><translation>النقر على الجانب الأيسر</translation></message>
+    <message><source>Double-Click Speed</source><translation>سرعة النقر المزدوج</translation></message>
+    <message><source>Scrolling Speed</source><translation>سرعة التمرير</translation></message>
+    <message><source>Set Up Bluetooth Mouse…</source><translation>إعداد ماوس Bluetooth…</translation></message>
+    <message><source>Pointer acceleration</source><translation>تسارع المؤشر</translation></message>
+    <message><source>The faster you move the mouse, the farther the pointer goes.</source><translation>كلما حرّكت الماوس بشكل أسرع، تحرّك المؤشر لمسافة أبعد.</translation></message>
+    <message><source>Printing, %1 jobs</source><translation>قيد الطباعة، %1 مهام</translation></message>
+    <message><source>Printing</source><translation>قيد الطباعة</translation></message>
+    <message><source>Paused</source><translation>متوقفة مؤقتًا</translation></message>
+    <message><source>On the network</source><translation>على الشبكة</translation></message>
+    <message><source>Idle</source><translation>خاملة</translation></message>
+    <message><source>%1, Default</source><translation>%1، الافتراضية</translation></message>
+    <message><source>Default printer</source><translation>الطابعة الافتراضية</translation></message>
+    <message><source>Last Printer Used</source><translation>آخر طابعة مستخدمة</translation></message>
+    <message><source>Default paper size</source><translation>حجم الورق الافتراضي</translation></message>
+    <message><source>No Printers</source><translation>لا توجد طابعات</translation></message>
+    <message><source>Printing isn&apos;t running on this computer</source><translation>خدمة الطباعة غير قيد التشغيل على هذا الكمبيوتر</translation></message>
+    <message><source>Add Printer, Scanner, or Fax…</source><translation>إضافة طابعة أو ماسح ضوئي أو فاكس…</translation></message>
+    <message><source>Address</source><translation>العنوان</translation></message>
+    <message><source>Share this printer on the network</source><translation>مشاركة هذه الطابعة على الشبكة</translation></message>
+    <message><source>Unknown</source><translation>غير معروف</translation></message>
+    <message><source>Print Queue (%1)</source><translation>قائمة انتظار الطباعة (%1)</translation></message>
+    <message><source>Cancel All</source><translation>إلغاء الكل</translation></message>
+    <message><source>Remove Printer…</source><translation>إزالة الطابعة…</translation></message>
+    <message><source>Resume</source><translation>استئناف</translation></message>
+    <message><source>Pause</source><translation>إيقاف مؤقت</translation></message>
+    <message><source>Utility…</source><translation>الأداة المساعدة…</translation></message>
+    <message><source>Print Test Page</source><translation>طباعة صفحة اختبار</translation></message>
+    <message><source>Remove the printer “%1”?</source><translation>هل تريد إزالة الطابعة “%1”؟</translation></message>
+    <message><source>Its waiting jobs are canceled. You can add it again later.</source><translation>سيتم إلغاء مهامها المنتظرة. يمكنك إضافتها مرة أخرى لاحقًا.</translation></message>
+    <message><source>Remove Printer</source><translation>إزالة الطابعة</translation></message>
+    <message><source>Bonjour</source><translation>Bonjour</translation></message>
+    <message><source>Generic IPP Everywhere</source><translation>IPP Everywhere عام</translation></message>
+    <message><source>IP</source><translation>IP</translation></message>
+    <message><source>Setting up “%1”…</source><translation>جارٍ إعداد “%1”…</translation></message>
+    <message><source>Printer protocol</source><translation>بروتوكول الطابعة</translation></message>
+    <message><source>Admin</source><translation>مسؤول</translation></message>
+    <message><source>Guest User</source><translation>مستخدم ضيف</translation></message>
+    <message><source>Group</source><translation>مجموعة</translation></message>
+    <message><source>Group · 1 member</source><translation>مجموعة · عضو واحد</translation></message>
+    <message><source>Group · %1 members</source><translation>مجموعة · %1 أعضاء</translation></message>
+    <message><source>Add Group…</source><translation>إضافة مجموعة…</translation></message>
+    <message><source>Add User…</source><translation>إضافة مستخدم…</translation></message>
+    <message><source>Automatically log in as</source><translation>تسجيل الدخول تلقائيًا كـ</translation></message>
+    <message><source>Automatic login can’t be turned on because disk encryption is enabled.</source><translation>لا يمكن تشغيل تسجيل الدخول التلقائي لأن تشفير القرص مُمكّن.</translation></message>
+    <message><source>Automatically sign in to this account when this computer starts.</source><translation>تسجيل الدخول تلقائيًا إلى هذا الحساب عند بدء تشغيل هذا الكمبيوتر.</translation></message>
+    <message><source>Network account server</source><translation>خادم حسابات الشبكة</translation></message>
+    <message><source>New Group</source><translation>مجموعة جديدة</translation></message>
+    <message><source>Group name</source><translation>اسم المجموعة</translation></message>
+    <message><source>lowercase, e.g. developers</source><translation>أحرف صغيرة، مثل developers</translation></message>
+    <message><source>Create Group</source><translation>إنشاء مجموعة</translation></message>
+    <message><source>Delete Group</source><translation>حذف المجموعة</translation></message>
+    <message><source>User name</source><translation>اسم المستخدم</translation></message>
+    <message><source>Change…</source><translation>تغيير…</translation></message>
+    <message><source>Reset…</source><translation>إعادة تعيين…</translation></message>
+    <message><source>Allow this user to administer this computer</source><translation>السماح لهذا المستخدم بإدارة هذا الكمبيوتر</translation></message>
+    <message><source>Delete User…</source><translation>حذف المستخدم…</translation></message>
+    <message><source>Choose a picture</source><translation>اختيار صورة</translation></message>
+    <message><source>Couldn&apos;t save the cropped picture.</source><translation>تعذر حفظ الصورة المقصوصة.</translation></message>
+    <message><source>Delete the user “%1”?</source><translation>هل تريد حذف المستخدم “%1”؟</translation></message>
+    <message><source>They won&apos;t be able to log in to this computer any more.</source><translation>لن يتمكن من تسجيل الدخول إلى هذا الكمبيوتر بعد الآن.</translation></message>
+    <message><source>Delete their home folder too</source><translation>حذف مجلد المنزل الخاص به أيضًا</translation></message>
+    <message><source>Delete User</source><translation>حذف المستخدم</translation></message>
+    <message><source>New User</source><translation>مستخدم جديد</translation></message>
+    <message><source>Full name</source><translation>الاسم الكامل</translation></message>
+    <message><source>Account name</source><translation>اسم الحساب</translation></message>
+    <message><source>This will be the name of the home folder.</source><translation>سيكون هذا اسم مجلد المنزل.</translation></message>
+    <message><source>Strength</source><translation>القوة</translation></message>
+    <message><source>Verify</source><translation>التحقق</translation></message>
+    <message><source>The passwords don&apos;t match.</source><translation>كلمتا السر غير متطابقتين.</translation></message>
+    <message><source>Create User</source><translation>إنشاء مستخدم</translation></message>
+    <message><source>A login password has been set for this user.</source><translation>تم تعيين كلمة سر لتسجيل الدخول لهذا المستخدم.</translation></message>
+    <message><source>No login password has been set for this user.</source><translation>لم يتم تعيين كلمة سر لتسجيل الدخول لهذا المستخدم.</translation></message>
+    <message><source>The old password is incorrect.</source><translation>كلمة السر القديمة غير صحيحة.</translation></message>
+    <message><source>Change Password</source><translation>تغيير كلمة السر</translation></message>
+    <message><source>Old Password</source><translation>كلمة السر القديمة</translation></message>
+    <message><source>Old password</source><translation>كلمة السر القديمة</translation></message>
+    <message><source>New Password</source><translation>كلمة السر الجديدة</translation></message>
+    <message><source>New password</source><translation>كلمة السر الجديدة</translation></message>
+    <message><source>Suggest…</source><translation>اقتراح…</translation></message>
+    <message><source>Use Password</source><translation>استخدام كلمة السر</translation></message>
+    <message><source>Enter a new password.</source><translation>أدخل كلمة سر جديدة.</translation></message>
+    <message><source>Password type</source><translation>نوع كلمة السر</translation></message>
+    <message><source>Weak</source><translation>ضعيفة</translation></message>
+    <message><source>Fair</source><translation>متوسطة</translation></message>
+    <message><source>Good</source><translation>جيدة</translation></message>
+    <message><source>Strong</source><translation>قوية</translation></message>
+    <message><source>iCloud Drive</source><translation>iCloud Drive</translation></message>
+    <message><source>Notes</source><translation>الملاحظات</translation></message>
+    <message><source> · partial list</source><translation> · قائمة جزئية</translation></message>
+    <message><source>%1 calendars · %2 events</source><translation>%1 تقويمات · %2 أحداث</translation></message>
+    <message><source>2-way CalDAV sync</source><translation>مزامنة CalDAV ثنائية الاتجاه</translation></message>
+    <message><source>%1 contacts synced</source><translation>تمت مزامنة %1 جهة اتصال</translation></message>
+    <message><source>CardDAV sync &amp; Mail autocomplete</source><translation>مزامنة CardDAV والإكمال التلقائي للبريد</translation></message>
+    <message><source>Configured in Ambrosia Mail</source><translation>مكوّن في بريد Ambrosia</translation></message>
+    <message><source>IMAP / SMTP via App-Specific Password</source><translation>IMAP / SMTP عبر كلمة سر خاصة بالتطبيق</translation></message>
+    <message><source>%1 files in ~/iCloud Drive (download-only)</source><translation>%1 ملفات في ~/iCloud Drive (تنزيل فقط)</translation></message>
+    <message><source>Downloads to ~/iCloud Drive (local changes stay on this computer)</source><translation>ينزّل إلى ~/iCloud Drive (تبقى التغييرات المحلية على هذا الكمبيوتر)</translation></message>
+    <message><source>%1 photos in ~/Pictures/iCloud Photos (download-only)</source><translation>%1 صور في ~/Pictures/iCloud Photos (تنزيل فقط)</translation></message>
+    <message><source>Downloads to ~/Pictures/iCloud Photos (download-only)</source><translation>ينزّل إلى ~/Pictures/iCloud Photos (تنزيل فقط)</translation></message>
+    <message><source>%1 notes downloaded (download-only)</source><translation>تم تنزيل %1 ملاحظات (تنزيل فقط)</translation></message>
+    <message><source>Downloads iCloud notes into Ambrosia Notes (download-only)</source><translation>ينزّل ملاحظات iCloud إلى ملاحظات Ambrosia (تنزيل فقط)</translation></message>
+    <message><source>%1 reminders downloaded (download-only)</source><translation>تم تنزيل %1 تذكيرات (تنزيل فقط)</translation></message>
+    <message><source>Downloads iCloud reminders into Ambrosia Reminders (download-only)</source><translation>ينزّل تذكيرات iCloud إلى تذكيرات Ambrosia (تنزيل فقط)</translation></message>
+    <message><source>Sign in inside Ambrosia Music</source><translation>سجّل الدخول داخل تطبيق موسيقى Ambrosia</translation></message>
+    <message><source>Apple Account connected. Syncing iCloud data…</source><translation>تم ربط حساب Apple. جارٍ مزامنة بيانات iCloud…</translation></message>
+    <message><source>Sign in to sync Mail, Calendar, Contacts, Drive, Photos &amp; more</source><translation>سجّل الدخول لمزامنة البريد والتقويم وجهات الاتصال وDrive والصور والمزيد</translation></message>
+    <message><source>Advanced Data Protection</source><translation>حماية البيانات المتقدمة</translation></message>
+    <message><source>Sync Notice</source><translation>ملاحظة المزامنة</translation></message>
+    <message><source>Partial sync for %1 — some items could not be fetched from iCloud.</source><translation>مزامنة جزئية لـ %1 — تعذر جلب بعض العناصر من iCloud.</translation></message>
+    <message><source>Sign-In &amp; Connections</source><translation>تسجيل الدخول والاتصالات</translation></message>
+    <message><source>Mail, Calendar &amp; Contacts</source><translation>البريد والتقويم وجهات الاتصال</translation></message>
+    <message><source>Connected via official IMAP, CalDAV &amp; CardDAV</source><translation>متصل عبر IMAP وCalDAV وCardDAV الرسمية</translation></message>
+    <message><source>Uses an Apple App-Specific Password (recommended)</source><translation>يستخدم كلمة سر Apple الخاصة بالتطبيق (موصى به)</translation></message>
+    <message><source>Update…</source><translation>تحديث…</translation></message>
+    <message><source>Sign In…</source><translation>تسجيل الدخول…</translation></message>
+    <message><source>iCloud Web (Drive, Photos, Notes, Reminders)</source><translation>iCloud ويب (Drive، الصور، الملاحظات، التذكيرات)</translation></message>
+    <message><source>Connected with trusted 2FA session</source><translation>متصل بجلسة مصادقة ثنائية موثوقة</translation></message>
+    <message><source>Signs in with Apple ID + 6-digit verification code</source><translation>يسجّل الدخول باستخدام Apple ID + رمز تحقق من 6 أرقام</translation></message>
+    <message><source>Re-verify…</source><translation>إعادة التحقق…</translation></message>
+    <message><source>Connect…</source><translation>اتصال…</translation></message>
+    <message><source>Saved to iCloud</source><translation>محفوظ في iCloud</translation></message>
+    <message><source>Mail</source><translation>البريد</translation></message>
+    <message><source>Reminders</source><translation>التذكيرات</translation></message>
+    <message><source>Apple Music</source><translation>Apple Music</translation></message>
+    <message><source>iCloud Sync</source><translation>مزامنة iCloud</translation></message>
+    <message><source>Syncing with iCloud…</source><translation>جارٍ المزامنة مع iCloud…</translation></message>
+    <message><source>Automatically syncs every 5 minutes in the background</source><translation>تتم المزامنة تلقائيًا كل 5 دقائق في الخلفية</translation></message>
+    <message><source>Sync Now</source><translation>مزامنة الآن</translation></message>
+    <message><source>Reset Apple Account State</source><translation>إعادة تعيين حالة حساب Apple</translation></message>
+    <message><source>Sign Out of Apple Account</source><translation>تسجيل الخروج من حساب Apple</translation></message>
+    <message><source>Backs up the corrupt state file and clears saved iCloud credentials; keeps all local files</source><translation>يأخذ نسخة احتياطية من ملف الحالة التالف ويمسح بيانات اعتماد iCloud المحفوظة؛ ويبقي على جميع الملفات المحلية</translation></message>
+    <message><source>Clears saved credentials from your keyring; keeps local files</source><translation>يمسح بيانات الاعتماد المحفوظة من سلسلة المفاتيح؛ ويبقي على الملفات المحلية</translation></message>
+    <message><source>Sign Out &amp; Reset…</source><translation>تسجيل الخروج وإعادة التعيين…</translation></message>
+    <message><source>Sign Out…</source><translation>تسجيل الخروج…</translation></message>
+    <message><source>Sign in with App-Specific Password</source><translation>تسجيل الدخول بكلمة سر خاصة بالتطبيق</translation></message>
+    <message><source>Connects iCloud Mail, 2-way CalDAV Calendars, and CardDAV Contacts using Apple&apos;s official protocols. Generate a password at account.apple.com ▸ Sign-In and Security ▸ App-Specific Passwords.</source><translation>يربط بريد iCloud وتقويمات CalDAV ثنائية الاتجاه وجهات اتصال CardDAV باستخدام بروتوكولات Apple الرسمية. أنشئ كلمة سر عبر account.apple.com ▸ تسجيل الدخول والأمن ▸ كلمات السر الخاصة بالتطبيقات.</translation></message>
+    <message><source>Apple ID</source><translation>Apple ID</translation></message>
+    <message><source>App-Specific Password</source><translation>كلمة السر الخاصة بالتطبيق</translation></message>
+    <message><source>Open account.apple.com…</source><translation>فتح account.apple.com…</translation></message>
+    <message><source>Sign In</source><translation>تسجيل الدخول</translation></message>
+    <message><source>Connect iCloud Web Session</source><translation>ربط جلسة iCloud ويب</translation></message>
+    <message><source>Sign in with your Apple Account for download-only sync of iCloud Drive, iCloud Photos, Notes, and Reminders. Local edits and deletions stay on this computer and are not uploaded to Apple. Apple will send a 6-digit verification code to your trusted devices.</source><translation>سجّل الدخول بحساب Apple للمزامنة بالتنزيل فقط لـ iCloud Drive وصور iCloud والملاحظات والتذكيرات. تبقى التعديلات والحذوفات المحلية على هذا الكمبيوتر ولا يتم رفعها إلى Apple. سترسل Apple رمز تحقق من 6 أرقام إلى أجهزتك الموثوقة.</translation></message>
+    <message><source>Apple Account Password</source><translation>كلمة سر حساب Apple</translation></message>
+    <message><source>Apple Account Verification Code</source><translation>رمز تحقق حساب Apple</translation></message>
+    <message><source>A message with a verification code has been sent to your Apple devices. Enter the 6-digit code to continue.</source><translation>تم إرسال رسالة تحتوي على رمز تحقق إلى أجهزة Apple الخاصة بك. أدخل الرمز المكون من 6 أرقام للمتابعة.</translation></message>
+    <message><source>Six-digit verification code</source><translation>رمز التحقق المكون من 6 أرقام</translation></message>
+    <message><source>AirDrop &amp; Handoff</source><translation>AirDrop وHandoff</translation></message>
+    <message><source>No One</source><translation>لا أحد</translation></message>
+    <message><source>Contacts Only</source><translation>جهات الاتصال فقط</translation></message>
+    <message><source>Everyone</source><translation>الجميع</translation></message>
+    <message><source>Allow Handoff between this computer and your devices</source><translation>السماح بـ Handoff بين هذا الكمبيوتر وأجهزتك</translation></message>
+    <message><source>Content &amp; Media</source><translation>المحتوى والوسائط</translation></message>
+    <message><source>File Sharing</source><translation>مشاركة الملفات</translation></message>
+    <message><source>Media Sharing</source><translation>مشاركة الوسائط</translation></message>
+    <message><source>Screen Sharing</source><translation>مشاركة الشاشة</translation></message>
+    <message><source>Content Caching</source><translation>التخزين المؤقت للمحتوى</translation></message>
+    <message><source>Accessories &amp; Internet</source><translation>الملحقات والإنترنت</translation></message>
+    <message><source>Bluetooth Sharing</source><translation>مشاركة Bluetooth</translation></message>
+    <message><source>Printer Sharing</source><translation>مشاركة الطابعة</translation></message>
+    <message><source>Internet Sharing</source><translation>مشاركة الإنترنت</translation></message>
+    <message><source>Advanced</source><translation>متقدم</translation></message>
+    <message><source>Remote Management</source><translation>الإدارة عن بُعد</translation></message>
+    <message><source>Remote Login</source><translation>تسجيل الدخول عن بُعد</translation></message>
+    <message><source>Remote Application Scripting</source><translation>البرمجة النصية للتطبيقات عن بُعد</translation></message>
+    <message><source>Local hostname</source><translation>اسم المضيف المحلي</translation></message>
+    <message><source>Computers on your local network can access your computer at this address.</source><translation>يمكن لأجهزة الكمبيوتر على شبكتك المحلية الوصول إلى جهازك عبر هذا العنوان.</translation></message>
+    <message><source>Printer Sharing is On</source><translation>مشاركة الطابعة قيد التشغيل</translation></message>
+    <message><source>Printer Sharing is Off</source><translation>مشاركة الطابعة متوقفة</translation></message>
+    <message><source>Everyone — Can Print (CUPS network sharing)</source><translation>الجميع — يمكن الطباعة (مشاركة شبكة CUPS)</translation></message>
+    <message><source>Turn off Remote Login?</source><translation>هل تريد إيقاف تسجيل الدخول عن بُعد؟</translation></message>
+    <message><source>Anyone connected over SSH, and anyone relying on it to reach this computer, will be cut off.</source><translation>سيتم قطع اتصال أي شخص متصل عبر SSH أو يعتمد عليه للوصول إلى هذا الكمبيوتر.</translation></message>
+    <message><source>Until </source><translation>حتى </translation></message>
+    <message><source>Do Not Disturb</source><translation>عدم الإزعاج</translation></message>
+    <message><source>Holds back notifications, except urgent ones.</source><translation>يوقف الإشعارات مؤقتًا باستثناء الإشعارات العاجلة.</translation></message>
+    <message><source>Reduce Interruptions</source><translation>تقليل المقاطعات</translation></message>
+    <message><source>Silences non-urgent notifications during deep work.</source><translation>يكتم الإشعارات غير العاجلة أثناء العمل العميق.</translation></message>
+    <message><source>Sleep</source><translation>النوم</translation></message>
+    <message><source>Silences notifications overnight during your Sleep schedule.</source><translation>يكتم الإشعارات طوال الليل خلال جدول النوم الخاص بك.</translation></message>
+    <message><source>Custom Focus mode silencing notifications while active.</source><translation>نمط تركيز مخصص يكتم الإشعارات أثناء تنشيطه.</translation></message>
+    <message><source>Add Focus…</source><translation>إضافة تركيز…</translation></message>
+    <message><source>Share across devices</source><translation>المشاركة عبر الأجهزة</translation></message>
+    <message><source>Focus is shared across your devices, and turning one on for this device will turn it on for all of them.</source><translation>تتم مشاركة التركيز عبر أجهزتك، وتشغيله على هذا الجهاز سيشغّله على جميع أجهزتك.</translation></message>
+    <message><source>Focus status: Not available</source><translation>حالة التركيز: غير متوفرة</translation></message>
+    <message><source>Focus status</source><translation>حالة التركيز</translation></message>
+    <message><source>When you give an app permission, it can share that you have notifications silenced when using Focus.</source><translation>عندما تمنح تطبيقًا الإذن، يمكنه مشاركة أن الإشعارات مكتومة لديك أثناء استخدام التركيز.</translation></message>
+    <message><source>Duration</source><translation>المدة</translation></message>
+    <message><source>Until Turned Off</source><translation>حتى يتم إيقافه</translation></message>
+    <message><source>For 1 Hour</source><translation>لمدة ساعة واحدة</translation></message>
+    <message><source>Until Tomorrow Morning</source><translation>حتى صباح الغد</translation></message>
+    <message><source>Until This Evening</source><translation>حتى هذا المساء</translation></message>
+    <message><source>Turn on automatically</source><translation>التشغيل تلقائيًا</translation></message>
+    <message><source>Activate this Focus on a daily time schedule.</source><translation>تفعيل هذا التركيز وفق جدول زمني يومي.</translation></message>
+    <message><source>Delete Focus</source><translation>حذف التركيز</translation></message>
+    <message><source>New Custom Focus</source><translation>تركيز مخصص جديد</translation></message>
+    <message><source>Work, Reading, Gaming…</source><translation>العمل، القراءة، الألعاب…</translation></message>
+    <message><source>Indigo</source><translation>نيلي</translation></message>
+    <message><source>Teal</source><translation>أزرق مخضر</translation></message>
+    <message><source>Customize when and how notifications appear, if they play a sound, and which apps can send them.</source><translation>خصّص موعد وكيفية ظهور الإشعارات، وما إذا كانت تُصدر صوتًا، والتطبيقات التي يمكنها إرسالها.</translation></message>
+    <message><source>Notification Center shows your notifications in the top-right corner of your screen.
+You can show and hide Notification Center by clicking the clock in the menu bar.</source><translation>يعرض مركز الإشعارات إشعاراتك في الزاوية العلوية من الشاشة.
+يمكنك إظهار مركز الإشعارات وإخفاؤه بالنقر على الساعة في شريط القوائم.</translation></message>
+    <message><source>Show previews</source><translation>إظهار المعاينات</translation></message>
+    <message><source>When Unlocked</source><translation>عند فتح القفل</translation></message>
+    <message><source>Show Notifications:</source><translation>إظهار الإشعارات:</translation></message>
+    <message><source>when display is sleeping</source><translation>عندما تكون الشاشة في وضع الإسبات</translation></message>
+    <message><source>when screen is locked</source><translation>عندما تكون الشاشة مقفلة</translation></message>
+    <message><source>when mirroring or sharing the display</source><translation>عند عكس الشاشة أو مشاركتها</translation></message>
+    <message><source>Notifications Off</source><translation>الإشعارات متوقفة</translation></message>
+    <message><source>Allow Notifications</source><translation>السماح بالإشعارات</translation></message>
+    <message><source>Summarize notifications</source><translation>تلخيص الإشعارات</translation></message>
+    <message><source>Application Notifications</source><translation>إشعارات التطبيقات</translation></message>
+    <message><source>Apps appear here once they&apos;ve sent a notification.</source><translation>تظهر التطبيقات هنا بمجرد إرسالها إشعارًا.</translation></message>
+    <message><source>Alerts</source><translation>تنبيهات</translation></message>
+    <message><source>Banners</source><translation>شعارات</translation></message>
+    <message><source>Sounds</source><translation>الأصوات</translation></message>
+    <message><source>Badges</source><translation>الشارات</translation></message>
+    <message><source>Allow notifications from %1</source><translation>السماح بالإشعارات من %1</translation></message>
+    <message><source>Alert style</source><translation>نمط التنبيه</translation></message>
+    <message><source>Banners appear briefly; Alerts stay on screen until dismissed.</source><translation>تظهر الشعارات لفترة وجيزة؛ بينما تبقى التنبيهات على الشاشة حتى يتم إغلاقها.</translation></message>
+    <message><source>Badge application icon</source><translation>وضع شارة على أيقونة التطبيق</translation></message>
+    <message><source>Play sound for notification</source><translation>تشغيل صوت للإشعار</translation></message>
 </context>
 </TS>
