@@ -390,8 +390,11 @@ int main(int argc, char **argv) {
         expect(vo).toContain("sortAscending: finder.model ? finder.model.ascending : true");
         const sortPopIdx = vo.indexOf('popupId: "sortBy"');
         expect(sortPopIdx).toBeGreaterThan(-1);
-        const sortPopSlice = vo.slice(sortPopIdx, sortPopIdx + 220);
-        expect(sortPopSlice).toContain('items: ["Name", "Kind", "Date Modified", "Size"]');
+        const sortPopSlice = vo.slice(sortPopIdx, sortPopIdx + 440);
+        expect(sortPopSlice).toContain('{ text: qsTr("Name"), value: "name" }');
+        expect(sortPopSlice).toContain('{ text: qsTr("Kind"), value: "kind" }');
+        expect(sortPopSlice).toContain('{ text: qsTr("Date Modified"), value: "date" }');
+        expect(sortPopSlice).toContain('{ text: qsTr("Size"), value: "size" }');
         expect(sortPopSlice).not.toContain('"None"');
     });
 
