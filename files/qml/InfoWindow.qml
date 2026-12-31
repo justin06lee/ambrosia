@@ -28,7 +28,7 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: info.name + " Info"
+    title: qsTr("%1 Info").arg(info.name)
 
     ItemInfo {
         id: info
@@ -164,23 +164,30 @@ Window {
         width: parent ? parent.width : 0
         height: Math.max(14, valLbl.lineCount * 14)
         Label {
-            x: 68.5 - width
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            width: 62.5
             y: 0
+            horizontalAlignment: Text.AlignRight
             font.pixelSize: 11
             font.weight: 500
             color: Theme.dark ? "#ffffff" : "#000000"
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
             text: field.label
+            elide: Text.ElideRight
         }
         Label {
             id: valLbl
-            x: 72
+            anchors.left: parent.left
+            anchors.leftMargin: 72
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 0
-            width: field.width - x - 10
+            horizontalAlignment: Text.AlignLeft
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: 0.03
+            font.letterSpacing: Theme.hasArabicScript(text) ? 0 : 0.03
             color: field.secondaryValue ? (Theme.dark ? "#e2e1e1" : "#2c2c2c") : (Theme.dark ? "#ffffff" : "#000000")
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -214,7 +221,8 @@ Window {
         width: parent ? parent.width : 0
         height: 20
         Rectangle {
-            x: 55
+            anchors.left: parent.left
+            anchors.leftMargin: 55
             y: 0
             width: 14
             height: 14
@@ -240,9 +248,13 @@ Window {
             }
         }
         Label {
-            x: 73
+            anchors.left: parent.left
+            anchors.leftMargin: 73
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 0
             height: 14
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             font.pixelSize: 11
             font.weight: 400
@@ -274,6 +286,8 @@ Window {
 
     Rectangle {
         id: frame
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: Finder.infoRadius
         color: Finder.infoPage
@@ -295,14 +309,17 @@ Window {
                 onActiveChanged: if (active) win.startSystemMove()
             }
             TrafficLights {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 window: win
             }
             Row {
                 id: titleRow
-                x: 84
-                width: parent.width - x - 4
+                anchors.left: parent.left
+                anchors.leftMargin: 84
+                anchors.right: parent.right
+                anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 4
                 FileIcon {
@@ -398,7 +415,8 @@ Window {
                     width: parent.width
                     height: 119.5 - win.titleBar
                     FileIcon {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
                         y: 43 - win.titleBar
                         size: 32
                         kind: info.isDir ? "folder" : info.preview === "image" ? "image" : "document"
@@ -406,9 +424,12 @@ Window {
                         tint: info.tint
                     }
                     Label {
-                        x: 49.5
+                        anchors.left: parent.left
+                        anchors.leftMargin: 49.5
+                        anchors.right: sizeLabel.left
+                        anchors.rightMargin: 8
                         y: 54 - win.titleBar - baselineOffset
-                        width: sizeLabel.x - x - 8
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: 13
                         font.weight: 700
                         color: Theme.dark ? "#ffffff" : "#000000"
@@ -417,7 +438,8 @@ Window {
                     }
                     Label {
                         id: sizeLabel
-                        x: parent.width - 6.5 - width
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6.5
                         y: 54 - win.titleBar - baselineOffset
                         font.pixelSize: 13
                         font.weight: 500
@@ -425,12 +447,15 @@ Window {
                         text: info.size
                     }
                     Label {
-                        x: 50
+                        anchors.left: parent.left
+                        anchors.leftMargin: 50
+                        anchors.right: parent.right
+                        anchors.rightMargin: 9
                         y: 71 - win.titleBar - baselineOffset
-                        width: parent.width - x - 9
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: 11
                         font.weight: 400
-                        text: "Modified: " + (info.modifiedShort !== undefined && info.modifiedShort !== "" ? info.modifiedShort : info.modified)
+                        text: qsTr("Modified: %1").arg(info.modifiedShort !== undefined && info.modifiedShort !== "" ? info.modifiedShort : info.modified)
                         color: Theme.dark ? "#a6a5a5" : "#8b8b8b"
                         elide: Text.ElideRight
                     }
@@ -452,7 +477,7 @@ Window {
 
                 InfoSection {
                     id: generalSection
-                    title: "General:"
+                    title: qsTr("General:")
                     bottomPad: 7.5
                     width: parent.width
                     readonly property url originalUrl: FileOps.aliasTarget(info.url)
@@ -463,48 +488,52 @@ Window {
                         try { return decodeURIComponent(s.slice(7)); } catch (e) { return s.slice(7); }
                     }
                     Repeater {
-                        model: [["Kind:", info.kind, ""], ["Size:", info.sizeDetail, ""], ["Where:", info.where, info.url],
-                                ["Original:", generalSection.originalPath, generalSection.originalUrl],
-                                ["Created:", info.created, ""], ["Modified:", info.modified, ""]].filter(row => row[1] !== "" && row[1] !== undefined)
+                        model: [[qsTr("Kind:"), info.kind, "", "kind"], [qsTr("Size:"), info.sizeDetail, "", "size"], [qsTr("Where:"), info.where, info.url, "where"],
+                                [qsTr("Original:"), generalSection.originalPath, generalSection.originalUrl, "original"],
+                                [qsTr("Created:"), info.created, "", "created"], [qsTr("Modified:"), info.modified, "", "modified"]].filter(row => row[1] !== "" && row[1] !== undefined)
                         Field {
                             required property var modelData
                             label: modelData[0]
                             value: modelData[1]
-                            secondaryValue: modelData[0] === "Size:"
-                            wrap: modelData[0] === "Where:" || modelData[0] === "Original:"
+                            secondaryValue: modelData[3] === "size"
+                            wrap: modelData[3] === "where" || modelData[3] === "original"
                             copyUrl: modelData[2]
                         }
                     }
                     Item { width: 1; height: 13.5 }
                     CheckRow {
                         visible: !info.isDir
-                        text: "Stationery pad"
+                        text: qsTr("Stationery pad")
                         checked: info.stationery
                         onToggled: info.stationery = !info.stationery
                     }
                     CheckRow {
                         height: 14
-                        text: "Locked"
+                        text: qsTr("Locked")
                         checked: info.locked
                         onToggled: info.locked = !info.locked
                     }
                 }
 
                 InfoSection {
-                    title: "More Info:"
+                    title: qsTr("More Info:")
                     open: false
                     width: parent.width
                     Label {
-                        x: 12
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
+                        horizontalAlignment: Text.AlignLeft
                         height: 14
                         verticalAlignment: Text.AlignVCenter
                         font.pixelSize: 11
-                        text: "Last opened: " + info.opened
+                        text: qsTr("Last opened: %1").arg(info.opened)
                     }
                 }
 
                 InfoSection {
-                    title: "Name & Extension:"
+                    title: qsTr("Name & Extension:")
                     open: false
                     width: parent.width
                     Box {
@@ -548,14 +577,14 @@ Window {
                         enabled: !Prefs.showAllExtensions
                         opacity: enabled ? 1.0 : 0.45
                         height: 16
-                        text: "Hide extension"
+                        text: qsTr("Hide extension")
                         checked: info.hideExtension
                         onToggled: if (enabled) info.hideExtension = !info.hideExtension
                     }
                 }
 
                 InfoSection {
-                    title: "Comments:"
+                    title: qsTr("Comments:")
                     open: false
                     width: parent.width
                     Box {
@@ -592,7 +621,7 @@ Window {
                 InfoSection {
                     id: openWithSection
                     visible: !info.isDir && info.appName !== ""
-                    title: "Open with:"
+                    title: qsTr("Open with:")
                     open: false
                     width: parent.width
                     property string pickedAppId: ""
@@ -655,7 +684,7 @@ Window {
                         font.pixelSize: 10
                         color: Theme.color.label.secondary
                         wrapMode: Text.WordWrap
-                        text: "Use this application to open all documents like this one."
+                        text: qsTr("Use this application to open all documents like this one.")
                     }
                     Item { width: 1; height: 5; visible: (info.openWithApps ?? []).length > 1 }
                     Rectangle {
@@ -673,7 +702,7 @@ Window {
                             anchors.centerIn: parent
                             font.pixelSize: 11
                             font.weight: 500
-                            text: openWithSection.appliedFlash ? "Updated" : "Change All…"
+                            text: openWithSection.appliedFlash ? qsTr("Updated") : qsTr("Change All…")
                         }
                         MouseArea {
                             id: changeAllMa
@@ -709,7 +738,7 @@ Window {
                 }
 
                 InfoSection {
-                    title: "Preview:"
+                    title: qsTr("Preview:")
                     topPad: 6
                     bottomPad: 7
                     width: parent.width
@@ -758,8 +787,10 @@ Window {
                             border.color: Theme.dark ? "#3a3a3a" : Finder.infoRule
                             clip: true
                             Text {
-                                x: 8
-                                width: parent.width - 24
+                                anchors.left: parent.left
+                                anchors.leftMargin: 8
+                                anchors.right: parent.right
+                                anchors.rightMargin: 16
                                 topPadding: 3
                                 text: visible ? info.text.slice(0, 8000) : ""
                                 textFormat: Text.PlainText
@@ -792,11 +823,12 @@ Window {
                 }
 
                 InfoSection {
-                    title: "Sharing & Permissions:"
+                    title: qsTr("Sharing & Permissions:")
                     open: false
                     width: parent.width
                     Label {
-                        x: 12
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
                         height: 18
                         verticalAlignment: Text.AlignVCenter
                         font.pixelSize: 11
@@ -810,7 +842,7 @@ Window {
                             y: 1
                             width: parent.width - 2
                             Repeater {
-                                model: [{ name: "Name", privilege: "Privilege", head: true }].concat(info.permissions)
+                                model: [{ name: qsTr("Name"), privilege: qsTr("Privilege"), head: true }].concat(info.permissions)
                                 Rectangle {
                                     required property var modelData
                                     required property int index

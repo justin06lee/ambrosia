@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -593,6 +593,37 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         ]) {
             const src = readFileSync(join(ROOT, rel), "utf8");
             expect(src, `${rel} raw x: Look.boxPadding`).not.toMatch(/^\s*x:\s*Look\.boxPadding\b/m);
+        }
+    });
+
+    test("Round AFY: Files secondary windows wire RTL mirroring, localized labels, and 2-arg Arabic-safe tracking", () => {
+        for (const rel of [
+            "files/qml/InfoWindow.qml",
+            "files/qml/ClipboardWindow.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, rel).toContain("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft");
+            expect(src, rel).toContain("LayoutMirroring.childrenInherit: true");
+        }
+
+        const infoWin = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
+        expect(infoWin).toContain('qsTr("%1 Info")');
+        expect(infoWin).toContain('qsTr("Sharing & Permissions:")');
+        expect(infoWin).not.toContain('title: "General:"');
+
+        const convertCard = readFileSync(join(ROOT, "files/qml/ConvertCard.qml"), "utf8");
+        expect(convertCard).toContain('qsTr("Convert Image")');
+        expect(convertCard).toContain('qsTr("Preserve Metadata")');
+
+        const ql = readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8");
+        expect(ql).toContain('qsTr("Open with %1").arg(info.appName)');
+
+        // Zero unguarded 1-arg Theme.trackingFor(...) across files/qml/ (except Label.qml's Arabic-script regex guard)
+        const filesQmlDir = join(ROOT, "files/qml");
+        for (const name of readdirSync(filesQmlDir)) {
+            if (!name.endsWith(".qml") || name === "Label.qml") continue;
+            const src = readFileSync(join(filesQmlDir, name), "utf8");
+            expect(src, `files/qml/${name} has 1-arg Theme.trackingFor`).not.toMatch(/Theme\.trackingFor\([^,)]+\)/);
         }
     });
 });

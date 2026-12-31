@@ -22,7 +22,7 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: "Clipboard"
+    title: qsTr("Clipboard")
 
     onVisibleChanged: if (visible) App.decorate(win, Finder.infoRadius)
     Component.onCompleted: if (visible) App.decorate(win, Finder.infoRadius)
@@ -39,6 +39,8 @@ Window {
 
     Rectangle {
         id: shell
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: Finder.infoRadius
         color: App.dark ? "#1e1e1e" : "#ffffff"
@@ -64,17 +66,19 @@ Window {
             }
 
             TrafficLights {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 window: win
                 zoomEnabled: true
             }
 
             Text {
-                x: 84
+                anchors.left: parent.left
+                anchors.leftMargin: 84
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
-                text: "Clipboard"
+                text: qsTr("Clipboard")
                 textFormat: Text.PlainText
                 color: win.looksActive
                     ? (App.dark ? "#a8a7a7" : "#646464")
@@ -82,7 +86,7 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 700
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, App.dark)
                 renderType: Text.NativeRendering
             }

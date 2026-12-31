@@ -89,7 +89,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: Theme.axesFor(11, root.dk)
         color: root.textPrimary
         verticalAlignment: Text.AlignVCenter

@@ -22,7 +22,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: style.size
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(style.size)
+        font.letterSpacing: Theme.trackingFor(style.size, text)
         font.variableAxes: Theme.axesFor(style.size, archiveSettings.dark)
         color: archiveSettings.colors.label.primary
         textFormat: Text.PlainText

@@ -199,5 +199,53 @@
   <message><source>Replace</source><translation>استبدال</translation></message>
   <message><source>“%1” already exists. Do you want to replace it?</source><translation>“%1” موجود بالفعل. هل ترغب في استبداله؟</translation></message>
   <message><source>A file or folder with the same name already exists in the folder %1. Replacing it will overwrite its current contents.</source><translation>يوجد بالفعل ملف أو مجلد بنفس الاسم في المجلد “%1”. سيؤدي استبداله إلى الكتابة فوق محتوياته الحالية.</translation></message>
+  <!-- Get Info, Convert Image, Clipboard, Tab Overview, Preview Details & Quick Look -->
+  <message><source>%1 Info</source><translation>معلومات %1</translation></message>
+  <message><source>Modified: %1</source><translation>تاريخ التعديل: %1</translation></message>
+  <message><source>General:</source><translation>عام:</translation></message>
+  <message><source>Kind:</source><translation>النوع:</translation></message>
+  <message><source>Size:</source><translation>الحجم:</translation></message>
+  <message><source>Where:</source><translation>المكان:</translation></message>
+  <message><source>Original:</source><translation>الأصل:</translation></message>
+  <message><source>Created:</source><translation>تاريخ الإنشاء:</translation></message>
+  <message><source>Modified:</source><translation>تاريخ التعديل:</translation></message>
+  <message><source>Stationery pad</source><translation>ورق نموذجي</translation></message>
+  <message><source>Locked</source><translation>مقفل</translation></message>
+  <message><source>More Info:</source><translation>مزيد من المعلومات:</translation></message>
+  <message><source>Last opened: %1</source><translation>آخر فتح: %1</translation></message>
+  <message><source>Name &amp; Extension:</source><translation>الاسم والملحق:</translation></message>
+  <message><source>Hide extension</source><translation>إخفاء الملحق</translation></message>
+  <message><source>Comments:</source><translation>التعليقات:</translation></message>
+  <message><source>Open with:</source><translation>فتح باستخدام:</translation></message>
+  <message><source>Use this application to open all documents like this one.</source><translation>استخدم هذا التطبيق لفتح كافة المستندات المشابهة لهذا المستند.</translation></message>
+  <message><source>Updated</source><translation>تم التحديث</translation></message>
+  <message><source>Change All…</source><translation>تغيير الكل…</translation></message>
+  <message><source>Preview:</source><translation>المعاينة:</translation></message>
+  <message><source>Sharing &amp; Permissions:</source><translation>المشاركة والأذونات:</translation></message>
+  <message><source>Privilege</source><translation>الامتياز</translation></message>
+  <message><source>Convert Image</source><translation>تحويل الصورة</translation></message>
+  <message><source>Format:</source><translation>التنسيق:</translation></message>
+  <message><source>Image Size:</source><translation>حجم الصورة:</translation></message>
+  <message><source>Small</source><translation>صغير</translation></message>
+  <message><source>Medium</source><translation>متوسط</translation></message>
+  <message><source>Large</source><translation>كبير</translation></message>
+  <message><source>Actual Size</source><translation>الحجم الفعلي</translation></message>
+  <message><source>Preserve Metadata</source><translation>الاحتفاظ ببيانات التعريف</translation></message>
+  <message><source>Convert to %1</source><translation>تحويل إلى %1</translation></message>
+  <message><source>Clipboard</source><translation>الحافظة</translation></message>
+  <message><source>Tab Overview</source><translation>نظرة عامة على علامات التبويب</translation></message>
+  <message><source>1 Tab</source><translation>علامة تبويب واحدة</translation></message>
+  <message><source>%1 Tabs</source><translation>%1 من علامات التبويب</translation></message>
+  <message><source>Done</source><translation>تم</translation></message>
+  <message><source>Icons</source><translation>أيقونات</translation></message>
+  <message><source>List</source><translation>قائمة</translation></message>
+  <message><source>Columns</source><translation>أعمدة</translation></message>
+  <message><source>Gallery</source><translation>معرض</translation></message>
+  <message><source>Information</source><translation>المعلومات</translation></message>
+  <message><source>Show More</source><translation>إظهار المزيد</translation></message>
+  <message><source>Show Less</source><translation>إظهار أقل</translation></message>
+  <message><source>Open with %1</source><translation>فتح باستخدام %1</translation></message>
+  <message><source>Created</source><translation>تاريخ الإنشاء</translation></message>
+  <message><source>Modified</source><translation>تاريخ التعديل</translation></message>
 </context>
 </TS>

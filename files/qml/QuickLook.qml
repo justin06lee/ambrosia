@@ -314,7 +314,7 @@ Window {
             width: (look.picture && !look.full ? shareButton.x - 92 : shareButton.x) - x - 12
             font.pixelSize: 13
             font.weight: 700
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             text: info.title
             elide: Text.ElideMiddle
@@ -513,9 +513,9 @@ Window {
                 anchors.verticalCenterOffset: 0.5
                 font.pixelSize: 13
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
-                text: "Open with " + info.appName
+                text: qsTr("Open with %1").arg(info.appName)
                 color: Finder.lookButtonText
             }
             TapHandler {
