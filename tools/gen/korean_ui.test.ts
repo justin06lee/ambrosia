@@ -789,4 +789,24 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(ts).toContain("<source>English</source>");
         }
     });
+
+    test("Round AGO: Photos localizes date range/day/time headers, photo/video counts, and adds RTL mirroring to InfoWindow", () => {
+        const mjs = readFileSync(join(ROOT, "photos/qml/photos.mjs"), "utf8");
+        expect(mjs).toContain("export function localeRangeTitle(");
+        expect(mjs).toContain("export function localeDayTitle(");
+        expect(mjs).toContain("export function localeTimeText(");
+        const win = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        expect(win).toContain("function formatCounts(");
+        expect(win).toContain("Logic.localeRangeTitle(");
+        const grid = readFileSync(join(ROOT, "photos/qml/PhotoGrid.qml"), "utf8");
+        expect(grid).toContain("pane.window.formatCounts(");
+        const info = readFileSync(join(ROOT, "photos/qml/InfoWindow.qml"), "utf8");
+        expect(info).toContain("LayoutMirroring.enabled:");
+        expect(info).toContain('qsTr("%1 Selected")');
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-photos_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>%1 Photos</source>");
+            expect(ts).toContain("<source>%1 Selected</source>");
+        }
+    });
 });

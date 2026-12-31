@@ -37,11 +37,11 @@ Window {
         }
         let span = "";
         if (minTaken > 0) {
-            const a = Logic.dayTitle(minTaken);
-            const b = Logic.dayTitle(maxTaken);
+            const a = Logic.localeDayTitle(minTaken);
+            const b = Logic.localeDayTitle(maxTaken);
             span = a === b ? a : (a + " – " + b);
         }
-        return { countLabel: Logic.countText(paths.length, videos), span: span };
+        return { countLabel: panel.window ? panel.window.formatCounts(paths.length, videos) : Logic.countText(paths.length, videos), span: span };
     }
     readonly property bool one: about.name !== undefined
     readonly property bool many: paths.length > 1
@@ -185,6 +185,8 @@ Window {
 
     Rectangle {
         anchors.fill: parent
+        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.childrenInherit: true
         radius: 16
         color: Look.cardFill
         border.width: 1
@@ -200,7 +202,8 @@ Window {
                 onActiveChanged: if (active) panel.startSystemMove()
             }
             TrafficLights {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 window: panel
                 minimizable: false
@@ -242,7 +245,8 @@ Window {
 
             Label {
                 width: parent.width
-                text: (panel.multiSummary?.countLabel ?? (panel.paths.length + " Items")) + " Selected"
+                horizontalAlignment: Text.AlignLeft
+                text: qsTr("%1 Selected").arg(panel.multiSummary?.countLabel ?? qsTr("%1 Items").arg(panel.paths.length))
                 font.pixelSize: 15
                 font.weight: 700
                 color: Look.title
@@ -576,7 +580,7 @@ Window {
                     elide: Text.ElideRight
                     font.pixelSize: 12
                     color: Look.text
-                    text: panel.about.taken !== undefined ? Logic.dayTitle(panel.about.taken) + " at " + Logic.timeText(panel.about.taken, App.hour24) : ""
+                    text: panel.about.taken !== undefined ? qsTr("%1 at %2").arg(Logic.localeDayTitle(panel.about.taken)).arg(Logic.localeTimeText(panel.about.taken, App.hour24)) : ""
                 }
                 Words {
                     id: adjustBtn

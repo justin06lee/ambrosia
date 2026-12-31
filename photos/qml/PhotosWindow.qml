@@ -137,6 +137,16 @@ Window {
             return Library.albumFolderName(source.slice(12));
         return source.slice(source.lastIndexOf("/") + 1);
     }
+    function formatCounts(count, videos) {
+        const safeVideos = Math.max(0, Number(videos) || 0);
+        const photos = Math.max(0, (Number(count) || 0) - safeVideos);
+        const films = safeVideos === 1 ? qsTr("1 Video") : qsTr("%1 Videos").arg(Logic.grouped(safeVideos));
+        if (safeVideos > 0 && photos <= 0)
+            return films;
+        const pics = photos === 1 ? qsTr("1 Photo") : qsTr("%1 Photos").arg(Logic.grouped(photos));
+        return safeVideos > 0 ? qsTr("%1, %2").arg(pics).arg(films) : pics;
+    }
+
     // Over the pictures' top: the days in view (the library's), a row's
     // name, or how many a search found.
     readonly property string heading: {
@@ -145,9 +155,9 @@ Window {
         if (viewing || cards || shelf.count === 0)
             return "";
         if (searching)
-            return Logic.countText(shelf.count, shelf.videos);
+            return formatCounts(shelf.count, shelf.videos);
         if (source === "library")
-            return Logic.rangeTitle(shelf.stampAt(grid.firstRow), shelf.stampAt(grid.lastRow));
+            return Logic.localeRangeTitle(shelf.stampAt(grid.firstRow), shelf.stampAt(grid.lastRow));
         return sourceName;
     }
     // What a deed is done to: the picture open large, else the chosen.

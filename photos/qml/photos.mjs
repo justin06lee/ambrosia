@@ -7,6 +7,28 @@
 export const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const short = months.map(name => name.slice(0, 3));
 
+let _cachedLocale = undefined;
+let _cachedCode = undefined;
+function activeLocale() {
+    if (_cachedLocale !== undefined)
+        return _cachedLocale;
+    try {
+        if (typeof Qt !== "undefined" && Qt.locale) {
+            _cachedLocale = Qt.locale();
+            _cachedCode = String(_cachedLocale.name || "").toLowerCase();
+            return _cachedLocale;
+        }
+    } catch (_e) {}
+    _cachedLocale = null;
+    _cachedCode = "";
+    return null;
+}
+function localeCode() {
+    if (_cachedCode === undefined)
+        activeLocale();
+    return _cachedCode || "";
+}
+
 // 1234567 as "1,234,567".
 export function grouped(count) {
     if (!Number.isFinite(count))
@@ -44,6 +66,21 @@ export function dayTitle(stamp) {
     return months[when.getMonth()] + " " + when.getDate() + ", " + when.getFullYear();
 }
 
+export function localeDayTitle(stamp) {
+    const when = new Date(stamp);
+    if (!Number.isFinite(when.getTime()))
+        return "";
+    const code = localeCode();
+    if (code.startsWith("ko"))
+        return when.getFullYear() + "년 " + (when.getMonth() + 1) + "월 " + when.getDate() + "일";
+    if (code.startsWith("ar")) {
+        const loc = activeLocale();
+        if (loc && loc.toString)
+            return loc.toString(when, "d MMMM yyyy");
+    }
+    return dayTitle(stamp);
+}
+
 // "3:41 PM", or "15:41" where the clock has twenty-four hours.
 export function timeText(stamp, hour24) {
     const when = new Date(stamp);
@@ -54,6 +91,26 @@ export function timeText(stamp, hour24) {
         return String(when.getHours()).padStart(2, "0") + ":" + minutes;
     const hours = when.getHours() % 12 === 0 ? 12 : when.getHours() % 12;
     return hours + ":" + minutes + (when.getHours() < 12 ? "\u202FAM" : "\u202FPM");
+}
+
+export function localeTimeText(stamp, hour24) {
+    const when = new Date(stamp);
+    if (!Number.isFinite(when.getTime()))
+        return "";
+    if (hour24)
+        return timeText(stamp, true);
+    const code = localeCode();
+    if (code.startsWith("ko")) {
+        const minutes = String(when.getMinutes()).padStart(2, "0");
+        const hours = when.getHours() % 12 === 0 ? 12 : when.getHours() % 12;
+        return (when.getHours() < 12 ? "오전 " : "오후 ") + hours + ":" + minutes;
+    }
+    if (code.startsWith("ar")) {
+        const loc = activeLocale();
+        if (loc && loc.toString)
+            return loc.toString(when, "h:mm AP");
+    }
+    return timeText(stamp, false);
 }
 
 // The days a view's pictures were taken on, from the first to the last:
@@ -71,6 +128,37 @@ export function rangeTitle(first, last) {
     if (a.getDate() !== b.getDate())
         return day(a) + " – " + b.getDate() + ", " + b.getFullYear();
     return day(a) + ", " + a.getFullYear();
+}
+
+export function localeRangeTitle(first, last) {
+    const a = new Date(Math.min(first, last)), b = new Date(Math.max(first, last));
+    if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime()))
+        return "";
+    const code = localeCode();
+    if (code.startsWith("ko")) {
+        if (a.getFullYear() !== b.getFullYear())
+            return a.getFullYear() + "년 " + (a.getMonth() + 1) + "월 " + a.getDate() + "일 – "
+                + b.getFullYear() + "년 " + (b.getMonth() + 1) + "월 " + b.getDate() + "일";
+        if (a.getMonth() !== b.getMonth())
+            return a.getFullYear() + "년 " + (a.getMonth() + 1) + "월 " + a.getDate() + "일 – "
+                + (b.getMonth() + 1) + "월 " + b.getDate() + "일";
+        if (a.getDate() !== b.getDate())
+            return a.getFullYear() + "년 " + (a.getMonth() + 1) + "월 " + a.getDate() + "일 – " + b.getDate() + "일";
+        return a.getFullYear() + "년 " + (a.getMonth() + 1) + "월 " + a.getDate() + "일";
+    }
+    if (code.startsWith("ar")) {
+        const loc = activeLocale();
+        if (loc && loc.toString) {
+            if (a.getFullYear() !== b.getFullYear())
+                return loc.toString(a, "d MMM yyyy") + " – " + loc.toString(b, "d MMM yyyy");
+            if (a.getMonth() !== b.getMonth())
+                return loc.toString(a, "d MMM") + " – " + loc.toString(b, "d MMM yyyy");
+            if (a.getDate() !== b.getDate())
+                return a.getDate() + " – " + loc.toString(b, "d MMM yyyy");
+            return loc.toString(a, "d MMM yyyy");
+        }
+    }
+    return rangeTitle(first, last);
 }
 
 // A picture's size in millions of pixels: "12 MP", "0.3 MP".
