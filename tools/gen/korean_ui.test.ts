@@ -892,4 +892,33 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const ctx = readFileSync(join(ROOT, "files/qml/ContextMenu.qml"), "utf8");
         expect(ctx).not.toContain("x: parent.width - 20");
     });
+
+    test("Round AGV: shell Notifications, HudPanel, StatusPopover, Screenshot, and DesktopViewOptions wire RTL mirroring and localize DesktopViewOptions/Screenshot/DesktopIcons/Stack", () => {
+        for (const rel of ["shell/Notifications.qml", "shell/HudPanel.qml", "shell/StatusPopover.qml", "shell/Screenshot.qml", "shell/DesktopViewOptions.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} missing LayoutMirroring.enabled: Tr.isRtl`).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        }
+        const statusPop = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        expect(statusPop).not.toContain("x: parent.width - 10");
+        const dvo = readFileSync(join(ROOT, "shell/DesktopViewOptions.qml"), "utf8");
+        for (const s of ['Tr.t("Desktop")', 'Tr.t("Stack By:")', 'Tr.t("Sort By:")', 'Tr.t("Icon size:")', 'Tr.t("Grid spacing:")', 'Tr.t("Text size:")', 'Tr.t("Label position:")', 'Tr.t("Bottom")', 'Tr.t("Right")', 'Tr.t("Show item info")', 'Tr.t("Show icon preview")']) {
+            expect(dvo).toContain(s);
+        }
+        const shot = readFileSync(join(ROOT, "shell/Screenshot.qml"), "utf8");
+        for (const s of ['Tr.t("Save to")', 'Tr.t("Timer")', 'Tr.t("Show Floating Thumbnail")', 'Tr.t("Open in Preview Markup")']) {
+            expect(shot).toContain(s);
+        }
+        const desk = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        expect(desk).toContain('Tr.t("Move to Trash")');
+        expect(desk).toContain('Tr.fmt("%1 items"');
+        const st = readFileSync(join(ROOT, "shell/Stack.qml"), "utf8");
+        expect(st).toContain('Tr.t("Browse in Stack")');
+        expect(st).toContain('Tr.t("Move to Trash")');
+        for (const lang of ["ko", "ar"]) {
+            const mjs = readFileSync(join(ROOT, `shell/translations_${lang}.mjs`), "utf8");
+            expect(mjs).toContain('"Stack By:"');
+            expect(mjs).toContain('"Show Floating Thumbnail"');
+            expect(mjs).toContain('"Browse in Stack"');
+        }
+    });
 });

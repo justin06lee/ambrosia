@@ -468,5 +468,82 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
   <message><source>Authentication is required.</source><translation>인증이 필요합니다.</translation></message>
   <message><source>Enter your password to allow this.</source><translation>허용하려면 암호를 입력하십시오.</translation></message>
   <message><source>Enter the password for “%1” to allow this.</source><translation>허용하려면 “%1”의 암호를 입력하십시오.</translation></message>
+  <message><source>%1 items</source><translation>%1개의 항목</translation></message>
+  <message><source>1 item</source><translation>1개의 항목</translation></message>
+  <message><source>10 Seconds</source><translation>10초</translation></message>
+  <message><source>5 Seconds</source><translation>5초</translation></message>
+  <message><source>Add to Dock</source><translation>Dock에 추가</translation></message>
+  <message><source>Add to Photos</source><translation>사진에 추가</translation></message>
+  <message><source>Are you sure you want to delete %1 items?</source><translation>%1개의 항목을 삭제하겠습니까?</translation></message>
+  <message><source>Are you sure you want to delete “%1”?</source><translation>“%1”을(를) 삭제하겠습니까?</translation></message>
+  <message><source>Automatic Power</source><translation>자동 전원</translation></message>
+  <message><source>Browse in Stack</source><translation>스택에서 탐색</translation></message>
+  <message><source>Capture</source><translation>캡처</translation></message>
+  <message><source>Capture Entire Screen</source><translation>전체 화면 캡처</translation></message>
+  <message><source>Capture Selected Portion</source><translation>선택 부분 캡처</translation></message>
+  <message><source>Capture Selected Window</source><translation>선택한 윈도우 캡처</translation></message>
+  <message><source>Clear Tags</source><translation>태그 지우기</translation></message>
+  <message><source>Close Desktop View Options</source><translation>데스크탑 보기 옵션 닫기</translation></message>
+  <message><source>Compress %1 Items</source><translation>%1개의 항목 압축</translation></message>
+  <message><source>Compress “%1”</source><translation>“%1” 압축</translation></message>
+  <message><source>Copy %1 Items</source><translation>%1개의 항목 복사</translation></message>
+  <message><source>Copy %1 Items as Pathnames</source><translation>%1개의 항목을 경로 이름으로 복사</translation></message>
+  <message><source>Copy Subject</source><translation>대상 복사</translation></message>
+  <message><source>Copy Text (Live Text)</source><translation>텍스트 복사(라이브 텍스트)</translation></message>
+  <message><source>Copy as Pathname</source><translation>경로 이름으로 복사</translation></message>
+  <message><source>Copy “%1”</source><translation>“%1” 복사</translation></message>
+  <message><source>Copy “%1” as Pathname</source><translation>“%1”을(를) 경로 이름으로 복사</translation></message>
+  <message><source>Delete</source><translation>삭제</translation></message>
+  <message><source>Delete Immediately…</source><translation>즉시 삭제…</translation></message>
+  <message><source>Desktop View Options</source><translation>데스크탑 보기 옵션</translation></message>
+  <message><source>Duplicate</source><translation>복제</translation></message>
+  <message><source>Eject “%1”</source><translation>“%1” 추출</translation></message>
+  <message><source>Gray</source><translation>회색</translation></message>
+  <message><source>Grid spacing:</source><translation>격자 간격:</translation></message>
+  <message><source>High Power Mode</source><translation>고성능 모드</translation></message>
+  <message><source>Icon size:</source><translation>아이콘 크기:</translation></message>
+  <message><source>Label position:</source><translation>레이블 위치:</translation></message>
+  <message><source>Low Power Mode</source><translation>저전력 모드</translation></message>
+  <message><source>Make Alias</source><translation>가상본 만들기</translation></message>
+  <message><source>Markup in Preview</source><translation>미리보기에서 마크업</translation></message>
+  <message><source>Messages</source><translation>메시지</translation></message>
+  <message><source>Move to Trash</source><translation>휴지통으로 이동</translation></message>
+  <message><source>New Folder with Selection (%1 Item)</source><translation>선택 항목으로 새로운 폴더(%1개의 항목)</translation></message>
+  <message><source>New Folder with Selection (%1 Items)</source><translation>선택 항목으로 새로운 폴더(%1개의 항목)</translation></message>
+  <message><source>No Items</source><translation>항목 없음</translation></message>
+  <message><source>No Items in %1</source><translation>%1에 항목 없음</translation></message>
+  <message><source>Open With</source><translation>다음으로 열기</translation></message>
+  <message><source>Open in Preview</source><translation>미리보기에서 열기</translation></message>
+  <message><source>Open in Preview Markup</source><translation>미리보기 마크업에서 열기</translation></message>
+  <message><source>Other Location…</source><translation>기타 위치…</translation></message>
+  <message><source>Preview</source><translation>미리보기</translation></message>
+  <message><source>Quick Look “%1”</source><translation>“%1” 훑어보기</translation></message>
+  <message><source>Record</source><translation>기록</translation></message>
+  <message><source>Record Entire Screen</source><translation>전체 화면 기록</translation></message>
+  <message><source>Record Selected Portion</source><translation>선택 부분 기록</translation></message>
+  <message><source>Record Selected Window</source><translation>선택한 윈도우 기록</translation></message>
+  <message><source>Remember Last Selection</source><translation>마지막 선택 항목 기억</translation></message>
+  <message><source>Remove Background</source><translation>배경 제거</translation></message>
+  <message><source>Rename</source><translation>이름 변경</translation></message>
+  <message><source>Save to</source><translation>저장 위치</translation></message>
+  <message><source>Save to Desktop</source><translation>데스크탑에 저장</translation></message>
+  <message><source>Save to Documents</source><translation>문서에 저장</translation></message>
+  <message><source>Save to Downloads</source><translation>다운로드에 저장</translation></message>
+  <message><source>Save to Pictures</source><translation>사진에 저장</translation></message>
+  <message><source>Screenshot</source><translation>스크린샷</translation></message>
+  <message><source>Show Floating Thumbnail</source><translation>유동 축소판 보기</translation></message>
+  <message><source>Show Mouse Pointer</source><translation>마우스 포인터 보기</translation></message>
+  <message><source>Show icon preview</source><translation>아이콘 미리보기 보기</translation></message>
+  <message><source>Show item info</source><translation>항목 정보 보기</translation></message>
+  <message><source>Sort By:</source><translation>정렬 순서:</translation></message>
+  <message><source>Stack By</source><translation>스택 분류</translation></message>
+  <message><source>Stack By:</source><translation>스택 분류:</translation></message>
+  <message><source>Text size</source><translation>텍스트 크기</translation></message>
+  <message><source>Text size:</source><translation>텍스트 크기:</translation></message>
+  <message><source>These items will be deleted immediately. You can’t undo this action.</source><translation>이 항목들은 즉시 삭제됩니다. 이 동작은 취소할 수 없습니다.</translation></message>
+  <message><source>This item will be deleted immediately. You can’t undo this action.</source><translation>이 항목은 즉시 삭제됩니다. 이 동작은 취소할 수 없습니다.</translation></message>
+  <message><source>This screenshot will be deleted immediately. You can’t undo this action.</source><translation>이 스크린샷은 즉시 삭제됩니다. 이 동작은 취소할 수 없습니다.</translation></message>
+  <message><source>Trackpad Disabled</source><translation>트랙패드 비활성화됨</translation></message>
+  <message><source>Trackpad Enabled</source><translation>트랙패드 활성화됨</translation></message>
 </context>
 </TS>

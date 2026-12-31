@@ -212,7 +212,7 @@ Item {
     Label {
         anchors.centerIn: view
         visible: listPanel.items.length === 0 && !listPanel.loading
-        text: "No Items"
+        text: Tr.t("No Items")
         color: Theme.color.label.secondary
     }
 
@@ -252,7 +252,7 @@ Item {
         Label {
             anchors.verticalCenter: parent.verticalCenter
             x: 32
-            text: "Open in Files"
+            text: Tr.t("Open in Files")
             style: Theme.text.body
             color: openFooterArea.containsMouse ? "#ffffff" : Theme.color.label.primary
         }

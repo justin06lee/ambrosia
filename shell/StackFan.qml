@@ -123,7 +123,7 @@ Item {
         Label {
             id: emptyLabel
             anchors.centerIn: parent
-            text: "No Items in " + fan.folderName
+            text: Tr.fmt("No Items in %1", fan.folderName)
             style: Theme.text.callout
             font.weight: Font.Medium
             color: Theme.color.label.secondary

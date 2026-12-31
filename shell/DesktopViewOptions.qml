@@ -12,13 +12,15 @@ import Ambrosia
 // Every control updates ~/Desktop live.
 Item {
     id: hud
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     width: 236
     height: 326
     property bool activeControls: true
     readonly property Region blurArea: Region { item: hud; radius: 17 }
     Accessible.role: Accessible.Dialog
-    Accessible.name: "Desktop View Options"
+    Accessible.name: Tr.t("Desktop View Options")
     property string openPopup: ""
 
     Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; }
@@ -42,16 +44,16 @@ Item {
     readonly property bool curLabelRight: Settings.desktopLabelPosition === "right"
 
     readonly property string stackLabel: {
-        if (curStack === "kind") return "Kind";
+        if (curStack === "kind") return Tr.t("Kind");
         if (curStack === "date" || curStack === "modified" || curStack === "added" || curStack === "created" || curStack === "opened")
-            return "Date Modified";
-        if (curStack === "tags") return "Tags";
-        return "None";
+            return Tr.t("Date Modified");
+        if (curStack === "tags") return Tr.t("Tags");
+        return Tr.t("None");
     }
-    readonly property string sortLabel: Settings.desktopSort === "name" ? "Name"
-        : Settings.desktopSort === "kind" ? "Kind"
-        : Settings.desktopSort === "date" ? "Date Modified"
-        : Settings.desktopSort === "tags" ? "Tags" : "None"
+    readonly property string sortLabel: Settings.desktopSort === "name" ? Tr.t("Name")
+        : Settings.desktopSort === "kind" ? Tr.t("Kind")
+        : Settings.desktopSort === "date" ? Tr.t("Date Modified")
+        : Settings.desktopSort === "tags" ? Tr.t("Tags") : Tr.t("None")
 
     // True sRGB measured in .deviceRGB 2x Retina on macOS 27.3 Golden Gate Finder Desktop ViewOptionsWindow.
     readonly property color titleFill: Theme.dark ? "#2f2c2b" : "#ffffff"
@@ -122,10 +124,13 @@ Item {
             border.color: mp.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.32))
 
             Label {
-                x: 10
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                width: parent.width - 28
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 style: Theme.text.caption
                 text: mp.current
@@ -186,18 +191,28 @@ Item {
                 Repeater {
                     model: mp.items
                     delegate: Rectangle {
-                        required property string modelData
+                        required property var modelData
+                        readonly property string itemValue: typeof modelData === "string" ? modelData : String(modelData.value ?? "")
+                        readonly property string itemText: typeof modelData === "string" ? modelData : String(modelData.label ?? modelData.value ?? "")
                         width: parent.width; height: 20; radius: 4
                         color: itemMa.containsMouse ? Theme.accent.bg : "transparent"
                         Label {
-                            x: 16; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
+                            anchors.left: parent.left
+                            anchors.leftMargin: 16
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
+                            text: parent.itemText
                             font.pixelSize: 11
                             color: itemMa.containsMouse ? Theme.accent.fg : hud.ink
                         }
                         Label {
-                            visible: modelData === mp.current
-                            x: 4; anchors.verticalCenter: parent.verticalCenter
+                            visible: parent.itemText === mp.current
+                            anchors.left: parent.left
+                            anchors.leftMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
                             text: "✓"
                             font.pixelSize: 10
                             color: itemMa.containsMouse ? Theme.accent.fg : hud.ink
@@ -208,7 +223,7 @@ Item {
                             hoverEnabled: true
                             onClicked: {
                                 hud.openPopup = "";
-                                mp.picked(modelData);
+                                mp.picked(parent.itemValue);
                             }
                         }
                     }
@@ -219,6 +234,8 @@ Item {
 
     component OptionSlider: Item {
         id: sl
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
         property string label: ""
         property real minVal: 0
         property real maxVal: 100
@@ -346,20 +363,23 @@ Item {
 
         Rectangle {
             id: ring
-            x: 0; y: 0; width: 14; height: 14; radius: 7
+            anchors.left: parent.left
+            y: 0; width: 14; height: 14; radius: 7
             color: rd.checked ? hud.cbOnBg : hud.cbOff
             border.width: rd.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: rd.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(0, 0, 0, 0.28))
 
             Rectangle {
                 visible: rd.checked
-                x: 4.5; y: 4.5; width: 5; height: 5; radius: 2.5
+                anchors.centerIn: parent
+                width: 5; height: 5; radius: 2.5
                 color: hud.cbOnInk
             }
         }
         Label {
             id: rdLbl
-            x: 18
+            anchors.left: ring.right
+            anchors.leftMargin: 4
             anchors.verticalCenter: ring.verticalCenter
             anchors.verticalCenterOffset: 0.5
             style: Theme.text.caption
@@ -392,7 +412,8 @@ Item {
 
         Rectangle {
             id: cbBox
-            x: 0; y: 0; width: 14; height: 14; radius: 3.5
+            anchors.left: parent.left
+            y: 0; width: 14; height: 14; radius: 3.5
             color: chk.checked ? hud.cbOnBg : hud.cbOff
             border.width: chk.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: chk.activeFocus ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.35) : Qt.rgba(0, 0, 0, 0.28))
@@ -419,7 +440,8 @@ Item {
             }
         }
         Label {
-            x: 18
+            anchors.left: cbBox.right
+            anchors.leftMargin: 4
             anchors.verticalCenter: cbBox.verticalCenter
             anchors.verticalCenterOffset: 0.5
             style: Theme.text.caption
@@ -453,14 +475,15 @@ Item {
 
         Rectangle {
             id: closeHudBtn
-            x: 8
+            anchors.left: parent.left
+            anchors.leftMargin: 8
             y: 8
             width: 10
             height: 10
             radius: 5
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Close Desktop View Options"
+            Accessible.name: Tr.t("Close Desktop View Options")
             Keys.onSpacePressed: (event) => { Popups.close(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
             Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
@@ -498,7 +521,7 @@ Item {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
             style: Theme.text.caption
-            text: "Desktop"
+            text: Tr.t("Desktop")
             font.pixelSize: 11
             font.weight: 400
             font.variableAxes: hud.activeControls ? Theme.axesFor(11, Theme.dark, 400) : ({ "opsz": 11, "GRAD": Theme.dark ? 480 : 465 })
@@ -520,19 +543,28 @@ Item {
 
         // Stack By & Sort By (y = 0..63.5)
         Label {
-            x: 20; y: 11.5
+            id: stackByLbl
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 11.5
             style: Theme.text.caption
-            text: "Stack By:"
+            text: Tr.t("Stack By:")
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
         MiniPopUp {
             popupId: "stackBy"
-            label: "Stack By"
+            label: Tr.t("Stack By")
             z: hud.openPopup === "stackBy" ? 30 : 2
-            x: 82; y: 8; width: 134
+            anchors.right: parent.right; anchors.rightMargin: 20
+            y: 8
+            width: Math.min(134, Math.max(88, body.width - 40 - Math.max(stackByLbl.implicitWidth, sortByLbl.implicitWidth) - 6))
             current: hud.stackLabel
-            items: ["None", "Kind", "Date Modified", "Tags"]
+            items: [
+                { value: "None", label: Tr.t("None") },
+                { value: "Kind", label: Tr.t("Kind") },
+                { value: "Date Modified", label: Tr.t("Date Modified") },
+                { value: "Tags", label: Tr.t("Tags") },
+            ]
             onPicked: v => {
                 if (v === "None") { Settings.desktopStacks = false; }
                 else {
@@ -543,20 +575,30 @@ Item {
         }
 
         Label {
-            x: 20; y: 39.5
+            id: sortByLbl
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 39.5
             style: Theme.text.caption
-            text: "Sort By:"
+            text: Tr.t("Sort By:")
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
         MiniPopUp {
             popupId: "sortBy"
-            label: "Sort By"
+            label: Tr.t("Sort By")
             z: hud.openPopup === "sortBy" ? 30 : 2
-            x: 82; y: 36; width: 134
+            anchors.right: parent.right; anchors.rightMargin: 20
+            y: 36
+            width: Math.min(134, Math.max(88, body.width - 40 - Math.max(stackByLbl.implicitWidth, sortByLbl.implicitWidth) - 6))
             current: hud.sortLabel
             canClick: !Settings.desktopStacks
-            items: ["None", "Name", "Kind", "Date Modified", "Tags"]
+            items: [
+                { value: "None", label: Tr.t("None") },
+                { value: "Name", label: Tr.t("Name") },
+                { value: "Kind", label: Tr.t("Kind") },
+                { value: "Date Modified", label: Tr.t("Date Modified") },
+                { value: "Tags", label: Tr.t("Tags") },
+            ]
             onPicked: v => {
                 Settings.desktopSort = v === "Date Modified" ? "date" : v.toLowerCase();
             }
@@ -566,14 +608,17 @@ Item {
 
         // Icon size (y = 73.5..112)
         Label {
-            x: 20; y: 73.5
+            id: iconSizeLbl
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: Tr.isRtl ? 68.5 : 73.5
             style: Theme.text.caption
-            text: "Icon size:"
+            text: Tr.t("Icon size:")
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
         Label {
-            x: 78; y: 73.5
+            anchors.left: iconSizeLbl.right; anchors.leftMargin: 6
+            y: Tr.isRtl ? 68.5 : 73.5
             style: Theme.text.caption
             text: hud.curIconSize + "×" + hud.curIconSize
             font.pixelSize: 11; font.weight: 400
@@ -760,9 +805,10 @@ Item {
 
         // Grid spacing (y = 118.5..160)
         Label {
-            x: 20; y: 118.5
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: Tr.isRtl ? 115.5 : 118.5
             style: Theme.text.caption
-            text: "Grid spacing:"
+            text: Tr.t("Grid spacing:")
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
@@ -827,17 +873,20 @@ Item {
 
         // Text size & Label position (y = 177..247.5)
         Label {
-            x: 20; y: 180.5
+            id: textSizeLbl
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 180.5
             style: Theme.text.caption
-            text: "Text size:"
+            text: Tr.t("Text size:")
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
         MiniPopUp {
             popupId: "textSize"
-            label: "Text size"
+            label: Tr.t("Text size")
             z: hud.openPopup === "textSize" ? 30 : 2
-            x: 77.5; y: 177; width: 64
+            anchors.left: textSizeLbl.right; anchors.leftMargin: 8
+            y: 177; width: 64
             current: String(hud.curTextSize)
             items: ["10", "11", "12", "13", "14", "15", "16"]
             onPicked: v => {
@@ -847,21 +896,25 @@ Item {
         }
 
         Label {
-            x: 20; y: 205.5
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 205.5
             style: Theme.text.caption
-            text: "Label position:"
+            text: Tr.t("Label position:")
             font.pixelSize: 11; font.weight: 400
             color: hud.ink
         }
         OptionRadio {
-            x: 20; y: 226
-            text: "Bottom"
+            id: bottomRadio
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 226
+            text: Tr.t("Bottom")
             checked: !hud.curLabelRight
             onSelected: Settings.desktopLabelPosition = "bottom"
         }
         OptionRadio {
-            x: 84.5; y: 226
-            text: "Right"
+            anchors.left: bottomRadio.right; anchors.leftMargin: 12
+            y: 226
+            text: Tr.t("Right")
             checked: hud.curLabelRight
             onSelected: Settings.desktopLabelPosition = "right"
         }
@@ -870,14 +923,16 @@ Item {
 
         // Checkboxes (y = 257..295)
         OptionCheck {
-            x: 20; y: 257
-            text: "Show item info"
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 257
+            text: Tr.t("Show item info")
             checked: Settings.desktopShowItemInfo
             onToggled: Settings.desktopShowItemInfo = !Settings.desktopShowItemInfo
         }
         OptionCheck {
-            x: 20; y: 277
-            text: "Show icon preview"
+            anchors.left: parent.left; anchors.leftMargin: 20
+            y: 277
+            text: Tr.t("Show icon preview")
             checked: Settings.desktopShowPreview
             onToggled: Settings.desktopShowPreview = !Settings.desktopShowPreview
         }

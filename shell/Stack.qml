@@ -270,9 +270,9 @@ Item {
         const scr = Popups.screen ?? (Quickshell.screens && Quickshell.screens.length > 0 ? Quickshell.screens[0] : null);
         if (!scr) return;
         Popups.confirm(scr, {
-            title: `Are you sure you want to delete “${name}”?`,
-            text: "This item will be deleted immediately. You can’t undo this action.",
-            accept: "Delete",
+            title: Tr.fmt("Are you sure you want to delete “%1”?", name),
+            text: Tr.t("This item will be deleted immediately. You can’t undo this action."),
+            accept: Tr.t("Delete"),
             action: () => {
                 Quickshell.execDetached(["rm", "-rf", "--", path]);
                 if (Settings.uiSoundEffects) Session.sound("trash-empty");
@@ -297,36 +297,36 @@ Item {
             const alt = Popups.optionHeld;
             const entries = [];
             if (isDir) {
-                entries.push({ text: "Browse in Stack", action: () => { stack.navStack = stack.navStack.concat([p]); stack.readFolder(); } });
-                entries.push({ text: "Open in Files", action: () => Session.open(p) });
-                entries.push({ text: "New Terminal at Folder", action: () => Session.openTerminal(p) });
+                entries.push({ text: Tr.t("Browse in Stack"), action: () => { stack.navStack = stack.navStack.concat([p]); stack.readFolder(); } });
+                entries.push({ text: Tr.t("Open in Files"), action: () => Session.open(p) });
+                entries.push({ text: Tr.t("New Terminal at Folder"), action: () => Session.openTerminal(p) });
             } else {
-                entries.push({ text: "Open", action: () => Session.open(p) });
+                entries.push({ text: Tr.t("Open"), action: () => Session.open(p) });
             }
             if (openWithRows.length > 0)
-                entries.push({ text: "Open With", submenu: () => openWithRows });
+                entries.push({ text: Tr.t("Open With"), submenu: () => openWithRows });
             if (isImg)
-                entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(p) });
+                entries.push({ text: Tr.t("Set Desktop Picture"), action: () => FileKinds.setDesktopPicture(p) });
             if (isImg || isPdf)
-                entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", "--", p]) });
-            entries.push({ text: "Quick Look", shortcut: "Space", action: () => Session.quickLook(p) });
+                entries.push({ text: Tr.t("Markup in Preview"), action: () => Session.run(["ambrosia-preview", "--markup", "--", p]) });
+            entries.push({ text: Tr.t("Quick Look"), shortcut: "Space", action: () => Session.quickLook(p) });
             entries.push({ separator: true });
-            entries.push({ text: "Get Info", shortcut: "⌘I", action: () => Session.info([p]) });
-            entries.push({ text: "Compress “" + itemName + "”", action: () => stack.compressItem(p) });
-            entries.push({ text: "Duplicate", shortcut: "⌘D", action: () => stack.duplicateItem(p) });
+            entries.push({ text: Tr.t("Get Info"), shortcut: "⌘I", action: () => Session.info([p]) });
+            entries.push({ text: Tr.fmt("Compress “%1”", itemName), action: () => stack.compressItem(p) });
+            entries.push({ text: Tr.t("Duplicate"), shortcut: "⌘D", action: () => stack.duplicateItem(p) });
             entries.push(alt
-                ? { text: "Copy as Pathname", shortcut: "⌥⌘C", action: () => Session.copyText(p) }
-                : { text: "Copy", shortcut: "⌘C", action: () => Session.copyFiles([p]) });
-            entries.push({ text: "Share", submenu: () => FileKinds.shareEntries(p, mime, () => Session.copyText(p)) });
+                ? { text: Tr.t("Copy as Pathname"), shortcut: "⌥⌘C", action: () => Session.copyText(p) }
+                : { text: Tr.t("Copy"), shortcut: "⌘C", action: () => Session.copyFiles([p]) });
+            entries.push({ text: Tr.t("Share"), submenu: () => FileKinds.shareEntries(p, mime, () => Session.copyText(p)) });
             const qaRows = FileKinds.quickActionEntries([p], mime, () => rereadTimer.restart());
             if (qaRows.length > 0)
-                entries.push({ text: "Quick Actions", submenu: () => qaRows });
+                entries.push({ text: Tr.t("Quick Actions"), submenu: () => qaRows });
             entries.push({ separator: true });
-            entries.push({ text: "Show in Files", shortcut: "⌘R", action: () => Session.reveal(p) });
+            entries.push({ text: Tr.t("Show in Files"), shortcut: "⌘R", action: () => Session.reveal(p) });
             entries.push({ separator: true });
             entries.push(alt
-                ? { text: "Delete Immediately…", shortcut: "⌥⌘⌫", action: () => stack.deleteItemImmediately(p, itemName) }
-                : { text: "Move to Trash", shortcut: "⌘⌫", action: () => { Session.trash([FileKinds.url(p)]); rereadTimer.restart(); } });
+                ? { text: Tr.t("Delete Immediately…"), shortcut: "⌥⌘⌫", action: () => stack.deleteItemImmediately(p, itemName) }
+                : { text: Tr.t("Move to Trash"), shortcut: "⌘⌫", action: () => { Session.trash([FileKinds.url(p)]); rereadTimer.restart(); } });
             return entries;
         }, gx, gy);
     }

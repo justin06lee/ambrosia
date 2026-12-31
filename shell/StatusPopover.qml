@@ -17,6 +17,8 @@ import "focus_schedule.mjs" as FocusSched
 // Supports kinds: "sound" | "wifi" | "bluetooth" | "battery" | "focus" | "airdrop" | "nowplaying" | "displays" | "display" | "hearing".
 Item {
     id: pop
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property string kind: "sound"
     property var demoItems: null // optional static list for offline sheet/harness verification
@@ -962,6 +964,8 @@ Item {
         }
 
         Rectangle {
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             anchors.fill: parent
             radius: height / 2
             color: sw.checked ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.22) : Qt.rgba(0, 0, 0, 0.16))
@@ -969,7 +973,8 @@ Item {
 
             Rectangle {
                 visible: Theme.differentiateWithoutColor && sw.checked
-                x: 6.5
+                anchors.left: parent.left
+                anchors.leftMargin: 6.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1.5
                 height: 6
@@ -978,7 +983,8 @@ Item {
             }
             Rectangle {
                 visible: Theme.differentiateWithoutColor && !sw.checked
-                x: parent.width - 10
+                anchors.right: parent.right
+                anchors.rightMargin: 4.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 5.5
                 height: 5.5
@@ -1017,7 +1023,8 @@ Item {
             height: 22
 
             Label {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 text: pop.heading
                 font.pixelSize: 13
@@ -1057,7 +1064,8 @@ Item {
                 : (pop.formatBatteryDuration(pop.battery?.timeToFull ?? 0) !== "" ? pop.formatBatteryDuration(pop.battery.timeToFull) + " Until Full" : "")
             height: visible ? (timeNote !== "" ? 38 : 22) : 0
             Column {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 1
                 Label {
@@ -1077,6 +1085,8 @@ Item {
         // Live Sound volume slider row (exact macOS 26: speakerLow, 6pt track, white fill, 28×16 white capsule thumb, speakerHigh)
         Item {
             id: sliderWrap
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             visible: pop.kind === "sound"
             width: parent.width
             height: visible ? 28 : 0
@@ -1179,6 +1189,8 @@ Item {
         // Live Display brightness slider row (macOS 27 Display Menu Bar popover)
         Item {
             id: displaySliderWrap
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             visible: pop.kind === "display"
             width: parent.width
             height: visible ? 28 : 0
@@ -1269,6 +1281,8 @@ Item {
         // Live Background Sounds volume slider row (macOS 27 Hearing popover)
         Item {
             id: hearingSliderWrap
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             visible: pop.kind === "hearing"
             width: parent.width
             height: visible ? 28 : 0
@@ -1369,7 +1383,8 @@ Item {
             width: parent.width
             height: visible ? 24 : 0
             Label {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 2
                 text: pop.sectionHeading
@@ -1401,7 +1416,8 @@ Item {
 
                 // 26×26 circular badge: solid accent disc + white glyph when active (macOS 27.3)
                 Rectangle {
-                    x: 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 26
@@ -1476,7 +1492,8 @@ Item {
             width: parent.width
             height: visible ? 24 : 0
             Label {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 2
                 text: Tr.t("Input")
@@ -1505,7 +1522,8 @@ Item {
                     color: (inRowMouse.containsMouse || pop.selectedIndex === inRowItem.flatIndex) ? pop.hoverFill : "transparent"
                 }
                 Rectangle {
-                    x: 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 26
@@ -1562,7 +1580,8 @@ Item {
             width: parent.width
             height: visible ? 24 : 0
             Label {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 2
                 text: Tr.t("Nearby Devices")
@@ -1591,7 +1610,8 @@ Item {
                     color: (nearRowMouse.containsMouse || pop.selectedIndex === nearRowItem.flatIndex) ? pop.hoverFill : "transparent"
                 }
                 Rectangle {
-                    x: 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
                     anchors.verticalCenter: parent.verticalCenter
                     width: 26
                     height: 26
@@ -1658,7 +1678,8 @@ Item {
                 spacing: 2
 
                 Label {
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
                     text: pop.energyApps.length > 0 ? Tr.t("Using Significant Energy") : Tr.t("No Apps Using Significant Energy")
                     font.pixelSize: 11
                     font.weight: pop.energyApps.length > 0 ? Font.DemiBold : Font.Normal
@@ -1678,9 +1699,12 @@ Item {
                             color: eMa.containsMouse ? pop.hoverFill : "transparent"
                         }
                         Label {
-                            x: 8
-                            width: parent.width - 54
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.rightMargin: 46
                             anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
                             text: eRow.modelData.name || "Unknown Process"
                             font.pixelSize: 12
@@ -1814,7 +1838,8 @@ Item {
                 color: (setMouse.containsMouse || pop.selectedIndex === parent.footerIndex) ? pop.hoverFill : "transparent"
             }
             Label {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
                 text: pop.settingsText
                 font.pixelSize: 13

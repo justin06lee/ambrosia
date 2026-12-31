@@ -346,15 +346,15 @@ Item {
         if (list.length === 0) return;
         const oneName = list.length === 1 ? list[0].slice(list[0].lastIndexOf("/") + 1) : "";
         const title = list.length === 1
-            ? `Are you sure you want to delete “${oneName}”?`
-            : `Are you sure you want to delete ${list.length} items?`;
+            ? Tr.fmt("Are you sure you want to delete “%1”?", oneName)
+            : Tr.fmt("Are you sure you want to delete %1 items?", list.length);
         const text = list.length === 1
-            ? "This item will be deleted immediately. You can’t undo this action."
-            : "These items will be deleted immediately. You can’t undo this action.";
+            ? Tr.t("This item will be deleted immediately. You can’t undo this action.")
+            : Tr.t("These items will be deleted immediately. You can’t undo this action.");
         Popups.confirm(desk.screen ?? Quickshell.screens[0], {
             title: title,
             text: text,
-            accept: "Delete",
+            accept: Tr.t("Delete"),
             action: () => {
                 Quickshell.execDetached(["rm", "-rf", "--"].concat(list));
                 if (Settings.uiSoundEffects) Session.sound("trash-empty");
@@ -776,15 +776,15 @@ Item {
         const item = one !== "" ? shown.find(t => t.path === one) : null;
         if (item && item.isDrive) {
             const rows = [
-                { text: "Open", shortcut: "⌘O", action: () => Session.open(item.path) },
+                { text: Tr.t("Open"), shortcut: "⌘O", action: () => Session.open(item.path) },
             ];
             if (item.ejectable !== false)
-                rows.push({ text: "Eject “" + item.name + "”", shortcut: "⌘E", action: () => desk.ejectDrive(item.device, item.path) });
+                rows.push({ text: Tr.fmt("Eject “%1”", item.name), shortcut: "⌘E", action: () => desk.ejectDrive(item.device, item.path) });
             rows.push(
                 { separator: true },
-                { text: "Get Info", shortcut: "⌘I", action: () => Session.info([item.path]) },
-                { text: "Copy “" + item.name + "” as Pathname", shortcut: "⌥⌘C", action: () => desk.copyPathnames([item.path]) },
-                { text: "Show in Files", action: () => Session.reveal(item.path) },
+                { text: Tr.t("Get Info"), shortcut: "⌘I", action: () => Session.info([item.path]) },
+                { text: Tr.fmt("Copy “%1” as Pathname", item.name), shortcut: "⌥⌘C", action: () => desk.copyPathnames([item.path]) },
+                { text: Tr.t("Show in Files"), action: () => Session.reveal(item.path) },
             );
             return rows;
         }
@@ -796,18 +796,18 @@ Item {
         const isPdf = mime === "application/pdf";
         const openWithRows = FileKinds.openWithEntries(one, mime);
         const entries = [
-            { text: "Open", shortcut: "⌘O", action: () => desk.open() },
+            { text: Tr.t("Open"), shortcut: "⌘O", action: () => desk.open() },
         ];
         if (openWithRows.length > 0)
-            entries.push({ text: "Open With", submenu: () => openWithRows });
+            entries.push({ text: Tr.t("Open With"), submenu: () => openWithRows });
         if (isImg && one !== "")
-            entries.push({ text: "Set Desktop Picture", action: () => FileKinds.setDesktopPicture(one) });
+            entries.push({ text: Tr.t("Set Desktop Picture"), action: () => FileKinds.setDesktopPicture(one) });
         if (mime === "inode/directory" && one !== "") {
-            entries.push({ text: "New Terminal at Folder", action: () => Session.openTerminal(one) });
+            entries.push({ text: Tr.t("New Terminal at Folder"), action: () => Session.openTerminal(one) });
             const cleanDir = one.replace(/\/+$/, "");
             const pinned = Array.from(Settings.dockFolders ?? []).includes(cleanDir);
             entries.push({
-                text: pinned ? "Remove from Dock" : "Add to Dock",
+                text: pinned ? Tr.t("Remove from Dock") : Tr.t("Add to Dock"),
                 action: () => {
                     if (!cleanDir) return;
                     const cur = Array.from(Settings.dockFolders ?? []);
@@ -819,53 +819,53 @@ Item {
             });
         }
         if ((isImg || isPdf) && one !== "")
-            entries.push({ text: "Markup in Preview", action: () => Session.run(["ambrosia-preview", "--markup", "--", one]) });
+            entries.push({ text: Tr.t("Markup in Preview"), action: () => Session.run(["ambrosia-preview", "--markup", "--", one]) });
         entries.push(
             { separator: true },
             alt
-                ? { text: "Delete Immediately…", shortcut: "⌥⌘⌫", enabled: localSel.length > 0, action: () => desk.deleteImmediately(localSel) }
-                : { text: "Move to Trash", shortcut: "⌘⌫", action: () => Session.trash(desk.urls()) },
+                ? { text: Tr.t("Delete Immediately…"), shortcut: "⌥⌘⌫", enabled: localSel.length > 0, action: () => desk.deleteImmediately(localSel) }
+                : { text: Tr.t("Move to Trash"), shortcut: "⌘⌫", action: () => Session.trash(desk.urls()) },
             { separator: true },
-            { text: "Get Info", shortcut: "⌘I", action: () => Session.info(desk.chosen) },
-            { text: "Rename", enabled: one !== "", action: () => desk.beginRename(one) },
-            { text: oneName !== "" ? ("Compress “" + oneName + "”") : ("Compress " + localSel.length + " Items"), enabled: localSel.length > 0, action: () => desk.compress(localSel) },
-            { text: "Duplicate", shortcut: "⌘D", enabled: localSel.length > 0, action: () => desk.duplicate(localSel) },
-            { text: "Make Alias", shortcut: "⌘L", enabled: localSel.length > 0, action: () => desk.makeAlias(localSel) },
-            { text: "New Folder with Selection (" + localSel.length + (localSel.length === 1 ? " Item)" : " Items)"), shortcut: "⌃⌘N", enabled: localSel.length > 0, action: () => desk.newFolderWithSelection(localSel) },
+            { text: Tr.t("Get Info"), shortcut: "⌘I", action: () => Session.info(desk.chosen) },
+            { text: Tr.t("Rename"), enabled: one !== "", action: () => desk.beginRename(one) },
+            { text: oneName !== "" ? Tr.fmt("Compress “%1”", oneName) : Tr.fmt("Compress %1 Items", localSel.length), enabled: localSel.length > 0, action: () => desk.compress(localSel) },
+            { text: Tr.t("Duplicate"), shortcut: "⌘D", enabled: localSel.length > 0, action: () => desk.duplicate(localSel) },
+            { text: Tr.t("Make Alias"), shortcut: "⌘L", enabled: localSel.length > 0, action: () => desk.makeAlias(localSel) },
+            { text: localSel.length === 1 ? Tr.fmt("New Folder with Selection (%1 Item)", 1) : Tr.fmt("New Folder with Selection (%1 Items)", localSel.length), shortcut: "⌃⌘N", enabled: localSel.length > 0, action: () => desk.newFolderWithSelection(localSel) },
             alt
-                ? { text: oneName !== "" ? ("Copy “" + oneName + "” as Pathname") : ("Copy " + desk.chosen.length + " Items as Pathnames"), shortcut: "⌥⌘C", action: () => desk.copyPathnames(desk.chosen) }
-                : { text: oneName !== "" ? ("Copy “" + oneName + "”") : ("Copy " + desk.chosen.length + " Items"), shortcut: "⌘C", action: () => Session.copyFiles(desk.chosen) },
-            { text: oneName !== "" ? ("Quick Look “" + oneName + "”") : "Quick Look", shortcut: "⌘Y", enabled: one !== "", action: () => Session.quickLook(one) },
+                ? { text: oneName !== "" ? Tr.fmt("Copy “%1” as Pathname", oneName) : Tr.fmt("Copy %1 Items as Pathnames", desk.chosen.length), shortcut: "⌥⌘C", action: () => desk.copyPathnames(desk.chosen) }
+                : { text: oneName !== "" ? Tr.fmt("Copy “%1”", oneName) : Tr.fmt("Copy %1 Items", desk.chosen.length), shortcut: "⌘C", action: () => Session.copyFiles(desk.chosen) },
+            { text: oneName !== "" ? Tr.fmt("Quick Look “%1”", oneName) : Tr.t("Quick Look"), shortcut: "⌘Y", enabled: one !== "", action: () => Session.quickLook(one) },
             {
-                text: "Share",
+                text: Tr.t("Share"),
                 enabled: one !== "",
                 submenu: () => FileKinds.shareEntries(one, mime, () => desk.copyPathnames(desk.chosen))
             },
             {
-                text: "Quick Actions",
+                text: Tr.t("Quick Actions"),
                 enabled: FileKinds.quickActionEntries(localSel, mime, null).length > 0,
                 submenu: () => FileKinds.quickActionEntries(localSel, mime, () => reread.restart())
             },
             {
-                text: "Tags",
+                text: Tr.t("Tags"),
                 enabled: localSel.length > 0,
                 submenu: () => {
                     const curTags = (item && Array.isArray(item.tags)) ? item.tags.map(t => t.toLowerCase()) : [];
                     const standard = ["Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Gray"];
                     const rows = standard.map(name => ({
-                        text: name,
+                        text: Tr.t(name),
                         checked: curTags.includes(name.toLowerCase()),
                         action: () => desk.toggleTag(localSel, name),
                     }));
                     if (curTags.length > 0) {
                         rows.push({ separator: true });
-                        rows.push({ text: "Clear Tags", action: () => desk.clearTags(localSel) });
+                        rows.push({ text: Tr.t("Clear Tags"), action: () => desk.clearTags(localSel) });
                     }
                     return rows;
                 }
             },
             { separator: true },
-            { text: "Show in Files", enabled: one !== "", action: () => Session.reveal(one) }
+            { text: Tr.t("Show in Files"), enabled: one !== "", action: () => Session.reveal(one) }
         );
         return entries;
     }
@@ -906,7 +906,7 @@ Item {
     function formatItemInfo(sizeBytes, kind) {
         if (kind === "inode/directory") {
             const n = Math.max(0, Math.round(sizeBytes));
-            return n === 1 ? "1 item" : (n + " items");
+            return n === 1 ? Tr.t("1 item") : Tr.fmt("%1 items", n);
         }
         if (sizeBytes < 1000) return sizeBytes + " B";
         if (sizeBytes < 1000000) return Math.round(sizeBytes / 1000) + " KB";
@@ -1097,7 +1097,7 @@ Item {
             readonly property bool isDrive: Boolean(modelData.isDrive)
             readonly property bool picture: Settings.desktopShowPreview && !isStack && !isDrive && FileKinds.isPicture(modelData.kind)
             readonly property string infoText: isStack
-                ? ((modelData.stackCount ?? 0) === 1 ? "1 item" : ((modelData.stackCount ?? 0) + " items"))
+                ? ((modelData.stackCount ?? 0) === 1 ? Tr.t("1 item") : Tr.fmt("%1 items", modelData.stackCount ?? 0))
                 : (isDrive ? String(modelData.size ?? "") : String(modelData.info ?? ""))
             readonly property point at: desk.place(index)
             readonly property int icon: desk.iconSize

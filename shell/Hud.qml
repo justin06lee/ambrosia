@@ -142,15 +142,15 @@ Scope {
             break;
         case "powerProfileChanged": {
             const p = String(said[0] ?? "").toLowerCase();
-            const label = p === "power-saver" ? "Low Power Mode"
-                : p === "performance" ? "High Power Mode"
-                : p === "balanced" ? "Automatic Power"
+            const label = p === "power-saver" ? Tr.t("Low Power Mode")
+                : p === "performance" ? Tr.t("High Power Mode")
+                : p === "balanced" ? Tr.t("Automatic Power")
                 : String(said[0] ?? "");
             if (label) show("battery", 0, label, "text");
             break;
         }
         case "touchpadEnabledChanged":
-            show("", 0, said[0] ? "Trackpad Enabled" : "Trackpad Disabled", "text");
+            show("", 0, said[0] ? Tr.t("Trackpad Enabled") : Tr.t("Trackpad Disabled"), "text");
             break;
         case "showText":
             // An icon's name and a line: the output that sound moved to.

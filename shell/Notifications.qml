@@ -70,6 +70,8 @@ Scope {
 
             ListView {
                 id: stack
+                LayoutMirroring.enabled: Tr.isRtl
+                LayoutMirroring.childrenInherit: true
                 anchors { top: parent.top; right: parent.right; rightMargin: 16 }
                 width: banners.bannerWidth
                 height: contentHeight
