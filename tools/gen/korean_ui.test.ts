@@ -1477,4 +1477,63 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AHR: shell MenuBar status/timer/CC/clock menus, StatusPopover, Session, and World Clock/Spotlight categories are 100% localized with zero bare English menu/popover literals", async () => {
+        const menu = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        const pop = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        const sess = readFileSync(join(ROOT, "shell/Session.qml"), "utf8");
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+
+        // Zero bare English menu item `text: "..."` literals in MenuBar status/CC/clock/timer/wifi/battery/focus/sound menus
+        for (const forbidden of [
+            'text: "Add 1 Minute"',
+            'text: "Cancel Timer"',
+            'text: "Network Settings…"',
+            'text: "Battery Settings…"',
+            'text: "Bluetooth Settings…"',
+            'text: "Focus Settings…"',
+            'text: "Sound Settings…"',
+            'text: "Not Playing"',
+            'text: "Stop Screen Recording"',
+            'text: "Screenshot Options…"',
+            'text: "Receiving Off"',
+            'text: "Contacts Only"',
+            'text: "Everyone"',
+            'text: "Dark Mode"',
+            'text: "Night Shift"',
+            'text: "Next Track"',
+            'text: "Previous Track"',
+            'text: "Show Percentage"',
+            'text: "Hide from Menu Bar"',
+            'text: "Edit Widgets…"',
+            'text: "Analog Clock"',
+            'text: "Use 24-Hour Clock"',
+            'accept: "Join"',
+        ]) {
+            expect(menu).not.toContain(forbidden);
+        }
+        expect(pop).not.toContain('accept: "Join"');
+        expect(pop).not.toContain('detail: "Pair"');
+        expect(pop).not.toContain('placeholder: "Password"');
+        expect(pop).toContain('Tr.t("Until Tomorrow Morning")');
+        expect(pop).toContain('Tr.t("Until This Evening")');
+        expect(pop).toContain('Tr.t("Disconnect")');
+        expect(sess).not.toContain('accept: "OK"');
+        expect(sess).toContain('Tr.t("OK")');
+        expect(nc).toContain('Tr.t("Tomorrow")');
+        expect(nc).toContain('Tr.t("Yesterday")');
+
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        for (const key of [
+            "Timer — %1", "Add 1 Minute", "Cancel Timer", "Battery: %1%", "Battery Settings…",
+            "Network Settings…", "Enter the password for “%1”", "Join", "Pair", "Disconnect",
+            "Turn Wi‑Fi Off", "Turn Bluetooth On", "Stop Screen Recording", "Screenshot Options…",
+            "Analog Clock", "Use 24-Hour Clock", "Reset Menu Bar Order", "Until This Evening",
+            "Balanced Noise", "Engineering", "Permissions", "Science", "Travel", "Utility",
+        ]) {
+            expect(ko[key], `shell KO missing ${key}`).toBeTruthy();
+            expect(ar[key], `shell AR missing ${key}`).toBeTruthy();
+        }
+    });
 });

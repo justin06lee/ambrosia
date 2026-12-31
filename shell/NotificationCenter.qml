@@ -2213,7 +2213,8 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             const t = NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24);
-                            const rel = dialCol.modelData.dayRel && dialCol.modelData.dayRel !== "Today" ? (" (" + dialCol.modelData.dayRel + ")") : "";
+                            const rel = dialCol.modelData.dayRel === "Tomorrow" ? (" (" + Tr.t("Tomorrow") + ")")
+                                : dialCol.modelData.dayRel === "Yesterday" ? (" (" + Tr.t("Yesterday") + ")") : "";
                             Session.copyText(dialCol.modelData.name + ": " + t + rel);
                         }
                         onDoubleClicked: { Popups.close(); Session.settings("datetime"); }

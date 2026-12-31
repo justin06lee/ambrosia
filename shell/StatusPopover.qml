@@ -334,7 +334,7 @@ Item {
                 label: n.name,
                 icon: "wifi",
                 active: n.connected === true,
-                detail: (n.connected && optHeld) ? "Disconnect" : (n.security !== openSec ? "lock" : ""),
+                detail: (n.connected && optHeld) ? Tr.t("Disconnect") : (n.security !== openSec ? "lock" : ""),
                 action: () => {
                     if (n.connected) {
                         if (Popups.optionHeld) n.disconnect();
@@ -343,10 +343,10 @@ Item {
                     if (n.known || n.security === openSec) n.connect();
                     else Popups.confirm(QsWindow.window?.screen ?? null, {
                         glyph: "wifi",
-                        title: `The Wi-Fi network “${n.name}” requires a password.`,
+                        title: Tr.fmt("The Wi-Fi network “%1” requires a password.", n.name),
                         text: "",
-                        placeholder: "Password",
-                        accept: "Join",
+                        placeholder: Tr.t("Password"),
+                        accept: Tr.t("Join"),
                         password: true,
                         action: pw => n.connectWithPsk(pw),
                     });
@@ -375,7 +375,7 @@ Item {
         if (kind === "focus") {
             const curMode = Settings.doNotDisturb ? (Settings.focusMode || "dnd") : "";
             const untilLabel = Settings.doNotDisturb ? pop.formatUntil(Settings.dndUntil) : "";
-            const eveningLabel = (new Date().getHours() >= 19) ? "Until Tomorrow Morning" : "Until This Evening";
+            const eveningLabel = (new Date().getHours() >= 19) ? Tr.t("Until Tomorrow Morning") : Tr.t("Until This Evening");
             const toggleMode = modeKey => {
                 if (Settings.doNotDisturb && (Settings.focusMode || "dnd") === modeKey) {
                     Settings.doNotDisturb = false;
@@ -567,7 +567,7 @@ Item {
                 const resTxt = (w > 0 && h > 0) ? (w + "×" + h) : "";
                 const scaleTxt = dpr !== 1 ? (Math.round(dpr * 100) + "%") : "";
                 out.push({
-                    label: s.name || ("Display " + (i + 1)),
+                    label: s.name || Tr.fmt("Display %1", i + 1),
                     icon: "display",
                     active: i === 0,
                     detail: resTxt && scaleTxt ? (resTxt + " · " + scaleTxt) : (resTxt || scaleTxt),
@@ -577,19 +577,28 @@ Item {
             return out;
         }
         if (kind === "hearing") {
-            const profiles = ["Rain", "Ocean", "Stream", "Fire", "Night", "Balanced Noise", "Bright Noise", "Dark Noise"];
-            return profiles.map(name => {
-                const isActive = Settings.bgSoundsEnabled && Settings.bgSoundKind === name;
+            const profiles = [
+                { key: "Rain", label: Tr.t("Rain") },
+                { key: "Ocean", label: Tr.t("Ocean") },
+                { key: "Stream", label: Tr.t("Stream") },
+                { key: "Fire", label: Tr.t("Fire") },
+                { key: "Night", label: Tr.t("Night") },
+                { key: "Balanced Noise", label: Tr.t("Balanced Noise") },
+                { key: "Bright Noise", label: Tr.t("Bright Noise") },
+                { key: "Dark Noise", label: Tr.t("Dark Noise") },
+            ];
+            return profiles.map(p => {
+                const isActive = Settings.bgSoundsEnabled && Settings.bgSoundKind === p.key;
                 return {
-                    label: name,
+                    label: p.label,
                     icon: "headphones",
                     active: isActive,
-                    detail: (isActive && Settings.bgSoundEq !== "Off") ? Settings.bgSoundEq : "",
+                    detail: (isActive && Settings.bgSoundEq !== "Off") ? Tr.t(Settings.bgSoundEq) : "",
                     action: () => {
-                        if (Settings.bgSoundsEnabled && Settings.bgSoundKind === name) {
+                        if (Settings.bgSoundsEnabled && Settings.bgSoundKind === p.key) {
                             Settings.bgSoundsEnabled = false;
                         } else {
-                            Settings.bgSoundKind = name;
+                            Settings.bgSoundKind = p.key;
                             Settings.bgSoundsEnabled = true;
                         }
                     }
@@ -622,7 +631,7 @@ Item {
             label: d.name,
             icon: /airpod|head|ear|bud|beat|bose|sony/i.test(d.name || "") ? "headphones" : "bluetooth",
             active: false,
-            detail: "Pair",
+            detail: Tr.t("Pair"),
             action: () => { d.pair(); }
         }));
     }

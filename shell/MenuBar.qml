@@ -687,14 +687,14 @@ PanelWindow {
     }
 
     function timerMenu() {
-        const heading = Timers.label !== "" ? `${Timers.label} — ${Timers.formatted}` : `Timer — ${Timers.formatted}`;
+        const heading = Timers.label !== "" ? `${Timers.label} — ${Timers.formatted}` : Tr.fmt("Timer — %1", Timers.formatted);
         return [
             { text: heading, enabled: false },
             { separator: true },
-            { text: Timers.paused ? "Resume" : "Pause", action: () => Timers.togglePause() },
-            { text: "Add 1 Minute", action: () => Timers.addMinute() },
+            { text: Timers.paused ? Tr.t("Resume") : Tr.t("Pause"), action: () => Timers.togglePause() },
+            { text: Tr.t("Add 1 Minute"), action: () => Timers.addMinute() },
             { separator: true },
-            { text: "Cancel Timer", action: () => Timers.cancel() },
+            { text: Tr.t("Cancel Timer"), action: () => Timers.cancel() },
         ];
     }
 
@@ -816,7 +816,7 @@ PanelWindow {
 
     function wifiMenu() {
         const items = [{
-            text: "Wi-Fi", checked: Networking.wifiEnabled,
+            text: Tr.t("Wi-Fi"), checked: Networking.wifiEnabled,
             action: () => Networking.wifiEnabled = !Networking.wifiEnabled,
         }];
         if (Networking.wifiEnabled && wifiDevice) {
@@ -830,7 +830,7 @@ PanelWindow {
             });
         }
         items.push({ separator: true });
-        items.push({ text: "Network Settings…", action: () => Session.settings("network") });
+        items.push({ text: Tr.t("Network Settings…"), action: () => Session.settings("network") });
         return items;
     }
 
@@ -842,8 +842,8 @@ PanelWindow {
             return;
         }
         Popups.confirm(bar.screen, {
-            title: `Enter the password for “${network.name}”`,
-            accept: "Join", password: true,
+            title: Tr.fmt("Enter the password for “%1”", network.name),
+            accept: Tr.t("Join"), password: true,
             action: password => network.connectWithPsk(password),
         });
     }
@@ -852,31 +852,31 @@ PanelWindow {
         const device = UPower.displayDevice;
         const pct = Math.round(Math.max(0, Math.min(1, Number(device?.percentage) || 0)) * 100);
         return [
-            { text: `Battery: ${pct}%`, enabled: false },
+            { text: Tr.fmt("Battery: %1%", pct), enabled: false },
             { separator: true },
-            { text: "Battery Settings…", action: () => Session.settings("battery") },
+            { text: Tr.t("Battery Settings…"), action: () => Session.settings("battery") },
         ];
     }
 
     function bluetoothMenu() {
         const adapter = Bluetooth.defaultAdapter;
         const items = [{
-            text: "Bluetooth", checked: adapter?.enabled ?? false, enabled: !!adapter,
+            text: Tr.t("Bluetooth"), checked: adapter?.enabled ?? false, enabled: !!adapter,
             action: () => { if (adapter) adapter.enabled = !adapter.enabled; },
         }];
         const connected = (Bluetooth.devices?.values ?? []).filter(device => device && device.connected);
         if (connected.length > 0) items.push({ separator: true });
         for (const device of connected) items.push({ text: device.name, checked: true, action: () => device.connected = false });
         items.push({ separator: true });
-        items.push({ text: "Bluetooth Settings…", action: () => Session.settings("bluetooth") });
+        items.push({ text: Tr.t("Bluetooth Settings…"), action: () => Session.settings("bluetooth") });
         return items;
     }
 
     function focusMenu() {
         return [
-            { text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => Settings.doNotDisturb = !Settings.doNotDisturb },
+            { text: Tr.t("Do Not Disturb"), checked: Settings.doNotDisturb, action: () => Settings.doNotDisturb = !Settings.doNotDisturb },
             { separator: true },
-            { text: "Focus Settings…", action: () => Session.settings("focus") },
+            { text: Tr.t("Focus Settings…"), action: () => Session.settings("focus") },
         ];
     }
 
@@ -888,7 +888,7 @@ PanelWindow {
             action: () => Pipewire.preferredDefaultAudioSink = node,
         }));
         if (items.length > 0) items.push({ separator: true });
-        items.push({ text: "Sound Settings…", action: () => Session.settings("sound") });
+        items.push({ text: Tr.t("Sound Settings…"), action: () => Session.settings("sound") });
         return items;
     }
 
@@ -922,13 +922,13 @@ PanelWindow {
     readonly property color privacyDotColor: cameraInUse ? "#30d158" : micInUse ? "#ff9500" : "#af52de"
     function nowPlayingMenu() {
         const player = bar.player;
-        if (!player) return [{ text: "Not Playing", enabled: false }];
+        if (!player) return [{ text: Tr.t("Not Playing"), enabled: false }];
         const items = [
             { text: player.trackTitle || player.identity, enabled: false },
             { separator: true },
-            { text: player.isPlaying ? "Pause" : "Play", enabled: player.canTogglePlaying, action: () => player.togglePlaying() },
-            { text: "Next", enabled: player.canGoNext, action: () => player.next() },
-            { text: "Previous", enabled: player.canGoPrevious, action: () => player.previous() },
+            { text: player.isPlaying ? Tr.t("Pause") : Tr.t("Play"), enabled: player.canTogglePlaying, action: () => player.togglePlaying() },
+            { text: Tr.t("Next"), enabled: player.canGoNext, action: () => player.next() },
+            { text: Tr.t("Previous"), enabled: player.canGoPrevious, action: () => player.previous() },
         ];
         return items;
     }
@@ -1182,9 +1182,9 @@ PanelWindow {
                     if (mouse.button === Qt.RightButton) {
                         const x = recItem.mapToItem(null, recItem.width / 2, 0).x;
                         Popups.openMenu(bar.screen, "recording", [
-                            { text: "Stop Screen Recording", action: () => Popups.stopRecording() },
+                            { text: Tr.t("Stop Screen Recording"), action: () => Popups.stopRecording() },
                             { separator: true },
-                            { text: "Screenshot Options…", action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+                            { text: Tr.t("Screenshot Options…"), action: () => Session.run(["ambrosia", "screenshot", "bar"]) },
                         ], x - 100, 0);
                     } else {
                         Popups.stopRecording();
@@ -1313,58 +1313,80 @@ PanelWindow {
                 onRightPressed: {
                     const items = [];
                     const paneMap = { wifi: "wifi", bluetooth: "bluetooth", airdrop: "sharing", mirror: "displays", display: "displays", sound: "sound", hearing: "accessibility", battery: "battery", focus: "focus", input: "keyboard", search: "spotlight", nowplaying: "sound" };
-                    const labelMap = { wifi: "Wi‑Fi Settings…", bluetooth: "Bluetooth Settings…", airdrop: "AirDrop & Handoff Settings…", mirror: "Display Settings…", display: "Display Settings…", sound: "Sound Settings…", hearing: "Audio Settings…", battery: "Battery Settings…", focus: "Focus Settings…", input: "Keyboard Settings…", search: "Spotlight Settings…", nowplaying: "Sound Settings…" };
+                    const labelMap = {
+                        wifi: Tr.t("Wi‑Fi Settings…"),
+                        bluetooth: Tr.t("Bluetooth Settings…"),
+                        airdrop: Tr.t("AirDrop & Handoff Settings…"),
+                        mirror: Tr.t("Display Settings…"),
+                        display: Tr.t("Display Settings…"),
+                        sound: Tr.t("Sound Settings…"),
+                        hearing: Tr.t("Audio Settings…"),
+                        battery: Tr.t("Battery Settings…"),
+                        focus: Tr.t("Focus Settings…"),
+                        input: Tr.t("Keyboard Settings…"),
+                        search: Tr.t("Spotlight Settings…"),
+                        nowplaying: Tr.t("Sound Settings…"),
+                    };
                     if (modelData === "wifi") {
-                        items.push({ text: Networking.wifiEnabled ? "Turn Wi‑Fi Off" : "Turn Wi‑Fi On", action: () => { Networking.wifiEnabled = !Networking.wifiEnabled; } });
+                        items.push({ text: Networking.wifiEnabled ? Tr.t("Turn Wi‑Fi Off") : Tr.t("Turn Wi‑Fi On"), action: () => { Networking.wifiEnabled = !Networking.wifiEnabled; } });
                         items.push({ separator: true });
                     } else if (modelData === "bluetooth" && Bluetooth.defaultAdapter) {
-                        items.push({ text: Bluetooth.defaultAdapter.enabled ? "Turn Bluetooth Off" : "Turn Bluetooth On", action: () => { Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; } });
+                        items.push({ text: Bluetooth.defaultAdapter.enabled ? Tr.t("Turn Bluetooth Off") : Tr.t("Turn Bluetooth On"), action: () => { Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled; } });
                         items.push({ separator: true });
                     } else if (modelData === "airdrop") {
-                        items.push({ text: "Receiving Off", checked: Settings.airdrop === "off", action: () => { Settings.airdrop = "off"; } });
-                        items.push({ text: "Contacts Only", checked: Settings.airdrop === "contacts", action: () => { Settings.airdrop = "contacts"; } });
-                        items.push({ text: "Everyone", checked: Settings.airdrop === "everyone", action: () => { Settings.airdrop = "everyone"; } });
+                        items.push({ text: Tr.t("Receiving Off"), checked: Settings.airdrop === "off", action: () => { Settings.airdrop = "off"; } });
+                        items.push({ text: Tr.t("Contacts Only"), checked: Settings.airdrop === "contacts", action: () => { Settings.airdrop = "contacts"; } });
+                        items.push({ text: Tr.t("Everyone"), checked: Settings.airdrop === "everyone", action: () => { Settings.airdrop = "everyone"; } });
                         items.push({ separator: true });
                     } else if (modelData === "display") {
-                        items.push({ text: "Dark Mode", checked: Settings.dark, action: () => Appearance.setDark(!Settings.dark) });
-                        items.push({ text: "Night Shift", checked: Appearance.nightLight, action: () => Appearance.setNightLight(!Appearance.nightLight) });
+                        items.push({ text: Tr.t("Dark Mode"), checked: Settings.dark, action: () => Appearance.setDark(!Settings.dark) });
+                        items.push({ text: Tr.t("Night Shift"), checked: Appearance.nightLight, action: () => Appearance.setNightLight(!Appearance.nightLight) });
                         items.push({ separator: true });
                     } else if (modelData === "nowplaying" && bar.player) {
                         if (bar.player.canTogglePlaying)
-                            items.push({ text: bar.player.isPlaying ? "Pause" : "Play", action: () => bar.player.togglePlaying() });
+                            items.push({ text: bar.player.isPlaying ? Tr.t("Pause") : Tr.t("Play"), action: () => bar.player.togglePlaying() });
                         if (bar.player.canGoNext)
-                            items.push({ text: "Next Track", action: () => bar.player.next() });
+                            items.push({ text: Tr.t("Next Track"), action: () => bar.player.next() });
                         if (bar.player.canGoPrevious)
-                            items.push({ text: "Previous Track", action: () => bar.player.previous() });
+                            items.push({ text: Tr.t("Previous Track"), action: () => bar.player.previous() });
                         if (items.length > 0)
                             items.push({ separator: true });
                     } else if (modelData === "battery") {
-                        items.push({ text: "Show Percentage", checked: Settings.batteryPercentage, action: () => { Settings.batteryPercentage = !Settings.batteryPercentage; } });
+                        items.push({ text: Tr.t("Show Percentage"), checked: Settings.batteryPercentage, action: () => { Settings.batteryPercentage = !Settings.batteryPercentage; } });
                         items.push({ separator: true });
                     } else if (modelData === "sound" && Pipewire.defaultAudioSink?.audio) {
-                        items.push({ text: Pipewire.defaultAudioSink.audio.muted ? "Unmute" : "Mute", action: () => { Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } });
+                        items.push({ text: Pipewire.defaultAudioSink.audio.muted ? Tr.t("Unmute") : Tr.t("Mute"), action: () => { Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } });
                         items.push({ separator: true });
                     } else if (modelData === "hearing") {
-                        items.push({ text: Settings.bgSoundsEnabled ? "Turn Off Background Sounds" : "Play Background Sounds", action: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } });
+                        items.push({ text: Settings.bgSoundsEnabled ? Tr.t("Turn Off Background Sounds") : Tr.t("Play Background Sounds"), action: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } });
                         items.push({
-                            text: "Sound",
-                            submenu: () => ["Rain", "Ocean", "Stream", "Fire", "Night", "Balanced Noise", "Bright Noise", "Dark Noise"].map(s => ({
-                                text: s,
-                                checked: Settings.bgSoundKind === s,
-                                action: () => { Settings.bgSoundKind = s; Settings.bgSoundsEnabled = true; }
+                            text: Tr.t("Sound"),
+                            submenu: () => [
+                                { key: "Rain", label: Tr.t("Rain") },
+                                { key: "Ocean", label: Tr.t("Ocean") },
+                                { key: "Stream", label: Tr.t("Stream") },
+                                { key: "Fire", label: Tr.t("Fire") },
+                                { key: "Night", label: Tr.t("Night") },
+                                { key: "Balanced Noise", label: Tr.t("Balanced Noise") },
+                                { key: "Bright Noise", label: Tr.t("Bright Noise") },
+                                { key: "Dark Noise", label: Tr.t("Dark Noise") },
+                            ].map(s => ({
+                                text: s.label,
+                                checked: Settings.bgSoundKind === s.key,
+                                action: () => { Settings.bgSoundKind = s.key; Settings.bgSoundsEnabled = true; }
                             }))
                         });
                         items.push({ separator: true });
                     } else if (modelData === "focus") {
-                        items.push({ text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } });
+                        items.push({ text: Tr.t("Do Not Disturb"), checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } });
                         items.push({ separator: true });
                     }
                     if (paneMap[modelData])
                         items.push({ text: labelMap[modelData], action: () => Session.settings(paneMap[modelData]) });
-                    items.push({ text: "Menu Bar Settings…", action: () => Session.settings("menubar") });
+                    items.push({ text: Tr.t("Menu Bar Settings…"), action: () => Session.settings("menubar") });
                     if (modelData !== "search") {
                         items.push({ separator: true });
-                        items.push({ text: "Hide from Menu Bar", action: () => bar.hideStatusItem(modelData) });
+                        items.push({ text: Tr.t("Hide from Menu Bar"), action: () => bar.hideStatusItem(modelData) });
                     }
                     const x = Math.max(8, Math.min(bar.width - 210, mapToItem(null, 0, 0).x));
                     Popups.openMenu(bar.screen, "status-ctx-" + modelData, items, x, 0);
@@ -1396,25 +1418,25 @@ PanelWindow {
             onRightPressed: {
                 const items = [];
                 if (bar.cameraInUse)
-                    items.push({ text: "Camera: " + bar.cameraApps.join(", "), enabled: false });
+                    items.push({ text: Tr.fmt("Camera: %1", bar.cameraApps.join(", ")), enabled: false });
                 if (bar.micInUse)
-                    items.push({ text: "Microphone: " + bar.micApps.join(", "), enabled: false });
+                    items.push({ text: Tr.fmt("Microphone: %1", bar.micApps.join(", ")), enabled: false });
                 if (Popups.recordingActive) {
-                    items.push({ text: "Screen Recording Active", enabled: false });
-                    items.push({ text: "Stop Screen Recording", action: () => Popups.stopRecording() });
+                    items.push({ text: Tr.t("Screen Recording Active"), enabled: false });
+                    items.push({ text: Tr.t("Stop Screen Recording"), action: () => Popups.stopRecording() });
                 }
                 if (bar.privacyActive) {
-                    items.push({ text: "Privacy & Security Settings…", action: () => Session.settings("privacy") });
+                    items.push({ text: Tr.t("Privacy & Security Settings…"), action: () => Session.settings("privacy") });
                     items.push({ separator: true });
                 }
                 items.push(
-                    { text: "Edit Widgets…", action: () => Popups.openEditWidgets(bar.screen) },
-                    { text: "Reset Menu Bar Order", action: () => { Settings.menuBarOrder = bar.defaultStatusOrder.slice(); } },
+                    { text: Tr.t("Edit Widgets…"), action: () => Popups.openEditWidgets(bar.screen) },
+                    { text: Tr.t("Reset Menu Bar Order"), action: () => { Settings.menuBarOrder = bar.defaultStatusOrder.slice(); } },
                     { separator: true },
-                    { text: "Menu Bar Settings…", action: () => Session.settings("menubar") },
-                    { text: "System Settings…", action: () => Session.settings() }
+                    { text: Tr.t("Menu Bar Settings…"), action: () => Session.settings("menubar") },
+                    { text: Tr.t("System Settings…"), action: () => Session.settings() }
                 );
-                Popups.openMenu(bar.screen, "cc-ctx", items, Math.max(8, bar.width - 210), 0);
+                Popups.openMenu(bar.screen, "cc-ctx", items, Math.max(8, Math.min(bar.width - 210, mapToItem(null, 0, 0).x)), 0);
             }
             onWheelStepped: delta => {
                 if (Brightness.available)
@@ -1452,21 +1474,21 @@ PanelWindow {
             }
             onRightPressed: {
                 const items = [
-                    { text: "Do Not Disturb", checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } },
-                    { text: "Copy Date & Time", action: () => Session.copyText(Qt.formatDateTime(clock.date, bar.clockFormat)) },
+                    { text: Tr.t("Do Not Disturb"), checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } },
+                    { text: Tr.t("Copy Date & Time"), action: () => Session.copyText(Qt.formatDateTime(clock.date, bar.clockFormat)) },
                     { separator: true },
-                    { text: "Analog Clock", checked: Settings.clockAnalog, action: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
-                    { text: "Show Seconds", checked: Settings.clockSeconds, enabled: !Settings.clockAnalog, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },
-                    { text: "Flash Time Separators", checked: Settings.clockFlash, enabled: !Settings.clockAnalog, action: () => { Settings.clockFlash = !Settings.clockFlash; } },
-                    { text: "Use 24-Hour Clock", checked: Settings.clock24, enabled: !Settings.clockAnalog, action: () => { Settings.clock24 = !Settings.clock24; } },
-                    { text: "Show Date", checked: Settings.clockDate, action: () => { Settings.clockDate = !Settings.clockDate; } },
-                    { text: "Show Day of Week", checked: Settings.clockWeekday, action: () => { Settings.clockWeekday = !Settings.clockWeekday; } },
+                    { text: Tr.t("Analog Clock"), checked: Settings.clockAnalog, action: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
+                    { text: Tr.t("Show Seconds"), checked: Settings.clockSeconds, enabled: !Settings.clockAnalog, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },
+                    { text: Tr.t("Flash Time Separators"), checked: Settings.clockFlash, enabled: !Settings.clockAnalog, action: () => { Settings.clockFlash = !Settings.clockFlash; } },
+                    { text: Tr.t("Use 24-Hour Clock"), checked: Settings.clock24, enabled: !Settings.clockAnalog, action: () => { Settings.clock24 = !Settings.clock24; } },
+                    { text: Tr.t("Show Date"), checked: Settings.clockDate, action: () => { Settings.clockDate = !Settings.clockDate; } },
+                    { text: Tr.t("Show Day of Week"), checked: Settings.clockWeekday, action: () => { Settings.clockWeekday = !Settings.clockWeekday; } },
                     { separator: true },
-                    { text: "Edit Widgets…", action: () => Popups.openEditWidgets(bar.screen) },
-                    { text: "Date & Time Settings…", action: () => Session.settings("datetime") },
-                    { text: "Menu Bar Settings…", action: () => Session.settings("menubar") },
+                    { text: Tr.t("Edit Widgets…"), action: () => Popups.openEditWidgets(bar.screen) },
+                    { text: Tr.t("Date & Time Settings…"), action: () => Session.settings("datetime") },
+                    { text: Tr.t("Menu Bar Settings…"), action: () => Session.settings("menubar") },
                 ];
-                Popups.openMenu(bar.screen, "clock-ctx", items, Math.max(8, bar.width - 210), 0);
+                Popups.openMenu(bar.screen, "clock-ctx", items, Math.max(8, Math.min(bar.width - 210, mapToItem(null, 0, 0).x)), 0);
             }
             analogClock: Settings.clockAnalog
             clockDate: clock.date

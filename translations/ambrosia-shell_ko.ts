@@ -1607,5 +1607,269 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
         <source>⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud.</source>
         <translation>⌘T 서체 보기 · ⇧⌘C 색상 보기 · ⇧⌘T 일반/리치 텍스트 · ⌘L 줄 선택 · ⌘P 프린트 · 편집 ▸ 말하기로 소리 내어 읽기.</translation>
     </message>
+    <message>
+        <source>Add 1 Minute</source>
+        <translation>1분 추가</translation>
+    </message>
+    <message>
+        <source>Analog Clock</source>
+        <translation>아날로그 시계</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>오디오</translation>
+    </message>
+    <message>
+        <source>Audio Settings…</source>
+        <translation>오디오 설정…</translation>
+    </message>
+    <message>
+        <source>Balanced Noise</source>
+        <translation>균형 잡힌 노이즈</translation>
+    </message>
+    <message>
+        <source>Battery: %1%</source>
+        <translation>배터리: %1%</translation>
+    </message>
+    <message>
+        <source>Bright Noise</source>
+        <translation>밝은 노이즈</translation>
+    </message>
+    <message>
+        <source>Camera: %1</source>
+        <translation>카메라: %1</translation>
+    </message>
+    <message>
+        <source>Character</source>
+        <translation>문자</translation>
+    </message>
+    <message>
+        <source>Copy Date &amp; Time</source>
+        <translation>날짜 및 시간 복사</translation>
+    </message>
+    <message>
+        <source>Dark Noise</source>
+        <translation>어두운 노이즈</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>날짜</translation>
+    </message>
+    <message>
+        <source>Disconnect</source>
+        <translation>연결 해제</translation>
+    </message>
+    <message>
+        <source>Engineering</source>
+        <translation>공학</translation>
+    </message>
+    <message>
+        <source>Enter the password for “%1”</source>
+        <translation>‘%1’의 암호를 입력하십시오</translation>
+    </message>
+    <message>
+        <source>Fire</source>
+        <translation>불</translation>
+    </message>
+    <message>
+        <source>Flash Time Separators</source>
+        <translation>시간 구분 기호 깜빡임</translation>
+    </message>
+    <message>
+        <source>Keyboard Settings…</source>
+        <translation>키보드 설정…</translation>
+    </message>
+    <message>
+        <source>Logout has timed out because an application failed to quit.</source>
+        <translation>응용 프로그램을 종료하지 못해 로그아웃 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Logout has timed out because the application “%1” failed to quit.</source>
+        <translation>‘%1’ 응용 프로그램을 종료하지 못해 로그아웃 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Microphone: %1</source>
+        <translation>마이크: %1</translation>
+    </message>
+    <message>
+        <source>Mute</source>
+        <translation>소리 끔</translation>
+    </message>
+    <message>
+        <source>Night</source>
+        <translation>밤</translation>
+    </message>
+    <message>
+        <source>Ocean</source>
+        <translation>바다</translation>
+    </message>
+    <message>
+        <source>Pair</source>
+        <translation>연결</translation>
+    </message>
+    <message>
+        <source>Permissions</source>
+        <translation>권한</translation>
+    </message>
+    <message>
+        <source>Play Background Sounds</source>
+        <translation>배경 사운드 재생</translation>
+    </message>
+    <message>
+        <source>Privacy &amp; Security Settings…</source>
+        <translation>개인정보 보호 및 보안 설정…</translation>
+    </message>
+    <message>
+        <source>Rain</source>
+        <translation>비</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>참조</translation>
+    </message>
+    <message>
+        <source>Reset Menu Bar Order</source>
+        <translation>메뉴 막대 순서 재설정</translation>
+    </message>
+    <message>
+        <source>Restart has timed out because an application failed to quit.</source>
+        <translation>응용 프로그램을 종료하지 못해 재시동 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Restart has timed out because the application “%1” failed to quit.</source>
+        <translation>‘%1’ 응용 프로그램을 종료하지 못해 재시동 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Science</source>
+        <translation>과학</translation>
+    </message>
+    <message>
+        <source>Screenshot Options…</source>
+        <translation>스크린샷 옵션…</translation>
+    </message>
+    <message>
+        <source>Show Date</source>
+        <translation>날짜 보기</translation>
+    </message>
+    <message>
+        <source>Show Day of Week</source>
+        <translation>요일 보기</translation>
+    </message>
+    <message>
+        <source>Show Percentage</source>
+        <translation>퍼센트 보기</translation>
+    </message>
+    <message>
+        <source>Show Seconds</source>
+        <translation>초 단위로 시간 보기</translation>
+    </message>
+    <message>
+        <source>Shut down has timed out because an application failed to quit.</source>
+        <translation>응용 프로그램을 종료하지 못해 시스템 종료 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Shut down has timed out because the application “%1” failed to quit.</source>
+        <translation>‘%1’ 응용 프로그램을 종료하지 못해 시스템 종료 시간이 초과되었습니다.</translation>
+    </message>
+    <message>
+        <source>Spotlight Settings…</source>
+        <translation>Spotlight 설정…</translation>
+    </message>
+    <message>
+        <source>Stop Screen Recording</source>
+        <translation>화면 기록 중단</translation>
+    </message>
+    <message>
+        <source>Stream</source>
+        <translation>시냇물</translation>
+    </message>
+    <message>
+        <source>System</source>
+        <translation>시스템</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation>텍스트</translation>
+    </message>
+    <message>
+        <source>The Wi-Fi network “%1” requires a password.</source>
+        <translation>Wi-Fi 네트워크 ‘%1’에 암호가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Timer — %1</source>
+        <translation>타이머 — %1</translation>
+    </message>
+    <message>
+        <source>To continue logging out, quit the application “%1”, and try logging out again.</source>
+        <translation>로그아웃을 계속하려면 ‘%1’ 응용 프로그램을 종료한 후 다시 로그아웃하십시오.</translation>
+    </message>
+    <message>
+        <source>To continue logging out, quit the application, and try logging out again.</source>
+        <translation>로그아웃을 계속하려면 해당 응용 프로그램을 종료한 후 다시 로그아웃하십시오.</translation>
+    </message>
+    <message>
+        <source>To continue restarting, quit the application “%1”, and try restarting again.</source>
+        <translation>재시동을 계속하려면 ‘%1’ 응용 프로그램을 종료한 후 다시 재시동하십시오.</translation>
+    </message>
+    <message>
+        <source>To continue restarting, quit the application, and try restarting again.</source>
+        <translation>재시동을 계속하려면 해당 응용 프로그램을 종료한 후 다시 재시동하십시오.</translation>
+    </message>
+    <message>
+        <source>To continue shutting down, quit the application “%1”, and try shutting down again.</source>
+        <translation>시스템 종료를 계속하려면 ‘%1’ 응용 프로그램을 종료한 후 다시 시스템 종료하십시오.</translation>
+    </message>
+    <message>
+        <source>To continue shutting down, quit the application, and try shutting down again.</source>
+        <translation>시스템 종료를 계속하려면 해당 응용 프로그램을 종료한 후 다시 시스템 종료하십시오.</translation>
+    </message>
+    <message>
+        <source>Tomorrow</source>
+        <translation>내일</translation>
+    </message>
+    <message>
+        <source>Travel</source>
+        <translation>여행</translation>
+    </message>
+    <message>
+        <source>Turn Bluetooth Off</source>
+        <translation>Bluetooth 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Bluetooth On</source>
+        <translation>Bluetooth 켜기</translation>
+    </message>
+    <message>
+        <source>Turn Wi‑Fi Off</source>
+        <translation>Wi‑Fi 끄기</translation>
+    </message>
+    <message>
+        <source>Turn Wi‑Fi On</source>
+        <translation>Wi‑Fi 켜기</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>소리 켬</translation>
+    </message>
+    <message>
+        <source>Until This Evening</source>
+        <translation>오늘 저녁까지</translation>
+    </message>
+    <message>
+        <source>Until Tomorrow Morning</source>
+        <translation>내일 아침까지</translation>
+    </message>
+    <message>
+        <source>Use 24-Hour Clock</source>
+        <translation>24시간제 사용</translation>
+    </message>
+    <message>
+        <source>Utility</source>
+        <translation>유틸리티</translation>
+    </message>
 </context>
 </TS>
