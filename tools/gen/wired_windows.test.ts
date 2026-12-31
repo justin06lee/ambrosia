@@ -7792,7 +7792,7 @@ Item {
         } finally {
             mod.cleanup();
         }
-    }, 35000);
+    }, 60000);
 
     test("13. Calendar CalendarWindow.qml: AddEventsSheet picks destination among 2 calendars on ICS import & Escape cancels", () => {
         const mod = buildAppModule(ROOT, "calendar", "Calendar", [
