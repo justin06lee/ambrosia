@@ -71,18 +71,18 @@ Item {
         onAboutToShow: panel.window.menusOpen += 1
         onAboutToHide: panel.window.menusOpen = Math.max(0, panel.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy Value"
+            text: qsTr("Copy Value")
             enabled: rowMenu.rowValue !== "" && rowMenu.rowValue !== "-"
             onTriggered: panel.copyField(rowMenu.rowLabel, rowMenu.rowValue)
         }
         Platform.MenuItem {
-            text: "Copy Row"
+            text: qsTr("Copy Row")
             enabled: rowMenu.rowLabel !== "" && rowMenu.rowValue !== "" && rowMenu.rowValue !== "-"
             onTriggered: App.copy(rowMenu.rowLabel + ": " + rowMenu.rowValue)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Copy All Info"
+            text: qsTr("Copy All Info")
             onTriggered: panel.copyAllVisibleInfo()
         }
     }
@@ -243,7 +243,7 @@ Item {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
                                     font.weight: 400
-                                    font.letterSpacing: Theme.trackingFor(11)
+                                    font.letterSpacing: Theme.trackingFor(11, text)
                                     font.variableAxes: Theme.axesFor(11, Look.dark)
                                     text: infoRow.modelData.label
                                 }
@@ -252,7 +252,7 @@ Item {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
                                     font.weight: 400
-                                    font.letterSpacing: Theme.trackingFor(11)
+                                    font.letterSpacing: Theme.trackingFor(11, text)
                                     font.variableAxes: Theme.axesFor(11, Look.dark)
                                     text: infoRow.modelData.value
                                 }
@@ -273,7 +273,7 @@ Item {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
                                     font.weight: 400
-                                    font.letterSpacing: Theme.trackingFor(11)
+                                    font.letterSpacing: Theme.trackingFor(11, text)
                                     font.variableAxes: Theme.axesFor(11, Look.dark)
                                     color: panel.labelInk
                                     renderType: Text.NativeRendering
@@ -289,7 +289,7 @@ Item {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 11
                                     font.weight: 400
-                                    font.letterSpacing: Theme.trackingFor(11)
+                                    font.letterSpacing: Theme.trackingFor(11, text)
                                     font.variableAxes: Theme.axesFor(11, Look.dark)
                                     color: panel.copiedRow === infoRow.modelData.label ? panel.segActive : panel.valueInk
                                     renderType: Text.NativeRendering
@@ -413,7 +413,7 @@ Item {
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 font.weight: 400
-                                font.letterSpacing: Theme.trackingFor(11)
+                                font.letterSpacing: Theme.trackingFor(11, text)
                                 font.variableAxes: Theme.axesFor(11, Look.dark)
                                 color: panel.labelInk
                                 renderType: Text.NativeRendering
@@ -428,7 +428,7 @@ Item {
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
-                                font.letterSpacing: Theme.trackingFor(11)
+                                font.letterSpacing: Theme.trackingFor(11, text)
                                 font.variableAxes: Theme.axesFor(11, Look.dark)
                                 color: panel.copiedRow === mRow.modelData[0] ? panel.segActive : panel.valueInk
                                 renderType: Text.NativeRendering
@@ -480,7 +480,7 @@ Item {
                 Text {
                     visible: panel.keywords.length === 0
                     anchors.centerIn: parent
-                    text: "No Keywords"
+                    text: qsTr("No Keywords")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     color: panel.valueInk
@@ -519,7 +519,7 @@ Item {
                                 id: kwCopiedLbl
                                 visible: panel.copiedRow === ("kw:" + kwItem.index)
                                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                                text: "Copied"
+                                text: qsTr("Copied")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 11
                                 color: panel.segActive
@@ -603,7 +603,7 @@ Item {
                 Text {
                     visible: annotationsTab.totalCount === 0
                     anchors.centerIn: parent
-                    text: "No Annotations"
+                    text: qsTr("No Annotations")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     color: panel.valueInk

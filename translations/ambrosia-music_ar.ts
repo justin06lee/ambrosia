@@ -507,5 +507,65 @@
         <source>Find in %1</source>
         <translation>بحث في %1</translation>
     </message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Playback</source><translation>التشغيل</translation></message>
+  <message><source>Files</source><translation>الملفات</translation></message>
+  <message><source>Advanced</source><translation>متقدم</translation></message>
+  <message><source>Music Help</source><translation>مساعدة Music</translation></message>
+  <message><source>Library:</source><translation>المكتبة:</translation></message>
+  <message><source>Sync Cloud Music Library</source><translation>مزامنة مكتبة الموسيقى السحابية</translation></message>
+  <message><source>Cloud Music Library syncing is not available yet.</source><translation>مزامنة مكتبة الموسيقى السحابية غير متوفرة بعد.</translation></message>
+  <message><source>Automatic Downloads</source><translation>التنزيلات التلقائية</translation></message>
+  <message><source>Not available. Music plays local files and has no cloud download backend.</source><translation>غير متوفر. يشغّل Music الملفات المحلية ولا يتوفر لديه تنزيل سحابي.</translation></message>
+  <message><source>Show:</source><translation>إظهار:</translation></message>
+  <message><source>Star ratings</source><translation>التقييمات بالنجوم</translation></message>
+  <message><source>Songs list checkboxes</source><translation>مربعات اختيار قائمة الأغاني</translation></message>
+  <message><source>List Size:</source><translation>حجم القائمة:</translation></message>
+  <message><source>Small</source><translation>صغير</translation></message>
+  <message><source>Medium</source><translation>متوسط</translation></message>
+  <message><source>Large</source><translation>كبير</translation></message>
+  <message><source>Notifications:</source><translation>الإشعارات:</translation></message>
+  <message><source>When song changes</source><translation>عند تغيير الأغنية</translation></message>
+  <message><source>General Music Settings</source><translation>إعدادات الموسيقى العامة</translation></message>
+  <message><source>Crossfade Songs</source><translation>تداخل الأغاني</translation></message>
+  <message><source>Crossfade Duration:</source><translation>مدة التداخل:</translation></message>
+  <message><source>Sound Enhancer</source><translation>محسّن الصوت</translation></message>
+  <message><source>Not available</source><translation>غير متوفر</translation></message>
+  <message><source>Sound Check</source><translation>فحص الصوت</translation></message>
+  <message><source>Automatically adjusts song playback volume to the same level.</source><translation>يضبط مستوى صوت تشغيل الأغاني تلقائيًا إلى نفس المستوى.</translation></message>
+  <message><source>Audio Quality</source><translation>جودة الصوت</translation></message>
+  <message><source>Enable Lossless Audio</source><translation>تمكين الصوت غير المنقوص</translation></message>
+  <message><source>Streaming:</source><translation>البث:</translation></message>
+  <message><source>High Quality (AAC 256 kbps)</source><translation>جودة عالية (AAC 256 kbps)</translation></message>
+  <message><source>Lossless (ALAC up to 24-bit/48 kHz)</source><translation>صوت غير منقوص (ALAC حتى 24 بت/48 ك.هرتز)</translation></message>
+  <message><source>Hi-Res Lossless (ALAC up to 24-bit/192 kHz)</source><translation>صوت عالي الدقة غير منقوص (ALAC حتى 24 بت/192 ك.هرتز)</translation></message>
+  <message><source>Download:</source><translation>التنزيل:</translation></message>
+  <message><source>Spatial Audio</source><translation>الصوت المكاني</translation></message>
+  <message><source>Dolby Atmos:</source><translation>Dolby Atmos:</translation></message>
+  <message><source>Playback Settings</source><translation>إعدادات التشغيل</translation></message>
+  <message><source>Media Location:</source><translation>موقع الوسائط:</translation></message>
+  <message><source>Change…</source><translation>تغيير…</translation></message>
+  <message><source>Reset</source><translation>إعادة تعيين</translation></message>
+  <message><source>Keep Media folder organized</source><translation>الحفاظ على تنظيم مجلد الوسائط</translation></message>
+  <message><source>Not available. Music scans your Media folder in place without moving or renaming files.</source><translation>غير متوفر. يفحص Music مجلد الوسائط في مكانه دون نقل الملفات أو إعادة تسميتها.</translation></message>
+  <message><source>Copy files to Media folder when adding to library</source><translation>نسخ الملفات إلى مجلد الوسائط عند الإضافة إلى المكتبة</translation></message>
+  <message><source>Import Settings…</source><translation>إعدادات الاستيراد…</translation></message>
+  <message><source>Music Files Settings</source><translation>إعدادات ملفات الموسيقى</translation></message>
+  <message><source>Add &amp; Delete Playlist Songs</source><translation>إضافة وحذف أغاني قوائم التشغيل</translation></message>
+  <message><source>Not available. Local playlists reference tracks already in your library.</source><translation>غير متوفر. تشير قوائم التشغيل المحلية إلى المقاطع الموجودة بالفعل في مكتبتك.</translation></message>
+  <message><source>Add &amp; Delete Favorite Songs</source><translation>إضافة وحذف الأغاني المفضلة</translation></message>
+  <message><source>Not available. Local favorites reference tracks already in your library.</source><translation>غير متوفر. تشير المفضلة المحلية إلى المقاطع الموجودة بالفعل في مكتبتك.</translation></message>
+  <message><source>Automatically update artwork for imported songs</source><translation>تحديث الأغلفة الفنية للأغاني المستوردة تلقائيًا</translation></message>
+  <message><source>Not available. Music reads embedded and local folder artwork.</source><translation>غير متوفر. يقرأ Music الأغلفة المضمنة والموجودة في المجلدات المحلية.</translation></message>
+  <message><source>No remotes paired with this computer:</source><translation>لا توجد أجهزة تحكم مقترنة بهذا الكمبيوتر:</translation></message>
+  <message><source>Forget All Remotes</source><translation>نسيان جميع أجهزة التحكم</translation></message>
+  <message><source>Reset all dialog warnings:</source><translation>إعادة تعيين جميع تحذيرات مربعات الحوار:</translation></message>
+  <message><source>Reset Warnings</source><translation>إعادة تعيين التحذيرات</translation></message>
+  <message><source>Reset Music Store cache:</source><translation>إعادة تعيين ذاكرة التخزين المؤقت لمتجر الموسيقى:</translation></message>
+  <message><source>Window:</source><translation>النافذة:</translation></message>
+  <message><source>Keep MiniPlayer on top of all other windows</source><translation>إبقاء المشغّل المصغر فوق جميع النوافذ الأخرى</translation></message>
+  <message><source>Keep video playback on top of all other windows</source><translation>إبقاء تشغيل الفيديو فوق جميع النوافذ الأخرى</translation></message>
+  <message><source>Animated Art</source><translation>أغلفة متحركة</translation></message>
+  <message><source>Advanced Music Settings</source><translation>إعدادات الموسيقى المتقدمة</translation></message>
 </context>
 </TS>

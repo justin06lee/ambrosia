@@ -36,7 +36,7 @@ Window {
     readonly property color token: dark ? Qt.rgba(0.25, 0.47, 0.85, 0.55) : Qt.rgba(0.25, 0.47, 0.85, 0.25)
 
     readonly property int titleBar: 24
-    title: "Document Properties"
+    title: qsTr("Document Properties")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 333
     height: 324 + titleBar
@@ -67,14 +67,14 @@ Window {
         property var field: null
         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-        Platform.MenuItem { text: "Undo"; enabled: propEditMenu.field !== null && propEditMenu.field.canUndo; onTriggered: propEditMenu.field.undo() }
-        Platform.MenuItem { text: "Redo"; enabled: propEditMenu.field !== null && propEditMenu.field.canRedo; onTriggered: propEditMenu.field.redo() }
+        Platform.MenuItem { text: qsTr("Undo"); enabled: propEditMenu.field !== null && propEditMenu.field.canUndo; onTriggered: propEditMenu.field.undo() }
+        Platform.MenuItem { text: qsTr("Redo"); enabled: propEditMenu.field !== null && propEditMenu.field.canRedo; onTriggered: propEditMenu.field.redo() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Cut"; enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: propEditMenu.field !== null && propEditMenu.field.canPaste; onTriggered: propEditMenu.field.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: propEditMenu.field !== null && propEditMenu.field.selectedText.length > 0; onTriggered: propEditMenu.field.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: propEditMenu.field !== null && propEditMenu.field.canPaste; onTriggered: propEditMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: propEditMenu.field !== null && propEditMenu.field.text.length > 0; onTriggered: propEditMenu.field.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: propEditMenu.field !== null && propEditMenu.field.text.length > 0; onTriggered: propEditMenu.field.selectAll() }
     }
 
     component Name: Text {
@@ -86,7 +86,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
         color: panel.ink
         renderType: Text.NativeRendering
@@ -147,7 +147,7 @@ Window {
             text: panel.doc.info[line.key] ?? ""
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             color: panel.ink
             selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -180,7 +180,7 @@ Window {
 
         PanelBar {
             panel: panel
-            title: "Document Properties"
+            title: qsTr("Document Properties")
             dark: panel.dark
             zoomable: true
             forceActive: panel.forceActive
@@ -193,19 +193,19 @@ Window {
             width: parent.width
             height: parent.height - panel.titleBar
 
-            Name { y: 14; text: "Author:" }
+            Name { y: 14; text: qsTr("Author:") }
     Line { y: 9; key: "author"; first: true }
-    Name { y: 44.5; text: "Organization:" }
+    Name { y: 44.5; text: qsTr("Organization:") }
     Line { y: 39; key: "company" }
-    Name { y: 74.5; text: "Copyright:" }
+    Name { y: 74.5; text: qsTr("Copyright:") }
     Line { y: 69; key: "copyright" }
-    Name { y: 104.5; text: "Title:" }
+    Name { y: 104.5; text: qsTr("Title:") }
     Line { y: 99; key: "title" }
-    Name { y: 134.5; text: "Subject:" }
+    Name { y: 134.5; text: qsTr("Subject:") }
     Line { y: 129; key: "subject" }
 
     // Keywords: each a token, and what is being typed after the last.
-    Name { y: 164.5; text: "Keywords:" }
+    Name { y: 164.5; text: qsTr("Keywords:") }
     Well {
         id: keywords
         readonly property var words: panel.doc.info.keywords ?? []
@@ -285,7 +285,7 @@ Window {
         }
     }
 
-    Name { y: 191.5; text: "Comment:" }
+    Name { y: 191.5; text: qsTr("Comment:") }
     Well {
         y: 189
         height: 80
@@ -352,11 +352,11 @@ Window {
         height: 28
         visible: !panel.doc.rich
         wrapMode: Text.Wrap
-        text: "Document properties are not saved in plain text documents."
+        text: qsTr("Document properties are not saved in plain text documents.")
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
         color: panel.ink
         renderType: Text.NativeRendering

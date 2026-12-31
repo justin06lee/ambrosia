@@ -128,14 +128,14 @@ Item {
         property var field: null
         onAboutToShow: card.window.menusOpen++
         onAboutToHide: card.window.menusOpen = Math.max(0, card.window.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: infoEditMenu.field !== null && infoEditMenu.field.canPaste; onTriggered: if (infoEditMenu.field) infoEditMenu.field.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: infoEditMenu.field !== null && infoEditMenu.field.selectedText.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: infoEditMenu.field !== null && infoEditMenu.field.canPaste; onTriggered: if (infoEditMenu.field) infoEditMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: infoEditMenu.field !== null && infoEditMenu.field.text.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: infoEditMenu.field !== null && infoEditMenu.field.text.length > 0; onTriggered: if (infoEditMenu.field) infoEditMenu.field.selectAll() }
         Platform.MenuSeparator { visible: infoEditMenu.field === urlField && urlField.text.trim() !== "" }
         Platform.MenuItem {
-            text: "Open URL"
+            text: qsTr("Open URL")
             visible: infoEditMenu.field === urlField && urlField.text.trim() !== ""
             onTriggered: { card.commit(); App.openUrl(urlField.text); }
         }
@@ -333,7 +333,7 @@ Item {
                     visible: tagsField.text === ""
                     height: parent.height
                     verticalAlignment: Text.AlignVCenter
-                    text: "Add Tags"
+                    text: qsTr("Add Tags")
                     font.pixelSize: 12
                     color: Look.faint
                 }
@@ -372,7 +372,7 @@ Item {
                         visible: urlField.text === ""
                         height: parent.height
                         verticalAlignment: Text.AlignVCenter
-                        text: "Add URL"
+                        text: qsTr("Add URL")
                         font.pixelSize: 12
                         color: Look.faint
                     }
@@ -405,13 +405,13 @@ Item {
             Item {
                 width: parent.width
                 height: 22
-                Name { text: "remind me"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("remind me"); anchors.verticalCenter: parent.verticalCenter }
                 PrefCheck {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
                     box: 14
                     size: 12
-                    text: "On a Day"
+                    text: qsTr("On a Day")
                     checked: card.due !== null
                     onToggled: card.window.setDue(card.key, card.due !== null ? null : { date: Logic.dayOf(Date.now()), time: "" })
                 }
@@ -432,7 +432,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     box: 14
                     size: 12
-                    text: "At a Time"
+                    text: qsTr("At a Time")
                     checked: card.due !== null && card.due.time !== ""
                     onToggled: {
                         const now = Date.now();
@@ -463,7 +463,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: "Custom", value: "custom" }]) : Logic.repeats
+                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: qsTr("Custom"), value: "custom" }]) : Logic.repeats
                     current: card.repeat
                     onChosen: (value) => {
                         if (value !== "custom" && value !== card.repeat)
@@ -475,7 +475,7 @@ Item {
                 visible: card.weeklyRepeat
                 width: parent.width
                 height: 26
-                Name { text: "on"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("on"); anchors.verticalCenter: parent.verticalCenter }
                 RepeatWeekdaysPickerBar {
                     objectName: "repeatWeekdaysPicker"
                     x: 78
@@ -517,7 +517,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: [{ text: "None", value: "none" }, {}, { text: "Low", value: "low" }, { text: "Medium", value: "medium" }, { text: "High", value: "high" }]
+                    items: [{ text: qsTr("None"), value: "none" }, {}, { text: qsTr("Low"), value: "low" }, { text: qsTr("Medium"), value: "medium" }, { text: qsTr("High"), value: "high" }]
                     current: card.priority
                     onChosen: (value) => card.window.setPriority(card.key, value)
                 }

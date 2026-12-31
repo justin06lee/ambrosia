@@ -157,7 +157,7 @@ Item {
         Text {
             x: 20; y: 74; width: 78
             horizontalAlignment: Text.AlignRight
-            text: "Password:"
+            text: qsTr("Password:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: sheet.bodyInk
@@ -212,9 +212,9 @@ Item {
                     id: pwCtxMenu
                     onAboutToShow: { const w = pwInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                     onAboutToHide: { const w = pwInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                    Platform.MenuItem { text: "Paste"; enabled: pwInput.canPaste; onTriggered: { pwInput.paste(); sheet.errorText = ""; } }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: pwInput.canPaste; onTriggered: { pwInput.paste(); sheet.errorText = ""; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: pwInput.text.length > 0; onTriggered: pwInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: pwInput.text.length > 0; onTriggered: pwInput.selectAll() }
                 }
             }
         }
@@ -224,7 +224,7 @@ Item {
             visible: sheet.isSet
             x: 20; y: 110; width: 78
             horizontalAlignment: Text.AlignRight
-            text: "Verify:"
+            text: qsTr("Verify:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: sheet.bodyInk
@@ -280,9 +280,9 @@ Item {
                     id: verifyCtxMenu
                     onAboutToShow: { const w = verifyInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                     onAboutToHide: { const w = verifyInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                    Platform.MenuItem { text: "Paste"; enabled: verifyInput.canPaste; onTriggered: { verifyInput.paste(); sheet.errorText = ""; } }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: verifyInput.canPaste; onTriggered: { verifyInput.paste(); sheet.errorText = ""; } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: verifyInput.text.length > 0; onTriggered: verifyInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: verifyInput.text.length > 0; onTriggered: verifyInput.selectAll() }
                 }
             }
         }
@@ -292,7 +292,7 @@ Item {
             visible: sheet.isSet
             x: 20; y: 146; width: 78
             horizontalAlignment: Text.AlignRight
-            text: "Hint:"
+            text: qsTr("Hint:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             color: sheet.bodyInk
@@ -341,16 +341,16 @@ Item {
                     id: hintCtxMenu
                     onAboutToShow: { const w = hintInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                     onAboutToHide: { const w = hintInput.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                    Platform.MenuItem { text: "Cut"; enabled: hintInput.selectedText.length > 0; onTriggered: hintInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: hintInput.selectedText.length > 0; onTriggered: hintInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: hintInput.canPaste; onTriggered: hintInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: hintInput.selectedText.length > 0; onTriggered: hintInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: hintInput.selectedText.length > 0; onTriggered: hintInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: hintInput.canPaste; onTriggered: hintInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: hintInput.text.length > 0; onTriggered: hintInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: hintInput.text.length > 0; onTriggered: hintInput.selectAll() }
                 }
                 Text {
                     visible: hintInput.text === ""
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Optional"
+                    text: qsTr("Optional")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: sheet.mutedInk
@@ -385,7 +385,7 @@ Item {
             border.color: sheet.fieldRim
             Text {
                 anchors.centerIn: parent
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 color: sheet.bodyInk

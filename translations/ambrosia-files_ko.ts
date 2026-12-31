@@ -158,5 +158,43 @@
     <message><source>Save As:</source><translation>별도 저장:</translation></message>
     <message><source>Save As</source><translation>별도 저장</translation></message>
     <message><source>Tags:</source><translation>태그:</translation></message>
+  <message><source>Files Settings</source><translation>Files 설정</translation></message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Sidebar</source><translation>사이드바</translation></message>
+  <message><source>Advanced</source><translation>고급</translation></message>
+  <message><source>Show these items on the desktop:</source><translation>데스크탑에서 보기:</translation></message>
+  <message><source>Hard disks</source><translation>하드 디스크</translation></message>
+  <message><source>External disks</source><translation>외장 디스크</translation></message>
+  <message><source>CDs, DVDs, and iPods</source><translation>CD, DVD 및 iPod</translation></message>
+  <message><source>Connected servers</source><translation>연결된 서버</translation></message>
+  <message><source>New Files windows show:</source><translation>새로운 Files 윈도우에서 보기:</translation></message>
+  <message><source>Sync Desktop &amp; Documents folders</source><translation>데스크탑 및 문서 폴더 동기화</translation></message>
+  <message><source>Not available. Ambrosia does not sync Desktop &amp; Documents folders to iCloud Drive.</source><translation>사용할 수 없음. Ambrosia는 데스크탑 및 문서 폴더를 iCloud Drive에 동기화하지 않습니다.</translation></message>
+  <message><source>Open folders in tabs instead of new windows</source><translation>새로운 윈도우 대신 탭에서 폴더 열기</translation></message>
+  <message><source>Suggest file names</source><translation>파일 이름 제안</translation></message>
+  <message><source>Not available. Suggested names when renaming, saving, and editing files require content-based naming.</source><translation>사용할 수 없음. 파일 이름 변경, 저장 및 편집 시 이름 제안에는 콘텐츠 기반 명명이 필요합니다.</translation></message>
+  <message><source>Show these tags in the sidebar:</source><translation>사이드바에 다음 태그 보기:</translation></message>
+  <message><source>Drag your favorite tags to the area below to make them</source><translation>즐겨찾는 태그를 아래 영역으로 드래그하여</translation></message>
+  <message><source>available for quick use in Files menus.</source><translation>Files 메뉴에서 빠르게 사용할 수 있습니다.</translation></message>
+  <message><source>Favorite Tags</source><translation>즐겨찾는 태그</translation></message>
+  <message><source>Tint folders based on tags</source><translation>태그에 따라 폴더 색상 지정</translation></message>
+  <message><source>Show these items in the sidebar:</source><translation>사이드바에서 다음 항목 보기:</translation></message>
+  <message><source>Cloud Storage</source><translation>클라우드 저장 공간</translation></message>
+  <message><source>CDs, DVDs, and iOS Devices</source><translation>CD, DVD 및 iOS 기기</translation></message>
+  <message><source>AirDrop</source><translation>AirDrop</translation></message>
+  <message><source>Bonjour computers</source><translation>Bonjour 컴퓨터</translation></message>
+  <message><source>Recent Tags</source><translation>최근 태그</translation></message>
+  <message><source>Show all filename extensions</source><translation>모든 파일 이름 확장자 보기</translation></message>
+  <message><source>Show warning before changing an extension</source><translation>확장자 변경 전 경고 보기</translation></message>
+  <message><source>Show warning before removing from iCloud Drive</source><translation>iCloud Drive에서 제거하기 전에 경고 보기</translation></message>
+  <message><source>Show warning before emptying the Trash</source><translation>휴지통을 비우기 전에 경고 보기</translation></message>
+  <message><source>Remove items from the Trash after 30 days</source><translation>30일 후에 휴지통에서 항목 제거</translation></message>
+  <message><source>Keep folders on top:</source><translation>폴더를 항상 상단에 유지:</translation></message>
+  <message><source>In windows when sorting by name</source><translation>이름순 정렬 시 윈도우에서</translation></message>
+  <message><source>On Desktop</source><translation>데스크탑에서</translation></message>
+  <message><source>When performing a search:</source><translation>검색을 수행할 때:</translation></message>
+  <message><source>Search This Computer</source><translation>이 컴퓨터 검색</translation></message>
+  <message><source>Search the Current Folder</source><translation>현재 폴더 검색</translation></message>
+  <message><source>Use the Previous Search Scope</source><translation>이전 검색 범위 사용</translation></message>
 </context>
 </TS>

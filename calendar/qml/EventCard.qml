@@ -388,7 +388,7 @@ Item {
                     objectName: "eventCardTitleField"
                     width: parent.width - 22
                     height: 22
-                    hint: "New Event"
+                    hint: qsTr("New Event")
                     font.pixelSize: 15
                     font.weight: 600
                 }
@@ -404,7 +404,7 @@ Item {
             }
             Words {
                 id: placeField
-                hint: "Add Location"
+                hint: qsTr("Add Location")
                 font.pixelSize: 12
                 color: Look.second
             }
@@ -540,13 +540,13 @@ Item {
                 visible: !card.allDay && (Prefs.timeZoneSupport || card.eventZone !== "")
                 width: parent.width
                 height: 24
-                Name { text: "time zone"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("time zone"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: Logic.zoneChoices(card.eventZone).concat([{}, { text: "Other…", value: "__other__" }])
+                    items: Logic.zoneChoices(card.eventZone).concat([{}, { text: qsTr("Other…"), value: "__other__" }])
                     current: card.eventZone
                     onChosen: (value) => {
                         if (value === "__other__") {
@@ -566,7 +566,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x
                     small: true
-                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: "Custom", value: "custom" }]) : Logic.repeats
+                    items: card.repeat === "custom" ? Logic.repeats.concat([{}, { text: qsTr("Custom"), value: "custom" }]) : Logic.repeats
                     current: card.repeat
                     onChosen: (value) => {
                         if (value !== "custom" && value !== card.repeat)
@@ -578,14 +578,14 @@ Item {
                 visible: card.rule !== null
                 width: parent.width
                 height: 24
-                Name { text: "end repeat"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("end repeat"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     id: untilKind
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
                     width: 86
                     small: true
-                    items: [{ text: "Never", value: "never" }, { text: "On Date", value: "date" }]
+                    items: [{ text: qsTr("Never"), value: "never" }, { text: qsTr("On Date"), value: "date" }]
                     current: (card.rule?.until ?? "") !== "" ? "date" : "never"
                     onChosen: (value) => {
                         const until = value === "never" ? "" : Logic.addDays(card.span.start.date, 30);
@@ -614,7 +614,7 @@ Item {
                     anchors.verticalCenter: parent.verticalCenter
                     width: parent.width - x - (card.alert !== null ? 22 : 0)
                     small: true
-                    items: Logic.alertChoices(card.allDay, card.alert).concat([{}, { text: "Custom…", value: "custom" }])
+                    items: Logic.alertChoices(card.allDay, card.alert).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
                     current: card.alert ?? "none"
                     onChosen: (value) => {
                         if (value === "custom") {
@@ -664,7 +664,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - x - 22
                         small: true
-                        items: Logic.alertChoices(card.allDay, parent.modelData).concat([{}, { text: "Custom…", value: "custom" }])
+                        items: Logic.alertChoices(card.allDay, parent.modelData).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
                         current: parent.modelData
                         onChosen: (value) => {
                             if (value === "custom") {
@@ -742,7 +742,7 @@ Item {
                     PrefPopup {
                         width: 82
                         small: true
-                        items: [{ text: "minutes", value: "minutes" }, { text: "hours", value: "hours" }, { text: "days", value: "days" }]
+                        items: [{ text: qsTr("minutes"), value: "minutes" }, { text: qsTr("hours"), value: "hours" }, { text: qsTr("days"), value: "days" }]
                         current: card.customUnit
                         onChosen: (v) => card.customUnit = v
                     }
@@ -759,15 +759,15 @@ Item {
                     anchors.rightMargin: 8
                     y: 33
                     spacing: 6
-                    PushButton { text: "Cancel"; width: 54; height: 20; onClicked: card.customAlertIndex = -1 }
-                    PushButton { text: "OK"; width: 46; height: 20; primary: true; onClicked: card.applyCustomAlert() }
+                    PushButton { text: qsTr("Cancel"); width: 54; height: 20; onClicked: card.customAlertIndex = -1 }
+                    PushButton { text: qsTr("OK"); width: 46; height: 20; primary: true; onClicked: card.applyCustomAlert() }
                 }
             }
             Item {
                 visible: !card.allDay
                 width: parent.width
                 height: 24
-                Name { text: "travel time"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("travel time"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -798,7 +798,7 @@ Item {
             Item {
                 width: parent.width
                 height: 24
-                Name { text: "show as"; anchors.verticalCenter: parent.verticalCenter }
+                Name { text: qsTr("show as"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     x: 78
                     anchors.verticalCenter: parent.verticalCenter
@@ -891,7 +891,7 @@ Item {
                     Label {
                         visible: inviteeField.text === ""
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Add Invitees"
+                        text: qsTr("Add Invitees")
                         font.pixelSize: 12
                         color: Look.faint
                     }
@@ -958,7 +958,7 @@ Item {
                 Words {
                     id: urlField
                     width: parent.width - (urlField.text.trim() !== "" ? 22 : 0)
-                    hint: "Add URL"
+                    hint: qsTr("Add URL")
                     font.pixelSize: 12
                     color: urlField.text.trim() !== "" ? Theme.accent.bg : Look.second
                 }
@@ -1004,7 +1004,7 @@ Item {
                 }
                 Label {
                     visible: notesField.text === ""
-                    text: "Add Notes"
+                    text: qsTr("Add Notes")
                     font.pixelSize: 12
                     color: Look.faint
                 }
@@ -1017,14 +1017,14 @@ Item {
         property var field: null
         onAboutToShow: card.window.menusOpen++
         onAboutToHide: card.window.menusOpen = Math.max(0, card.window.menusOpen - 1)
-        Platform.MenuItem { text: "Cut"; enabled: cardEditMenu.field !== null && cardEditMenu.field.selectedText.length > 0; onTriggered: if (cardEditMenu.field) cardEditMenu.field.cut() }
-        Platform.MenuItem { text: "Copy"; enabled: cardEditMenu.field !== null && cardEditMenu.field.selectedText.length > 0; onTriggered: if (cardEditMenu.field) cardEditMenu.field.copy() }
-        Platform.MenuItem { text: "Paste"; enabled: cardEditMenu.field !== null && cardEditMenu.field.canPaste; onTriggered: if (cardEditMenu.field) cardEditMenu.field.paste() }
+        Platform.MenuItem { text: qsTr("Cut"); enabled: cardEditMenu.field !== null && cardEditMenu.field.selectedText.length > 0; onTriggered: if (cardEditMenu.field) cardEditMenu.field.cut() }
+        Platform.MenuItem { text: qsTr("Copy"); enabled: cardEditMenu.field !== null && cardEditMenu.field.selectedText.length > 0; onTriggered: if (cardEditMenu.field) cardEditMenu.field.copy() }
+        Platform.MenuItem { text: qsTr("Paste"); enabled: cardEditMenu.field !== null && cardEditMenu.field.canPaste; onTriggered: if (cardEditMenu.field) cardEditMenu.field.paste() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Select All"; enabled: cardEditMenu.field !== null && cardEditMenu.field.text.length > 0; onTriggered: if (cardEditMenu.field) cardEditMenu.field.selectAll() }
+        Platform.MenuItem { text: qsTr("Select All"); enabled: cardEditMenu.field !== null && cardEditMenu.field.text.length > 0; onTriggered: if (cardEditMenu.field) cardEditMenu.field.selectAll() }
         Platform.MenuSeparator { visible: cardEditMenu.field === urlField && urlField.text.trim() !== "" }
         Platform.MenuItem {
-            text: "Open URL"
+            text: qsTr("Open URL")
             visible: cardEditMenu.field === urlField && urlField.text.trim() !== ""
             onTriggered: { card.commit(); App.openUrl(urlField.text); }
         }

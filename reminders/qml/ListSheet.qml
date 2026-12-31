@@ -28,34 +28,34 @@ Rectangle {
     property string iconName: "list"
     property int _openPopups: 0
     readonly property var iconChoices: [
-        { key: "list", label: "List" },
-        { key: "flag", label: "Flag" },
+        { key: "list", label: qsTr("List") },
+        { key: "flag", label: qsTr("Flag") },
         { key: "today", label: "Calendar" },
-        { key: "scheduled", label: "Scheduled" },
-        { key: "folder", label: "Folder" },
-        { key: "clock", label: "Clock" },
+        { key: "scheduled", label: qsTr("Scheduled") },
+        { key: "folder", label: qsTr("Folder") },
+        { key: "clock", label: qsTr("Clock") },
     ]
 
     readonly property bool hasValidName: name.text.trim().length > 0
     readonly property bool canSwitchType: about === "" && editingSmartId === ""
 
     readonly property var dateChoices: [
-        { key: "any", label: "Any Date" },
-        { key: "today", label: "Today" },
-        { key: "scheduled", label: "Scheduled" },
-        { key: "overdue", label: "Overdue" },
-        { key: "noDate", label: "No Date" },
+        { key: "any", label: qsTr("Any Date") },
+        { key: "today", label: qsTr("Today") },
+        { key: "scheduled", label: qsTr("Scheduled") },
+        { key: "overdue", label: qsTr("Overdue") },
+        { key: "noDate", label: qsTr("No Date") },
     ]
     readonly property var priorityChoices: [
-        { key: "any", label: "Any Priority" },
-        { key: "high", label: "High" },
-        { key: "medium", label: "Medium" },
-        { key: "low", label: "Low" },
-        { key: "none", label: "None" },
+        { key: "any", label: qsTr("Any Priority") },
+        { key: "high", label: qsTr("High") },
+        { key: "medium", label: qsTr("Medium") },
+        { key: "low", label: qsTr("Low") },
+        { key: "none", label: qsTr("None") },
     ]
     readonly property var listTypeChoices: [
-        { key: "standard", label: "Standard" },
-        { key: "smart", label: "Smart List" },
+        { key: "standard", label: qsTr("Standard") },
+        { key: "smart", label: qsTr("Smart List") },
     ]
     function labelOf(list, key) {
         const hit = list.find(e => e.key === key);
@@ -216,7 +216,7 @@ Rectangle {
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 700
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             color: sheet.inkPrimary
         }
@@ -225,11 +225,11 @@ Rectangle {
         Label {
             x: 20
             y: 60
-            text: "Name:"
+            text: qsTr("Name:")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             color: sheet.inkPrimary
         }
@@ -264,7 +264,7 @@ Rectangle {
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 color: sheet.inkPrimary
                 selectionColor: Look.selection
@@ -290,14 +290,14 @@ Rectangle {
                     id: remNameCtxMenu
                     onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                     onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: name.canUndo; onTriggered: name.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: name.canRedo; onTriggered: name.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: name.canUndo; onTriggered: name.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: name.canRedo; onTriggered: name.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: name.selectedText.length > 0; onTriggered: name.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: name.selectedText.length > 0; onTriggered: name.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: name.canPaste; onTriggered: name.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: name.selectedText.length > 0; onTriggered: name.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: name.selectedText.length > 0; onTriggered: name.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: name.canPaste; onTriggered: name.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: name.text.length > 0; onTriggered: name.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: name.text.length > 0; onTriggered: name.selectAll() }
                 }
             }
         }
@@ -306,11 +306,11 @@ Rectangle {
         Label {
             x: 23
             y: 96
-            text: "Color:"
+            text: qsTr("Color:")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             color: sheet.inkPrimary
         }
@@ -369,11 +369,11 @@ Rectangle {
         Label {
             x: 320.5
             y: 96
-            text: "Icon:"
+            text: qsTr("Icon:")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             color: sheet.inkPrimary
         }
@@ -442,11 +442,11 @@ Rectangle {
         Label {
             x: 20
             y: 165
-            text: "List Type:"
+            text: qsTr("List Type:")
             textFormat: Text.PlainText
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             color: sheet.inkPrimary
         }
@@ -478,11 +478,11 @@ Rectangle {
             x: 20
             y: 189
             width: 443
-            text: "Organize using tags and other filters."
+            text: qsTr("Organize using tags and other filters.")
             textFormat: Text.PlainText
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, sheet.dark)
             color: sheet.inkSub
         }
@@ -508,7 +508,7 @@ Rectangle {
             }
             Row {
                 width: parent.width; spacing: 8
-                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Tags:" }
+                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Tags:") }
                 Rectangle {
                     width: parent.width - 70; height: 24; radius: 6
                     color: Look.field; border.width: 1; border.color: tagsField.activeFocus ? Theme.accent.bg : Look.fieldRim
@@ -535,14 +535,14 @@ Rectangle {
                             id: tagsCtxMenu
                             onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                             onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                            Platform.MenuItem { text: "Undo"; enabled: tagsField.canUndo; onTriggered: tagsField.undo() }
-                            Platform.MenuItem { text: "Redo"; enabled: tagsField.canRedo; onTriggered: tagsField.redo() }
+                            Platform.MenuItem { text: qsTr("Undo"); enabled: tagsField.canUndo; onTriggered: tagsField.undo() }
+                            Platform.MenuItem { text: qsTr("Redo"); enabled: tagsField.canRedo; onTriggered: tagsField.redo() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Cut"; enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: tagsField.canPaste; onTriggered: tagsField.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: tagsField.selectedText.length > 0; onTriggered: tagsField.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: tagsField.canPaste; onTriggered: tagsField.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: tagsField.text.length > 0; onTriggered: tagsField.selectAll() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: tagsField.text.length > 0; onTriggered: tagsField.selectAll() }
                         }
                     }
                     Label { visible: tagsField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "#work #urgent"; color: Look.second; opacity: 0.6 }
@@ -550,7 +550,7 @@ Rectangle {
             }
             Row {
                 width: parent.width; spacing: 8
-                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Date:" }
+                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Date:") }
                 PopupButton {
                     objectName: "remListDatePopup"
                     width: 132; height: 24; radius: 6
@@ -564,7 +564,7 @@ Rectangle {
                     onChosen: (v) => sheet.dateFilter = String(v || "any")
                     onMenuOpenChanged: sheet._openPopups += menuOpen ? 1 : -1
                 }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: "Priority:" }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Priority:") }
                 PopupButton {
                     objectName: "remListPriorityPopup"
                     width: 116; height: 24; radius: 6
@@ -581,7 +581,7 @@ Rectangle {
             }
             Row {
                 width: parent.width; spacing: 8
-                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: "Keyword:" }
+                Label { width: 62; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Keyword:") }
                 Rectangle {
                     width: parent.width - 156; height: 24; radius: 6
                     color: Look.field; border.width: 1; border.color: textField.activeFocus ? Theme.accent.bg : Look.fieldRim
@@ -607,17 +607,17 @@ Rectangle {
                             id: kwCtxMenu
                             onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                             onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                            Platform.MenuItem { text: "Undo"; enabled: textField.canUndo; onTriggered: textField.undo() }
-                            Platform.MenuItem { text: "Redo"; enabled: textField.canRedo; onTriggered: textField.redo() }
+                            Platform.MenuItem { text: qsTr("Undo"); enabled: textField.canUndo; onTriggered: textField.undo() }
+                            Platform.MenuItem { text: qsTr("Redo"); enabled: textField.canRedo; onTriggered: textField.redo() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Cut"; enabled: textField.selectedText.length > 0; onTriggered: textField.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: textField.selectedText.length > 0; onTriggered: textField.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: textField.canPaste; onTriggered: textField.paste() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: textField.selectedText.length > 0; onTriggered: textField.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: textField.selectedText.length > 0; onTriggered: textField.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: textField.canPaste; onTriggered: textField.paste() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: textField.text.length > 0; onTriggered: textField.selectAll() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: textField.text.length > 0; onTriggered: textField.selectAll() }
                         }
                     }
-                    Label { visible: textField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "Optional text"; color: Look.second; opacity: 0.6 }
+                    Label { visible: textField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Optional text"); color: Look.second; opacity: 0.6 }
                 }
                 Item {
                     anchors.verticalCenter: parent.verticalCenter
@@ -639,7 +639,7 @@ Rectangle {
                             border.width: sheet.flaggedOnly ? 0 : 1; border.color: Look.fieldRim
                             Glyph { visible: sheet.flaggedOnly; anchors.centerIn: parent; name: "check"; size: 10; color: "#ffffff" }
                         }
-                        Label { anchors.verticalCenter: parent.verticalCenter; text: "Flagged" }
+                        Label { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Flagged") }
                     }
                     MouseArea { objectName: "remListFlaggedCheck"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.flaggedOnly = !sheet.flaggedOnly }
                 }
@@ -662,7 +662,7 @@ Rectangle {
             y: parent.height - 40
             width: 66
             height: 24
-            text: "Cancel"
+            text: qsTr("Cancel")
             onAlert: true
             onClicked: sheet.finish(false)
         }
@@ -672,7 +672,7 @@ Rectangle {
             y: parent.height - 40
             width: 66
             height: 24
-            text: "OK"
+            text: qsTr("OK")
             primary: true
             enabled: sheet.hasValidName
             onClicked: sheet.finish(true)

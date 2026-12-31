@@ -3,7 +3,7 @@ import Qt.labs.platform as Platform
 import Ambrosia
 import Messages
 
-// macOS 26 sheet to connect Ambrosia Messages to BlueBubbles Server on your Mac.
+// macOS 26 sheet to connect Ambrosia Messages to a BlueBubbles Server relay.
 Rectangle {
     id: sheet
     property string errorText: ""
@@ -14,7 +14,7 @@ Rectangle {
     z: 45
 
     function openSheet() {
-        urlIn.text = MessagesClient.serverUrl || "http://my-mac.local:1234";
+        urlIn.text = MessagesClient.serverUrl || "http://relay.local:1234";
         passIn.text = "";
         errorText = "";
         visible = true;
@@ -68,7 +68,7 @@ Rectangle {
             spacing: 12
 
             Text {
-                text: "Connect Mac iMessage Relay"
+                text: qsTr("Connect iMessage Relay")
                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
@@ -76,7 +76,7 @@ Rectangle {
             Text {
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Run BlueBubbles Server on your Mac and enter its network address & server password to send and receive blue-bubble iMessages."
+                text: qsTr("Run BlueBubbles Server on a relay host and enter its network address & server password to send and receive blue-bubble iMessages.")
                 font.family: Theme.uiFont; font.pixelSize: 12
                 color: Look.secondary
                 renderType: Text.NativeRendering
@@ -135,11 +135,11 @@ Rectangle {
                         id: ilCtxMenu
                         onAboutToShow: { const w = inp.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                         onAboutToHide: { const w = inp.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                        Platform.MenuItem { text: "Cut"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
-                        Platform.MenuItem { text: "Copy"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: inp.canPaste; onTriggered: inp.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: inp.canPaste; onTriggered: inp.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
                     }
                 }
                 Text {
@@ -151,8 +151,8 @@ Rectangle {
                 }
             }
 
-            InputLine { id: urlIn; placeholder: "BlueBubbles Server URL (e.g. http://my-mac.local:1234)"; onSubmitted: passIn.input.forceActiveFocus() }
-            InputLine { id: passIn; placeholder: "BlueBubbles Server Password"; secret: true; onSubmitted: sheet.submitConnect() }
+            InputLine { id: urlIn; placeholder: qsTr("BlueBubbles Server URL (e.g. http://relay.local:1234)"); onSubmitted: passIn.input.forceActiveFocus() }
+            InputLine { id: passIn; placeholder: qsTr("BlueBubbles Server Password"); secret: true; onSubmitted: sheet.submitConnect() }
 
             Text {
                 visible: sheet.errorText !== ""
@@ -178,7 +178,7 @@ Rectangle {
                     Keys.onSpacePressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
                     Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
                     Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
-                    Text { anchors.centerIn: parent; text: "Disconnect"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ff3b30"; renderType: Text.NativeRendering }
+                    Text { anchors.centerIn: parent; text: qsTr("Disconnect"); font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ff3b30"; renderType: Text.NativeRendering }
                     MouseArea {
                         anchors.fill: parent
                         onClicked: {
@@ -202,7 +202,7 @@ Rectangle {
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
                         Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
                         Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {

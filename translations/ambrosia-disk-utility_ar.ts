@@ -347,5 +347,58 @@
         <source>Disabled</source>
         <translation>معطّل</translation>
     </message>
+  <message><source>Copy All Info</source><translation>نسخ جميع المعلومات</translation></message>
+  <message><source>Save Info As…</source><translation>حفظ المعلومات باسم…</translation></message>
+  <message><source>Format:</source><translation>التنسيق:</translation></message>
+  <message><source>Scheme:</source><translation>المخطط:</translation></message>
+  <message><source>Security Options...</source><translation>خيارات الأمان…</translation></message>
+  <message><source>Click add (+) to increase the number of partitions on the device. Click on each partition to change the name and format. Drag the resize control or enter the size of each partition and click Apply.</source><translation>انقر على إضافة (+) لزيادة عدد الأقسام على الجهاز. انقر على كل قسم لتغيير الاسم والتنسيق. اسحب عنصر تغيير الحجم أو أدخل حجم كل قسم ثم انقر على تطبيق.</translation></message>
+  <message><source>Device Information</source><translation>معلومات الجهاز</translation></message>
+  <message><source>Size:</source><translation>الحجم:</translation></message>
+  <message><source>Partition Information</source><translation>معلومات القسم</translation></message>
+  <message><source>Revert</source><translation>رجوع</translation></message>
+  <message><source>Apply</source><translation>تطبيق</translation></message>
+  <message><source>Restore from:</source><translation>الاستعادة من:</translation></message>
+  <message><source>Image...</source><translation>صورة…</translation></message>
+  <message><source>Restore to new volume</source><translation>الاستعادة إلى وحدة تخزين جديدة</translation></message>
+  <message><source>Encryption:</source><translation>التشفير:</translation></message>
+  <message><source>Partitions:</source><translation>الأقسام:</translation></message>
+  <message><source>Image Format:</source><translation>تنسيق الصورة:</translation></message>
+  <message><source>First Aid process is complete. Click Done to continue.</source><translation>اكتملت عملية الإسعاف الأولي. انقر على تم للمتابعة.</translation></message>
+  <message><source>Checking file system…</source><translation>جارٍ فحص نظام الملفات…</translation></message>
+  <message><source>Running First Aid on “%1”</source><translation>جارٍ تشغيل الإسعاف الأولي على “%1”</translation></message>
+  <message><source>Show Details</source><translation>إظهار التفاصيل</translation></message>
+  <message><source>Hide Details</source><translation>إخفاء التفاصيل</translation></message>
+  <message><source>%1 Info</source><translation>معلومات %1</translation></message>
+  <message><source>Media name</source><translation>اسم الوسائط</translation></message>
+  <message><source>Media type</source><translation>نوع الوسائط</translation></message>
+  <message><source>Device node</source><translation>عقدة الجهاز</translation></message>
+  <message><source>Connection</source><translation>الاتصال</translation></message>
+  <message><source>Location</source><translation>الموقع</translation></message>
+  <message><source>Partition map</source><translation>خريطة التقسيم</translation></message>
+  <message><source>Disk capacity</source><translation>سعة القرص</translation></message>
+  <message><source>Child count</source><translation>عدد العناصر الفرعية</translation></message>
+  <message><source>Writable</source><translation>قابل للكتابة</translation></message>
+  <message><source>Ejectable</source><translation>قابل للإخراج</translation></message>
+  <message><source>Solid state</source><translation>قرص صلب إلكتروني</translation></message>
+  <message><source>S.M.A.R.T. status</source><translation>حالة S.M.A.R.T.</translation></message>
+  <message><source>Serial number</source><translation>الرقم التسلسلي</translation></message>
+  <message><source>Revision</source><translation>المراجعة</translation></message>
+  <message><source>Disk image path</source><translation>مسار صورة القرص</translation></message>
+  <message><source>Volume name</source><translation>اسم وحدة التخزين</translation></message>
+  <message><source>Volume type</source><translation>نوع وحدة التخزين</translation></message>
+  <message><source>Mount point</source><translation>نقطة التثبيت</translation></message>
+  <message><source>File system</source><translation>نظام الملفات</translation></message>
+  <message><source>File system UUID</source><translation>معرف UUID لنظام الملفات</translation></message>
+  <message><source>Volume capacity</source><translation>سعة وحدة التخزين</translation></message>
+  <message><source>Available space</source><translation>المساحة المتوفرة</translation></message>
+  <message><source>Free space</source><translation>المساحة الحرة</translation></message>
+  <message><source>Used space</source><translation>المساحة المستخدمة</translation></message>
+  <message><source>Owners enabled</source><translation>المالكون مفعّلون</translation></message>
+  <message><source>Is encrypted</source><translation>مشفر</translation></message>
+  <message><source>Partition number</source><translation>رقم القسم</translation></message>
+  <message><source>Partition name</source><translation>اسم القسم</translation></message>
+  <message><source>Partition type</source><translation>نوع القسم</translation></message>
+  <message><source>Parent disks</source><translation>الأقراص الأصل</translation></message>
 </context>
 </TS>

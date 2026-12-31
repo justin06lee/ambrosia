@@ -118,5 +118,131 @@
         <source>+ Add Account…</source>
         <translation>+ 계정 추가…</translation>
     </message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Accounts</source><translation>계정</translation></message>
+  <message><source>Fonts &amp; Colors</source><translation>서체 및 색상</translation></message>
+  <message><source>Viewing</source><translation>보기</translation></message>
+  <message><source>Composing</source><translation>작성</translation></message>
+  <message><source>Mail Help</source><translation>Mail 도움말</translation></message>
+  <message><source>Check for new messages:</source><translation>새로운 메시지 확인:</translation></message>
+  <message><source>Automatically</source><translation>자동으로</translation></message>
+  <message><source>Every minute</source><translation>매분</translation></message>
+  <message><source>Every 5 minutes</source><translation>5분마다</translation></message>
+  <message><source>Every 15 minutes</source><translation>15분마다</translation></message>
+  <message><source>Every hour</source><translation>매시간</translation></message>
+  <message><source>Manually</source><translation>수동으로</translation></message>
+  <message><source>New messages sound:</source><translation>새로운 메시지 사운드:</translation></message>
+  <message><source>None</source><translation>없음</translation></message>
+  <message><source>New Messages Sound</source><translation>새로운 메시지 사운드</translation></message>
+  <message><source>Dock unread count:</source><translation>Dock 읽지 않은 항목 수:</translation></message>
+  <message><source>Inbox Only</source><translation>받은 편지함만</translation></message>
+  <message><source>All Mailboxes</source><translation>모든 메일함</translation></message>
+  <message><source>Downloads folder:</source><translation>다운로드 폴더:</translation></message>
+  <message><source>Downloads</source><translation>다운로드</translation></message>
+  <message><source>Desktop</source><translation>데스크탑</translation></message>
+  <message><source>Documents</source><translation>문서</translation></message>
+  <message><source>Focus filter:</source><translation>집중 모드 필터:</translation></message>
+  <message><source>Do Not Disturb</source><translation>방해금지 모드</translation></message>
+  <message><source>Work</source><translation>업무</translation></message>
+  <message><source>Personal</source><translation>개인 시간</translation></message>
+  <message><source>Sleep</source><translation>수면</translation></message>
+  <message><source>Reduce Interruptions</source><translation>방해 요소 줄이기</translation></message>
+  <message><source>Focus shows:</source><translation>집중 모드 표시 항목:</translation></message>
+  <message><source>VIPs &amp; Flagged</source><translation>VIP 및 깃발 표시됨</translation></message>
+  <message><source>Follow Up:</source><translation>후속 조치:</translation></message>
+  <message><source>Enable message follow up suggestions</source><translation>메시지 후속 조치 제안 활성화</translation></message>
+  <message><source>General Mail Settings</source><translation>일반 Mail 설정</translation></message>
+  <message><source>Mail Accounts</source><translation>Mail 계정</translation></message>
+  <message><source>No Accounts Configured</source><translation>구성된 계정 없음</translation></message>
+  <message><source>Sync All Mail</source><translation>모든 메일 동기화</translation></message>
+  <message><source>Edit SMTP Server List…</source><translation>SMTP 서버 목록 편집…</translation></message>
+  <message><source>Purple</source><translation>보라색</translation></message>
+  <message><source>Orange</source><translation>주황색</translation></message>
+  <message><source>Message list font:</source><translation>메시지 목록 서체:</translation></message>
+  <message><source>Select…</source><translation>선택…</translation></message>
+  <message><source>Message font:</source><translation>메시지 서체:</translation></message>
+  <message><source>Fixed-width font:</source><translation>고정폭 서체:</translation></message>
+  <message><source>Use fixed-width font for plain text messages</source><translation>일반 텍스트 메시지에 고정폭 서체 사용</translation></message>
+  <message><source>Color quoted text</source><translation>인용된 텍스트에 색상 지정</translation></message>
+  <message><source>Level One</source><translation>레벨 1</translation></message>
+  <message><source>Level Two</source><translation>레벨 2</translation></message>
+  <message><source>Level Three</source><translation>레벨 3</translation></message>
+  <message><source>List preview:</source><translation>목록 미리보기:</translation></message>
+  <message><source>1 Line</source><translation>1줄</translation></message>
+  <message><source>2 Lines</source><translation>2줄</translation></message>
+  <message><source>3 Lines</source><translation>3줄</translation></message>
+  <message><source>4 Lines</source><translation>4줄</translation></message>
+  <message><source>5 Lines</source><translation>5줄</translation></message>
+  <message><source>Move discarded messages into:</source><translation>폐기된 메시지 이동 위치:</translation></message>
+  <message><source>Automatically view next message after discarding or archiving a message</source><translation>메시지를 폐기하거나 아카이브한 후 다음 메시지 자동 보기</translation></message>
+  <message><source>Show message headers:</source><translation>메시지 헤더 보기:</translation></message>
+  <message><source>Default</source><translation>기본값</translation></message>
+  <message><source>All</source><translation>모두</translation></message>
+  <message><source>Custom…</source><translation>사용자 설정…</translation></message>
+  <message><source>Edit Headers…</source><translation>헤더 편집…</translation></message>
+  <message><source>Display unread messages with bold font</source><translation>읽지 않은 메시지를 볼드체 서체로 표시</translation></message>
+  <message><source>Use Smart Addresses</source><translation>스마트 주소 사용</translation></message>
+  <message><source>Turn this off to always display names and addresses.</source><translation>이름과 주소를 항상 표시하려면 이 옵션을 끄십시오.</translation></message>
+  <message><source>Use dark backgrounds for messages</source><translation>메시지에 어두운 배경 사용</translation></message>
+  <message><source>View conversations:</source><translation>대화 보기:</translation></message>
+  <message><source>Highlight messages with color when not grouped</source><translation>그룹화되지 않은 경우 메시지에 색상으로 하이라이트</translation></message>
+  <message><source>Use the View menu to group messages by conversation.</source><translation>대화별로 메시지를 그룹화하려면 보기 메뉴를 사용하십시오.</translation></message>
+  <message><source>Include related messages</source><translation>관련 메시지 포함</translation></message>
+  <message><source>Show most recent message at the top</source><translation>가장 최근 메시지를 상단에 표시</translation></message>
+  <message><source>Mark as Read Behavior:</source><translation>읽음으로 표시 동작:</translation></message>
+  <message><source>Never Automatically</source><translation>자동으로 안 함</translation></message>
+  <message><source>Visible messages are marked as read when opening a conversation.</source><translation>대화를 열면 보이는 메시지가 읽음으로 표시됩니다.</translation></message>
+  <message><source>Viewing Messages</source><translation>메시지 보기</translation></message>
+  <message><source>Composing:</source><translation>작성:</translation></message>
+  <message><source>Message format:</source><translation>메시지 포맷:</translation></message>
+  <message><source>Rich Text</source><translation>리치 텍스트</translation></message>
+  <message><source>Plain Text</source><translation>일반 텍스트</translation></message>
+  <message><source>Check spelling:</source><translation>맞춤법 검사:</translation></message>
+  <message><source>As I Type</source><translation>입력할 때</translation></message>
+  <message><source>When I Click Send</source><translation>보내기를 클릭할 때</translation></message>
+  <message><source>Never</source><translation>안 함</translation></message>
+  <message><source>Cc:</source><translation>참조:</translation></message>
+  <message><source>Bcc:</source><translation>숨은 참조:</translation></message>
+  <message><source>Addressing:</source><translation>주소 지정:</translation></message>
+  <message><source>When sending to a group, show all member addresses</source><translation>그룹에 보낼 때 모든 구성원 주소 보기</translation></message>
+  <message><source>Mark addresses not ending with</source><translation>다음으로 끝나지 않는 주소 표시</translation></message>
+  <message><source>Send new messages from:</source><translation>새로운 메시지 발신 계정:</translation></message>
+  <message><source>Automatically select best account</source><translation>최적의 계정 자동 선택</translation></message>
+  <message><source>Responding:</source><translation>응답:</translation></message>
+  <message><source>Personalize Smart Replies</source><translation>스마트 답장 개인화</translation></message>
+  <message><source>Use the same message format as the original message</source><translation>원본 메시지와 같은 메시지 포맷 사용</translation></message>
+  <message><source>Respond using Rich or Plain Text</source><translation>리치 텍스트 또는 일반 텍스트로 응답</translation></message>
+  <message><source>Quote the text of the original message</source><translation>원본 메시지의 텍스트 인용</translation></message>
+  <message><source>Increase quote level</source><translation>인용 레벨 높이기</translation></message>
+  <message><source>When quoting text in replies or forwards:</source><translation>답장 또는 전달 시 텍스트를 인용할 때:</translation></message>
+  <message><source>Include all of the original message text</source><translation>원본 메시지 텍스트 모두 포함</translation></message>
+  <message><source>Include selected text, if any; otherwise include all text</source><translation>선택한 텍스트가 있으면 해당 텍스트만 포함하고 없으면 전체 포함</translation></message>
+  <message><source>Undo send delay:</source><translation>전송 취소 지연 시간:</translation></message>
+  <message><source>10 Seconds</source><translation>10초</translation></message>
+  <message><source>20 Seconds</source><translation>20초</translation></message>
+  <message><source>30 Seconds</source><translation>30초</translation></message>
+  <message><source>Attach…</source><translation>첨부…</translation></message>
+  <message><source>Save Draft</source><translation>임시 저장</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>DuckDuckGo로 검색</translation></message>
+  <message><source>Transformations</source><translation>변환</translation></message>
+  <message><source>Make Upper Case</source><translation>대문자로 만들기</translation></message>
+  <message><source>Make Lower Case</source><translation>소문자로 만들기</translation></message>
+  <message><source>Capitalize</source><translation>첫 글자를 대문자로</translation></message>
+  <message><source>Save changes to this message?</source><translation>이 메시지의 변경사항을 저장하겠습니까?</translation></message>
+  <message><source>Don't Save</source><translation>저장 안 함</translation></message>
+  <message><source>Send in 15 Minutes</source><translation>15분 후 보내기</translation></message>
+  <message><source>Send in 1 Hour</source><translation>1시간 후 보내기</translation></message>
+  <message><source>Send Tonight (9:00 PM)</source><translation>오늘 밤 보내기(오후 9:00)</translation></message>
+  <message><source>Send Tomorrow (8:00 AM)</source><translation>내일 보내기(오전 8:00)</translation></message>
+  <message><source>Send Later…</source><translation>나중에 보내기…</translation></message>
+  <message><source>Send Later</source><translation>나중에 보내기</translation></message>
+  <message><source>Add Mail Account</source><translation>Mail 계정 추가</translation></message>
+  <message><source>Custom</source><translation>사용자 설정</translation></message>
+  <message><source>Account Name (e.g. Google, Work)</source><translation>계정 이름(예: Google, 업무)</translation></message>
+  <message><source>Email Address</source><translation>이메일 주소</translation></message>
+  <message><source>IMAP Server (e.g. imap.gmail.com:993)</source><translation>IMAP 서버(예: imap.gmail.com:993)</translation></message>
+  <message><source>SMTP Server (e.g. smtp.gmail.com:465)</source><translation>SMTP 서버(예: smtp.gmail.com:465)</translation></message>
+  <message><source>App Password</source><translation>앱 암호</translation></message>
+  <message><source>Sign In</source><translation>로그인</translation></message>
 </context>
 </TS>

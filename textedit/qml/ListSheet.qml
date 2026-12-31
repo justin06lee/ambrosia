@@ -23,7 +23,7 @@ Sheet {
     property bool showPrefixFocus: false
     readonly property bool counted: ["decimal", "lower-alpha", "upper-alpha", "lower-roman", "upper-roman"].includes(marker)
     readonly property var rows: [
-        { text: "None", value: "" }, {},
+        { text: qsTr("None"), value: "" }, {},
         { text: "•", value: "disc" }, { text: "◦", value: "circle" }, { text: "▪", value: "square" }, {},
         { text: "1  2  3…", value: "decimal" }, { text: "A  B  C…", value: "upper-alpha" }, { text: "a  b  c…", value: "lower-alpha" },
         { text: "I  II  III…", value: "upper-roman" }, { text: "i  ii  iii…", value: "lower-roman" },
@@ -57,9 +57,9 @@ Sheet {
         font.weight: 400
     }
 
-    Words { x: 20; y: 16.5; text: "Prefix" }
-    Words { x: 74.5; y: 16.5; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: "Bullet/Number" }
-    Words { x: 177.5; y: 16.5; text: "Suffix" }
+    Words { x: 20; y: 16.5; text: qsTr("Prefix") }
+    Words { x: 74.5; y: 16.5; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: qsTr("Bullet/Number") }
+    Words { x: 177.5; y: 16.5; text: qsTr("Suffix") }
     SheetField {
         id: prefix
         dark: sheet.dark
@@ -101,7 +101,7 @@ Sheet {
         next: prefix
     }
 
-    Words { x: 20; y: 70.5; text: "Start at:"; opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
+    Words { x: 20; y: 70.5; text: qsTr("Start at:"); opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
     Words {
         visible: sheet.matchNib || sheet.counted
         x: 185 - implicitWidth
@@ -121,7 +121,7 @@ Sheet {
     Words {
         x: 20
         y: 95.5
-        text: "Prepend enclosing list marker"
+        text: qsTr("Prepend enclosing list marker")
     }
     Rectangle {
         x: 194
@@ -151,7 +151,7 @@ Sheet {
         width: 90
         small: true
         face: sheet.dark ? "#3f3935" : "#efefef"
-        text: "Cancel"
+        text: qsTr("Cancel")
         onClicked: sheet.answer(false)
     }
     PushButton {
@@ -162,7 +162,7 @@ Sheet {
         small: true
         primary: !sheet.matchNib
         face: sheet.dark ? "#3f3935" : "#efefef"
-        text: "OK"
+        text: qsTr("OK")
         onClicked: sheet.answer(true)
     }
 }

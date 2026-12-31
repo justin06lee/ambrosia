@@ -55,7 +55,7 @@ Rectangle {
             spacing: 10
 
             Text {
-                text: "New Message"
+                text: qsTr("New Message")
                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
@@ -102,20 +102,20 @@ Rectangle {
                         id: toCtxMenu
                         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: toIn.canUndo; onTriggered: toIn.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: toIn.canRedo; onTriggered: toIn.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: toIn.canUndo; onTriggered: toIn.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: toIn.canRedo; onTriggered: toIn.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: toIn.selectedText.length > 0; onTriggered: toIn.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: toIn.selectedText.length > 0; onTriggered: toIn.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: toIn.canPaste; onTriggered: toIn.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: toIn.selectedText.length > 0; onTriggered: toIn.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: toIn.selectedText.length > 0; onTriggered: toIn.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: toIn.canPaste; onTriggered: toIn.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: toIn.text.length > 0; onTriggered: toIn.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: toIn.text.length > 0; onTriggered: toIn.selectAll() }
                     }
                 }
                 Text {
                     visible: toIn.text === ""
                     x: 8; anchors.verticalCenter: parent.verticalCenter
-                    text: "To: Phone number or Apple ID"
+                    text: qsTr("To: Phone number or Apple ID")
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering
                 }
@@ -203,14 +203,14 @@ Rectangle {
                         id: msgCtxMenu
                         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: msgIn.canUndo; onTriggered: msgIn.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: msgIn.canRedo; onTriggered: msgIn.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: msgIn.canUndo; onTriggered: msgIn.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: msgIn.canRedo; onTriggered: msgIn.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: msgIn.canPaste; onTriggered: msgIn.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: msgIn.selectedText.length > 0; onTriggered: msgIn.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: msgIn.canPaste; onTriggered: msgIn.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: msgIn.text.length > 0; onTriggered: msgIn.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: msgIn.text.length > 0; onTriggered: msgIn.selectAll() }
                     }
                 }
                 Text {
@@ -238,7 +238,7 @@ Rectangle {
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
                         Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
                         Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
@@ -255,7 +255,7 @@ Rectangle {
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; if (canSend) sheet.sendMessage(); }
                         Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; if (canSend) sheet.sendMessage(); }
                         Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; if (canSend) sheet.sendMessage(); }
-                        Text { anchors.centerIn: parent; text: "Send"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Send"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             enabled: parent.canSend

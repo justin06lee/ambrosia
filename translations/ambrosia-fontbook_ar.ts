@@ -235,5 +235,37 @@
         <source>Smart Collections</source>
         <translation>المجموعات الذكية</translation>
     </message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Sidebar</source><translation>الشريط الجانبي</translation></message>
+  <message><source>Installation</source><translation>التثبيت</translation></message>
+  <message><source>Advanced</source><translation>متقدم</translation></message>
+  <message><source>Show Waterfall Sample</source><translation>إظهار عينة متدرجة</translation></message>
+  <message><source>Resolve duplicates by moving files to the Trash when possible</source><translation>حل التكرارات بنقل الملفات إلى سلة المهملات عند الإمكان</translation></message>
+  <message><source>Reset all dialog warnings:</source><translation>إعادة تعيين جميع تحذيرات مربعات الحوار:</translation></message>
+  <message><source>Reset Warnings</source><translation>إعادة تعيين التحذيرات</translation></message>
+  <message><source>Maximum search results:</source><translation>الحد الأقصى لنتائج البحث:</translation></message>
+  <message><source>Show Languages in sidebar</source><translation>إظهار اللغات في الشريط الجانبي</translation></message>
+  <message><source>Show Smart Collections</source><translation>إظهار المجموعات الذكية</translation></message>
+  <message><source>Default Install Location:</source><translation>موقع التثبيت الافتراضي:</translation></message>
+  <message><source>Current User</source><translation>المستخدم الحالي</translation></message>
+  <message><source>All Users</source><translation>جميع المستخدمين</translation></message>
+  <message><source>Refresh Font Library:</source><translation>تحديث مكتبة الخطوط:</translation></message>
+  <message><source>Copy Family Name</source><translation>نسخ اسم العائلة</translation></message>
+  <message><source>Reveal in Files</source><translation>إظهار في الملفات</translation></message>
+  <message><source>No Fonts Selected</source><translation>لم يتم تحديد خطوط</translation></message>
+  <message><source>Select a font to view its detailed information.</source><translation>حدد خطًا لعرض معلوماته التفصيلية.</translation></message>
+  <message><source>Language Support</source><translation>دعم اللغات</translation></message>
+  <message><source>Identifiers</source><translation>المعرّفات</translation></message>
+  <message><source>Usage</source><translation>الاستخدام</translation></message>
+  <message><source>Details</source><translation>التفاصيل</translation></message>
+  <message><source>All</source><translation>الكل</translation></message>
+  <message><source>Warnings and Errors</source><translation>التحذيرات والأخطاء</translation></message>
+  <message><source>Errors</source><translation>الأخطاء</translation></message>
+  <message><source>Select all fonts</source><translation>تحديد جميع الخطوط</translation></message>
+  <message><source>Fonts installed either as part of the system or by system utilities cannot be selected for removal.</source><translation>لا يمكن تحديد الخطوط المثبتة كجزء من النظام أو بواسطة أدوات النظام لإزالتها.</translation></message>
+  <message><source>All installed fonts are unique. No duplicate copies were found.</source><translation>جميع الخطوط المثبتة فريدة. لم يتم العثور على نسخ مكررة.</translation></message>
+  <message><source>Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed.</source><translation>علامة خضراء: اجتاز الخط التحقق. تحذير أصفر: مشكلات بسيطة. خطأ أحمر: مشكلات جسيمة؛ يمكن تحديد الخطوط التي ثبتها المستخدم وإزالتها.</translation></message>
+  <message><source>Remove Checked</source><translation>إزالة المحدد</translation></message>
+  <message><source>Resolve Automatically</source><translation>حل تلقائيًا</translation></message>
 </context>
 </TS>

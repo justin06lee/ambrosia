@@ -50,7 +50,7 @@ Rectangle {
     Text {
         x: 103
         y: 15.5
-        text: "Go to date"
+        text: qsTr("Go to date")
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -62,7 +62,7 @@ Rectangle {
     Text {
         x: 103
         y: 44.5
-        text: "Date:"
+        text: qsTr("Date:")
         color: root.inkPrimary
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -111,14 +111,14 @@ Rectangle {
                 id: dateInputMenu
                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: dateInput.canUndo; onTriggered: { dateInput.undo(); root.dateText = dateInput.text; } }
-                Platform.MenuItem { text: "Redo"; enabled: dateInput.canRedo; onTriggered: { dateInput.redo(); root.dateText = dateInput.text; } }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: dateInput.canUndo; onTriggered: { dateInput.undo(); root.dateText = dateInput.text; } }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: dateInput.canRedo; onTriggered: { dateInput.redo(); root.dateText = dateInput.text; } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: dateInput.selectedText.length > 0; onTriggered: { dateInput.cut(); root.dateText = dateInput.text; } }
-                Platform.MenuItem { text: "Copy"; enabled: dateInput.selectedText.length > 0; onTriggered: dateInput.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: dateInput.canPaste; onTriggered: { dateInput.paste(); root.dateText = dateInput.text; } }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: dateInput.selectedText.length > 0; onTriggered: { dateInput.cut(); root.dateText = dateInput.text; } }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: dateInput.selectedText.length > 0; onTriggered: dateInput.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: dateInput.canPaste; onTriggered: { dateInput.paste(); root.dateText = dateInput.text; } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: dateInput.text.length > 0; onTriggered: dateInput.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: dateInput.text.length > 0; onTriggered: dateInput.selectAll() }
             }
         }
     }
@@ -186,7 +186,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Cancel"
+            text: qsTr("Cancel")
             color: root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -211,7 +211,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Show"
+            text: qsTr("Show")
             color: root.activeControls ? "#ffffff" : root.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 13

@@ -71,7 +71,7 @@ Window {
     })
 
     readonly property int titleBar: 24
-    title: "Table"
+    title: qsTr("Table")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 230
     height: 322 + titleBar
@@ -98,7 +98,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 700
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
         topPadding: 0.5
         color: panel.ink
@@ -143,7 +143,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             color: panel.on ? panel.ink : panel.digitsOff
@@ -207,7 +207,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             color: push.able ? panel.ink : panel.faint
             renderType: Text.NativeRendering
@@ -309,7 +309,7 @@ Window {
 
         PanelBar {
             panel: panel
-            title: "Table"
+            title: qsTr("Table")
             dark: panel.dark
             band: panel.dark ? "#2c2b2a" : "#ffffff"
             line: panel.dark ? "#3a3838" : "#e8e8e8"
@@ -320,7 +320,7 @@ Window {
             width: parent.width
             height: parent.height - panel.titleBar
 
-            Title { x: 20; y: 20; text: "Rows" }
+            Title { x: 20; y: 20; text: qsTr("Rows") }
     Count {
         x: 19
         y: 35
@@ -328,7 +328,7 @@ Window {
         onEntered: (value) => panel.go(panel.editor.setTableSize(value, panel.table.columns))
     }
     Stepper { x: 83; y: 35; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows + by, panel.table.columns)) }
-    Title { x: 20; y: 66; text: "Columns" }
+    Title { x: 20; y: 66; text: qsTr("Columns") }
     Count {
         x: 19
         y: 81
@@ -336,12 +336,12 @@ Window {
         onEntered: (value) => panel.go(panel.editor.setTableSize(panel.table.rows, value))
     }
     Stepper { x: 83; y: 81; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows, panel.table.columns + by)) }
-    Push { x: 124; y: 34; text: "Merge Cells"; able: panel.on && Boolean(panel.table.merge); onClicked: panel.go(panel.editor.mergeCells()) }
-    Push { x: 124; y: 60; text: "Split Cells"; able: panel.on && Boolean(panel.table.split); onClicked: panel.go(panel.editor.splitCells()) }
-    Push { x: 124; y: 88; text: "Nest Table"; able: false }
+    Push { x: 124; y: 34; text: qsTr("Merge Cells"); able: panel.on && Boolean(panel.table.merge); onClicked: panel.go(panel.editor.mergeCells()) }
+    Push { x: 124; y: 60; text: qsTr("Split Cells"); able: panel.on && Boolean(panel.table.split); onClicked: panel.go(panel.editor.splitCells()) }
+    Push { x: 124; y: 88; text: qsTr("Nest Table"); able: false }
 
     Rule { y: 115.5 }
-    Title { x: 20; y: 125; text: "Alignment" }
+    Title { x: 20; y: 125; text: qsTr("Alignment") }
     Four {
         x: 20
         y: 147
@@ -360,7 +360,7 @@ Window {
     }
 
     Rule { y: 180.5 }
-    Title { x: 20; y: 190; text: "Cell Border" }
+    Title { x: 20; y: 190; text: qsTr("Cell Border") }
     Count {
         x: 19
         y: 211
@@ -388,7 +388,7 @@ Window {
     }
 
     Rule { y: 243.5 }
-    Title { x: 20; y: 253; text: "Cell Background" }
+    Title { x: 20; y: 253; text: qsTr("Cell Background") }
     // None or Color Fill: a pop-up button, its menu the system's.
     Rectangle {
         id: fillChoice
@@ -407,7 +407,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             color: panel.on ? panel.ink : panel.faint
             renderType: Text.NativeRendering
@@ -434,8 +434,8 @@ Window {
             id: fillMenu
             onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
             onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-            Platform.MenuItem { text: "None"; checkable: true; checked: !fillChoice.filled; onTriggered: panel.editor.setCellFill("") }
-            Platform.MenuItem { text: "Color Fill"; checkable: true; checked: fillChoice.filled; onTriggered: panel.editor.setCellFill(String(fillWell.shown).slice(0, 7)) }
+            Platform.MenuItem { text: qsTr("None"); checkable: true; checked: !fillChoice.filled; onTriggered: panel.editor.setCellFill("") }
+            Platform.MenuItem { text: qsTr("Color Fill"); checkable: true; checked: fillChoice.filled; onTriggered: panel.editor.setCellFill(String(fillWell.shown).slice(0, 7)) }
         }
     }
     Well {

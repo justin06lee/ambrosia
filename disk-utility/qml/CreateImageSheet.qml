@@ -136,7 +136,7 @@ Item {
                 y: 24
                 width: 112.5
                 height: 14
-                text: "Name:"
+                text: qsTr("Name:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -189,14 +189,14 @@ Item {
                         id: imgNameCtxMenu
                         onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                         onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: nameInput.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: nameInput.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: nameInput.canUndo; onTriggered: nameInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: nameInput.canRedo; onTriggered: nameInput.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: nameInput.canPaste; onTriggered: nameInput.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                     }
                 }
             }
@@ -207,7 +207,7 @@ Item {
                 y: 50
                 width: 112.5
                 height: 14
-                text: "Size:"
+                text: qsTr("Size:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -261,14 +261,14 @@ Item {
                         id: imgSizeCtxMenu
                         onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                         onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: sizeInput.canUndo; onTriggered: sizeInput.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: sizeInput.canRedo; onTriggered: sizeInput.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: sizeInput.canUndo; onTriggered: sizeInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: sizeInput.canRedo; onTriggered: sizeInput.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: sizeInput.canPaste; onTriggered: sizeInput.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: sizeInput.canPaste; onTriggered: sizeInput.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
                     }
                 }
             }
@@ -279,7 +279,7 @@ Item {
                 y: 77
                 width: 112.5
                 height: 14
-                text: "Format:"
+                text: qsTr("Format:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -323,7 +323,7 @@ Item {
                 y: 112
                 width: 112.5
                 height: 14
-                text: "Encryption:"
+                text: qsTr("Encryption:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -358,7 +358,7 @@ Item {
                 y: 139
                 width: 112.5
                 height: 14
-                text: "Partitions:"
+                text: qsTr("Partitions:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -393,7 +393,7 @@ Item {
                 y: 166
                 width: 112.5
                 height: 14
-                text: "Image Format:"
+                text: qsTr("Image Format:")
                 color: sheet.labelInk
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -447,11 +447,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
@@ -471,11 +471,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Save"
+                text: qsTr("Save")
                 color: "#ffffff"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 font.weight: Font.Medium

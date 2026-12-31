@@ -98,5 +98,32 @@
         <source>Tonight</source>
         <translation>오늘 밤</translation>
     </message>
+  <message><source>Reminders Settings</source><translation>Reminders 설정</translation></message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Default list:</source><translation>기본 목록:</translation></message>
+  <message><source>Today Notification:</source><translation>오늘 알림:</translation></message>
+  <message><source>Open URL</source><translation>URL 열기</translation></message>
+  <message><source>Add Tags</source><translation>태그 추가</translation></message>
+  <message><source>Add URL</source><translation>URL 추가</translation></message>
+  <message><source>remind me</source><translation>알림</translation></message>
+  <message><source>On a Day</source><translation>지정된 날짜에</translation></message>
+  <message><source>At a Time</source><translation>지정된 시간에</translation></message>
+  <message><source>Custom</source><translation>사용자 설정</translation></message>
+  <message><source>on</source><translation>요일</translation></message>
+  <message><source>Folder</source><translation>폴더</translation></message>
+  <message><source>Clock</source><translation>시계</translation></message>
+  <message><source>Any Date</source><translation>모든 날짜</translation></message>
+  <message><source>Overdue</source><translation>기한 지남</translation></message>
+  <message><source>No Date</source><translation>날짜 없음</translation></message>
+  <message><source>Any Priority</source><translation>모든 우선순위</translation></message>
+  <message><source>Smart List</source><translation>스마트 목록</translation></message>
+  <message><source>Color:</source><translation>색상:</translation></message>
+  <message><source>Icon:</source><translation>아이콘:</translation></message>
+  <message><source>List Type:</source><translation>목록 유형:</translation></message>
+  <message><source>Organize using tags and other filters.</source><translation>태그 및 기타 필터를 사용하여 정리합니다.</translation></message>
+  <message><source>Date:</source><translation>날짜:</translation></message>
+  <message><source>Priority:</source><translation>우선순위:</translation></message>
+  <message><source>Keyword:</source><translation>키워드:</translation></message>
+  <message><source>Optional text</source><translation>선택 텍스트</translation></message>
 </context>
 </TS>

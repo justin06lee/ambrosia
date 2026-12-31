@@ -124,12 +124,12 @@ Rectangle {
                 id: histSearchMenu
                 onAboutToShow: if (sidebar.window) sidebar.window.menusOpen++
                 onAboutToHide: if (sidebar.window) sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
-                Platform.MenuItem { text: "Cut"; enabled: searchInput.selectedText.length > 0; onTriggered: { searchInput.cut(); sidebar.window.historyQuery = searchInput.text; } }
-                Platform.MenuItem { text: "Copy"; enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: searchInput.canPaste; onTriggered: { searchInput.paste(); sidebar.window.historyQuery = searchInput.text; } }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: searchInput.selectedText.length > 0; onTriggered: { searchInput.cut(); sidebar.window.historyQuery = searchInput.text; } }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: searchInput.selectedText.length > 0; onTriggered: searchInput.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: searchInput.canPaste; onTriggered: { searchInput.paste(); sidebar.window.historyQuery = searchInput.text; } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
-                Platform.MenuItem { text: "Clear"; enabled: searchInput.text.length > 0; onTriggered: { searchInput.text = ""; sidebar.window.historyQuery = ""; } }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: searchInput.text.length > 0; onTriggered: searchInput.selectAll() }
+                Platform.MenuItem { text: qsTr("Clear"); enabled: searchInput.text.length > 0; onTriggered: { searchInput.text = ""; sidebar.window.historyQuery = ""; } }
             }
             Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 const first = sidebar.listed.find(r => r.heading === undefined);
@@ -292,15 +292,15 @@ Rectangle {
         id: rowMenu
         onAboutToShow: sidebar.window.menusOpen += 1
         onAboutToHide: sidebar.window.menusOpen = Math.max(0, sidebar.window.menusOpen - 1)
-        Platform.MenuItem { text: "Copy"; onTriggered: sidebar.window.copy() }
-        Platform.MenuItem { text: "Copy Expression"; onTriggered: sidebar.window.copyExpression() }
-        Platform.MenuItem { text: "Delete"; onTriggered: sidebar.window.askDelete() }
+        Platform.MenuItem { text: qsTr("Copy"); onTriggered: sidebar.window.copy() }
+        Platform.MenuItem { text: qsTr("Copy Expression"); onTriggered: sidebar.window.copyExpression() }
+        Platform.MenuItem { text: qsTr("Delete"); onTriggered: sidebar.window.askDelete() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Search History…"; onTriggered: sidebar.window.openHistorySearch() }
-        Platform.MenuItem { text: "Copy All History"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.copyAllHistory() }
-        Platform.MenuItem { text: "Save History As…"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.saveHistoryAs() }
+        Platform.MenuItem { text: qsTr("Search History…"); onTriggered: sidebar.window.openHistorySearch() }
+        Platform.MenuItem { text: qsTr("Copy All History"); enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.copyAllHistory() }
+        Platform.MenuItem { text: qsTr("Save History As…"); enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.saveHistoryAs() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: "Clear All History…"; enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.askClearHistory() }
+        Platform.MenuItem { text: qsTr("Clear All History…"); enabled: sidebar.window.history.length > 0; onTriggered: sidebar.window.askClearHistory() }
     }
 
     // Nothing worked out yet, or search matched nothing.

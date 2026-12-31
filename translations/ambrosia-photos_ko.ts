@@ -475,5 +475,87 @@
         <source>Duplicates</source>
         <translation>중복된 항목</translation>
     </message>
+  <message><source>Photos Settings</source><translation>Photos 설정</translation></message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Shared Library</source><translation>공유 보관함</translation></message>
+  <message><source>Choose Library</source><translation>보관함 선택</translation></message>
+  <message><source>Choose</source><translation>선택</translation></message>
+  <message><source>Library Location:</source><translation>보관함 위치:</translation></message>
+  <message><source>The pictures in this folder, and in the folders inside it.</source><translation>이 폴더 및 하위 폴더에 들어 있는 사진들입니다.</translation></message>
+  <message><source>Use as System Photo Library</source><translation>시스템 사진 보관함으로 사용</translation></message>
+  <message><source>Privacy:</source><translation>개인정보 보호:</translation></message>
+  <message><source>Use Password to Unlock</source><translation>암호로 잠금 해제</translation></message>
+  <message><source>Hidden and Recently Deleted albums will require authentication to access their contents.</source><translation>가려진 항목 및 최근 삭제된 항목 앨범에 접근하려면 인증이 필요합니다.</translation></message>
+  <message><source>Photos:</source><translation>사진:</translation></message>
+  <message><source>Autoplay Videos and Live Photos</source><translation>비디오 및 Live Photos 자동 재생</translation></message>
+  <message><source>Show Rating Controls</source><translation>별점 제어 항목 보기</translation></message>
+  <message><source>HDR:</source><translation>HDR:</translation></message>
+  <message><source>View Full HDR</source><translation>전체 HDR 보기</translation></message>
+  <message><source>Not available. HDR display tone-mapping is not implemented.</source><translation>사용할 수 없습니다. HDR 디스플레이 톤 매핑은 구현되지 않았습니다.</translation></message>
+  <message><source>Memories:</source><translation>추억:</translation></message>
+  <message><source>Show Featured Content</source><translation>추천 콘텐츠 보기</translation></message>
+  <message><source>Show Holiday Events</source><translation>공휴일 이벤트 보기</translation></message>
+  <message><source>Show Memories Notification</source><translation>추억 알림 보기</translation></message>
+  <message><source>Reset Suggested Memories</source><translation>제안된 추억 재설정</translation></message>
+  <message><source>Reset Suggested People &amp; Pets</source><translation>제안된 사람 및 반려동물 재설정</translation></message>
+  <message><source>Importing:</source><translation>가져오기:</translation></message>
+  <message><source>Copy items to the Photos library</source><translation>사진 보관함으로 항목 복사</translation></message>
+  <message><source>Only items copied to the library will upload to iCloud Photos.</source><translation>보관함으로 복사된 항목만 iCloud 사진에 업로드됩니다.</translation></message>
+  <message><source>Sharing:</source><translation>공유:</translation></message>
+  <message><source>Include location information</source><translation>위치 정보 포함</translation></message>
+  <message><source>Search:</source><translation>검색:</translation></message>
+  <message><source>Enhanced Visual Search</source><translation>향상된 시각적 검색</translation></message>
+  <message><source>Allow Photos to privately match places in your photos with a global index so you can search by almost any landmark or point of interest.</source><translation>사진 앱이 사용자의 사진 속 장소를 글로벌 인덱스와 안전하게 대조하여 랜드마크나 관심 장소로 검색할 수 있도록 허용합니다.</translation></message>
+  <message><source>iCloud Photos</source><translation>iCloud 사진</translation></message>
+  <message><source>Not available here. Read-only iCloud Photos downloads are configured in System Settings ▸ Apple Account; uploading from Photos is not supported.</source><translation>여기서는 사용할 수 없습니다. 읽기 전용 iCloud 사진 다운로드는 시스템 설정 ▸ Apple 계정에서 설정하며, 사진 앱에서의 업로드는 지원되지 않습니다.</translation></message>
+  <message><source>Download Originals to this Computer</source><translation>이 컴퓨터에 원본 다운로드</translation></message>
+  <message><source>Store original photos and videos on this computer. Choose this option if you want to access full-resolution versions of your entire library, even when offline.</source><translation>원본 사진 및 비디오를 이 컴퓨터에 저장합니다. 오프라인에서도 전체 보관함의 최대 해상도 버전에 접근하려면 이 옵션을 선택하십시오.</translation></message>
+  <message><source>Optimize Storage</source><translation>저장 공간 최적화</translation></message>
+  <message><source>If your computer is low on space, full-resolution photos and videos are automatically replaced with smaller versions.</source><translation>컴퓨터의 저장 공간이 부족하면 최대 해상도 사진과 비디오가 자동으로 더 작은 버전으로 대치됩니다.</translation></message>
+  <message><source>Shared Albums</source><translation>공유 앨범</translation></message>
+  <message><source>Not available. iCloud Shared Albums are not supported.</source><translation>사용할 수 없습니다. iCloud 공유 앨범은 지원되지 않습니다.</translation></message>
+  <message><source>iCloud Shared Photo Library is only available when using the System Photo Library with iCloud Photos enabled.</source><translation>iCloud 공유 사진 보관함은 iCloud 사진이 활성화된 시스템 사진 보관함을 사용할 때만 이용 가능합니다.</translation></message>
+  <message><source>Adjust</source><translation>조절</translation></message>
+  <message><source>Filters</source><translation>필터</translation></message>
+  <message><source>Crop</source><translation>자르기</translation></message>
+  <message><source>Exposure</source><translation>노출</translation></message>
+  <message><source>Contrast</source><translation>대비</translation></message>
+  <message><source>Highlights</source><translation>하이라이트</translation></message>
+  <message><source>Shadows</source><translation>그림자</translation></message>
+  <message><source>Warmth</source><translation>따뜻함</translation></message>
+  <message><source>Black &amp; White</source><translation>흑백</translation></message>
+  <message><source>Aspect Ratio</source><translation>화면 비율</translation></message>
+  <message><source>Original</source><translation>원본</translation></message>
+  <message><source>Square (1:1)</source><translation>정사각형(1:1)</translation></message>
+  <message><source>Widescreen (16:9)</source><translation>와이드스크린(16:9)</translation></message>
+  <message><source>Classic (4:3)</source><translation>클래식(4:3)</translation></message>
+  <message><source>35mm (3:2)</source><translation>35mm(3:2)</translation></message>
+  <message><source>Copy Photo Info</source><translation>사진 정보 복사</translation></message>
+  <message><source>Copy Filename</source><translation>파일 이름 복사</translation></message>
+  <message><source>Copy File Path</source><translation>파일 경로 복사</translation></message>
+  <message><source>No Photo Selected</source><translation>선택된 사진 없음</translation></message>
+  <message><source>Set Title for All Selected…</source><translation>선택한 모든 항목의 제목 설정…</translation></message>
+  <message><source>Set Caption for All Selected…</source><translation>선택한 모든 항목의 캡션 설정…</translation></message>
+  <message><source>Add Keywords to All Selected…</source><translation>선택한 모든 항목에 키워드 추가…</translation></message>
+  <message><source>Add a Title</source><translation>제목 추가</translation></message>
+  <message><source>Add a Caption</source><translation>캡션 추가</translation></message>
+  <message><source>Add Keywords (comma-separated)</source><translation>키워드 추가(쉼표로 구분)</translation></message>
+  <message><source>Photo Kind:</source><translation>사진 종류:</translation></message>
+  <message><source>JPEG Quality:</source><translation>JPEG 품질:</translation></message>
+  <message><source>16 Bit</source><translation>16비트</translation></message>
+  <message><source>Color Profile:</source><translation>색상 프로파일:</translation></message>
+  <message><source>Size:</source><translation>크기:</translation></message>
+  <message><source>Max</source><translation>최대</translation></message>
+  <message><source>of:</source><translation>기준:</translation></message>
+  <message><source>Movie Quality:</source><translation>동영상 품질:</translation></message>
+  <message><source>Export Original</source><translation>원본 내보내기</translation></message>
+  <message><source>Export IPTC as XMP</source><translation>IPTC를 XMP로 내보내기</translation></message>
+  <message><source>Include:</source><translation>포함:</translation></message>
+  <message><source>Title, Keywords, and Caption</source><translation>제목, 키워드 및 캡션</translation></message>
+  <message><source>Location Information</source><translation>위치 정보</translation></message>
+  <message><source>File Naming</source><translation>파일 이름 지정</translation></message>
+  <message><source>File Name:</source><translation>파일 이름:</translation></message>
+  <message><source>Sequential Prefix:</source><translation>순차 접두사:</translation></message>
+  <message><source>Subfolder Format:</source><translation>하위 폴더 포맷:</translation></message>
 </context>
 </TS>

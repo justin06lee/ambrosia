@@ -25,7 +25,7 @@ Window {
     property bool forceActive: false
 
     readonly property int titleBar: 32
-    title: "Select Line"
+    title: qsTr("Select Line")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 253
     height: 62 + titleBar
@@ -65,7 +65,7 @@ Window {
 
         PanelBar {
             panel: panel
-            title: "Select Line"
+            title: qsTr("Select Line")
             dark: panel.dark
             standard: true
             forceActive: panel.forceActive
@@ -104,11 +104,11 @@ Window {
                     topPadding: 0.5
                     verticalAlignment: Text.AlignVCenter
                     visible: input.text === ""
-                    text: "Line number"
+                    text: qsTr("Line number")
                     font.family: input.font.family
                     font.pixelSize: input.font.pixelSize
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#adadad" : "#8a8a8a"
                     renderType: Text.NativeRendering
@@ -123,7 +123,7 @@ Window {
                     focus: true
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: ({ "opsz": 13 })
                     color: panel.dark ? "#fafafa" : "#060606"
                     selectionColor: Theme.accentName === "blue" ? (panel.dark ? "#3f638b" : "#b3d7ff") : Theme.textHighlight
@@ -141,15 +141,15 @@ Window {
                         id: lineEditMenu
                         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: input.canUndo; onTriggered: input.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: input.canRedo; onTriggered: input.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
-                        Platform.MenuItem { text: "Clear"; enabled: input.text.length > 0; onTriggered: input.text = "" }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                        Platform.MenuItem { text: qsTr("Clear"); enabled: input.text.length > 0; onTriggered: input.text = "" }
                     }
                 }
             }
@@ -173,11 +173,11 @@ Window {
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } panel.select(); }
                 Text {
                     anchors.centerIn: parent
-                    text: "Select"
+                    text: qsTr("Select")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: selectBtn.isPrimary ? Font.DemiBold : Font.Medium
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: ({ "opsz": 13 })
                     color: selectBtn.isPrimary ? "#ffffff" : (panel.dark ? "#e0e0e0" : "#242424")
                     renderType: Text.NativeRendering

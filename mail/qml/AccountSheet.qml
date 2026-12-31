@@ -48,7 +48,7 @@ Rectangle {
             spacing: 10
 
             Text {
-                text: "Add Mail Account"
+                text: qsTr("Add Mail Account")
                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
                 renderType: Text.NativeRendering
@@ -61,7 +61,7 @@ Rectangle {
                     model: [
                         { label: "iCloud", name: "iCloud", imap: "imaps://imap.mail.me.com:993", smtp: "smtp://smtp.mail.me.com:587" },
                         { label: "Gmail", name: "Google", imap: "imaps://imap.gmail.com:993", smtp: "smtps://smtp.gmail.com:465" },
-                        { label: "Custom", name: "", imap: "", smtp: "" },
+                        { label: qsTr("Custom"), name: "", imap: "", smtp: "" },
                     ]
                     Rectangle {
                         required property var modelData
@@ -141,11 +141,11 @@ Rectangle {
                         id: ilCtxMenu
                         onAboutToShow: { const w = inp.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                         onAboutToHide: { const w = inp.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                        Platform.MenuItem { text: "Cut"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
-                        Platform.MenuItem { text: "Copy"; visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: inp.canPaste; onTriggered: inp.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); visible: !il.secret; enabled: !il.secret && inp.selectedText.length > 0; onTriggered: inp.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: inp.canPaste; onTriggered: inp.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: inp.text.length > 0; onTriggered: inp.selectAll() }
                     }
                 }
                 Text {
@@ -157,11 +157,11 @@ Rectangle {
                 }
             }
 
-            InputLine { id: nameIn; placeholder: "Account Name (e.g. Google, Work)"; onSubmitted: emailIn.input.forceActiveFocus() }
-            InputLine { id: emailIn; placeholder: "Email Address"; onSubmitted: imapIn.input.forceActiveFocus() }
-            InputLine { id: imapIn; placeholder: "IMAP Server (e.g. imap.gmail.com:993)"; onSubmitted: smtpIn.input.forceActiveFocus() }
-            InputLine { id: smtpIn; placeholder: "SMTP Server (e.g. smtp.gmail.com:465)"; onSubmitted: passIn.input.forceActiveFocus() }
-            InputLine { id: passIn; placeholder: "App Password"; secret: true; onSubmitted: sheet.submitSignIn() }
+            InputLine { id: nameIn; placeholder: qsTr("Account Name (e.g. Google, Work)"); onSubmitted: emailIn.input.forceActiveFocus() }
+            InputLine { id: emailIn; placeholder: qsTr("Email Address"); onSubmitted: imapIn.input.forceActiveFocus() }
+            InputLine { id: imapIn; placeholder: qsTr("IMAP Server (e.g. imap.gmail.com:993)"); onSubmitted: smtpIn.input.forceActiveFocus() }
+            InputLine { id: smtpIn; placeholder: qsTr("SMTP Server (e.g. smtp.gmail.com:465)"); onSubmitted: passIn.input.forceActiveFocus() }
+            InputLine { id: passIn; placeholder: qsTr("App Password"); secret: true; onSubmitted: sheet.submitSignIn() }
 
             Item {
                 width: parent.width; height: 32
@@ -179,7 +179,7 @@ Rectangle {
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
                         Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
                         Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.dismiss(); }
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.dismiss() }
                     }
                     Rectangle {
@@ -195,7 +195,7 @@ Rectangle {
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitSignIn(); }
                         Keys.onReturnPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submitSignIn(); }
                         Keys.onEnterPressed: (ev) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { ev.accepted = false; return; } ev.accepted = true; sheet.submitSignIn(); }
-                        Text { anchors.centerIn: parent; text: "Sign In"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Sign In"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             enabled: emailIn.text.trim() !== ""

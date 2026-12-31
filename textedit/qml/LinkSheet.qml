@@ -69,7 +69,7 @@ Rectangle {
         Label {
             x: 20
             y: 20.5
-            text: "Link destination:"
+            text: qsTr("Link destination:")
             style: Theme.text.caption
             color: sheet.dark ? "#e2e1e1" : "#2c2c2c"
         }
@@ -136,14 +136,14 @@ Rectangle {
                     id: linkEditMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: field.canUndo; onTriggered: field.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: field.canRedo; onTriggered: field.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: field.canUndo; onTriggered: field.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: field.canRedo; onTriggered: field.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: field.selectedText.length > 0; onTriggered: field.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: field.selectedText.length > 0; onTriggered: field.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: field.canPaste; onTriggered: field.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: field.selectedText.length > 0; onTriggered: field.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: field.selectedText.length > 0; onTriggered: field.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: field.canPaste; onTriggered: field.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: field.text.length > 0; onTriggered: field.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: field.text.length > 0; onTriggered: field.selectAll() }
                 }
             }
         }
@@ -154,7 +154,7 @@ Rectangle {
             width: 86.5
             small: true
             face: sheet.dark ? "#423e3a" : "#efefef"
-            text: "Remove Link"
+            text: qsTr("Remove Link")
             onClicked: sheet.answer("")
         }
         PushButton {
@@ -164,7 +164,7 @@ Rectangle {
             width: 56
             small: true
             face: sheet.dark ? "#423e3a" : "#efefef"
-            text: "Cancel"
+            text: qsTr("Cancel")
             onClicked: sheet.answer(null)
         }
         PushButton {
@@ -175,7 +175,7 @@ Rectangle {
             small: true
             primary: true
             face: sheet.dark ? "#423e3a" : "#efefef"
-            text: "OK"
+            text: qsTr("OK")
             onClicked: sheet.answer(field.text)
         }
     }

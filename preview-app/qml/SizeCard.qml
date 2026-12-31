@@ -192,7 +192,7 @@ Rectangle {
             horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, Theme.dark)
             color: Theme.dark ? "#ffffff" : "#000000"
             persistentSelection: field.forceFocused
@@ -233,14 +233,14 @@ Rectangle {
                 id: szCtxMenu
                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: entry.canUndo; onTriggered: { entry.undo(); field.typed(); } }
-                Platform.MenuItem { text: "Redo"; enabled: entry.canRedo; onTriggered: { entry.redo(); field.typed(); } }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: entry.canUndo; onTriggered: { entry.undo(); field.typed(); } }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: entry.canRedo; onTriggered: { entry.redo(); field.typed(); } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: { entry.cut(); field.typed(); } }
-                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: { entry.paste(); field.typed(); } }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: entry.selectedText.length > 0; onTriggered: { entry.cut(); field.typed(); } }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: entry.canPaste; onTriggered: { entry.paste(); field.typed(); } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
             }
         }
     }
@@ -267,10 +267,10 @@ Rectangle {
             x: 31
             y: 20.5
             z: 1
-            text: "Image Dimensions"
+            text: qsTr("Image Dimensions")
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -292,10 +292,10 @@ Rectangle {
                 y: 20.5 + Math.round((24 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
-                text: "Fit into:"
+                text: qsTr("Fit into:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -306,7 +306,7 @@ Rectangle {
                 width: 124
                 color: sheet.popupBg
                 items: [
-                    { text: "Custom", value: "custom" },
+                    { text: qsTr("Custom"), value: "custom" },
                     { text: "320 × 240", value: "320x240" },
                     { text: "640 × 480", value: "640x480" },
                     { text: "800 × 600", value: "800x600" },
@@ -320,10 +320,10 @@ Rectangle {
             Text {
                 x: 221
                 y: 20.5 + Math.round((24 - height) / 2)
-                text: "pixels"
+                text: qsTr("pixels")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -335,10 +335,10 @@ Rectangle {
                 y: 63.5 + Math.round((26 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
-                text: "Width:"
+                text: qsTr("Width:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -360,10 +360,10 @@ Rectangle {
                 y: 97.5 + Math.round((26 - height) / 2)
                 width: 72
                 horizontalAlignment: Text.AlignRight
-                text: "Height:"
+                text: qsTr("Height:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -405,12 +405,12 @@ Rectangle {
                 width: 124
                 color: sheet.popupBg
                 items: [
-                    { text: "pixels", value: "pixels" },
-                    { text: "percent", value: "percent" },
-                    { text: "inches", value: "inches" },
+                    { text: qsTr("pixels"), value: "pixels" },
+                    { text: qsTr("percent"), value: "percent" },
+                    { text: qsTr("inches"), value: "inches" },
                     { text: "cm", value: "cm" },
                     { text: "mm", value: "mm" },
-                    { text: "points", value: "points" }
+                    { text: qsTr("points"), value: "points" }
                 ]
                 current: sheet.unit
                 onChosen: (v) => {
@@ -427,10 +427,10 @@ Rectangle {
                 y: 131.5 + Math.round((26 - height) / 2)
                 width: 76
                 horizontalAlignment: Text.AlignRight
-                text: "Resolution:"
+                text: qsTr("Resolution:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -454,8 +454,8 @@ Rectangle {
                 width: 124
                 color: sheet.popupBg
                 items: [
-                    { text: "pixels/inch", value: "ppi" },
-                    { text: "pixels/cm", value: "ppcm" }
+                    { text: qsTr("pixels/inch"), value: "ppi" },
+                    { text: qsTr("pixels/cm"), value: "ppcm" }
                 ]
                 current: sheet.dpiUnit
                 onChosen: (v) => sheet.dpiUnit = v
@@ -467,7 +467,7 @@ Rectangle {
                 y: 164
                 dark: Theme.dark
                 front: true
-                text: "Scale proportionally"
+                text: qsTr("Scale proportionally")
                 checked: sheet.locked
                 onToggled: {
                     sheet.locked = !sheet.locked;
@@ -479,7 +479,7 @@ Rectangle {
                 y: 186
                 dark: Theme.dark
                 front: true
-                text: "Resample image"
+                text: qsTr("Resample image")
                 checked: sheet.resample
                 onToggled: sheet.resample = !sheet.resample
             }
@@ -490,10 +490,10 @@ Rectangle {
             x: 31
             y: 262.5
             z: 1
-            text: "Resulting Size"
+            text: qsTr("Resulting Size")
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, Theme.dark)
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -515,7 +515,7 @@ Rectangle {
                     : Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent"
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -529,7 +529,7 @@ Rectangle {
                         : (sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"))
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -562,11 +562,11 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 500
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark, 500)
                 color: sheet.ink
                 renderType: Text.NativeRendering
@@ -599,11 +599,11 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "OK"
+                text: qsTr("OK")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 600
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, Theme.dark, 600)
                 color: !sheet.fine ? (Theme.dark ? "#767574" : "#a8a8a8") : "#ffffff"
                 renderType: Text.NativeRendering

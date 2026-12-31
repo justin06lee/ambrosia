@@ -343,5 +343,48 @@
         <source>Dismiss</source>
         <translation>تجاهل</translation>
     </message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Shared with You</source><translation>تمت مشاركته معك</translation></message>
+  <message><source>Share Name and Photo</source><translation>مشاركة الاسم والصورة</translation></message>
+  <message><source>Share Automatically:</source><translation>المشاركة تلقائيًا:</translation></message>
+  <message><source>Contacts Only</source><translation>جهات الاتصال فقط</translation></message>
+  <message><source>Always Ask</source><translation>السؤال دائمًا</translation></message>
+  <message><source>Keep messages:</source><translation>الاحتفاظ بالرسائل:</translation></message>
+  <message><source>30 Days</source><translation>30 يومًا</translation></message>
+  <message><source>1 Year</source><translation>سنة واحدة</translation></message>
+  <message><source>Forever</source><translation>إلى الأبد</translation></message>
+  <message><source>Unknown senders:</source><translation>المرسلون غير المعروفين:</translation></message>
+  <message><source>Screen unknown senders</source><translation>تصفية المرسلين غير المعروفين</translation></message>
+  <message><source>Notifications…</source><translation>الإشعارات…</translation></message>
+  <message><source>Filter spam</source><translation>تصفية البريد المزعج</translation></message>
+  <message><source>Application:</source><translation>التطبيق:</translation></message>
+  <message><source>Summarize messages</source><translation>تلخيص الرسائل</translation></message>
+  <message><source>Notify me about messages from unknown contacts</source><translation>إعلامي بالرسائل الواردة من جهات اتصال غير معروفة</translation></message>
+  <message><source>Notify me when my name is mentioned</source><translation>إعلامي عند ذكر اسمي</translation></message>
+  <message><source>Conversation backgrounds</source><translation>خلفيات المحادثة</translation></message>
+  <message><source>Auto-play message effects</source><translation>تشغيل مؤثرات الرسائل تلقائيًا</translation></message>
+  <message><source>Play sound effects</source><translation>تشغيل المؤثرات الصوتية</translation></message>
+  <message><source>Suggestions:</source><translation>الاقتراحات:</translation></message>
+  <message><source>Choose…</source><translation>اختيار…</translation></message>
+  <message><source>Message received sound:</source><translation>صوت استلام الرسالة:</translation></message>
+  <message><source>Note</source><translation>نغمة</translation></message>
+  <message><source>Text size:</source><translation>حجم النص:</translation></message>
+  <message><source>Learn More About Online Safety…</source><translation>معرفة المزيد حول الأمان عبر الإنترنت…</translation></message>
+  <message><source>Enable Messages in iCloud</source><translation>تمكين الرسائل في iCloud</translation></message>
+  <message><source>Send read receipts</source><translation>إرسال إيصالات القراءة</translation></message>
+  <message><source>Sync Now</source><translation>مزامنة الآن</translation></message>
+  <message><source>Automatic Sharing: Not available</source><translation>المشاركة التلقائية: غير متوفرة</translation></message>
+  <message><source>Shared with You cross-app syndication is not implemented on Ambrosia.</source><translation>ميزة المشاركة بين التطبيقات غير مدعومة في Ambrosia.</translation></message>
+  <message><source>Turn On</source><translation>تشغيل</translation></message>
+  <message><source>BlueBubbles Server URL (e.g. http://relay.local:1234)</source><translation>رابط خادم BlueBubbles (مثل http://relay.local:1234)</translation></message>
+  <message><source>BlueBubbles Server Password</source><translation>كلمة سر خادم BlueBubbles</translation></message>
+  <message><source>Disconnect</source><translation>قطع الاتصال</translation></message>
+  <message><source>To: Phone number or Apple ID</source><translation>إلى: رقم الهاتف أو Apple ID</translation></message>
+  <message><source>Send</source><translation>إرسال</translation></message>
+  <message><source>Ambrosia Messages connects over your local BlueBubbles relay or configured endpoint; no message contents leave your devices.</source><translation>يتصل Ambrosia Messages عبر خادم BlueBubbles المحلي أو نقطة النهاية المكونة؛ ولا تغادر محتويات الرسائل أجهزتك.</translation></message>
+  <message><source>Relay Server:</source><translation>خادم الترحيل:</translation></message>
+  <message><source>Ambrosia Messages syncs iMessage, SMS, and tapbacks securely through your BlueBubbles relay server over Tailscale.</source><translation>يزامن Ambrosia Messages رسائل iMessage والرسائل النصية والتفاعلات بأمان عبر خادم BlueBubbles من خلال Tailscale.</translation></message>
+  <message><source>Connect iMessage Relay</source><translation>توصيل مرحّل iMessage</translation></message>
+  <message><source>Run BlueBubbles Server on a relay host and enter its network address &amp; server password to send and receive blue-bubble iMessages.</source><translation>شغّل خادم BlueBubbles على مضيف الترحيل وأدخل عنوان الشبكة وكلمة سر الخادم لإرسال واستقبال رسائل iMessage.</translation></message>
 </context>
 </TS>

@@ -15,14 +15,14 @@ PreferencesWindow {
     forceActive: App.active
     hairline: dark ? "#383636" : "#e8e8e8"
     Binding { target: Theme; property: "dark"; value: App.dark; restoreMode: Binding.RestoreNone }
-    title: "Files Settings"
+    title: qsTr("Files Settings")
     current: Prefs.tab
     onCurrentChanged: Prefs.tab = current
     tabs: [
-        { title: "General", glyph: "gear", page: general },
-        { title: "Tags", glyph: { width: 1.45, stroke: "M22.1 4.8a1.9 1.9 0 0 0-1.9-1.9h-6.7a2.0 2.0 0 0 0-1.42.59l-9.2 9.2a2.0 2.0 0 0 0 0 2.82l6.6 6.6a2.0 2.0 0 0 0 2.82 0l9.2-9.2a2.0 2.0 0 0 0 .59-1.42z", fill: "M18.7 7.8a1.5 1.5 0 1 0-3.0 0a1.5 1.5 0 1 0 3.0 0z" }, page: tags },
-        { title: "Sidebar", glyph: "sidebar", page: sidebar },
-        { title: "Advanced", glyph: "gears", page: advanced },
+        { title: qsTr("General"), glyph: "gear", page: general },
+        { title: qsTr("Tags"), glyph: { width: 1.45, stroke: "M22.1 4.8a1.9 1.9 0 0 0-1.9-1.9h-6.7a2.0 2.0 0 0 0-1.42.59l-9.2 9.2a2.0 2.0 0 0 0 0 2.82l6.6 6.6a2.0 2.0 0 0 0 2.82 0l9.2-9.2a2.0 2.0 0 0 0 .59-1.42z", fill: "M18.7 7.8a1.5 1.5 0 1 0-3.0 0a1.5 1.5 0 1 0 3.0 0z" }, page: tags },
+        { title: qsTr("Sidebar"), glyph: "sidebar", page: sidebar },
+        { title: qsTr("Advanced"), glyph: "gears", page: advanced },
     ]
 
     // A line of text centered on a y, as the Mac's rows are measured.
@@ -42,37 +42,37 @@ PreferencesWindow {
         Item {
             implicitHeight: 408.5
 
-            Line { x: 30; mid: 24.5; text: "Show these items on the desktop:" }
+            Line { x: 30; mid: 24.5; text: qsTr("Show these items on the desktop:") }
             PrefCheck {
                 x: 48; y: 40.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "Hard disks"
+                text: qsTr("Hard disks")
                 checked: Prefs.desktopHardDisks
                 onToggled: Prefs.desktopHardDisks = !checked
             }
             PrefCheck {
                 x: 48; y: 63; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "External disks"
+                text: qsTr("External disks")
                 checked: Prefs.desktopExternalDisks
                 onToggled: Prefs.desktopExternalDisks = !checked
             }
             PrefCheck {
                 x: 48; y: 85.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "CDs, DVDs, and iPods"
+                text: qsTr("CDs, DVDs, and iPods")
                 checked: Prefs.desktopOptical
                 onToggled: Prefs.desktopOptical = !checked
             }
             PrefCheck {
                 x: 48; y: 108; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "Connected servers"
+                text: qsTr("Connected servers")
                 checked: Prefs.desktopServers
                 onToggled: Prefs.desktopServers = !checked
             }
 
-            Line { x: 30; mid: 155.5; text: "New Files windows show:" }
+            Line { x: 30; mid: 155.5; text: qsTr("New Files windows show:") }
             Pop {
                 id: newWinPop
                 x: 48
@@ -80,13 +80,13 @@ PreferencesWindow {
                 width: 284
                 textInset: 36
                 items: [
-                    { text: "Recents", value: "recents" },
+                    { text: qsTr("Recents"), value: "recents" },
                     {},
                     { text: Places.computer, value: "computer" },
                     { text: Places.place("home").toString().replace(/\/$/, "").split("/").pop(), value: "home" },
-                    { text: "Desktop", value: "desktop" },
-                    { text: "Documents", value: "documents" },
-                    { text: "Downloads", value: "downloads" },
+                    { text: qsTr("Desktop"), value: "desktop" },
+                    { text: qsTr("Documents"), value: "documents" },
+                    { text: qsTr("Downloads"), value: "downloads" },
                 ]
                 current: Prefs.newWindow
                 onChosen: (value) => Prefs.newWindow = value
@@ -121,7 +121,7 @@ PreferencesWindow {
             PrefCheck {
                 x: 30; y: 224.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "Sync Desktop & Documents folders"
+                text: qsTr("Sync Desktop & Documents folders")
                 enabled: false
                 checked: false
             }
@@ -132,13 +132,13 @@ PreferencesWindow {
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
-                text: "Not available. Ambrosia does not sync Desktop & Documents folders to iCloud Drive."
+                text: qsTr("Not available. Ambrosia does not sync Desktop & Documents folders to iCloud Drive.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(10)
+                font.letterSpacing: Theme.trackingFor(10, text)
                 font.variableAxes: Theme.axesFor(10, settings.dark)
                 renderType: Text.NativeRendering
             }
@@ -146,7 +146,7 @@ PreferencesWindow {
             PrefCheck {
                 x: 30; y: 301; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "Open folders in tabs instead of new windows"
+                text: qsTr("Open folders in tabs instead of new windows")
                 checked: Prefs.openFoldersInTabs
                 onToggled: Prefs.openFoldersInTabs = !checked
             }
@@ -155,7 +155,7 @@ PreferencesWindow {
                 objectName: "filesSuggestNamesCheck"
                 x: 30; y: 336.5; box: 16; gap: 5; labelOffset: 0
                 dark: settings.dark; front: settings.looksActive
-                text: "Suggest file names"
+                text: qsTr("Suggest file names")
                 checked: false
                 enabled: false // Unavailable: automatic content-based filename suggestion is not implemented
             }
@@ -167,12 +167,12 @@ PreferencesWindow {
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
                 opacity: 0.55
-                text: "Not available. Suggested names when renaming, saving, and editing files require content-based naming."
+                text: qsTr("Not available. Suggested names when renaming, saving, and editing files require content-based naming.")
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(10)
+                font.letterSpacing: Theme.trackingFor(10, text)
                 font.variableAxes: Theme.axesFor(10, settings.dark)
                 renderType: Text.NativeRendering
             }
@@ -268,7 +268,7 @@ PreferencesWindow {
                 }
             }
 
-            Line { x: 28; mid: 28.5; text: "Show these tags in the sidebar:" }
+            Line { x: 28; mid: 28.5; text: qsTr("Show these tags in the sidebar:") }
 
             Rectangle {
                 id: box
@@ -527,8 +527,8 @@ PreferencesWindow {
                 }
             }
 
-            Line { x: 28; mid: 339.5; style: Theme.text.caption; text: "Drag your favorite tags to the area below to make them" }
-            Line { x: 28; mid: 354; style: Theme.text.caption; text: "available for quick use in Files menus." }
+            Line { x: 28; mid: 339.5; style: Theme.text.caption; text: qsTr("Drag your favorite tags to the area below to make them") }
+            Line { x: 28; mid: 354; style: Theme.text.caption; text: qsTr("available for quick use in Files menus.") }
 
             Rectangle {
                 id: well
@@ -541,7 +541,7 @@ PreferencesWindow {
                 border.width: 1
                 border.color: page.overWell ? Theme.accent.bg : page.dark ? "#646360" : "#c5c5c5"
 
-                Line { x: 22; mid: 14.5; text: "Tags…"; color: settings.colors.label.secondary }
+                Line { x: 22; mid: 14.5; text: qsTr("Tags…"); color: settings.colors.label.secondary }
                 Repeater {
                     model: page.favorites
 
@@ -584,7 +584,7 @@ PreferencesWindow {
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 55 - height / 2
-                    text: "Favorite Tags"
+                    text: qsTr("Favorite Tags")
                     style: Theme.text.caption
                     color: settings.colors.label.secondary
                 }
@@ -598,7 +598,7 @@ PreferencesWindow {
                 radius: 8
                 color: page.dark ? "#302d2b" : "#f8f8f8"
 
-                Line { x: 8; mid: 17.5; text: "Tint folders based on tags" }
+                Line { x: 8; mid: 17.5; text: qsTr("Tint folders based on tags") }
                 Rectangle {
                     id: tint
                     x: 265.5
@@ -728,30 +728,30 @@ PreferencesWindow {
             // The sidebar's own order (Places::sections), a title before
             // each section. `id` is what Prefs keeps.
             readonly property var rows: [
-                { id: "recents", text: "Recents", glyph: "recents" },
-                { id: "shared", text: "Shared", glyph: "people" },
-                { header: "Favorites" },
-                { id: "applications", text: "Applications", glyph: "applications" },
-                { id: "desktop", text: "Desktop", glyph: "desktop" },
-                { id: "documents", text: "Documents", glyph: "documents" },
-                { id: "downloads", text: "Downloads", glyph: "downloads" },
-                { id: "movies", text: "Movies", glyph: "movies" },
-                { id: "music", text: "Music", glyph: "music" },
-                { id: "pictures", text: "Pictures", glyph: "pictures" },
-                { header: "Locations" },
-                { id: "icloud", text: "iCloud Drive", glyph: "cloud" },
-                { id: "cloudStorage", text: "Cloud Storage", glyph: "cloud" },
+                { id: "recents", text: qsTr("Recents"), glyph: "recents" },
+                { id: "shared", text: qsTr("Shared"), glyph: "people" },
+                { header: qsTr("Favorites") },
+                { id: "applications", text: qsTr("Applications"), glyph: "applications" },
+                { id: "desktop", text: qsTr("Desktop"), glyph: "desktop" },
+                { id: "documents", text: qsTr("Documents"), glyph: "documents" },
+                { id: "downloads", text: qsTr("Downloads"), glyph: "downloads" },
+                { id: "movies", text: qsTr("Movies"), glyph: "movies" },
+                { id: "music", text: qsTr("Music"), glyph: "music" },
+                { id: "pictures", text: qsTr("Pictures"), glyph: "pictures" },
+                { header: qsTr("Locations") },
+                { id: "icloud", text: qsTr("iCloud Drive"), glyph: "cloud" },
+                { id: "cloudStorage", text: qsTr("Cloud Storage"), glyph: "cloud" },
                 { id: "home", text: Places.place("home").toString().replace(/\/$/, "").split("/").pop(), glyph: "home" },
                 { id: "computer", text: Places.computer, glyph: "drive" },
-                { id: "disks", text: "Hard disks", glyph: "drive" },
-                { id: "external", text: "External disks", glyph: "external" },
-                { id: "optical", text: "CDs, DVDs, and iOS Devices", glyph: "optical" },
-                { id: "airdrop", text: "AirDrop", glyph: "airdrop" },
-                { id: "bonjour", text: "Bonjour computers", glyph: "bonjour" },
-                { id: "servers", text: "Connected servers", glyph: "server" },
-                { id: "trash", text: "Trash", glyph: "trash" },
-                { header: "Tags" },
-                { id: "tags", text: "Recent Tags", glyph: "recentTags" },
+                { id: "disks", text: qsTr("Hard disks"), glyph: "drive" },
+                { id: "external", text: qsTr("External disks"), glyph: "external" },
+                { id: "optical", text: qsTr("CDs, DVDs, and iOS Devices"), glyph: "optical" },
+                { id: "airdrop", text: qsTr("AirDrop"), glyph: "airdrop" },
+                { id: "bonjour", text: qsTr("Bonjour computers"), glyph: "bonjour" },
+                { id: "servers", text: qsTr("Connected servers"), glyph: "server" },
+                { id: "trash", text: qsTr("Trash"), glyph: "trash" },
+                { header: qsTr("Tags") },
+                { id: "tags", text: qsTr("Recent Tags"), glyph: "recentTags" },
             ]
             // Each row's middle: rows 28 apart, a title 32.5 under the row
             // before it and 22.5 over the one after.
@@ -773,7 +773,7 @@ PreferencesWindow {
 
             implicitHeight: mids[mids.length - 1] + 40
 
-            Line { x: 28; mid: 28.5; text: "Show these items in the sidebar:" }
+            Line { x: 28; mid: 28.5; text: qsTr("Show these items in the sidebar:") }
             Repeater {
                 model: list.rows
 
@@ -846,7 +846,7 @@ PreferencesWindow {
                 x: 28; y: 19.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Show all filename extensions"
+                text: qsTr("Show all filename extensions")
                 checked: Prefs.showAllExtensions
                 onToggled: Prefs.showAllExtensions = !checked
             }
@@ -854,7 +854,7 @@ PreferencesWindow {
                 x: 28; y: 45.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Show warning before changing an extension"
+                text: qsTr("Show warning before changing an extension")
                 checked: Prefs.warnExtension
                 onToggled: Prefs.warnExtension = !checked
             }
@@ -862,7 +862,7 @@ PreferencesWindow {
                 x: 28; y: 71.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Show warning before removing from iCloud Drive"
+                text: qsTr("Show warning before removing from iCloud Drive")
                 checked: Prefs.warnRemoveICloud
                 onToggled: Prefs.warnRemoveICloud = !checked
             }
@@ -870,7 +870,7 @@ PreferencesWindow {
                 x: 28; y: 97.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Show warning before emptying the Trash"
+                text: qsTr("Show warning before emptying the Trash")
                 checked: Prefs.warnEmptyTrash
                 onToggled: Prefs.warnEmptyTrash = !checked
             }
@@ -878,16 +878,16 @@ PreferencesWindow {
                 x: 28; y: 123.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Remove items from the Trash after 30 days"
+                text: qsTr("Remove items from the Trash after 30 days")
                 checked: Prefs.trashExpires
                 onToggled: Prefs.trashExpires = !checked
             }
-            Line { x: 28; mid: 158; text: "Keep folders on top:" }
+            Line { x: 28; mid: 158; text: qsTr("Keep folders on top:") }
             PrefCheck {
                 x: 50; y: 175.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "In windows when sorting by name"
+                text: qsTr("In windows when sorting by name")
                 checked: Prefs.foldersFirst
                 onToggled: Prefs.foldersFirst = !checked
             }
@@ -895,19 +895,19 @@ PreferencesWindow {
                 x: 50; y: 201.5; box: 16; gap: 6
                 dark: settings.dark
                 front: settings.looksActive
-                text: "On Desktop"
+                text: qsTr("On Desktop")
                 checked: Prefs.foldersFirstDesktop
                 onToggled: Prefs.foldersFirstDesktop = !checked
             }
-            Line { x: 28; mid: 244; text: "When performing a search:" }
+            Line { x: 28; mid: 244; text: qsTr("When performing a search:") }
             Pop {
                 x: 50
                 y: 259.5
                 width: 237.5
                 items: [
-                    { text: "Search This Computer", value: "computer" },
-                    { text: "Search the Current Folder", value: "folder" },
-                    { text: "Use the Previous Search Scope", value: "previous" },
+                    { text: qsTr("Search This Computer"), value: "computer" },
+                    { text: qsTr("Search the Current Folder"), value: "folder" },
+                    { text: qsTr("Use the Previous Search Scope"), value: "previous" },
                 ]
                 current: Prefs.searchScope
                 onChosen: (value) => Prefs.searchScope = value

@@ -18,8 +18,8 @@ PreferencesWindow {
     hairline: dark ? "#383636" : "#e5e5e5"
     title: tabs[current].title
     tabs: [
-        { title: "General", glyph: "gear", page: general },
-        { title: "Images", glyph: "pictures", page: images },
+        { title: qsTr("General"), glyph: "gear", page: general },
+        { title: qsTr("Images"), glyph: "pictures", page: images },
         { title: "PDF", glyph: "page", page: pdf },
         { title: "3D", glyph: "cube", page: view3d },
     ]
@@ -33,7 +33,7 @@ PreferencesWindow {
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 13
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, settings.dark)
         renderType: Text.NativeRendering
     }
@@ -42,7 +42,7 @@ PreferencesWindow {
         id: general
         Item {
             implicitHeight: 132.5
-            Name { text: "Window background:"; edge: 194; mid: 32.5 }
+            Name { text: qsTr("Window background:"); edge: 194; mid: 32.5 }
             // The color behind a picture or a PDF's pages: a click picks one.
             Rectangle {
                 id: well
@@ -79,7 +79,7 @@ PreferencesWindow {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5
-                    text: "Reset"
+                    text: qsTr("Reset")
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -93,18 +93,18 @@ PreferencesWindow {
                 }
             }
 
-            Name { text: "Annotations:"; edge: 194; mid: 76.5 }
+            Name { text: qsTr("Annotations:"); edge: 194; mid: 76.5 }
             PrefCheck {
                 x: 203
                 y: 68.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Add name to annotations"
+                text: qsTr("Add name to annotations")
                 checked: Prefs.addAnnotationName
                 onToggled: Prefs.addAnnotationName = !Prefs.addAnnotationName
             }
 
-            Name { text: "Name:"; edge: 241.5; mid: 100.5 }
+            Name { text: qsTr("Name:"); edge: 241.5; mid: 100.5 }
             Rectangle {
                 x: 250
                 y: 88
@@ -150,14 +150,14 @@ PreferencesWindow {
                         id: annoNameMenu
                         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); Prefs.annotationName = nameInput.text; } }
-                        Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); Prefs.annotationName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); Prefs.annotationName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); Prefs.annotationName = nameInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); Prefs.annotationName = nameInput.text; } }
-                        Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); Prefs.annotationName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); Prefs.annotationName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); Prefs.annotationName = nameInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                     }
                 }
             }
@@ -167,13 +167,13 @@ PreferencesWindow {
         id: images
         Item {
             implicitHeight: 127.5
-            Name { text: "When opening files:"; mid: 27.5 }
+            Name { text: qsTr("When opening files:"); mid: 27.5 }
             PrefRadio {
                 x: 161.5
                 y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Open groups of files in the same window"
+                text: qsTr("Open groups of files in the same window")
                 chosen: !Prefs.separate
                 onPicked: Prefs.separate = false
             }
@@ -182,18 +182,18 @@ PreferencesWindow {
                 y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Open each file in its own window"
+                text: qsTr("Open each file in its own window")
                 chosen: Prefs.separate
                 onPicked: Prefs.separate = true
             }
 
-            Name { text: "Define 100% scale as:"; mid: 81.5 }
+            Name { text: qsTr("Define 100% scale as:"); mid: 81.5 }
             PrefRadio {
                 x: 161.5
                 y: 73.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "1 image pixel equals 1 screen point"
+                text: qsTr("1 image pixel equals 1 screen point")
                 chosen: !Prefs.imagePrintout
                 onPicked: Prefs.imagePrintout = false
             }
@@ -202,7 +202,7 @@ PreferencesWindow {
                 y: 91.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Size on screen equals size on printout"
+                text: qsTr("Size on screen equals size on printout")
                 chosen: Prefs.imagePrintout
                 onPicked: Prefs.imagePrintout = true
             }
@@ -212,13 +212,13 @@ PreferencesWindow {
         id: pdf
         Item {
             implicitHeight: 179.5
-            Name { text: "Define 100% scale as:"; mid: 27.5 }
+            Name { text: qsTr("Define 100% scale as:"); mid: 27.5 }
             PrefRadio {
                 x: 161.5
                 y: 19.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "1 point equals 1 screen pixel"
+                text: qsTr("1 point equals 1 screen pixel")
                 chosen: !Prefs.printout
                 onPicked: Prefs.printout = false
             }
@@ -227,25 +227,25 @@ PreferencesWindow {
                 y: 37.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Size on screen equals size on printout"
+                text: qsTr("Size on screen equals size on printout")
                 chosen: Prefs.printout
                 onPicked: Prefs.printout = true
             }
-            Name { text: "When opening PDFs:"; mid: 84.5 }
+            Name { text: qsTr("When opening PDFs:"); mid: 84.5 }
             PrefCheck {
                 x: 161.5
                 y: 76.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Start on the last viewed page"
+                text: qsTr("Start on the last viewed page")
                 checked: Prefs.lastPage
                 onToggled: Prefs.lastPage = !Prefs.lastPage
             }
-            Name { text: "Default View:"; mid: 108.5 }
+            Name { text: qsTr("Default View:"); mid: 108.5 }
             Text {
                 x: 161.5
                 y: 108.5 - height / 2
-                text: "Display as"
+                text: qsTr("Display as")
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -259,20 +259,20 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.dark ? "#353333" : "#ebebeb"
                 items: [
-                    { text: "Continuous Scroll", value: "continuous" },
-                    { text: "Single Page", value: "single" },
-                    { text: "Two Pages", value: "two" },
+                    { text: qsTr("Continuous Scroll"), value: "continuous" },
+                    { text: qsTr("Single Page"), value: "single" },
+                    { text: qsTr("Two Pages"), value: "two" },
                 ]
                 current: Prefs.pdfViewMode
                 onChosen: (value) => Prefs.pdfViewMode = value
             }
-            Name { text: "Viewing documents:"; mid: 151.5 }
+            Name { text: qsTr("Viewing documents:"); mid: 151.5 }
             PrefCheck {
                 x: 161.5
                 y: 143.5
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Use logical page numbers (e.g., “iv”)"
+                text: qsTr("Use logical page numbers (e.g., “iv”)")
                 checked: Prefs.logicalPages
                 onToggled: Prefs.logicalPages = !Prefs.logicalPages
             }
@@ -282,14 +282,14 @@ PreferencesWindow {
         id: view3d
         Item {
             implicitHeight: 92
-            Name { text: "3D Objects:"; mid: 34; opacity: 0.5 }
+            Name { text: qsTr("3D Objects:"); mid: 34; opacity: 0.5 }
             // Unavailable: 3D model viewer is not implemented in Ambrosia Preview.
             PrefCheck {
                 x: 161.5
                 y: 26
                 dark: settings.dark
                 front: settings.looksActive
-                text: "Show bounding box"
+                text: qsTr("Show bounding box")
                 checked: false
                 enabled: false // Unavailable: 3D object viewer is not implemented
             }
@@ -298,13 +298,13 @@ PreferencesWindow {
                 y: 48
                 width: 220
                 wrapMode: Text.WordWrap
-                text: "Not available. 3D object viewing is not supported."
+                text: qsTr("Not available. 3D object viewing is not supported.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: Theme.axesFor(11, settings.dark)
                 renderType: Text.NativeRendering
             }

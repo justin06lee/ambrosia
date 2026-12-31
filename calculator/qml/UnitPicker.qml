@@ -187,7 +187,7 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 onTextEdited: picker.query = text
@@ -217,12 +217,12 @@ Window {
                     id: unitSearchMenu
                     onAboutToShow: { const w = picker.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                     onAboutToHide: { const w = picker.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                    Platform.MenuItem { text: "Cut"; enabled: search.selectedText.length > 0; onTriggered: search.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: search.selectedText.length > 0; onTriggered: search.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: search.canPaste; onTriggered: search.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: search.selectedText.length > 0; onTriggered: search.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: search.selectedText.length > 0; onTriggered: search.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: search.canPaste; onTriggered: search.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: search.text.length > 0; onTriggered: search.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: search.text.length > 0; onTriggered: { search.text = ""; picker.query = ""; } }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: search.text.length > 0; onTriggered: search.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: search.text.length > 0; onTriggered: { search.text = ""; picker.query = ""; } }
                 }
                 Accessible.name: "Search all units"
 
@@ -230,7 +230,7 @@ Window {
                     visible: search.text === ""
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
-                    text: "Search all units"
+                    text: qsTr("Search all units")
                     color: "#a7a6a5"
                     font: search.font
                     renderType: Text.NativeRendering
@@ -309,7 +309,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     font.weight: 600
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: ({ "opsz": 11 })
                     renderType: Text.NativeRendering
                 }
@@ -402,7 +402,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 500
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                 }
@@ -414,7 +414,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 10
                     font.weight: 500
-                    font.letterSpacing: Theme.trackingFor(10)
+                    font.letterSpacing: Theme.trackingFor(10, text)
                     font.variableAxes: ({ "opsz": 10 })
                     renderType: Text.NativeRendering
                 }
@@ -453,7 +453,7 @@ Window {
             visible: picker.listed.length === 0
             anchors.horizontalCenter: parent.horizontalCenter
             y: 240
-            text: "No Results"
+            text: qsTr("No Results")
             color: "#a9a8a7"
             font.family: Theme.uiFont
             font.pixelSize: 17
@@ -477,12 +477,12 @@ Window {
             Text {
                 x: 16
                 anchors.verticalCenter: parent.verticalCenter
-                text: "European Central Bank"
+                text: qsTr("European Central Bank")
                 color: "#989796"
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 700
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -494,7 +494,7 @@ Window {
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }

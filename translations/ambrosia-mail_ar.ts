@@ -118,5 +118,131 @@
         <source>+ Add Account…</source>
         <translation>+ إضافة حساب…</translation>
     </message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Accounts</source><translation>الحسابات</translation></message>
+  <message><source>Fonts &amp; Colors</source><translation>الخطوط والألوان</translation></message>
+  <message><source>Viewing</source><translation>العرض</translation></message>
+  <message><source>Composing</source><translation>الإنشاء</translation></message>
+  <message><source>Mail Help</source><translation>مساعدة Mail</translation></message>
+  <message><source>Check for new messages:</source><translation>التحقق من وجود رسائل جديدة:</translation></message>
+  <message><source>Automatically</source><translation>تلقائيًا</translation></message>
+  <message><source>Every minute</source><translation>كل دقيقة</translation></message>
+  <message><source>Every 5 minutes</source><translation>كل 5 دقائق</translation></message>
+  <message><source>Every 15 minutes</source><translation>كل 15 دقيقة</translation></message>
+  <message><source>Every hour</source><translation>كل ساعة</translation></message>
+  <message><source>Manually</source><translation>يدويًا</translation></message>
+  <message><source>New messages sound:</source><translation>صوت الرسائل الجديدة:</translation></message>
+  <message><source>None</source><translation>لا شيء</translation></message>
+  <message><source>New Messages Sound</source><translation>صوت الرسائل الجديدة</translation></message>
+  <message><source>Dock unread count:</source><translation>عدد غير المقروءة في شريط الأيقونات:</translation></message>
+  <message><source>Inbox Only</source><translation>البريد الوارد فقط</translation></message>
+  <message><source>All Mailboxes</source><translation>جميع صناديق البريد</translation></message>
+  <message><source>Downloads folder:</source><translation>مجلد التنزيلات:</translation></message>
+  <message><source>Downloads</source><translation>التنزيلات</translation></message>
+  <message><source>Desktop</source><translation>سطح المكتب</translation></message>
+  <message><source>Documents</source><translation>المستندات</translation></message>
+  <message><source>Focus filter:</source><translation>فلتر التركيز:</translation></message>
+  <message><source>Do Not Disturb</source><translation>عدم الإزعاج</translation></message>
+  <message><source>Work</source><translation>العمل</translation></message>
+  <message><source>Personal</source><translation>شخصي</translation></message>
+  <message><source>Sleep</source><translation>النوم</translation></message>
+  <message><source>Reduce Interruptions</source><translation>تقليل المقاطعات</translation></message>
+  <message><source>Focus shows:</source><translation>يعرض التركيز:</translation></message>
+  <message><source>VIPs &amp; Flagged</source><translation>المهمون والمعلّمون بعلم</translation></message>
+  <message><source>Follow Up:</source><translation>المتابعة:</translation></message>
+  <message><source>Enable message follow up suggestions</source><translation>تمكين اقتراحات متابعة الرسائل</translation></message>
+  <message><source>General Mail Settings</source><translation>إعدادات البريد العامة</translation></message>
+  <message><source>Mail Accounts</source><translation>حسابات البريد</translation></message>
+  <message><source>No Accounts Configured</source><translation>لا توجد حسابات مُعدة</translation></message>
+  <message><source>Sync All Mail</source><translation>مزامنة كل البريد</translation></message>
+  <message><source>Edit SMTP Server List…</source><translation>تحرير قائمة خوادم SMTP…</translation></message>
+  <message><source>Purple</source><translation>أرجواني</translation></message>
+  <message><source>Orange</source><translation>برتقالي</translation></message>
+  <message><source>Message list font:</source><translation>خط قائمة الرسائل:</translation></message>
+  <message><source>Select…</source><translation>تحديد…</translation></message>
+  <message><source>Message font:</source><translation>خط الرسائل:</translation></message>
+  <message><source>Fixed-width font:</source><translation>خط ثابت العرض:</translation></message>
+  <message><source>Use fixed-width font for plain text messages</source><translation>استخدام خط ثابت العرض لرسائل النص العادي</translation></message>
+  <message><source>Color quoted text</source><translation>تلوين النص المقتبس</translation></message>
+  <message><source>Level One</source><translation>المستوى الأول</translation></message>
+  <message><source>Level Two</source><translation>المستوى الثاني</translation></message>
+  <message><source>Level Three</source><translation>المستوى الثالث</translation></message>
+  <message><source>List preview:</source><translation>معاينة القائمة:</translation></message>
+  <message><source>1 Line</source><translation>سطر واحد</translation></message>
+  <message><source>2 Lines</source><translation>سطران</translation></message>
+  <message><source>3 Lines</source><translation>3 أسطر</translation></message>
+  <message><source>4 Lines</source><translation>4 أسطر</translation></message>
+  <message><source>5 Lines</source><translation>5 أسطر</translation></message>
+  <message><source>Move discarded messages into:</source><translation>نقل الرسائل المهملة إلى:</translation></message>
+  <message><source>Automatically view next message after discarding or archiving a message</source><translation>عرض الرسالة التالية تلقائيًا بعد إهمال رسالة أو أرشفتها</translation></message>
+  <message><source>Show message headers:</source><translation>إظهار ترويسات الرسالة:</translation></message>
+  <message><source>Default</source><translation>افتراضي</translation></message>
+  <message><source>All</source><translation>الكل</translation></message>
+  <message><source>Custom…</source><translation>مخصص…</translation></message>
+  <message><source>Edit Headers…</source><translation>تحرير الترويسات…</translation></message>
+  <message><source>Display unread messages with bold font</source><translation>عرض الرسائل غير المقروءة بخط عريض</translation></message>
+  <message><source>Use Smart Addresses</source><translation>استخدام العناوين الذكية</translation></message>
+  <message><source>Turn this off to always display names and addresses.</source><translation>أوقف هذا الخيار لعرض الأسماء والعناوين دائمًا.</translation></message>
+  <message><source>Use dark backgrounds for messages</source><translation>استخدام خلفيات داكنة للرسائل</translation></message>
+  <message><source>View conversations:</source><translation>عرض المحادثات:</translation></message>
+  <message><source>Highlight messages with color when not grouped</source><translation>تمييز الرسائل باللون عند عدم التجميع</translation></message>
+  <message><source>Use the View menu to group messages by conversation.</source><translation>استخدم قائمة العرض لتجميع الرسائل حسب المحادثة.</translation></message>
+  <message><source>Include related messages</source><translation>تضمين الرسائل ذات الصلة</translation></message>
+  <message><source>Show most recent message at the top</source><translation>إظهار أحدث رسالة في الأعلى</translation></message>
+  <message><source>Mark as Read Behavior:</source><translation>سلوك التمييز كمقروء:</translation></message>
+  <message><source>Never Automatically</source><translation>أبدًا تلقائيًا</translation></message>
+  <message><source>Visible messages are marked as read when opening a conversation.</source><translation>يتم تمييز الرسائل المرئية كمقروءة عند فتح المحادثة.</translation></message>
+  <message><source>Viewing Messages</source><translation>عرض الرسائل</translation></message>
+  <message><source>Composing:</source><translation>الإنشاء:</translation></message>
+  <message><source>Message format:</source><translation>تنسيق الرسالة:</translation></message>
+  <message><source>Rich Text</source><translation>نص منسق</translation></message>
+  <message><source>Plain Text</source><translation>نص عادي</translation></message>
+  <message><source>Check spelling:</source><translation>التدقيق الإملائي:</translation></message>
+  <message><source>As I Type</source><translation>أثناء الكتابة</translation></message>
+  <message><source>When I Click Send</source><translation>عند النقر على إرسال</translation></message>
+  <message><source>Never</source><translation>أبدًا</translation></message>
+  <message><source>Cc:</source><translation>نسخة:</translation></message>
+  <message><source>Bcc:</source><translation>نسخة مخفية:</translation></message>
+  <message><source>Addressing:</source><translation>العنونة:</translation></message>
+  <message><source>When sending to a group, show all member addresses</source><translation>إظهار جميع عناوين الأعضاء عند الإرسال إلى مجموعة</translation></message>
+  <message><source>Mark addresses not ending with</source><translation>تمييز العناوين التي لا تنتهي بـ</translation></message>
+  <message><source>Send new messages from:</source><translation>إرسال الرسائل الجديدة من:</translation></message>
+  <message><source>Automatically select best account</source><translation>تحديد أفضل حساب تلقائيًا</translation></message>
+  <message><source>Responding:</source><translation>الرد:</translation></message>
+  <message><source>Personalize Smart Replies</source><translation>تخصيص الردود الذكية</translation></message>
+  <message><source>Use the same message format as the original message</source><translation>استخدام نفس تنسيق الرسالة الأصلية</translation></message>
+  <message><source>Respond using Rich or Plain Text</source><translation>الرد باستخدام نص منسق أو عادي</translation></message>
+  <message><source>Quote the text of the original message</source><translation>اقتباس نص الرسالة الأصلية</translation></message>
+  <message><source>Increase quote level</source><translation>زيادة مستوى الاقتباس</translation></message>
+  <message><source>When quoting text in replies or forwards:</source><translation>عند اقتباس النص في الردود أو إعادة التوجيه:</translation></message>
+  <message><source>Include all of the original message text</source><translation>تضمين كل نص الرسالة الأصلية</translation></message>
+  <message><source>Include selected text, if any; otherwise include all text</source><translation>تضمين النص المحدد إن وجد، وإلا تضمين كل النص</translation></message>
+  <message><source>Undo send delay:</source><translation>مهلة التراجع عن الإرسال:</translation></message>
+  <message><source>10 Seconds</source><translation>10 ثوانٍ</translation></message>
+  <message><source>20 Seconds</source><translation>20 ثانية</translation></message>
+  <message><source>30 Seconds</source><translation>30 ثانية</translation></message>
+  <message><source>Attach…</source><translation>إرفاق…</translation></message>
+  <message><source>Save Draft</source><translation>حفظ المسودة</translation></message>
+  <message><source>Search with DuckDuckGo</source><translation>البحث باستخدام DuckDuckGo</translation></message>
+  <message><source>Transformations</source><translation>التحويلات</translation></message>
+  <message><source>Make Upper Case</source><translation>تحويل إلى أحرف كبيرة</translation></message>
+  <message><source>Make Lower Case</source><translation>تحويل إلى أحرف صغيرة</translation></message>
+  <message><source>Capitalize</source><translation>تكبير الحرف الأول</translation></message>
+  <message><source>Save changes to this message?</source><translation>هل تريد حفظ التغييرات على هذه الرسالة؟</translation></message>
+  <message><source>Don't Save</source><translation>عدم الحفظ</translation></message>
+  <message><source>Send in 15 Minutes</source><translation>إرسال بعد 15 دقيقة</translation></message>
+  <message><source>Send in 1 Hour</source><translation>إرسال بعد ساعة</translation></message>
+  <message><source>Send Tonight (9:00 PM)</source><translation>إرسال الليلة (9:00 م)</translation></message>
+  <message><source>Send Tomorrow (8:00 AM)</source><translation>إرسال غدًا (8:00 ص)</translation></message>
+  <message><source>Send Later…</source><translation>إرسال لاحقًا…</translation></message>
+  <message><source>Send Later</source><translation>إرسال لاحقًا</translation></message>
+  <message><source>Add Mail Account</source><translation>إضافة حساب بريد</translation></message>
+  <message><source>Custom</source><translation>مخصص</translation></message>
+  <message><source>Account Name (e.g. Google, Work)</source><translation>اسم الحساب (مثل Google، العمل)</translation></message>
+  <message><source>Email Address</source><translation>عنوان البريد الإلكتروني</translation></message>
+  <message><source>IMAP Server (e.g. imap.gmail.com:993)</source><translation>خادم IMAP (مثل imap.gmail.com:993)</translation></message>
+  <message><source>SMTP Server (e.g. smtp.gmail.com:465)</source><translation>خادم SMTP (مثل smtp.gmail.com:465)</translation></message>
+  <message><source>App Password</source><translation>كلمة سر التطبيق</translation></message>
+  <message><source>Sign In</source><translation>تسجيل الدخول</translation></message>
 </context>
 </TS>

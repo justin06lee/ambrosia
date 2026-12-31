@@ -17,17 +17,17 @@ PreferencesWindow {
     strip: dark ? "#2b2929" : "#f7f7f7"
     ground: dark ? "#242222" : "#ffffff"
     hairline: dark ? "#3f3d3d" : "#e5e5e5"
-    title: "Photos Settings"
+    title: qsTr("Photos Settings")
     tabs: [
-        { title: "General", glyph: "gear", page: general },
+        { title: qsTr("General"), glyph: "gear", page: general },
         { title: "iCloud", glyph: "cloud", page: icloud },
-        { title: "Shared Library", glyph: "people", page: sharedLibrary },
+        { title: qsTr("Shared Library"), glyph: "people", page: sharedLibrary },
     ]
 
     Platform.FolderDialog {
         id: chooser
-        title: "Choose Library"
-        acceptLabel: "Choose"
+        title: qsTr("Choose Library")
+        acceptLabel: qsTr("Choose")
         onAccepted: {
             const stripped = String(folder).replace(/^file:\/\/(?:localhost)?/, "");
             let path = stripped;
@@ -72,7 +72,7 @@ PreferencesWindow {
         Item {
             implicitHeight: 657
 
-            FieldLabel { topY: 23; text: "Library Location:" }
+            FieldLabel { topY: 23; text: qsTr("Library Location:") }
             Text {
                 x: 129.5
                 y: 23
@@ -89,117 +89,117 @@ PreferencesWindow {
                 x: 129.5
                 y: 45
                 width: 370.5
-                text: "The pictures in this folder, and in the folders inside it."
+                text: qsTr("The pictures in this folder, and in the folders inside it.")
             }
             SettingPush {
                 x: 129.5
                 y: 67
                 width: 113.5
-                text: "Show in Files"
+                text: qsTr("Show in Files")
                 onClicked: App.reveal(Library.root)
             }
             SettingPush {
                 x: 251
                 y: 67
                 width: 198.5
-                text: "Use as System Photo Library"
+                text: qsTr("Use as System Photo Library")
                 onClicked: chooser.open()
             }
 
-            FieldLabel { topY: 108; text: "Privacy:" }
+            FieldLabel { topY: 108; text: qsTr("Privacy:") }
             SettingCheck {
                 x: 129.5; y: 108
-                text: "Use Password to Unlock"
+                text: qsTr("Use Password to Unlock")
                 checked: Prefs.requirePassword
                 onToggled: Prefs.requirePassword = !checked
             }
             SubNote {
                 x: 129.5; y: 127; width: 353
-                text: "Hidden and Recently Deleted albums will require authentication to access their contents."
+                text: qsTr("Hidden and Recently Deleted albums will require authentication to access their contents.")
             }
 
-            FieldLabel { topY: 172; text: "Photos:" }
+            FieldLabel { topY: 172; text: qsTr("Photos:") }
             SettingCheck {
                 x: 129.5; y: 172
-                text: "Autoplay Videos and Live Photos"
+                text: qsTr("Autoplay Videos and Live Photos")
                 checked: Prefs.autoplay
                 onToggled: Prefs.autoplay = !checked
             }
             SettingCheck {
                 x: 129.5; y: 196
-                text: "Show Rating Controls"
+                text: qsTr("Show Rating Controls")
                 checked: Prefs.showRatings
                 onToggled: Prefs.showRatings = !checked
             }
 
-            FieldLabel { topY: 220; text: "HDR:"; opacity: 0.45 }
+            FieldLabel { topY: 220; text: qsTr("HDR:"); opacity: 0.45 }
             SettingCheck {
                 x: 129.5; y: 220
-                text: "View Full HDR"
+                text: qsTr("View Full HDR")
                 checked: false
                 enabled: false // Unavailable: HDR tone-mapping is not implemented
             }
             SubNote {
                 x: 129.5; y: 239; width: 370.5; opacity: 0.6
-                text: "Not available. HDR display tone-mapping is not implemented."
+                text: qsTr("Not available. HDR display tone-mapping is not implemented.")
             }
 
-            FieldLabel { topY: 284; text: "Memories:"; opacity: 0.45 }
+            FieldLabel { topY: 284; text: qsTr("Memories:"); opacity: 0.45 }
             SettingCheck {
                 x: 129.5; y: 284
-                text: "Show Featured Content"
+                text: qsTr("Show Featured Content")
                 checked: false
                 enabled: false // Unavailable: featured content generation is not implemented
             }
             SettingCheck {
                 x: 129.5; y: 308
-                text: "Show Holiday Events"
+                text: qsTr("Show Holiday Events")
                 checked: false
                 enabled: false // Unavailable: holiday events are not implemented
             }
             SettingCheck {
                 x: 129.5; y: 332
-                text: "Show Memories Notification"
+                text: qsTr("Show Memories Notification")
                 checked: false
                 enabled: false // Unavailable: memories notifications are not implemented
             }
             SettingPush {
                 id: resetMemBtn
                 x: 129.5; y: 356; width: 190.5
-                text: "Reset Suggested Memories"
+                text: qsTr("Reset Suggested Memories")
                 enabled: false // Unavailable: Photos does not generate suggested memories
                 onClicked: {}
             }
             SettingPush {
                 id: resetPplBtn
                 x: 129.5; y: 388; width: 215
-                text: "Reset Suggested People & Pets"
+                text: qsTr("Reset Suggested People & Pets")
                 enabled: false // Unavailable: Photos does not generate suggested people or pets
                 onClicked: {}
             }
 
-            FieldLabel { topY: 429; text: "Importing:" }
+            FieldLabel { topY: 429; text: qsTr("Importing:") }
             SettingCheck {
                 x: 129.5; y: 429
-                text: "Copy items to the Photos library"
+                text: qsTr("Copy items to the Photos library")
                 checked: Prefs.copyOnImport
                 onToggled: Prefs.copyOnImport = !checked
             }
             SubNote {
                 x: 129.5; y: 448; width: 321
-                text: "Only items copied to the library will upload to iCloud Photos."
+                text: qsTr("Only items copied to the library will upload to iCloud Photos.")
             }
 
-            FieldLabel { topY: 479; text: "Sharing:" }
+            FieldLabel { topY: 479; text: qsTr("Sharing:") }
             SettingCheck {
                 x: 129.5; y: 479
-                text: "Include location information"
+                text: qsTr("Include location information")
                 checked: Prefs.shareLocation
                 onToggled: Prefs.shareLocation = !checked
             }
             Text {
                 x: 129.5; y: 507
-                text: "Memories:"
+                text: qsTr("Memories:")
                 color: settings.colors.label.primary
                 opacity: 0.45
                 font.family: Theme.uiFont
@@ -211,8 +211,8 @@ PreferencesWindow {
                 dark: settings.dark
                 color: settings.dark ? "#353333" : "#ebebeb"
                 items: [
-                    { text: "Landscape", value: "landscape" },
-                    { text: "Portrait", value: "portrait" },
+                    { text: qsTr("Landscape"), value: "landscape" },
+                    { text: qsTr("Portrait"), value: "portrait" },
                 ]
                 current: Prefs.memoriesOrientation
                 enabled: false // Unavailable: Memories generation is not implemented
@@ -230,16 +230,16 @@ PreferencesWindow {
                 enabled: false // Unavailable: Memories generation is not implemented
             }
 
-            FieldLabel { topY: 544; text: "Search:" }
+            FieldLabel { topY: 544; text: qsTr("Search:") }
             SettingCheck {
                 x: 129.5; y: 544
-                text: "Enhanced Visual Search"
+                text: qsTr("Enhanced Visual Search")
                 checked: Prefs.visualSearch
                 onToggled: Prefs.visualSearch = !checked
             }
             SubNote {
                 x: 129.5; y: 563; width: 370.5
-                text: "Allow Photos to privately match places in your photos with a global index so you can search by almost any landmark or point of interest."
+                text: qsTr("Allow Photos to privately match places in your photos with a global index so you can search by almost any landmark or point of interest.")
             }
         }
     }
@@ -282,44 +282,44 @@ PreferencesWindow {
             PrefCheck {
                 x: 53; y: 20; box: 16
                 dark: settings.dark; front: settings.looksActive
-                text: "iCloud Photos"
+                text: qsTr("iCloud Photos")
                 checked: false
                 enabled: false // Unavailable: iCloud Photos sync is read-only via System Settings > Apple Account
             }
             SubNote {
                 x: 73; y: 44; width: 430; opacity: 0.6
-                text: "Not available here. Read-only iCloud Photos downloads are configured in System Settings ▸ Apple Account; uploading from Photos is not supported."
+                text: qsTr("Not available here. Read-only iCloud Photos downloads are configured in System Settings ▸ Apple Account; uploading from Photos is not supported.")
             }
             Radio {
                 x: 75; y: 80; enabled: false // Unavailable: iCloud Photos upload/optimization is not implemented
                 opacity: 0.45
-                text: "Download Originals to this Computer"
+                text: qsTr("Download Originals to this Computer")
                 chosen: true
             }
             SubNote {
                 x: 95; y: 104; width: 418; opacity: 0.45
-                text: "Store original photos and videos on this computer. Choose this option if you want to access full-resolution versions of your entire library, even when offline."
+                text: qsTr("Store original photos and videos on this computer. Choose this option if you want to access full-resolution versions of your entire library, even when offline.")
             }
             Radio {
                 x: 75; y: 140; enabled: false // Unavailable: iCloud Photos storage optimization is not implemented
                 opacity: 0.45
-                text: "Optimize Storage"
+                text: qsTr("Optimize Storage")
                 chosen: false
             }
             SubNote {
                 x: 95; y: 164; width: 394.5; opacity: 0.45
-                text: "If your computer is low on space, full-resolution photos and videos are automatically replaced with smaller versions."
+                text: qsTr("If your computer is low on space, full-resolution photos and videos are automatically replaced with smaller versions.")
             }
             PrefCheck {
                 x: 53; y: 212; box: 16
                 dark: settings.dark; front: settings.looksActive
-                text: "Shared Albums"
+                text: qsTr("Shared Albums")
                 checked: false
                 enabled: false // Unavailable: iCloud Shared Albums are not implemented
             }
             SubNote {
                 x: 73; y: 236; width: 456; opacity: 0.6
-                text: "Not available. iCloud Shared Albums are not supported."
+                text: qsTr("Not available. iCloud Shared Albums are not supported.")
             }
         }
     }
@@ -335,7 +335,7 @@ PreferencesWindow {
                 x: 108; y: 40; width: 364
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.WordWrap
-                text: "iCloud Shared Photo Library is only available when using the System Photo Library with iCloud Photos enabled."
+                text: qsTr("iCloud Shared Photo Library is only available when using the System Photo Library with iCloud Photos enabled.")
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 15

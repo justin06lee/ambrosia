@@ -303,4 +303,46 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AFM: high-traffic secondary sheets localized across all 13 native apps + Files PanelBar with zero unguarded trackingFor or Mac leaks", () => {
+        const kitKo = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ko.ts")).map(e => e.source));
+        const kitAr = new Set(parseTsCatalog(join(ROOT, "translations/ambrosia-kit_ar.ts")).map(e => e.source));
+        const sheetsByApp: Record<string, string[]> = {
+            files: ["files/qml/PanelBar.qml", "files/qml/SettingsWindow.qml"],
+            notes: ["notes/qml/SettingsWindow.qml", "notes/qml/FindBar.qml", "notes/qml/LinkCard.qml", "notes/qml/LockSheet.qml", "notes/qml/FolderSheet.qml", "notes/qml/RenameSheet.qml", "notes/qml/LockedNoteView.qml"],
+            textedit: ["textedit/qml/SettingsWindow.qml", "textedit/qml/FindBar.qml", "textedit/qml/LinkSheet.qml", "textedit/qml/SpacingSheet.qml", "textedit/qml/ListSheet.qml", "textedit/qml/TablePanel.qml", "textedit/qml/PropertiesPanel.qml", "textedit/qml/SelectLinePanel.qml"],
+            preview: ["preview-app/qml/SettingsWindow.qml", "preview-app/qml/SizeCard.qml", "preview-app/qml/AdjustColorCard.qml", "preview-app/qml/InspectorWindow.qml", "preview-app/qml/GoCard.qml"],
+            calculator: ["calculator/qml/HistorySidebar.qml", "calculator/qml/UnitPicker.qml"],
+            calendar: ["calendar/qml/SettingsWindow.qml", "calendar/qml/EventCard.qml", "calendar/qml/SubscribeSheet.qml", "calendar/qml/GoToDateSheet.qml"],
+            reminders: ["reminders/qml/SettingsWindow.qml", "reminders/qml/InfoCard.qml", "reminders/qml/ListSheet.qml"],
+            mail: ["mail/qml/SettingsWindow.qml", "mail/qml/ComposeSheet.qml", "mail/qml/AccountSheet.qml"],
+            messages: ["messages/qml/SettingsWindow.qml", "messages/qml/ConnectSheet.qml", "messages/qml/NewChatSheet.qml"],
+            music: ["music/qml/SettingsWindow.qml"],
+            photos: ["photos/qml/SettingsWindow.qml", "photos/qml/EditPanel.qml", "photos/qml/InfoWindow.qml", "photos/qml/ExportSheet.qml"],
+            "activity-monitor": ["activity-monitor/qml/InspectorWindow.qml", "activity-monitor/qml/SampleWindow.qml"],
+            "disk-utility": ["disk-utility/qml/InfoWindow.qml", "disk-utility/qml/EraseSheet.qml", "disk-utility/qml/FirstAidSheet.qml", "disk-utility/qml/PartitionSheet.qml", "disk-utility/qml/RestoreSheet.qml", "disk-utility/qml/CreateImageSheet.qml"],
+            fontbook: ["fontbook/qml/SettingsWindow.qml", "fontbook/qml/InfoPane.qml", "fontbook/qml/ValidationSheet.qml"],
+        };
+        for (const [app, files] of Object.entries(sheetsByApp)) {
+            const appKo = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${app}_ko.ts`)).map(e => e.source));
+            const appAr = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${app}_ar.ts`)).map(e => e.source));
+            for (const rel of files) {
+                const src = readFileSync(join(ROOT, rel), "utf8");
+                expect(src).toContain("qsTr(");
+                expect(src).not.toMatch(/Theme\.trackingFor\(\s*\d+\s*\)/);
+                for (const m of src.matchAll(/qsTr\("((?:[^"\\]|\\.)*)"\)/g)) {
+                    const key = m[1]!.replace(/\\"/g, '"').replace(/\\n/g, "\n");
+                    expect(kitKo.has(key) || appKo.has(key)).toBe(true);
+                    expect(kitAr.has(key) || appAr.has(key)).toBe(true);
+                }
+            }
+        }
+        // Messages relay sheets must not call this computer a Mac
+        for (const rel of ["messages/qml/SettingsWindow.qml", "messages/qml/ConnectSheet.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).not.toContain("Mac Relay");
+            expect(src).not.toContain("your Mac");
+            expect(src).not.toContain("my-mac.local");
+        }
+    });
 });

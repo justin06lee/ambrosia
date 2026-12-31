@@ -252,7 +252,7 @@ Item {
             Text {
                 x: 0; y: 9.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Photo Kind:"
+                text: qsTr("Photo Kind:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -295,7 +295,7 @@ Item {
             Text {
                 x: 0; y: 46.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "JPEG Quality:"
+                text: qsTr("JPEG Quality:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -310,7 +310,7 @@ Item {
             // 16 Bit checkbox
             CheckRow {
                 x: 150; y: 85; width: 90
-                label: "16 Bit"
+                label: qsTr("16 Bit")
                 checked: sheet.sixteenBit
                 onToggled: sheet.sixteenBit = !sheet.sixteenBit
             }
@@ -319,7 +319,7 @@ Item {
             Text {
                 x: 0; y: 119; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Color Profile:"
+                text: qsTr("Color Profile:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -335,7 +335,7 @@ Item {
             Text {
                 x: 0; y: 156; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Size:"
+                text: qsTr("Size:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -355,7 +355,7 @@ Item {
                 Text {
                     x: 17; y: 10.5; width: 30; height: 24
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                    text: "Max"
+                    text: qsTr("Max")
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                     font.variableAxes: ({ opsz: 13 })
                     color: sheet.headingInk; renderType: Text.NativeRendering
@@ -371,7 +371,7 @@ Item {
                 Text {
                     x: 13; y: 40; width: 28; height: 26
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                    text: "of:"
+                    text: qsTr("of:")
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                     font.variableAxes: ({ opsz: 13 })
                     color: sheet.headingInk; renderType: Text.NativeRendering
@@ -412,14 +412,14 @@ Item {
                             id: pxCtxMenu
                             onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                             onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                            Platform.MenuItem { text: "Undo"; enabled: pxInput.canUndo; onTriggered: { pxInput.undo(); sheet.customPixels = pxInput.text; } }
-                            Platform.MenuItem { text: "Redo"; enabled: pxInput.canRedo; onTriggered: { pxInput.redo(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: qsTr("Undo"); enabled: pxInput.canUndo; onTriggered: { pxInput.undo(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: qsTr("Redo"); enabled: pxInput.canRedo; onTriggered: { pxInput.redo(); sheet.customPixels = pxInput.text; } }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Cut"; enabled: pxInput.selectedText.length > 0; onTriggered: { pxInput.cut(); sheet.customPixels = pxInput.text; } }
-                            Platform.MenuItem { text: "Copy"; enabled: pxInput.selectedText.length > 0; onTriggered: pxInput.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: pxInput.canPaste; onTriggered: { pxInput.paste(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: pxInput.selectedText.length > 0; onTriggered: { pxInput.cut(); sheet.customPixels = pxInput.text; } }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: pxInput.selectedText.length > 0; onTriggered: pxInput.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: pxInput.canPaste; onTriggered: { pxInput.paste(); sheet.customPixels = pxInput.text; } }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Select All"; enabled: pxInput.text.length > 0; onTriggered: pxInput.selectAll() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: pxInput.text.length > 0; onTriggered: pxInput.selectAll() }
                         }
                     }
                 }
@@ -436,7 +436,7 @@ Item {
 
         // === Section 2: Videos ===
         Text {
-            x: 31; y: 361.5; text: "Videos"
+            x: 31; y: 361.5; text: qsTr("Videos")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -447,7 +447,7 @@ Item {
             Text {
                 x: 0; y: 9.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Movie Quality:"
+                text: qsTr("Movie Quality:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -462,7 +462,7 @@ Item {
 
         // === Section 3: Export Original ===
         Text {
-            x: 31; y: 419.5; text: "Export Original"
+            x: 31; y: 419.5; text: qsTr("Export Original")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -472,7 +472,7 @@ Item {
             color: sheet.boxFill
             CheckRow {
                 x: 150; y: 9; width: 165
-                label: "Export IPTC as XMP"
+                label: qsTr("Export IPTC as XMP")
                 checked: sheet.exportXmp
                 onToggled: sheet.exportXmp = !sheet.exportXmp
             }
@@ -480,7 +480,7 @@ Item {
 
         // === Section 4: Info ===
         Text {
-            x: 31; y: 478.5; text: "Info"
+            x: 31; y: 478.5; text: qsTr("Info")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -491,20 +491,20 @@ Item {
             Text {
                 x: 0; y: 8.5; width: 142; height: 16
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Include:"
+                text: qsTr("Include:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
             }
             CheckRow {
                 x: 150; y: 8; width: 300
-                label: "Title, Keywords, and Caption"
+                label: qsTr("Title, Keywords, and Caption")
                 checked: sheet.includeMetadata
                 onToggled: sheet.includeMetadata = !sheet.includeMetadata
             }
             CheckRow {
                 x: 150; y: 30; width: 300
-                label: "Location Information"
+                label: qsTr("Location Information")
                 checked: sheet.includeLocation
                 onToggled: sheet.includeLocation = !sheet.includeLocation
             }
@@ -512,7 +512,7 @@ Item {
 
         // === Section 5: File Naming ===
         Text {
-            x: 31; y: 551.5; text: "File Naming"
+            x: 31; y: 551.5; text: qsTr("File Naming")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
@@ -524,7 +524,7 @@ Item {
             Text {
                 x: 0; y: 8; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "File Name:"
+                text: qsTr("File Name:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -539,7 +539,7 @@ Item {
             Text {
                 x: 0; y: 44; width: 142; height: 26
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Sequential Prefix:"
+                text: qsTr("Sequential Prefix:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -580,14 +580,14 @@ Item {
                         id: seqCtxMenu
                         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: seqInput.canUndo; onTriggered: { seqInput.undo(); sheet.sequentialPrefix = seqInput.text; } }
-                        Platform.MenuItem { text: "Redo"; enabled: seqInput.canRedo; onTriggered: { seqInput.redo(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: seqInput.canUndo; onTriggered: { seqInput.undo(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: seqInput.canRedo; onTriggered: { seqInput.redo(); sheet.sequentialPrefix = seqInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: seqInput.selectedText.length > 0; onTriggered: { seqInput.cut(); sheet.sequentialPrefix = seqInput.text; } }
-                        Platform.MenuItem { text: "Copy"; enabled: seqInput.selectedText.length > 0; onTriggered: seqInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: seqInput.canPaste; onTriggered: { seqInput.paste(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: seqInput.selectedText.length > 0; onTriggered: { seqInput.cut(); sheet.sequentialPrefix = seqInput.text; } }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: seqInput.selectedText.length > 0; onTriggered: seqInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: seqInput.canPaste; onTriggered: { seqInput.paste(); sheet.sequentialPrefix = seqInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: seqInput.text.length > 0; onTriggered: seqInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: seqInput.text.length > 0; onTriggered: seqInput.selectAll() }
                     }
                 }
             }
@@ -595,7 +595,7 @@ Item {
             Text {
                 x: 0; y: 83.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
-                text: "Subfolder Format:"
+                text: qsTr("Subfolder Format:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.headingInk; renderType: Text.NativeRendering
@@ -624,7 +624,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.btnInk; renderType: Text.NativeRendering
@@ -649,7 +649,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Export"
+                text: qsTr("Export")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal
                 font.variableAxes: ({ opsz: 13 })
                 color: sheet.primaryInk; renderType: Text.NativeRendering

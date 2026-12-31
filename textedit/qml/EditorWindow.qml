@@ -891,7 +891,7 @@ Window {
         const files = holds && Docx.holdsFiles(hands.model());
         const word = isWord(file);
         if (file === "" || forceSaveAs) {
-            const own = holds ? { text: "Rich Text Document with Attachments", value: "rtfd" } : { text: "Rich Text Document", value: "rtf" };
+            const own = holds ? { text: qsTr("Rich Text Document with Attachments"), value: "rtfd" } : { text: qsTr("Rich Text Document"), value: "rtf" };
             Saving.show({
                 name: name,
                 extension: rich ? (values) => values.format === "docx" ? ".docx" : values.format === "odt" ? ".odt" : values.format === "html" ? ".html"
@@ -901,13 +901,13 @@ Window {
                 filter: rich ? (holds ? "Rich Text Document with Attachments (*.rtfd)" : "Rich Text Document (*.rtf)") : "Plain Text (*.txt)",
                 // (A web page has no room for a picture or a file; a Word
                 // document and an OpenDocument text have for pictures.)
-                rows: rich ? [{ key: "format", label: "File Format:", current: format !== "" && !files && !(holds && format === "html") ? format : own.value,
-                                items: [own].concat(holds ? [] : [{ text: "Web Page (.html)", value: "html" }],
-                                                    files ? [] : [{ text: "OpenDocument Text (.odt) Document", value: "odt" },
-                                                                  { text: "Word 2007 (.docx) Document", value: "docx" }]) }]
-                           : [{ key: "encoding", label: "Plain Text Encoding:", current: Prefs.saveEncoding, items: [
-                                 { text: "Automatic", value: "auto" }, {},
-                                 { text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }] }],
+                rows: rich ? [{ key: "format", label: qsTr("File Format:"), current: format !== "" && !files && !(holds && format === "html") ? format : own.value,
+                                items: [own].concat(holds ? [] : [{ text: qsTr("Web Page (.html)"), value: "html" }],
+                                                    files ? [] : [{ text: qsTr("OpenDocument Text (.odt) Document"), value: "odt" },
+                                                                  { text: qsTr("Word 2007 (.docx) Document"), value: "docx" }]) }]
+                           : [{ key: "encoding", label: qsTr("Plain Text Encoding:"), current: Prefs.saveEncoding, items: [
+                                 { text: qsTr("Automatic"), value: "auto" }, {},
+                                 { text: qsTr("Unicode (UTF-8)"), value: "utf-8" }, { text: qsTr("Unicode (UTF-16)"), value: "utf-16" }, { text: qsTr("Western (ISO Latin 1)"), value: "latin1" }] }],
                 save: (path, values) => {
                     if (win.write(String(Places.url(path)), values.encoding) && then)
                         then();

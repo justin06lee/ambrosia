@@ -18,10 +18,10 @@ PreferencesWindow {
     readonly property color btnFill: dark ? "#383737" : "#efefef"
 
     tabs: [
-        { title: "General", glyph: "gear", page: general },
-        { title: "Sidebar", glyph: "sidebar", page: sidebar },
-        { title: "Installation", glyph: "install", page: installation },
-        { title: "Advanced", glyph: "gears", page: advanced },
+        { title: qsTr("General"), glyph: "gear", page: general },
+        { title: qsTr("Sidebar"), glyph: "sidebar", page: sidebar },
+        { title: qsTr("Installation"), glyph: "install", page: installation },
+        { title: qsTr("Advanced"), glyph: "gears", page: advanced },
     ]
 
     component Name: Text {
@@ -33,7 +33,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, settings.dark)
         renderType: Text.NativeRendering
     }
@@ -49,7 +49,7 @@ PreferencesWindow {
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
-                text: "Show Waterfall Sample"
+                text: qsTr("Show Waterfall Sample")
                 checked: Prefs.waterfallSample
                 onToggled: Prefs.waterfallSample = !Prefs.waterfallSample
             }
@@ -60,14 +60,14 @@ PreferencesWindow {
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
-                text: "Resolve duplicates by moving files to the Trash when possible"
+                text: qsTr("Resolve duplicates by moving files to the Trash when possible")
                 checked: Prefs.trashDuplicates
                 onToggled: Prefs.trashDuplicates = !Prefs.trashDuplicates
             }
 
             Rectangle { x: 22; y: 74.5; width: 556; height: 1; color: settings.ruleColor }
 
-            Name { text: "Reset all dialog warnings:"; mid: 97.5 }
+            Name { text: qsTr("Reset all dialog warnings:"); mid: 97.5 }
             Rectangle {
                 id: resetWarnBtn
                 x: 322.5; y: 85.5
@@ -81,18 +81,18 @@ PreferencesWindow {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: -0.5
                     anchors.verticalCenterOffset: 0.5
-                    text: "Reset Warnings"
+                    text: qsTr("Reset Warnings")
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }
             }
 
-            Name { text: "Maximum search results:"; mid: 126.5 }
+            Name { text: qsTr("Maximum search results:"); mid: 126.5 }
             Rectangle {
                 id: maxBox
                 x: 322; y: 114.5
@@ -136,7 +136,7 @@ PreferencesWindow {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, settings.dark)
                     color: settings.colors.label.primary
                     selectionColor: settings.dark ? "#3f638b" : "#b3d7ff"
@@ -152,14 +152,14 @@ PreferencesWindow {
                         id: maxMenu
                         onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                         onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: maxInput.canUndo; onTriggered: maxInput.undo() }
-                        Platform.MenuItem { text: "Redo"; enabled: maxInput.canRedo; onTriggered: maxInput.redo() }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: maxInput.canUndo; onTriggered: maxInput.undo() }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: maxInput.canRedo; onTriggered: maxInput.redo() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: maxInput.canPaste; onTriggered: maxInput.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: maxInput.selectedText.length > 0; onTriggered: maxInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: maxInput.canPaste; onTriggered: maxInput.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: maxInput.text.length > 0; onTriggered: maxInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: maxInput.text.length > 0; onTriggered: maxInput.selectAll() }
                     }
                 }
             }
@@ -175,7 +175,7 @@ PreferencesWindow {
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
-                text: "Show Languages in sidebar"
+                text: qsTr("Show Languages in sidebar")
                 checked: Prefs.showLanguages
                 onToggled: Prefs.showLanguages = !Prefs.showLanguages
             }
@@ -184,7 +184,7 @@ PreferencesWindow {
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
-                text: "Show Smart Collections"
+                text: qsTr("Show Smart Collections")
                 checked: Prefs.showSmartCollections
                 onToggled: Prefs.showSmartCollections = !Prefs.showSmartCollections
             }
@@ -195,12 +195,12 @@ PreferencesWindow {
         id: installation
         Item {
             implicitHeight: 110
-            Name { text: "Default Install Location:"; mid: 40; rightEdge: 260 }
+            Name { text: qsTr("Default Install Location:"); mid: 40; rightEdge: 260 }
             PrefPopup {
                 x: 270; y: 28; width: 200
                 dark: settings.dark
                 color: settings.btnFill
-                items: [{ text: "Current User", value: "user" }, { text: "All Users", value: "system" }]
+                items: [{ text: qsTr("Current User"), value: "user" }, { text: qsTr("All Users"), value: "system" }]
                 current: Prefs.installLocation
                 onChosen: (value) => Prefs.installLocation = value
             }
@@ -211,7 +211,7 @@ PreferencesWindow {
         id: advanced
         Item {
             implicitHeight: 110
-            Name { text: "Refresh Font Library:"; mid: 42; rightEdge: 260 }
+            Name { text: qsTr("Refresh Font Library:"); mid: 42; rightEdge: 260 }
             Rectangle {
                 id: resetFontsBtn
                 x: 270; y: 30; width: 118; height: 24; radius: 6
@@ -224,7 +224,7 @@ PreferencesWindow {
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, settings.dark)
                     renderType: Text.NativeRendering
                 }

@@ -519,5 +519,32 @@
         <source>Rcvd Packets</source>
         <translation>الحزم المستلمة</translation>
     </message>
+  <message><source>Copy Value</source><translation>نسخ القيمة</translation></message>
+  <message><source>Copy Process Summary</source><translation>نسخ ملخص العملية</translation></message>
+  <message><source>Reveal Executable in Files</source><translation>إظهار الملف التنفيذي في الملفات</translation></message>
+  <message><source>Executable Path:</source><translation>مسار الملف التنفيذي:</translation></message>
+  <message><source>Parent Process:</source><translation>العملية الأصل:</translation></message>
+  <message><source>Process Group:</source><translation>مجموعة العمليات:</translation></message>
+  <message><source>% CPU:</source><translation>% وحدة المعالجة:</translation></message>
+  <message><source>Recent hangs:</source><translation>حالات التوقف الأخيرة:</translation></message>
+  <message><source>Real Memory Size:</source><translation>حجم الذاكرة الحقيقية:</translation></message>
+  <message><source>Virtual Memory Size:</source><translation>حجم الذاكرة الافتراضية:</translation></message>
+  <message><source>Shared Memory Size:</source><translation>حجم الذاكرة المشتركة:</translation></message>
+  <message><source>Private Memory Size:</source><translation>حجم الذاكرة الخاصة:</translation></message>
+  <message><source>CPU Time:</source><translation>وقت المعالج:</translation></message>
+  <message><source>Context Switches:</source><translation>تبديلات السياق:</translation></message>
+  <message><source>Faults:</source><translation>الأخطاء:</translation></message>
+  <message><source>Page Ins:</source><translation>إدخالات الصفحة:</translation></message>
+  <message><source>Ports:</source><translation>المنافذ:</translation></message>
+  <message><source>System Calls:</source><translation>استدعاءات النظام:</translation></message>
+  <message><source>Disk I/O:</source><translation>إدخال/إخراج القرص:</translation></message>
+  <message><source>Sample</source><translation>عينة</translation></message>
+  <message><source>Quit</source><translation>إنهاء</translation></message>
+  <message><source>Refresh</source><translation>تحديث</translation></message>
+  <message><source>Spindump</source><translation>تفريغ التعليق</translation></message>
+  <message><source>System Diagnostics</source><translation>تشخيص النظام</translation></message>
+  <message><source>Sample of %1</source><translation>عينة من %1</translation></message>
+  <message><source>Statistics</source><translation>الإحصائيات</translation></message>
+  <message><source>Open Files and Ports</source><translation>الملفات والمنافذ المفتوحة</translation></message>
 </context>
 </TS>

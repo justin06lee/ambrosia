@@ -13,14 +13,14 @@ PreferencesWindow {
     id: settings
 
     wide: 548
-    title: "Notes Settings"
+    title: qsTr("Notes Settings")
     hairline: dark ? "#3a3837" : "#e8e8e8"
     readonly property color ruleColor: dark ? "#474643" : "#e8e8e8"
     readonly property color ctrlFill: dark ? "#383737" : "#efefef"
     readonly property color offFill: dark ? "#3c3b3a" : "#e9e9e9"
     readonly property color amber: dark ? "#fcba30" : "#f7b526"
     readonly property real darkExtra: dark ? 24 : 0
-    tabs: [{ title: "General", glyph: "gear", page: general }]
+    tabs: [{ title: qsTr("General"), glyph: "gear", page: general }]
 
     // A row's name, ending where the controls begin, its middle at `mid`.
     component Name: Text {
@@ -42,7 +42,7 @@ PreferencesWindow {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: Theme.axesFor(11, settings.dark)
         lineHeightMode: Text.FixedHeight
         lineHeight: 14
@@ -54,33 +54,33 @@ PreferencesWindow {
         Item {
             implicitHeight: 632.5 + settings.darkExtra
 
-            Name { text: "Sort notes by:"; mid: 27 }
+            Name { text: qsTr("Sort notes by:"); mid: 27 }
             PrefPopup {
                 x: 157; y: 14.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
-                items: [{ text: "Date Edited", value: "edited" }, { text: "Date Created", value: "created" }, { text: "Title", value: "title" }]
+                items: [{ text: qsTr("Date Edited"), value: "edited" }, { text: qsTr("Date Created"), value: "created" }, { text: qsTr("Title"), value: "title" }]
                 current: Prefs.sortBy
                 onChosen: (value) => Prefs.sortBy = value
             }
 
-            Name { text: "New notes start with:"; mid: 58 }
+            Name { text: qsTr("New notes start with:"); mid: 58 }
             PrefPopup {
                 x: 157; y: 45.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
-                items: [{ text: "Title", value: "title" }, { text: "Heading", value: "heading" }, { text: "Subheading", value: "subheading" }, { text: "Body", value: "body" }]
+                items: [{ text: qsTr("Title"), value: "title" }, { text: qsTr("Heading"), value: "heading" }, { text: qsTr("Subheading"), value: "subheading" }, { text: qsTr("Body"), value: "body" }]
                 current: Prefs.firstLine
                 onChosen: (value) => Prefs.firstLine = value
             }
 
-            Name { text: "Default account:"; mid: 89; opacity: 0.5 }
+            Name { text: qsTr("Default account:"); mid: 89; opacity: 0.5 }
             // Unavailable: Notes stores locally and iCloud Notes sync is read-only.
             PrefPopup {
                 x: 157; y: 76.5; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
-                items: [{ text: "On This Computer", value: "local" }]
+                items: [{ text: qsTr("On This Computer"), value: "local" }]
                 current: "local"
                 enabled: false // Unavailable: local storage only; iCloud Notes sync is read-only
             }
@@ -88,13 +88,13 @@ PreferencesWindow {
                 x: 163; y: 109
                 width: 360
                 wrapMode: Text.WordWrap
-                text: "Not available. Notes are stored locally; iCloud sync is read-only."
+                text: qsTr("Not available. Notes are stored locally; iCloud sync is read-only.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: Theme.axesFor(11, settings.dark)
                 renderType: Text.NativeRendering
             }
@@ -106,14 +106,14 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Group notes by date"
+                text: qsTr("Group notes by date")
                 checked: Prefs.grouped
                 enabled: Prefs.sortBy !== "title"
                 onToggled: Prefs.grouped = !Prefs.grouped
             }
             Hint {
                 y: 158
-                text: "When sorted by Date Edited or Date Created, group notes by date."
+                text: qsTr("When sorted by Date Edited or Date Created, group notes by date.")
             }
 
             PrefCheck {
@@ -123,13 +123,13 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Always resume to last Quick Note"
+                text: qsTr("Always resume to last Quick Note")
                 checked: Prefs.resumeQuickNote
                 onToggled: Prefs.resumeQuickNote = !Prefs.resumeQuickNote
             }
             Hint {
                 y: 212
-                text: "When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one."
+                text: qsTr("When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one.")
             }
 
             PrefCheck {
@@ -139,13 +139,13 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Automatically sort checked items"
+                text: qsTr("Automatically sort checked items")
                 checked: Prefs.sortCheckedItems
                 onToggled: Prefs.sortCheckedItems = !Prefs.sortCheckedItems
             }
             Hint {
                 y: 280
-                text: "Automatically move checklist items to the bottom of the list as they are checked."
+                text: qsTr("Automatically move checklist items to the bottom of the list as they are checked.")
             }
 
             // Unavailable: shared notes and mention notifications are not supported.
@@ -156,14 +156,14 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Allow mention notifications"
+                text: qsTr("Allow mention notifications")
                 checked: false
                 enabled: false // Unavailable: no shared-note mention notifications backend
             }
             Hint {
                 y: 348
                 opacity: 0.65
-                text: "Not available. Shared notes and mention notifications are not supported."
+                text: qsTr("Not available. Shared notes and mention notifications are not supported.")
             }
 
             // Unavailable: local storage is always active and cannot be turned off.
@@ -174,19 +174,19 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Enable the On My Computer account"
+                text: qsTr("Enable the On My Computer account")
                 checked: true
                 enabled: false // Unavailable: local storage is always active
             }
             Hint {
                 x: 178; y: 416
                 opacity: 0.65
-                text: "Notes are always stored on this computer and cannot be disabled."
+                text: qsTr("Notes are always stored on this computer and cannot be disabled.")
             }
 
             Rectangle { x: 20; y: 459; width: 508; height: 1; color: settings.ruleColor }
 
-            Name { text: "Default text size:"; mid: 498 }
+            Name { text: qsTr("Default text size:"); mid: 498 }
             Text {
                 x: 158.5; y: 476.5
                 text: "A"
@@ -272,20 +272,20 @@ PreferencesWindow {
                 front: settings.looksActive
                 accent: settings.amber
                 checkInk: "#000000"
-                text: "Use dark backgrounds for note content"
+                text: qsTr("Use dark backgrounds for note content")
                 checked: Prefs.darkBackgrounds
                 onToggled: Prefs.darkBackgrounds = !Prefs.darkBackgrounds
             }
 
             Rectangle { x: 20; y: 528 + settings.darkExtra; width: 508; height: 1; color: settings.ruleColor }
 
-            Name { text: "Locked notes:"; mid: 558.5 + settings.darkExtra; opacity: 0.5 }
+            Name { text: qsTr("Locked notes:"); mid: 558.5 + settings.darkExtra; opacity: 0.5 }
             // Unavailable: lockNote always uses a custom per-note ChaCha20-Poly1305 password, never login password.
             PrefPopup {
                 x: 157; y: 546.5 + settings.darkExtra; width: 371
                 dark: settings.dark
                 color: settings.ctrlFill
-                items: [{ text: "Use Custom Password", value: "custom" }]
+                items: [{ text: qsTr("Use Custom Password"), value: "custom" }]
                 current: "custom"
                 enabled: false // Unavailable: login-password locking is not implemented
             }
@@ -299,7 +299,7 @@ PreferencesWindow {
                 Text {
                     anchors.centerIn: parent
                     anchors.horizontalCenterOffset: -1
-                    text: "Change Password…"
+                    text: qsTr("Change Password…")
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 13
                     font.weight: 400
@@ -322,7 +322,7 @@ PreferencesWindow {
                 x: 504; y: 578.5 + settings.darkExtra
                 dark: settings.dark
                 face: settings.ctrlFill
-                helpTitle: "Notes Help"
+                helpTitle: qsTr("Notes Help")
                 onClicked: {
                     changePwBtn.notice = changePwBtn.notice === ""
                         ? "Notes are stored as Markdown files in ~/.local/share/ambrosia/notes. Changes here apply immediately."

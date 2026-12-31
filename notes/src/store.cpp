@@ -82,7 +82,9 @@ Store::Store(const QString &root)
         watch();
         m_settled.start();
     });
-    watch();
+    // Defer initial directory watch past first-frame paint so kqueue/FSEvents
+    // registration never stalls startup on large freshly-populated stores.
+    QTimer::singleShot(150, this, &Store::watch);
 }
 
 // The root and every folder in it are watched: a directory says when a

@@ -30,9 +30,9 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: mode === "spindump" ? "Spindump"
-         : mode === "sysdiagnose" ? "System Diagnostics"
-         : "Sample of " + processName
+    title: mode === "spindump" ? qsTr("Spindump")
+         : mode === "sysdiagnose" ? qsTr("System Diagnostics")
+         : qsTr("Sample of %1").arg(processName)
 
     function applyFilter() {
         const filtered = Monitor.filterSampleFrames(rawText, hideIdleFrames && !content.showHiddenFrames);

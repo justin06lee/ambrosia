@@ -910,7 +910,8 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
 
         // Spotlight magnifier & placeholder mirror cleanly in RTL, and Arabic text uses 0 letterSpacing.
         expect(searchQml).toContain("anchors { left: parent.left; leftMargin: 18.5;");
-        expect(searchQml).toContain("anchors { left: parent.left; verticalCenter: parent.verticalCenter }");
+        expect(searchQml).toContain("anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }");
+        expect(searchQml).toContain("horizontalAlignment: Text.AlignLeft");
         expect(searchQml).toContain("font.letterSpacing: /[\\u0600-\\u06FF");
     });
 

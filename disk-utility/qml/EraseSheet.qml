@@ -130,7 +130,7 @@ Item {
             textFormat: Text.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark, 700)
             renderType: Text.NativeRendering
             font.weight: Font.Bold
@@ -149,7 +149,7 @@ Item {
             wrapMode: Text.WordWrap
             font.family: Theme.uiFont
             font.pixelSize: 11
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
@@ -164,13 +164,13 @@ Item {
             y: 110.5
             width: 58
             height: 16
-            text: "Name:"
+            text: qsTr("Name:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
@@ -238,7 +238,7 @@ Item {
                     onTextEdited: sheet.volumeName = text
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, sheet.dark)
                     renderType: Text.NativeRendering
                     color: sheet.labelInk
@@ -264,14 +264,14 @@ Item {
                         id: nameCtxMenu
                         onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                         onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); sheet.volumeName = nameInput.text; } }
-                        Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); sheet.volumeName = nameInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.volumeName = nameInput.text; } }
-                        Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); sheet.volumeName = nameInput.text; } }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); sheet.volumeName = nameInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                     }
                 }
             }
@@ -283,13 +283,13 @@ Item {
             y: 142.5
             width: 58
             height: 16
-            text: "Format:"
+            text: qsTr("Format:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
@@ -321,13 +321,13 @@ Item {
             y: 172
             width: 58
             height: 16
-            text: "Scheme:"
+            text: qsTr("Scheme:")
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             font.weight: Font.Normal
@@ -366,11 +366,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Security Options..."
+                text: qsTr("Security Options...")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 font.weight: Font.Normal
@@ -398,11 +398,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 font.weight: Font.Normal
@@ -430,11 +430,11 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Erase"
+                text: qsTr("Erase")
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 font.weight: Font.Normal

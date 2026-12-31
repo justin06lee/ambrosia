@@ -373,7 +373,7 @@ Rectangle {
                         border.color: Look.fieldRim
                         Accessible.role: Accessible.Button
                         Accessible.name: "Attach Files"
-                        Text { anchors.centerIn: parent; text: "Attach…"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Attach…"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: App.chooseAttachments(sheet.hostWindow) }
                     }
                     Rectangle {
@@ -381,7 +381,7 @@ Rectangle {
                         color: Look.formPush
                         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                         border.color: Look.fieldRim
-                        Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; onClicked: sheet.closeWithoutSending() }
                     }
                     Rectangle {
@@ -389,7 +389,7 @@ Rectangle {
                         color: Look.formPush
                         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                         border.color: Look.fieldRim
-                        Text { anchors.centerIn: parent; text: "Save Draft"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Save Draft"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: sheet.saveDraftAndClose()
@@ -460,11 +460,11 @@ Rectangle {
                         id: frCtxMenu
                         onAboutToShow: if (sheet.hostWindow) sheet.hostWindow.menusOpen += 1
                         onAboutToHide: if (sheet.hostWindow) sheet.hostWindow.menusOpen = Math.max(0, sheet.hostWindow.menusOpen - 1)
-                        Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
-                        Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: ti.paste() }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: ti.selectedText.length > 0; onTriggered: ti.cut() }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: ti.canPaste; onTriggered: ti.paste() }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
                     }
                 }
                 Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Look.hairline }
@@ -531,8 +531,8 @@ Rectangle {
                     }
                 }
             }
-            FieldRow { id: ccRow; label: "Cc:"; warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
-            FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: "Bcc:"; warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
+            FieldRow { id: ccRow; label: qsTr("Cc:"); warning: sheet.hasExternalAddress(text); property alias text: ccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
+            FieldRow { id: bccRow; visible: bccRow.text !== "" || (Prefs.autoCopySelf && Prefs.autoCopyKind === "bcc"); label: qsTr("Bcc:"); warning: sheet.hasExternalAddress(text); property alias text: bccRow.input.text; onAccepted: subjRow.input.forceActiveFocus() }
             FieldRow { id: subjRow; label: qsTr("Subject:"); property alias text: subjRow.input.text; onAccepted: bodyEdit.forceActiveFocus() }
             Item {
                 id: fromRow
@@ -767,45 +767,45 @@ Rectangle {
                             Platform.MenuItem {
                                 readonly property string sel: String(bodyEdit.selectedText || "").trim()
                                 visible: sel !== ""
-                                text: "Search with DuckDuckGo"
+                                text: qsTr("Search with DuckDuckGo")
                                 onTriggered: Qt.openUrlExternally("https://duckduckgo.com/?q=" + encodeURIComponent(sel))
                             }
                             Platform.MenuSeparator { visible: String(bodyEdit.selectedText || "").trim() !== "" }
-                            Platform.MenuItem { text: "Undo"; enabled: bodyEdit.canUndo; onTriggered: bodyEdit.undo() }
-                            Platform.MenuItem { text: "Redo"; enabled: bodyEdit.canRedo; onTriggered: bodyEdit.redo() }
+                            Platform.MenuItem { text: qsTr("Undo"); enabled: bodyEdit.canUndo; onTriggered: bodyEdit.undo() }
+                            Platform.MenuItem { text: qsTr("Redo"); enabled: bodyEdit.canRedo; onTriggered: bodyEdit.redo() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Cut"; enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.cut() }
-                            Platform.MenuItem { text: "Copy"; enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.copy() }
-                            Platform.MenuItem { text: "Paste"; enabled: bodyEdit.canPaste; onTriggered: bodyEdit.paste() }
-                            Platform.MenuItem { text: "Select All"; enabled: bodyEdit.text.length > 0; onTriggered: bodyEdit.selectAll() }
+                            Platform.MenuItem { text: qsTr("Cut"); enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.cut() }
+                            Platform.MenuItem { text: qsTr("Copy"); enabled: bodyEdit.selectedText.length > 0; onTriggered: bodyEdit.copy() }
+                            Platform.MenuItem { text: qsTr("Paste"); enabled: bodyEdit.canPaste; onTriggered: bodyEdit.paste() }
+                            Platform.MenuItem { text: qsTr("Select All"); enabled: bodyEdit.text.length > 0; onTriggered: bodyEdit.selectAll() }
                             Platform.MenuSeparator {}
-                            Platform.MenuItem { text: "Add Link…"; onTriggered: sheet.openAddLink() }
+                            Platform.MenuItem { text: qsTr("Add Link…"); onTriggered: sheet.openAddLink() }
                             Platform.MenuItem {
                                 text: sheet.plainFormat ? "Make Rich Text" : "Make Plain Text"
                                 onTriggered: sheet.plainFormat = !sheet.plainFormat
                             }
                             Platform.Menu {
-                                title: "Substitutions"
-                                Platform.MenuItem { text: "Smart Quotes"; checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
-                                Platform.MenuItem { text: "Smart Dashes"; checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
-                                Platform.MenuItem { text: "Text Replacement"; checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
+                                title: qsTr("Substitutions")
+                                Platform.MenuItem { text: qsTr("Smart Quotes"); checkable: true; checked: Prefs.smartQuotes; onTriggered: Prefs.smartQuotes = !Prefs.smartQuotes }
+                                Platform.MenuItem { text: qsTr("Smart Dashes"); checkable: true; checked: Prefs.smartDashes; onTriggered: Prefs.smartDashes = !Prefs.smartDashes }
+                                Platform.MenuItem { text: qsTr("Text Replacement"); checkable: true; checked: Prefs.textReplacement; onTriggered: Prefs.textReplacement = !Prefs.textReplacement }
                             }
                             Platform.Menu {
-                                title: "Transformations"
+                                title: qsTr("Transformations")
                                 enabled: bodyEdit.selectedText.length > 0
-                                Platform.MenuItem { text: "Make Upper Case"; onTriggered: bodyEdit.transformSel("upper") }
-                                Platform.MenuItem { text: "Make Lower Case"; onTriggered: bodyEdit.transformSel("lower") }
-                                Platform.MenuItem { text: "Capitalize"; onTriggered: bodyEdit.transformSel("capitalize") }
+                                Platform.MenuItem { text: qsTr("Make Upper Case"); onTriggered: bodyEdit.transformSel("upper") }
+                                Platform.MenuItem { text: qsTr("Make Lower Case"); onTriggered: bodyEdit.transformSel("lower") }
+                                Platform.MenuItem { text: qsTr("Capitalize"); onTriggered: bodyEdit.transformSel("capitalize") }
                             }
                             Platform.Menu {
-                                title: "Speech"
+                                title: qsTr("Speech")
                                 Platform.MenuItem {
-                                    text: "Start Speaking"
+                                    text: qsTr("Start Speaking")
                                     enabled: (bodyEdit.selectedText.trim() || bodyEdit.text.trim()) !== ""
                                     onTriggered: App.speak(bodyEdit.selectedText.trim() || bodyEdit.text.trim())
                                 }
                                 Platform.MenuItem {
-                                    text: "Stop Speaking"
+                                    text: qsTr("Stop Speaking")
                                     enabled: App.speaking
                                     onTriggered: App.stopSpeaking()
                                 }
@@ -884,7 +884,7 @@ Rectangle {
                 spacing: 10
                 Text {
                     width: parent.width
-                    text: "Save changes to this message?"
+                    text: qsTr("Save changes to this message?")
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
                     color: Look.ink; renderType: Text.NativeRendering
                 }
@@ -904,7 +904,7 @@ Rectangle {
                         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                         width: 92; height: 24; radius: 7
                         color: Look.formPush
-                        Text { anchors.centerIn: parent; text: "Don't Save"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                        Text { anchors.centerIn: parent; text: qsTr("Don't Save"); font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.discardAndClose() }
                     }
                     Row {
@@ -914,14 +914,14 @@ Rectangle {
                             objectName: "stayEditingBtn"
                             width: 66; height: 24; radius: 7
                             color: Look.formPush
-                            Text { anchors.centerIn: parent; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
+                            Text { anchors.centerIn: parent; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { sheet.closeConfirmOpen = false; sheet.closeCancelled(); } }
                         }
                         Rectangle {
                             objectName: "saveEditsBtn"
                             width: 66; height: 24; radius: 7
                             color: Look.accent
-                            Text { anchors.centerIn: parent; text: "Save"; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
+                            Text { anchors.centerIn: parent; text: qsTr("Save"); font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium; color: "#ffffff"; renderType: Text.NativeRendering }
                             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: sheet.saveDraftAndClose() }
                         }
                     }
@@ -948,11 +948,11 @@ Rectangle {
             spacing: 2
             Repeater {
                 model: [
-                    { key: "15m", label: "Send in 15 Minutes" },
-                    { key: "1h", label: "Send in 1 Hour" },
-                    { key: "tonight", label: "Send Tonight (9:00 PM)" },
-                    { key: "tomorrow", label: "Send Tomorrow (8:00 AM)" },
-                    { key: "custom", label: "Send Later…" }
+                    { key: "15m", label: qsTr("Send in 15 Minutes") },
+                    { key: "1h", label: qsTr("Send in 1 Hour") },
+                    { key: "tonight", label: qsTr("Send Tonight (9:00 PM)") },
+                    { key: "tomorrow", label: qsTr("Send Tomorrow (8:00 AM)") },
+                    { key: "custom", label: qsTr("Send Later…") }
                 ]
                 Rectangle {
                     required property var modelData
@@ -995,7 +995,7 @@ Rectangle {
                 id: sendLaterPicker
                 objectName: "sendLaterPicker"
                 anchors.fill: parent
-                title: "Send Later"
+                title: qsTr("Send Later")
                 subtitle: "Set a date and time for when Mail should send this message."
                 confirmLabel: "Schedule"
                 showRemove: false

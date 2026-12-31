@@ -191,7 +191,7 @@ Item {
         // Heading: x=20, y=20.5, 14 pt Bold
         Text {
             x: 20; y: 20.5; width: 499
-            text: "Enter the URL of the calendar you want to subscribe to."
+            text: qsTr("Enter the URL of the calendar you want to subscribe to.")
             font.family: Theme.uiFont
             font.pixelSize: 14
             font.weight: 700
@@ -203,7 +203,7 @@ Item {
         // "Calendar URL:" label: x=20, y=49.5, 13 pt Regular
         Text {
             x: 20; y: 49.5
-            text: "Calendar URL:"
+            text: qsTr("Calendar URL:")
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
@@ -260,14 +260,14 @@ Item {
                     id: subUrlMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: urlInput.canUndo; onTriggered: urlInput.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: urlInput.canRedo; onTriggered: urlInput.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: urlInput.canUndo; onTriggered: urlInput.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: urlInput.canRedo; onTriggered: urlInput.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: urlInput.canPaste; onTriggered: urlInput.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: urlInput.selectedText.length > 0; onTriggered: urlInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: urlInput.canPaste; onTriggered: urlInput.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: urlInput.text.length > 0; onTriggered: urlInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: urlInput.text.length > 0; onTriggered: urlInput.selectAll() }
                 }
             }
         }
@@ -294,7 +294,7 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 400
@@ -318,7 +318,7 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Subscribe"
+                text: qsTr("Subscribe")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: sheet.activeControls ? Font.Medium : Font.Normal

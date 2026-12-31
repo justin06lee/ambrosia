@@ -28,7 +28,7 @@ Item {
             objectName: "panelNewFolderBtn"
             visible: bar.saving
             enabled: bar.finder.local
-            text: "New Folder"
+            text: qsTr("New Folder")
             width: Math.max(implicitWidth, 94)
             onClicked: bar.finder.newFolder()
         }
@@ -48,7 +48,7 @@ Item {
         anchors.verticalCenterOffset: 0.5
         spacing: 8
         PushButton {
-            text: "Cancel"
+            text: qsTr("Cancel")
             width: Math.max(implicitWidth, accept.implicitWidth, 79)
             onClicked: bar.finder.close()
         }

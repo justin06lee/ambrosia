@@ -94,5 +94,84 @@
     <message><source>Window</source><translation>윈도우</translation></message>
     <message><source>Year</source><translation>년</translation></message>
     <message><source>Zoom</source><translation>확대/축소</translation></message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Accounts</source><translation>계정</translation></message>
+  <message><source>Alerts</source><translation>알림</translation></message>
+  <message><source>Advanced</source><translation>고급</translation></message>
+  <message><source>Calendar Help</source><translation>Calendar 도움말</translation></message>
+  <message><source>Default calendar app:</source><translation>기본 캘린더 앱:</translation></message>
+  <message><source>Days per week:</source><translation>주당 일수:</translation></message>
+  <message><source>Start week on:</source><translation>주 시작 요일:</translation></message>
+  <message><source>Calendar will use the setting from</source><translation>캘린더는 다음 위치의 설정을 사용합니다:</translation></message>
+  <message><source>Language &amp; Region</source><translation>언어 및 지역</translation></message>
+  <message><source>Scroll in week view by:</source><translation>주 보기 스크롤 단위:</translation></message>
+  <message><source>Week, stop on today</source><translation>주, 오늘에 멈춤</translation></message>
+  <message><source>Day starts at:</source><translation>하루 시작 시간:</translation></message>
+  <message><source>Day ends at:</source><translation>하루 종료 시간:</translation></message>
+  <message><source>Show:</source><translation>보기:</translation></message>
+  <message><source>hours at a time</source><translation>시간씩 표시</translation></message>
+  <message><source>Default event duration:</source><translation>기본 이벤트 기간:</translation></message>
+  <message><source>Default Calendar:</source><translation>기본 캘린더:</translation></message>
+  <message><source>Selected calendar</source><translation>선택된 캘린더</translation></message>
+  <message><source>Show Birthdays calendar</source><translation>생일 캘린더 보기</translation></message>
+  <message><source>Show Holidays calendar</source><translation>공휴일 캘린더 보기</translation></message>
+  <message><source>Show alternate calendar:</source><translation>대체 캘린더 보기:</translation></message>
+  <message><source>Chinese</source><translation>중국어(음력)</translation></message>
+  <message><source>Hebrew</source><translation>히브리어</translation></message>
+  <message><source>Islamic</source><translation>이슬람력</translation></message>
+  <message><source>Korean</source><translation>한국어(음력)</translation></message>
+  <message><source>General Calendar Settings</source><translation>일반 캘린더 설정</translation></message>
+  <message><source>Local Calendars</source><translation>로컬 캘린더</translation></message>
+  <message><source>Description:</source><translation>설명:</translation></message>
+  <message><source>Refresh Calendars:</source><translation>캘린더 새로 고침:</translation></message>
+  <message><source>Automatically</source><translation>자동으로</translation></message>
+  <message><source>Every 15 minutes</source><translation>15분마다</translation></message>
+  <message><source>Manually</source><translation>수동으로</translation></message>
+  <message><source>Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account.</source><translation>시스템 설정 ▸ Apple 계정에서 iCloud 및 CalDAV 캘린더 계정을 관리하십시오.</translation></message>
+  <message><source>Calendar Accounts</source><translation>캘린더 계정</translation></message>
+  <message><source>Account:</source><translation>계정:</translation></message>
+  <message><source>Events:</source><translation>이벤트:</translation></message>
+  <message><source>All Day Events:</source><translation>하루 종일 이벤트:</translation></message>
+  <message><source>Use these default alerts on only this computer</source><translation>이 컴퓨터에서만 이 기본 알림 사용</translation></message>
+  <message><source>Birthdays:</source><translation>생일:</translation></message>
+  <message><source>Time to Leave</source><translation>출발 시간</translation></message>
+  <message><source>Not available. Time to Leave requires location services and live traffic routing.</source><translation>사용할 수 없습니다. 출발 시간 알림은 위치 서비스 및 실시간 교통 경로가 필요합니다.</translation></message>
+  <message><source>Show shared calendar messages in Notification Center</source><translation>알림 센터에서 공유 캘린더 메시지 보기</translation></message>
+  <message><source>Show invitation messages in Notification Center</source><translation>알림 센터에서 초대 메시지 보기</translation></message>
+  <message><source>Not available — shared calendar and invitation server notifications are not supported.</source><translation>사용할 수 없음 — 공유 캘린더 및 초대 서버 알림은 지원되지 않습니다.</translation></message>
+  <message><source>Calendar Alerts</source><translation>캘린더 알림</translation></message>
+  <message><source>Recognize Event Details</source><translation>이벤트 세부사항 인식</translation></message>
+  <message><source>Configure search and suggestions in </source><translation>검색 및 제안 구성 위치: </translation></message>
+  <message><source>Spotlight Settings</source><translation>Spotlight 설정</translation></message>
+  <message><source>Turn on time zone support</source><translation>시간대 지원 켜기</translation></message>
+  <message><source>Show events in year view</source><translation>연 보기에서 이벤트 보기</translation></message>
+  <message><source>Show week numbers</source><translation>주 번호 보기</translation></message>
+  <message><source>Show invitee declines</source><translation>초대받은 사람의 거절 보기</translation></message>
+  <message><source>Open events in separate windows</source><translation>별도의 윈도우에서 이벤트 열기</translation></message>
+  <message><source>Ask before sending changes to events</source><translation>이벤트 변경사항을 보내기 전에 묻기</translation></message>
+  <message><source>Not available — events edit inline and iTIP email updates are not sent.</source><translation>사용할 수 없음 — 이벤트는 인라인으로 편집되며 iTIP 이메일 업데이트는 전송되지 않습니다.</translation></message>
+  <message><source>Remove all recent locations and attendees</source><translation>최근 위치 및 참석자 모두 제거</translation></message>
+  <message><source>Advanced Calendar Settings</source><translation>고급 캘린더 설정</translation></message>
+  <message><source>Add Location</source><translation>위치 추가</translation></message>
+  <message><source>time zone</source><translation>시간대</translation></message>
+  <message><source>Custom</source><translation>사용자 설정</translation></message>
+  <message><source>end repeat</source><translation>반복 종료</translation></message>
+  <message><source>Never</source><translation>안 함</translation></message>
+  <message><source>On Date</source><translation>날짜 지정</translation></message>
+  <message><source>Custom…</source><translation>사용자 설정…</translation></message>
+  <message><source>minutes</source><translation>분</translation></message>
+  <message><source>hours</source><translation>시간</translation></message>
+  <message><source>days</source><translation>일</translation></message>
+  <message><source>travel time</source><translation>이동 시간</translation></message>
+  <message><source>show as</source><translation>표시 상태</translation></message>
+  <message><source>Add Invitees</source><translation>초대받은 사람 추가</translation></message>
+  <message><source>Add URL</source><translation>URL 추가</translation></message>
+  <message><source>Add Notes</source><translation>메모 추가</translation></message>
+  <message><source>Open URL</source><translation>URL 열기</translation></message>
+  <message><source>Enter the URL of the calendar you want to subscribe to.</source><translation>구독하려는 캘린더의 URL을 입력하십시오.</translation></message>
+  <message><source>Calendar URL:</source><translation>캘린더 URL:</translation></message>
+  <message><source>Subscribe</source><translation>구독</translation></message>
+  <message><source>Go to date</source><translation>날짜로 이동</translation></message>
+  <message><source>Date:</source><translation>날짜:</translation></message>
 </context>
 </TS>
