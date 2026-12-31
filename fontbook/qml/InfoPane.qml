@@ -239,7 +239,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 text: pane.onTypefacePage
                     ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
-                    : pane.window.formatStyles(pane.family?.styles.length ?? 0)
+                    : (pane.window?.formatStyles ? pane.window.formatStyles(pane.family?.styles.length ?? 0) : Book.stylesText(pane.family?.styles.length ?? 0))
                 font.pixelSize: 15
                 weight: 400
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
