@@ -19,6 +19,18 @@
 
 namespace Ambrosia {
 
+static bool hasArabicScript(const QString &s)
+{
+    for (QChar ch : s) {
+        const ushort u = ch.unicode();
+        if ((u >= 0x0600 && u <= 0x06FF) || (u >= 0x0750 && u <= 0x077F)
+            || (u >= 0x08A0 && u <= 0x08FF) || (u >= 0xFB50 && u <= 0xFDFF)
+            || (u >= 0xFE70 && u <= 0xFEFF))
+            return true;
+    }
+    return false;
+}
+
 // A window's title as a Mac would show it: a KDE or Mozilla app ends its
 // titles with its own name after a dash ("mina — bash — Konsole",
 // "A page — Mozilla Firefox"), which a Mac's windows never do. Where what
@@ -249,19 +261,22 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     const qreal left = m_lights->geometry().right() + 16.5;
     const QRectF text = bar.adjusted(left, 0, -16.0, 0);
     if (text.width() > 0) {
+        const QString shown = title(w->caption(), w->windowClass());
         auto s = settings();
         QFont font = s ? s->font() : QFont();
         font.setPixelSize(13);
         font.setWeight(QFont::Bold);
-        font.setLetterSpacing(QFont::AbsoluteSpacing, -0.15);
+        // Zero tracking on cursive Arabic window captions so glyphs join cleanly (Round AFI).
+        font.setLetterSpacing(QFont::AbsoluteSpacing, hasArabicScript(shown) ? 0.0 : -0.15);
+        // macOS 27.3 measured active Dark title peak RGB (172, 170, 169).
         const QColor titleColor = m_dark
-            ? (active ? QColor(158, 157, 157) : QColor(96, 95, 95))
+            ? (active ? QColor(172, 170, 169) : QColor(96, 95, 95))
             : (active ? QColor(89, 89, 89) : QColor(184, 184, 184));
         painter->save();
         painter->setFont(font);
         painter->setPen(titleColor);
         painter->drawText(text, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine,
-                          QFontMetricsF(font).elidedText(title(w->caption(), w->windowClass()), Qt::ElideRight, text.width()));
+                          QFontMetricsF(font).elidedText(shown, Qt::ElideRight, text.width()));
         painter->restore();
     }
 

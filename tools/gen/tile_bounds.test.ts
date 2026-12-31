@@ -913,4 +913,12 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
         expect(searchQml).toContain("anchors { left: parent.left; verticalCenter: parent.verticalCenter }");
         expect(searchQml).toContain("font.letterSpacing: /[\\u0600-\\u06FF");
     });
+
+    test("Round AFI: KDecoration3 Dark active titlebar matches macOS 27.3 RGB(172,170,169) and zeroes Arabic cursive letterSpacing", () => {
+        const decCpp = readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8");
+        expect(decCpp).toContain("static bool hasArabicScript(const QString &s)");
+        expect(decCpp).toContain("font.setLetterSpacing(QFont::AbsoluteSpacing, hasArabicScript(shown) ? 0.0 : -0.15);");
+        expect(decCpp).toContain("active ? QColor(172, 170, 169) : QColor(96, 95, 95)");
+        expect(decCpp).not.toContain("QColor(158, 157, 157)");
+    });
 });
