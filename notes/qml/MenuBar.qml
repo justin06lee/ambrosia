@@ -68,7 +68,7 @@ Platform.MenuBar {
         Platform.MenuItem { text: qsTr("Close"); shortcut: "Ctrl+W"; onTriggered: bar.notes.act("close", bar.notes.close) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: bar.notes.open?.pinned ? "Unpin Note" : "Pin Note"
+            text: bar.notes.open?.pinned ? qsTr("Unpin Note") : qsTr("Pin Note")
             enabled: bar.notes.open !== null && !bar.notes.inDeleted
             onTriggered: bar.notes.togglePin(bar.notes.chosen)
         }

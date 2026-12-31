@@ -335,32 +335,32 @@ Item {
         readonly property var row: about !== "" ? gallery.window.rowOf(about) : null
         readonly property bool gone: row?.folder === Logic.deleted
         readonly property bool locked: !!row?.locked
-        Platform.MenuItem { text: "Open Note"; onTriggered: gallery.window.openFromGallery(cardMenu.about) }
-        Platform.MenuItem { text: "Open Note in New Window"; onTriggered: gallery.window.openWindow(cardMenu.about) }
+        Platform.MenuItem { text: qsTr("Open Note"); onTriggered: gallery.window.openFromGallery(cardMenu.about) }
+        Platform.MenuItem { text: qsTr("Open Note in New Window"); onTriggered: gallery.window.openWindow(cardMenu.about) }
         Platform.MenuSeparator {}
         Platform.MenuItem {
             visible: cardMenu.row !== null && !cardMenu.gone
-            text: cardMenu.row?.pinned ? "Unpin Note" : "Pin Note"
+            text: cardMenu.row?.pinned ? qsTr("Unpin Note") : qsTr("Pin Note")
             onTriggered: gallery.window.togglePin(cardMenu.about)
         }
         Platform.MenuItem {
             visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked
-            text: "Duplicate Note"
+            text: qsTr("Duplicate Note")
             onTriggered: gallery.window.duplicateNote(cardMenu.about)
         }
         Platform.MenuItem {
             visible: cardMenu.row !== null && !cardMenu.gone
-            text: cardMenu.locked ? "Remove Lock…" : "Lock Note…"
+            text: cardMenu.locked ? qsTr("Remove Lock…") : qsTr("Lock Note…")
             onTriggered: cardMenu.locked ? gallery.window.removeLock(cardMenu.about) : gallery.window.lockNote(cardMenu.about)
         }
         Platform.MenuItem {
             visible: cardMenu.gone
-            text: "Recover"
+            text: qsTr("Recover")
             onTriggered: gallery.window.recover(cardMenu.about)
         }
         Platform.Menu {
             id: galleryMoveMenu
-            title: "Move to"
+            title: qsTr("Move to")
             visible: cardMenu.row !== null && !cardMenu.gone
             Instantiator {
                 model: gallery.window.side.filter(folder => folder.key !== Logic.everything && folder.key !== Logic.deleted)
@@ -375,18 +375,18 @@ Item {
             }
         }
         Platform.MenuSeparator { visible: cardMenu.row !== null && !cardMenu.gone }
-        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked; text: "Export as Markdown…"; onTriggered: gallery.window.exportMarkdown() }
-        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: "Export as PDF…"; onTriggered: gallery.window.exportPdf() }
+        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked; text: qsTr("Export as Markdown…"); onTriggered: gallery.window.exportMarkdown() }
+        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: qsTr("Export as PDF…"); onTriggered: gallery.window.exportPdf() }
         Platform.Menu {
-            title: "Share"
+            title: qsTr("Share")
             visible: cardMenu.row !== null && !cardMenu.gone && !cardMenu.locked
             Platform.MenuItem { text: "Mail"; onTriggered: gallery.window.shareNote("mail") }
             Platform.MenuItem { text: "Messages"; onTriggered: gallery.window.shareNote("messages") }
         }
-        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: "Print…"; onTriggered: gallery.window.printOut() }
+        Platform.MenuItem { visible: cardMenu.row !== null && !cardMenu.gone; text: qsTr("Print…"); onTriggered: gallery.window.printOut() }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: cardMenu.gone ? "Delete Note Permanently…" : "Delete Note"
+            text: cardMenu.gone ? qsTr("Delete Note Permanently…") : qsTr("Delete Note")
             onTriggered: gallery.window.deleteNote(cardMenu.about)
         }
     }

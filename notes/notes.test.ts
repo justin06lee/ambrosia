@@ -670,4 +670,19 @@ describe("locked notes", () => {
         expect(sw).not.toContain("Prefs.onMyMacAccount");
         expect(sw).not.toContain("Prefs.lockedNotesMode");
     });
+
+    test("Round AGC: Notes formats Korean/Arabic longDate, rowDate, and clock cleanly while keeping English defaults", () => {
+        const ts = new Date(2026, 11, 31, 7, 10).getTime();
+        const nextDay = new Date(2027, 0, 1, 9, 0).getTime();
+        const koLoc = { name: "ko_KR", monthName: (i: number) => `${i + 1}월`, dayName: (d: number) => ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"][d] };
+        const arLoc = { name: "ar_SA", monthName: () => "ديسمبر", dayName: () => "الخميس" };
+        expect(Notes.clock(ts, false, koLoc)).toBe("오전 7:10");
+        expect(Notes.longDate(ts, false, koLoc)).toBe("2026년 12월 31일 오전 7:10");
+        expect(Notes.rowDate(ts, nextDay, false, koLoc)).toBe("어제");
+        expect(Notes.clock(ts, false, arLoc)).toBe("7:10\u202Fص");
+        expect(Notes.longDate(ts, false, arLoc)).toBe("31 ديسمبر 2026 الساعة 7:10\u202Fص");
+        expect(Notes.rowDate(ts, nextDay, false, arLoc)).toBe("أمس");
+        // English default preserved
+        expect(Notes.longDate(ts, false)).toBe("December 31, 2026 at 7:10\u202FAM");
+    });
 });

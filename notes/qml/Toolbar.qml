@@ -431,9 +431,9 @@ Item {
         id: shareMenu
         onAboutToShow: toolbar.window.menusOpen += 1
         onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
-        Platform.MenuItem { text: "Export as PDF…"; onTriggered: toolbar.window.exportPdf() }
+        Platform.MenuItem { text: qsTr("Export as PDF…"); onTriggered: toolbar.window.exportPdf() }
         Platform.MenuItem {
-            text: toolbar.window.open?.pinned ? "Unpin Note" : "Pin Note"
+            text: toolbar.window.open?.pinned ? qsTr("Unpin Note") : qsTr("Pin Note")
             visible: !toolbar.window.inDeleted
             onTriggered: toolbar.window.togglePin(toolbar.window.chosen)
         }
@@ -444,22 +444,22 @@ Item {
         onAboutToHide: toolbar.window.menusOpen = Math.max(0, toolbar.window.menusOpen - 1)
         Platform.MenuItem {
             visible: !toolbar.window.inDeleted
-            text: toolbar.window.open?.pinned ? "Unpin Note" : "Pin Note"
+            text: toolbar.window.open?.pinned ? qsTr("Unpin Note") : qsTr("Pin Note")
             onTriggered: toolbar.window.togglePin(toolbar.window.chosen)
         }
         Platform.MenuItem {
             visible: !toolbar.window.inDeleted
-            text: toolbar.window.isChosenLocked ? "Remove Lock…" : "Lock Note…"
+            text: toolbar.window.isChosenLocked ? qsTr("Remove Lock…") : qsTr("Lock Note…")
             onTriggered: toolbar.window.isChosenLocked ? toolbar.window.removeLock(toolbar.window.chosen) : toolbar.window.lockNote(toolbar.window.chosen)
         }
         Platform.MenuItem {
             visible: toolbar.window.hasUnlockedLockedNotes
-            text: "Close All Locked Notes"
+            text: qsTr("Close All Locked Notes")
             onTriggered: toolbar.window.closeAllLockedNotes()
         }
-        Platform.MenuItem { visible: toolbar.window.inDeleted; text: "Recover"; onTriggered: toolbar.window.recover(toolbar.window.chosen) }
-        Platform.MenuItem { text: "Export as PDF…"; onTriggered: toolbar.window.exportPdf() }
+        Platform.MenuItem { visible: toolbar.window.inDeleted; text: qsTr("Recover"); onTriggered: toolbar.window.recover(toolbar.window.chosen) }
+        Platform.MenuItem { text: qsTr("Export as PDF…"); onTriggered: toolbar.window.exportPdf() }
         Platform.MenuSeparator {}
-        Platform.MenuItem { text: toolbar.window.inDeleted ? "Delete Permanently…" : "Delete"; onTriggered: toolbar.window.deleteNote(toolbar.window.chosen) }
+        Platform.MenuItem { text: toolbar.window.inDeleted ? qsTr("Delete Permanently…") : qsTr("Delete"); onTriggered: toolbar.window.deleteNote(toolbar.window.chosen) }
     }
 }

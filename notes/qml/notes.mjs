@@ -1223,6 +1223,19 @@ export function entryFromText(folder, id, text, stamp) {
 const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
+function activeLocale(loc) {
+    if (loc && typeof loc.name === "string")
+        return loc;
+    if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function")
+        return Qt.locale();
+    return null;
+}
+
+function localeCode(loc) {
+    const l = activeLocale(loc);
+    return l && typeof l.name === "string" ? l.name.toLowerCase() : "";
+}
+
 function dayStart(when) {
     const d = new Date(when);
     if (!Number.isFinite(d.getTime()))
@@ -1236,7 +1249,7 @@ function daysBetween(then, now) {
     return Math.round((dayStart(now) - dayStart(then)) / 86400000);
 }
 
-export function clock(when, hour24) {
+export function clock(when, hour24, loc) {
     const d = new Date(when);
     if (!Number.isFinite(d.getTime()))
         return "";
@@ -1244,33 +1257,57 @@ export function clock(when, hour24) {
     if (hour24)
         return String(d.getHours()).padStart(2, "0") + ":" + minutes;
     const hour = d.getHours() % 12;
-    return (hour === 0 ? 12 : hour) + ":" + minutes + (d.getHours() < 12 ? "\u202FAM" : "\u202FPM");
+    const h12 = hour === 0 ? 12 : hour;
+    const code = localeCode(loc);
+    if (code.startsWith("ko"))
+        return (d.getHours() < 12 ? "오전 " : "오후 ") + h12 + ":" + minutes;
+    if (code.startsWith("ar"))
+        return h12 + ":" + minutes + (d.getHours() < 12 ? "\u202Fص" : "\u202Fم");
+    return h12 + ":" + minutes + (d.getHours() < 12 ? "\u202FAM" : "\u202FPM");
 }
 
 // A row's date: the time today, Yesterday, the weekday within the week,
 // then the date in figures.
-export function rowDate(when, now, hour24) {
+export function rowDate(when, now, hour24, loc) {
     const d = new Date(when);
     if (!Number.isFinite(d.getTime()))
         return "";
     const days = daysBetween(when, now);
     if (!Number.isFinite(days))
         return "";
+    const l = activeLocale(loc);
+    const code = localeCode(loc);
     if (days <= 0)
-        return clock(when, hour24);
+        return clock(when, hour24, loc);
     if (days === 1)
-        return "Yesterday";
-    if (days < 7)
+        return code.startsWith("ko") ? "어제" : code.startsWith("ar") ? "أمس" : "Yesterday";
+    if (days < 7) {
+        if (l && typeof l.dayName === "function") {
+            const name = l.dayName(d.getDay(), 0);
+            if (name && name.length > 0)
+                return name;
+        }
         return weekdays[d.getDay()];
+    }
+    if (code.startsWith("ko"))
+        return d.getFullYear() + ". " + (d.getMonth() + 1) + ". " + d.getDate() + ".";
     return (d.getMonth() + 1) + "/" + d.getDate() + "/" + String(d.getFullYear() % 100).padStart(2, "0");
 }
 
 // Over a note: November 28, 2026 at 3:40 AM.
-export function longDate(when, hour24) {
+export function longDate(when, hour24, loc) {
     const d = new Date(when);
     if (!Number.isFinite(d.getTime()))
         return "";
-    return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + clock(when, hour24);
+    const l = activeLocale(loc);
+    const code = localeCode(loc);
+    if (code.startsWith("ko"))
+        return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + clock(when, hour24, loc);
+    if (code.startsWith("ar")) {
+        const mon = (l && typeof l.monthName === "function") ? (l.monthName(d.getMonth(), 0) || months[d.getMonth()]) : months[d.getMonth()];
+        return d.getDate() + " " + mon + " " + d.getFullYear() + " الساعة " + clock(when, hour24, loc);
+    }
+    return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear() + " at " + clock(when, hour24, loc);
 }
 
 // ---------------------------------------------------------------------------
