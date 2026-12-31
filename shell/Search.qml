@@ -1198,7 +1198,7 @@ PanelWindow {
 
     Item {
         id: panel
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.enabled: Tr.isRtl
         LayoutMirroring.childrenInherit: true
         readonly property bool expanded: search.results.length > 0
         // macOS 27 Spotlight: full Liquid Glass capsule (radius = height/2) when
@@ -1236,9 +1236,7 @@ PanelWindow {
 
             Icon {
                 id: magnifier
-                x: 18.5
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -0.5
+                anchors { left: parent.left; leftMargin: 18.5; verticalCenter: parent.verticalCenter; verticalCenterOffset: -0.5 }
                 name: "search"
                 size: 31
                 weight: 1.55
@@ -1294,7 +1292,7 @@ PanelWindow {
                 }
                 font.family: Theme.uiFont
                 font.pixelSize: 26
-                font.letterSpacing: -1.15
+                font.letterSpacing: /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(displayText) ? 0 : -1.15
                 font.weight: Font.Normal
                 color: Theme.dark ? "#ffffff" : Qt.rgba(0, 0, 0, 0.80)
                 selectionColor: Theme.textHighlight
@@ -1535,7 +1533,7 @@ PanelWindow {
                 }
 
                 Label {
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                     visible: field.text === "" && !field.inputMethodComposing
                     text: Tr.t("Spotlight Search")
                     font.pixelSize: field.font.pixelSize

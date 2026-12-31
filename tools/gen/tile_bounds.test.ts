@@ -894,4 +894,23 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
         expect(cardQml).toContain("anchors { left: parent.left; leftMargin: 14 }");
         expect(cardQml).toContain("id: titleLabel\n                    anchors.left: parent.left");
     });
+
+    test("Round AFH: Control Center Bar Row locks height 30, shell surfaces unify Tr.isRtl, and Spotlight anchors/tracks Arabic RTL cleanly", () => {
+        const ccQml = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
+        const barQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+
+        // Display & Sound slider rows share identical 30pt height so Display never shifts 5pt up.
+        expect(ccQml).toContain("Row {\n                width: parent.width\n                height: 30\n                spacing: 8");
+
+        // Unified Tr.isRtl across ControlCenter, MenuBar, and Search (honors AMBROSIA_LANG).
+        expect(ccQml).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(barQml).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(searchQml).toContain("LayoutMirroring.enabled: Tr.isRtl");
+
+        // Spotlight magnifier & placeholder mirror cleanly in RTL, and Arabic text uses 0 letterSpacing.
+        expect(searchQml).toContain("anchors { left: parent.left; leftMargin: 18.5;");
+        expect(searchQml).toContain("anchors { left: parent.left; verticalCenter: parent.verticalCenter }");
+        expect(searchQml).toContain("font.letterSpacing: /[\\u0600-\\u06FF");
+    });
 });
