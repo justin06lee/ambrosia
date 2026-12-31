@@ -243,5 +243,50 @@
   <message><source>Select all</source><translation>تحديد الكل</translation></message>
   <message><source>Select the encodings you want to appear in text encoding menus.</source><translation>حدد الترميزات التي تريد ظهورها في قوائم ترميز النص.</translation></message>
   <message><source>Undo</source><translation>تراجع</translation></message>
+  <message><source>The document “%1” could not be reverted.</source><translation>تعذر إرجاع المستند “%1”.</translation></message>
+  <message><source>Do you want to revert to the most recently saved version of the document “%1”?</source><translation>هل تريد الرجوع إلى أحدث إصدار محفوظ من المستند “%1”؟</translation></message>
+  <message><source>Your current changes will be lost.</source><translation>ستُفقد تغييراتك الحالية.</translation></message>
+  <message><source>Revert</source><translation>رجوع</translation></message>
+  <message><source>Could not move document.</source><translation>تعذر نقل المستند.</translation></message>
+  <message><source>Could not rename document.</source><translation>تعذر إعادة تسمية المستند.</translation></message>
+  <message><source>Could not move document to Trash.</source><translation>تعذر نقل المستند إلى سلة المهملات.</translation></message>
+  <message><source>The file could not be moved to the Trash.</source><translation>تعذر نقل الملف إلى سلة المهملات.</translation></message>
+  <message><source>Move “%1” to the Trash?</source><translation>هل تريد نقل “%1” إلى سلة المهملات؟</translation></message>
+  <message><source>This document has unsaved changes. Moving it to the Trash will discard your unsaved changes.</source><translation>يحتوي هذا المستند على تغييرات غير محفوظة. سيؤدي نقله إلى سلة المهملات إلى تجاهل تغييراتك غير المحفوظة.</translation></message>
+  <message><source>The document “%1” was moved or deleted.</source><translation>تم نقل المستند “%1” أو حذفه.</translation></message>
+  <message><source>Another application moved or deleted this file. Do you want to save a new copy at the original location?</source><translation>قام تطبيق آخر بنقل هذا الملف أو حذفه. هل تريد حفظ نسخة جديدة في الموقع الأصلي؟</translation></message>
+  <message><source>Save Again</source><translation>الحفظ مرة أخرى</translation></message>
+  <message><source>Save As…</source><translation>حفظ باسم…</translation></message>
+  <message><source>The document “%1” has been changed by another application.</source><translation>تم تغيير المستند “%1” بواسطة تطبيق آخر.</translation></message>
+  <message><source>Saving will overwrite the changes made on disk since you opened or last saved it.</source><translation>سيؤدي الحفظ إلى الكتابة فوق التغييرات التي أُجريت على القرص منذ فتحه أو آخر حفظ له.</translation></message>
+  <message><source>Overwrite</source><translation>الكتابة فوق الملف</translation></message>
+  <message><source>Revert to Disk</source><translation>الرجوع إلى نسخة القرص</translation></message>
+  <message><source>The original document “%1” could not be moved to the Trash.</source><translation>تعذر نقل المستند الأصلي “%1” إلى سلة المهملات.</translation></message>
+  <message><source>The converted document “%1” was saved, and the original file was left in place.</source><translation>تم حفظ المستند المحوّل “%1”، وبقي الملف الأصلي في مكانه.</translation></message>
+  <message><source>Convert this document to RTFD format?</source><translation>هل تريد تحويل هذا المستند إلى تنسيق RTFD؟</translation></message>
+  <message><source>Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?</source><translation>سيتم حفظ المستندات التي تحتوي على رسومات ومرفقات بتنسيق RTFD (RTF مع رسومات). قد لا تتوافق مستندات RTFD مع بعض التطبيقات. هل تريد التحويل على أي حال؟</translation></message>
+  <message><source>Convert</source><translation>تحويل</translation></message>
+  <message><source>The document “%1” could not be saved.</source><translation>تعذر حفظ المستند “%1”.</translation></message>
+  <message><source>Are you sure you want to modify the document in place?</source><translation>هل تريد بالتأكيد تعديل المستند في مكانه؟</translation></message>
+  <message><source>Modifying the document in place might cause you to lose some of the original formatting. Would you like to duplicate the document first?</source><translation>قد يؤدي تعديل المستند في مكانه إلى فقدان بعض التنسيق الأصلي. هل ترغب في تكرار المستند أولًا؟</translation></message>
+  <message><source>The document “%1” could not be exported as PDF.</source><translation>تعذر تصدير المستند “%1” كملف PDF.</translation></message>
+  <message><source>Check permissions and available disk space in the destination folder.</source><translation>تحقق من الأذونات ومساحة القرص المتوفرة في المجلد الوجهة.</translation></message>
+  <message><source>Do you want to keep this new document “%1”?</source><translation>هل تريد الاحتفاظ بهذا المستند الجديد “%1”؟</translation></message>
+  <message><source>Do you want to save the changes made to the document “%1”?</source><translation>هل تريد حفظ التغييرات التي أجريتها على المستند “%1”؟</translation></message>
+  <message><source>You can choose to save your changes, or delete this document immediately. You can’t undo this action.</source><translation>يمكنك اختيار حفظ تغييراتك أو حذف هذا المستند فورًا. لا يمكنك التراجع عن هذا الإجراء.</translation></message>
+  <message><source>Your changes will be lost if you don’t save them.</source><translation>ستُفقد تغييراتك إذا لم تحفظها.</translation></message>
+  <message><source>Revert Changes</source><translation>التراجع عن التغييرات</translation></message>
+  <message><source>Convert this document to plain text?</source><translation>هل تريد تحويل هذا المستند إلى نص عادي؟</translation></message>
+  <message><source>Making a document plain text will remove all text styles, images, attachments, and document properties.</source><translation>سيؤدي تحويل المستند إلى نص عادي إلى إزالة جميع أنماط النص والصور والمرفقات وخصائص المستند.</translation></message>
+  <message><source>Making a document plain text will remove all text styles and document properties.</source><translation>سيؤدي تحويل المستند إلى نص عادي إلى إزالة جميع أنماط النص وخصائص المستند.</translation></message>
+  <message><source>This document is too large to convert to rich text.</source><translation>هذا المستند كبير جدًا بحيث لا يمكن تحويله إلى نص منسق.</translation></message>
+  <message><source>Plain text documents larger than 256 KB stay in plain text so TextEdit remains responsive.</source><translation>تبقى مستندات النص العادي الأكبر من 256 كيلوبايت كنص عادي للحفاظ على استجابة محرر النصوص.</translation></message>
+  <message><source>None of the items could be attached.</source><translation>تعذر إرفاق أي من العناصر.</translation></message>
+  <message><source>Some of the items could not be attached.</source><translation>تعذر إرفاق بعض العناصر.</translation></message>
+  <message><source>Recent documents couldn’t be updated.</source><translation>تعذر تحديث المستندات الحديثة.</translation></message>
+  <message><source>“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.</source><translation>الملف “%1” غير قابل للقراءة أو تالف وتم تركه دون تغيير. اختر ملف ▸ فتح الحديث ▸ مسح القائمة (أو انقل الملف جانبًا) لإعادة تعيينه.</translation></message>
+  <message><source>The document “%1” could not be opened.</source><translation>تعذر فتح المستند “%1”.</translation></message>
+  <message><source>Could not change lock state.</source><translation>تعذر تغيير حالة القفل.</translation></message>
+  <message><source>Check permissions for “%1”.</source><translation>تحقق من الأذونات الخاصة بـ “%1”.</translation></message>
 </context>
 </TS>

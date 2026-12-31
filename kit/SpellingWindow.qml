@@ -19,7 +19,7 @@ Window {
     readonly property int titleBar: 24
     readonly property bool looksActive: active || forceActive
 
-    title: "Spelling and Grammar"
+    title: qsTr("Spelling and Grammar")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 431
     height: 265 + titleBar

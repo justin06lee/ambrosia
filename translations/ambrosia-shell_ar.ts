@@ -545,5 +545,18 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
   <message><source>This screenshot will be deleted immediately. You can’t undo this action.</source><translation>سيتم حذف لقطة الشاشة هذه فوراً. لا يمكنك التراجع عن هذا الإجراء.</translation></message>
   <message><source>Trackpad Disabled</source><translation>تم تعطيل لوحة التعقب</translation></message>
   <message><source>Trackpad Enabled</source><translation>تم تمكين لوحة التعقب</translation></message>
+  <message><source>New Note from Clipboard</source><translation>ملاحظة جديدة من الحافظة</translation></message>
+  <message><source>New TextEdit Document</source><translation>مستند محرر نصوص جديد</translation></message>
+  <message><source>Open URL from Clipboard</source><translation>فتح رابط من الحافظة</translation></message>
+  <message><source>New Email from Clipboard</source><translation>بريد إلكتروني جديد من الحافظة</translation></message>
+  <message><source>Open Image from Clipboard in Preview</source><translation>فتح صورة من الحافظة في المعاينة</translation></message>
+  <message><source>Speak Clipboard Text</source><translation>نطق نص الحافظة</translation></message>
+  <message><source>Stop Speaking</source><translation>إيقاف النطق</translation></message>
+  <message><source>Search Web for Clipboard</source><translation>البحث في الويب عن محتوى الحافظة</translation></message>
+  <message><source>Capture Screen…</source><translation>التقاط الشاشة…</translation></message>
+  <message><source>Extract Text from Screen</source><translation>استخراج النص من الشاشة</translation></message>
+  <message><source>Pick Screen Color</source><translation>التقاط لون من الشاشة</translation></message>
+  <message><source>Search with Spotlight</source><translation>البحث باستخدام Spotlight</translation></message>
+  <message><source>Services Settings…</source><translation>إعدادات الخدمات…</translation></message>
 </context>
 </TS>

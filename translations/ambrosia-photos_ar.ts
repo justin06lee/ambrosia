@@ -567,5 +567,25 @@
   <message><source>%1 Items</source><translation>%1 عناصر</translation></message>
   <message><source>Are you sure you want to delete the keyword “%1”?</source><translation>هل تريد بالتأكيد حذف الكلمة المفتاحية “%1”؟</translation></message>
   <message><source>This keyword will be removed from all photos in your library.</source><translation>ستتم إزالة هذه الكلمة المفتاحية من جميع الصور في مكتبتك.</translation></message>
+  <message><source>Photos is exporting a slideshow.</source><translation>يقوم تطبيق الصور بتصدير عرض شرائح.</translation></message>
+  <message><source>Photos is exporting photos.</source><translation>يقوم تطبيق الصور بتصدير الصور.</translation></message>
+  <message><source>Photos is preparing photos for an action.</source><translation>يقوم تطبيق الصور بتحضير الصور لتنفيذ إجراء.</translation></message>
+  <message><source>If you quit now, the active job and any queued jobs will be canceled.</source><translation>إذا أنهيت التطبيق الآن، فسيتم إلغاء المهمة النشطة وأي مهام في قائمة الانتظار.</translation></message>
+  <message><source>Keep Running</source><translation>الاستمرار في التشغيل</translation></message>
+  <message><source>Cancel &amp; Quit</source><translation>إلغاء وإنهاء</translation></message>
+  <message><source>Are you sure you want to delete this photo?</source><translation>هل تريد بالتأكيد حذف هذه الصورة؟</translation></message>
+  <message><source>Are you sure you want to delete these %1 photos?</source><translation>هل تريد بالتأكيد حذف هذه الصور الـ %1؟</translation></message>
+  <message><source>Its file will be moved to the Trash.</source><translation>سيتم نقل ملفها إلى سلة المهملات.</translation></message>
+  <message><source>Their files will be moved to the Trash.</source><translation>سيتم نقل ملفاتها إلى سلة المهملات.</translation></message>
+  <message><source>Are you sure you want to delete the folder “%1”?</source><translation>هل تريد بالتأكيد حذف المجلد “%1”؟</translation></message>
+  <message><source>Albums inside this folder will be moved to the top level of Albums.</source><translation>سيتم نقل الألبومات الموجودة داخل هذا المجلد إلى المستوى الأعلى من الألبومات.</translation></message>
+  <message><source>Are you sure you want to delete the album “%1”?</source><translation>هل تريد بالتأكيد حذف الألبوم “%1”؟</translation></message>
+  <message><source>The photos in it stay in your library.</source><translation>ستبقى الصور الموجودة فيه داخل مكتبتك.</translation></message>
+  <message><source>Merge all duplicate items?</source><translation>هل تريد دمج جميع العناصر المكررة؟</translation></message>
+  <message><source>The highest quality version of each duplicate set will be kept and the extra copies moved to Trash.</source><translation>سيتم الاحتفاظ بالإصدار الأعلى جودة من كل مجموعة مكررة ونقل النسخ الإضافية إلى سلة المهملات.</translation></message>
+  <message><source>Merge All</source><translation>دمج الكل</translation></message>
+  <message><source>Merge 1 Duplicate?</source><translation>هل تريد دمج عنصر مكرر واحد؟</translation></message>
+  <message><source>Merge %1 Duplicates?</source><translation>هل تريد دمج %1 عناصر مكررة؟</translation></message>
+  <message><source>Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash.</source><translation>سيحتفظ تطبيق الصور بالإصدار الأعلى جودة من كل مجموعة، ويدمج المفضلة والعناوين والأوصاف والكلمات المفتاحية والتعديلات والألبومات، وينقل النسخ الزائدة إلى سلة المهملات.</translation></message>
 </context>
 </TS>

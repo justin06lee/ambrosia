@@ -243,5 +243,50 @@
   <message><source>Select all</source><translation>모두 선택</translation></message>
   <message><source>Select the encodings you want to appear in text encoding menus.</source><translation>텍스트 인코딩 메뉴에 표시할 인코딩을 선택하십시오.</translation></message>
   <message><source>Undo</source><translation>실행 취소</translation></message>
+  <message><source>The document “%1” could not be reverted.</source><translation>“%1” 문서를 복귀할 수 없습니다.</translation></message>
+  <message><source>Do you want to revert to the most recently saved version of the document “%1”?</source><translation>“%1” 문서의 가장 최근에 저장된 버전으로 복귀하겠습니까?</translation></message>
+  <message><source>Your current changes will be lost.</source><translation>현재 변경사항이 유실됩니다.</translation></message>
+  <message><source>Revert</source><translation>복귀</translation></message>
+  <message><source>Could not move document.</source><translation>문서를 이동할 수 없습니다.</translation></message>
+  <message><source>Could not rename document.</source><translation>문서 이름을 변경할 수 없습니다.</translation></message>
+  <message><source>Could not move document to Trash.</source><translation>문서를 휴지통으로 이동할 수 없습니다.</translation></message>
+  <message><source>The file could not be moved to the Trash.</source><translation>파일을 휴지통으로 이동할 수 없습니다.</translation></message>
+  <message><source>Move “%1” to the Trash?</source><translation>“%1”을(를) 휴지통으로 이동하겠습니까?</translation></message>
+  <message><source>This document has unsaved changes. Moving it to the Trash will discard your unsaved changes.</source><translation>이 문서에 저장하지 않은 변경사항이 있습니다. 휴지통으로 이동하면 저장하지 않은 변경사항이 폐기됩니다.</translation></message>
+  <message><source>The document “%1” was moved or deleted.</source><translation>“%1” 문서가 이동되었거나 삭제되었습니다.</translation></message>
+  <message><source>Another application moved or deleted this file. Do you want to save a new copy at the original location?</source><translation>다른 응용 프로그램이 이 파일을 이동했거나 삭제했습니다. 원래 위치에 새 복사본을 저장하겠습니까?</translation></message>
+  <message><source>Save Again</source><translation>다시 저장</translation></message>
+  <message><source>Save As…</source><translation>다른 이름으로 저장…</translation></message>
+  <message><source>The document “%1” has been changed by another application.</source><translation>“%1” 문서가 다른 응용 프로그램에 의해 변경되었습니다.</translation></message>
+  <message><source>Saving will overwrite the changes made on disk since you opened or last saved it.</source><translation>저장하면 열거나 마지막으로 저장한 이후 디스크에서 변경된 내용을 덮어씁니다.</translation></message>
+  <message><source>Overwrite</source><translation>덮어쓰기</translation></message>
+  <message><source>Revert to Disk</source><translation>디스크 버전으로 복귀</translation></message>
+  <message><source>The original document “%1” could not be moved to the Trash.</source><translation>원본 문서 “%1”을(를) 휴지통으로 이동할 수 없습니다.</translation></message>
+  <message><source>The converted document “%1” was saved, and the original file was left in place.</source><translation>변환된 문서 “%1”이(가) 저장되었으며 원본 파일은 원래 위치에 유지되었습니다.</translation></message>
+  <message><source>Convert this document to RTFD format?</source><translation>이 문서를 RTFD 포맷으로 변환하겠습니까?</translation></message>
+  <message><source>Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?</source><translation>그래픽과 첨부 파일이 포함된 문서는 RTFD(그래픽 포함 RTF) 포맷으로 저장됩니다. RTFD 문서는 일부 응용 프로그램과 호환되지 않습니다. 그래도 변환하겠습니까?</translation></message>
+  <message><source>Convert</source><translation>변환</translation></message>
+  <message><source>The document “%1” could not be saved.</source><translation>“%1” 문서를 저장할 수 없습니다.</translation></message>
+  <message><source>Are you sure you want to modify the document in place?</source><translation>원본 문서를 그대로 수정하겠습니까?</translation></message>
+  <message><source>Modifying the document in place might cause you to lose some of the original formatting. Would you like to duplicate the document first?</source><translation>원본 문서를 그대로 수정하면 원래 포맷의 일부가 유실될 수 있습니다. 먼저 문서를 복제하겠습니까?</translation></message>
+  <message><source>The document “%1” could not be exported as PDF.</source><translation>“%1” 문서를 PDF로 내보낼 수 없습니다.</translation></message>
+  <message><source>Check permissions and available disk space in the destination folder.</source><translation>대상 폴더의 권한과 사용 가능한 디스크 공간을 확인하십시오.</translation></message>
+  <message><source>Do you want to keep this new document “%1”?</source><translation>이 새로운 문서 “%1”을(를) 유지하겠습니까?</translation></message>
+  <message><source>Do you want to save the changes made to the document “%1”?</source><translation>“%1” 문서의 변경사항을 저장하겠습니까?</translation></message>
+  <message><source>You can choose to save your changes, or delete this document immediately. You can’t undo this action.</source><translation>변경사항을 저장하거나 이 문서를 즉시 삭제할 수 있습니다. 이 동작은 실행 취소할 수 없습니다.</translation></message>
+  <message><source>Your changes will be lost if you don’t save them.</source><translation>저장하지 않으면 변경사항이 유실됩니다.</translation></message>
+  <message><source>Revert Changes</source><translation>변경사항 복귀</translation></message>
+  <message><source>Convert this document to plain text?</source><translation>이 문서를 일반 텍스트로 변환하겠습니까?</translation></message>
+  <message><source>Making a document plain text will remove all text styles, images, attachments, and document properties.</source><translation>문서를 일반 텍스트로 만들면 모든 텍스트 스타일, 이미지, 첨부 파일 및 문서 속성이 제거됩니다.</translation></message>
+  <message><source>Making a document plain text will remove all text styles and document properties.</source><translation>문서를 일반 텍스트로 만들면 모든 텍스트 스타일과 문서 속성이 제거됩니다.</translation></message>
+  <message><source>This document is too large to convert to rich text.</source><translation>이 문서는 너무 커서 리치 텍스트로 변환할 수 없습니다.</translation></message>
+  <message><source>Plain text documents larger than 256 KB stay in plain text so TextEdit remains responsive.</source><translation>텍스트 편집기의 반응성을 유지하기 위해 256 KB보다 큰 일반 텍스트 문서는 일반 텍스트 상태로 유지됩니다.</translation></message>
+  <message><source>None of the items could be attached.</source><translation>항목을 첨부할 수 없습니다.</translation></message>
+  <message><source>Some of the items could not be attached.</source><translation>일부 항목을 첨부할 수 없습니다.</translation></message>
+  <message><source>Recent documents couldn’t be updated.</source><translation>최근 문서를 업데이트할 수 없습니다.</translation></message>
+  <message><source>“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.</source><translation>“%1” 파일은 읽을 수 없거나 손상되어 변경하지 않고 유지했습니다. 재설정하려면 파일 ▸ 최근 사용 항목 열기 ▸ 메뉴 지우기를 선택하거나 해당 파일을 다른 곳으로 이동하십시오.</translation></message>
+  <message><source>The document “%1” could not be opened.</source><translation>“%1” 문서를 열 수 없습니다.</translation></message>
+  <message><source>Could not change lock state.</source><translation>잠금 상태를 변경할 수 없습니다.</translation></message>
+  <message><source>Check permissions for “%1”.</source><translation>“%1”의 권한을 확인하십시오.</translation></message>
 </context>
 </TS>

@@ -193,5 +193,7 @@
     <message><source>Color Palettes</source><translation>색상 팔레트</translation></message>
     <message><source>Image Palettes</source><translation>이미지 팔레트</translation></message>
     <message><source>Pencils</source><translation>연필</translation></message>
+  <message><source>Spelling and Grammar</source><translation>맞춤법 및 문법</translation></message>
+  <message><source>Substitutions</source><translation>대체</translation></message>
 </context>
 </TS>

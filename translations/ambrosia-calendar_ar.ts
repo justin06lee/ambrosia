@@ -180,5 +180,19 @@
   <message><source>Import Invitation</source><translation>استيراد دعوة</translation></message>
   <message><source>No Results</source><translation>لا توجد نتائج</translation></message>
   <message><source>Destination calendar</source><translation>التقويم الوجهة</translation></message>
+  <message><source>Changes to this event could not be saved.</source><translation>تعذر حفظ التغييرات على هذا الحدث.</translation></message>
+  <message><source>Check that the calendar folder is writable and has free space. You can keep editing or discard your unsaved changes.</source><translation>تحقق من أن مجلد التقويم قابل للكتابة ويحتوي على مساحة فارغة. يمكنك متابعة التعديل أو تجاهل التغييرات غير المحفوظة.</translation></message>
+  <message><source>Keep Editing</source><translation>متابعة التعديل</translation></message>
+  <message><source>Discard Changes</source><translation>تجاهل التغييرات</translation></message>
+  <message><source>You’re changing a repeating event.</source><translation>أنت تقوم بتغيير حدث متكرر.</translation></message>
+  <message><source>Do you want to change only this occurrence of the event, or this and all future occurrences?</source><translation>هل تريد تغيير هذا التكرار للحدث فقط، أم هذا التكرار وجميع التكرارات المستقبلية؟</translation></message>
+  <message><source>Only This Event</source><translation>هذا الحدث فقط</translation></message>
+  <message><source>All Future Events</source><translation>جميع الأحداث المستقبلية</translation></message>
+  <message><source>You’re deleting a repeating event.</source><translation>أنت تقوم بحذف حدث متكرر.</translation></message>
+  <message><source>Do you want to delete only this occurrence of the event, or this and all future occurrences?</source><translation>هل تريد حذف هذا التكرار للحدث فقط، أم هذا التكرار وجميع التكرارات المستقبلية؟</translation></message>
+  <message><source>Delete Only This Event</source><translation>حذف هذا الحدث فقط</translation></message>
+  <message><source>Delete All Future Events</source><translation>حذف جميع الأحداث المستقبلية</translation></message>
+  <message><source>Are you sure you want to delete the calendar “%1”?</source><translation>هل تريد بالتأكيد حذف التقويم “%1”؟</translation></message>
+  <message><source>If you delete this calendar, all events associated with it will also be deleted.</source><translation>إذا حذفت هذا التقويم، فسيتم أيضًا حذف جميع الأحداث المرتبطة به.</translation></message>
 </context>
 </TS>

@@ -1107,4 +1107,37 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(missing).toEqual([]);
     });
+
+    test("Round AHE: Shell Services menu, Kit utility titles, MissionScreen Split View badge, and daily-app alerts are localized with zero role: qsTr() bugs", () => {
+        const menu = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        for (const s of [
+            'Tr.t("New Note")', 'Tr.t("New Note from Clipboard")', 'Tr.t("New TextEdit Document")',
+            'Tr.t("Open URL from Clipboard")', 'Tr.t("New Email from Clipboard")',
+            'Tr.t("Open Image from Clipboard in Preview")', 'Tr.t("Speak Clipboard Text")',
+            'Tr.t("Stop Speaking")', 'Tr.t("Search Web for Clipboard")', 'Tr.t("Capture Screen…")',
+            'Tr.t("Extract Text from Screen")', 'Tr.t("Pick Screen Color")',
+            'Tr.t("Search with Spotlight")', 'Tr.t("Services Settings…")',
+        ]) {
+            expect(menu).toContain(s);
+        }
+        expect(readFileSync(join(ROOT, "kit/SpellingWindow.qml"), "utf8")).toContain('title: qsTr("Spelling and Grammar")');
+        expect(readFileSync(join(ROOT, "kit/SubstitutionsWindow.qml"), "utf8")).toContain('title: qsTr("Substitutions")');
+        const mission = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8");
+        expect(mission).toContain('"화면 분할"');
+        expect(mission).toContain('"العرض المقسّم"');
+        expect(readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8")).toContain('qsTr("Keep Both")');
+        expect(readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8")).toContain('qsTr("Revert to Disk")');
+        expect(readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8")).toContain('qsTr("Save Again")');
+        expect(readFileSync(join(ROOT, "textedit/qml/EditorWindow.qml"), "utf8")).toContain('qsTr("Move to Trash")');
+        expect(readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8")).toContain('qsTr("Discard Changes")');
+        expect(readFileSync(join(ROOT, "reminders/qml/RemindersWindow.qml"), "utf8")).toContain('qsTr("Discard Changes")');
+        expect(readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8")).toContain('qsTr("Cancel & Quit")');
+        expect(readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8")).toContain('qsTr("Save Message")');
+        // Never wrap programmatic alert roles in qsTr() (breaks role === "delete"/"cancel" in KO/AR!)
+        const { reachableSet } = scanReachability(ROOT);
+        for (const rel of reachableSet) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} wraps alert role in qsTr()`).not.toMatch(/\brole\s*:\s*qsTr\(/);
+        }
+    });
 });

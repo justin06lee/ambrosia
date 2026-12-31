@@ -567,5 +567,25 @@
   <message><source>%1 Items</source><translation>항목 %1개</translation></message>
   <message><source>Are you sure you want to delete the keyword “%1”?</source><translation>“%1” 키워드를 삭제하겠습니까?</translation></message>
   <message><source>This keyword will be removed from all photos in your library.</source><translation>이 키워드는 보관함의 모든 사진에서 제거됩니다.</translation></message>
+  <message><source>Photos is exporting a slideshow.</source><translation>사진 앱에서 슬라이드쇼를 내보내는 중입니다.</translation></message>
+  <message><source>Photos is exporting photos.</source><translation>사진 앱에서 사진을 내보내는 중입니다.</translation></message>
+  <message><source>Photos is preparing photos for an action.</source><translation>사진 앱에서 작업을 위해 사진을 준비하는 중입니다.</translation></message>
+  <message><source>If you quit now, the active job and any queued jobs will be canceled.</source><translation>지금 종료하면 진행 중인 작업과 대기 중인 모든 작업이 취소됩니다.</translation></message>
+  <message><source>Keep Running</source><translation>계속 실행</translation></message>
+  <message><source>Cancel &amp; Quit</source><translation>취소 및 종료</translation></message>
+  <message><source>Are you sure you want to delete this photo?</source><translation>이 사진을 삭제하겠습니까?</translation></message>
+  <message><source>Are you sure you want to delete these %1 photos?</source><translation>이 사진 %1장을 삭제하겠습니까?</translation></message>
+  <message><source>Its file will be moved to the Trash.</source><translation>해당 파일이 휴지통으로 이동됩니다.</translation></message>
+  <message><source>Their files will be moved to the Trash.</source><translation>해당 파일들이 휴지통으로 이동됩니다.</translation></message>
+  <message><source>Are you sure you want to delete the folder “%1”?</source><translation>“%1” 폴더를 삭제하겠습니까?</translation></message>
+  <message><source>Albums inside this folder will be moved to the top level of Albums.</source><translation>이 폴더 안의 앨범은 앨범 최상위 수준으로 이동됩니다.</translation></message>
+  <message><source>Are you sure you want to delete the album “%1”?</source><translation>“%1” 앨범을 삭제하겠습니까?</translation></message>
+  <message><source>The photos in it stay in your library.</source><translation>앨범 안의 사진은 보관함에 그대로 유지됩니다.</translation></message>
+  <message><source>Merge all duplicate items?</source><translation>중복된 항목을 모두 병합하겠습니까?</translation></message>
+  <message><source>The highest quality version of each duplicate set will be kept and the extra copies moved to Trash.</source><translation>각 중복 세트의 최고 화질 버전이 유지되고 나머지 복사본은 휴지통으로 이동됩니다.</translation></message>
+  <message><source>Merge All</source><translation>모두 병합</translation></message>
+  <message><source>Merge 1 Duplicate?</source><translation>중복된 항목 1개를 병합하겠습니까?</translation></message>
+  <message><source>Merge %1 Duplicates?</source><translation>중복된 항목 %1개를 병합하겠습니까?</translation></message>
+  <message><source>Photos will keep the highest quality version of each group, combine favorites, titles, captions, keywords, edits, and albums, and move redundant copies to the Trash.</source><translation>사진 앱은 각 그룹의 최고 화질 버전을 유지하고 즐겨찾기, 제목, 캡션, 키워드, 편집 내용 및 앨범을 결합한 뒤 중복 복사본을 휴지통으로 이동합니다.</translation></message>
 </context>
 </TS>

@@ -709,7 +709,7 @@ Window {
             paperSize = prevPaper;
             pageScale = prevScale;
             diskStamp = prevStamp;
-            alert.ask("The document “" + name + "” could not be reverted.", failure, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            alert.ask(qsTr("The document “%1” could not be reverted.").arg(name), failure, [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
             return false;
         }
         readOnlyUndo = [];
@@ -731,9 +731,9 @@ Window {
             revertFromDisk();
             return;
         }
-        alert.ask("Do you want to revert to the most recently saved version of the document “" + name + "”?",
-                  "Your current changes will be lost.",
-                  [{ text: "Revert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Do you want to revert to the most recently saved version of the document “%1”?").arg(name),
+                  qsTr("Your current changes will be lost."),
+                  [{ text: qsTr("Revert"), role: "ok", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => { if (role === "ok") revertFromDisk(); });
     }
     // The TextEdit is made (anew when the document changes between plain
@@ -772,8 +772,8 @@ Window {
         const matchedBefore = (win.diskStamp === "" || preStamp === win.diskStamp);
         const err = App.relocate(win.file, targetUrl);
         if (err !== "") {
-            alert.ask(mode === "move" ? "Could not move document." : "Could not rename document.",
-                      err, [{ text: "OK", role: "ok", primary: true }], () => {});
+            alert.ask(mode === "move" ? qsTr("Could not move document.") : qsTr("Could not rename document."),
+                      err, [{ text: qsTr("OK"), role: "ok", primary: true }], () => {});
             return false;
         }
         win.file = targetUrl;
@@ -856,8 +856,8 @@ Window {
         if (win.file === "")
             return;
         if (!App.moveToTrash(win.file)) {
-            alert.ask("Could not move document to Trash.", "The file could not be moved to the Trash.",
-                      [{ text: "OK", role: "ok", primary: true }], () => {});
+            alert.ask(qsTr("Could not move document to Trash."), qsTr("The file could not be moved to the Trash."),
+                      [{ text: qsTr("OK"), role: "ok", primary: true }], () => {});
             return;
         }
         win.finish(null);
@@ -866,10 +866,10 @@ Window {
         if (win.file === "")
             return;
         if (win.edited) {
-            alert.ask("Move “" + name + "” to the Trash?",
-                      "This document has unsaved changes. Moving it to the Trash will discard your unsaved changes.",
-                      [{ text: "Move to Trash", role: "trash", primary: true },
-                       { text: "Cancel", role: "cancel", cancel: true }],
+            alert.ask(qsTr("Move “%1” to the Trash?").arg(name),
+                      qsTr("This document has unsaved changes. Moving it to the Trash will discard your unsaved changes."),
+                      [{ text: qsTr("Move to Trash"), role: "trash", primary: true },
+                       { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                       (role) => {
                           if (role === "trash")
                               win.performTrash();
@@ -926,11 +926,11 @@ Window {
                     const stampAtPrompt = curStamp;
                     const keepRtfdApproved = Boolean(rtfdApproved);
                     addSaveContinuation("diskMissing", then);
-                    alert.ask("The document “" + name + "” was moved or deleted.",
-                              "Another application moved or deleted this file. Do you want to save a new copy at the original location?",
-                              [{ text: "Save Again", role: "overwrite", primary: true },
-                               { text: "Save As…", role: "saveas" },
-                               { text: "Cancel", role: "cancel", cancel: true }],
+                    alert.ask(qsTr("The document “%1” was moved or deleted.").arg(name),
+                              qsTr("Another application moved or deleted this file. Do you want to save a new copy at the original location?"),
+                              [{ text: qsTr("Save Again"), role: "overwrite", primary: true },
+                               { text: qsTr("Save As…"), role: "saveas" },
+                               { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                               (role) => {
                                   if (role === "overwrite") {
                                       const run = takeSaveContinuations("diskMissing");
@@ -960,11 +960,11 @@ Window {
                     const stampAtPrompt = curStamp;
                     const keepRtfdApproved = Boolean(rtfdApproved);
                     addSaveContinuation("diskChanged", then);
-                    alert.ask("The document “" + name + "” has been changed by another application.",
-                              "Saving will overwrite the changes made on disk since you opened or last saved it.",
-                              [{ text: "Overwrite", role: "overwrite", primary: true },
-                               { text: "Revert to Disk", role: "revert" },
-                               { text: "Cancel", role: "cancel", cancel: true }],
+                    alert.ask(qsTr("The document “%1” has been changed by another application.").arg(name),
+                              qsTr("Saving will overwrite the changes made on disk since you opened or last saved it."),
+                              [{ text: qsTr("Overwrite"), role: "overwrite", primary: true },
+                               { text: qsTr("Revert to Disk"), role: "revert" },
+                               { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                               (role) => {
                                   if (role === "overwrite") {
                                       const run = takeSaveContinuations("diskChanged");
@@ -999,9 +999,9 @@ Window {
         // document that holds what it has no room for; it stays.
         const finishConvert = (oldUrl, after) => {
             if (!word && App.discard(oldUrl) === false) {
-                alert.ask("The original document “" + App.name(oldUrl) + "” could not be moved to the Trash.",
-                          "The converted document “" + name + "” was saved, and the original file was left in place.",
-                          [{ text: "OK", role: "ok", primary: true, cancel: true }],
+                alert.ask(qsTr("The original document “%1” could not be moved to the Trash.").arg(App.name(oldUrl)),
+                          qsTr("The converted document “%1” was saved, and the original file was left in place.").arg(name),
+                          [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }],
                           () => { if (after) after(); });
                 return;
             }
@@ -1020,9 +1020,9 @@ Window {
                 ? true
                 : ((typeof approvedStamp === "string" && approvedStamp !== "") ? approvedStamp : "");
             addSaveContinuation("convertRtfd", then);
-            alert.ask("Convert this document to RTFD format?",
-                      "Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?",
-                      [{ text: "Convert", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+            alert.ask(qsTr("Convert this document to RTFD format?"),
+                      qsTr("Documents with graphics and attachments will be saved using RTFD (RTF with graphics) format. RTFD documents are not compatible with some applications. Convert anyway?"),
+                      [{ text: qsTr("Convert"), role: "ok", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                       (role) => {
                           if (role !== "ok") {
                               clearSaveContinuations("convertRtfd");
@@ -1098,7 +1098,7 @@ Window {
             failure = App.write(target, hands.text(), false, encoding ?? Prefs.saveEncoding);
         }
         if (failure !== "") {
-            alert.ask("The document “" + name + "” could not be saved.", failure, [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            alert.ask(qsTr("The document “%1” could not be saved.").arg(name), failure, [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
             return false;
         }
         file = target;
@@ -1120,10 +1120,10 @@ Window {
                 edit.undo();
             hands.modified = false;
         };
-        alert.ask("Are you sure you want to modify the document in place?",
-                  "Modifying the document in place might cause you to lose some of the original formatting. Would you like to duplicate the document first?",
-                  [{ text: "Duplicate", role: "duplicate", primary: true }, { text: "Overwrite", role: "overwrite" },
-                   { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Are you sure you want to modify the document in place?"),
+                  qsTr("Modifying the document in place might cause you to lose some of the original formatting. Would you like to duplicate the document first?"),
+                  [{ text: qsTr("Duplicate"), role: "duplicate", primary: true }, { text: qsTr("Overwrite"), role: "overwrite" },
+                   { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "overwrite") {
                           win.lossy = false;
@@ -1141,9 +1141,9 @@ Window {
             filter: "PDF (*.pdf)",
             save: (path) => {
                 if (!hands.exportPdf(Places.url(path), win.name, win.paperSize, win.pageScale)) {
-                    alert.ask("The document “" + win.name + "” could not be exported as PDF.",
-                              "Check permissions and available disk space in the destination folder.",
-                              [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                    alert.ask(qsTr("The document “%1” could not be exported as PDF.").arg(win.name),
+                              qsTr("Check permissions and available disk space in the destination folder."),
+                              [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 }
             },
         }, win);
@@ -1233,13 +1233,13 @@ Window {
     function askClose(then) {
         addCloseContinuation(then);
         const fresh = file === "";
-        alert.ask(fresh ? "Do you want to keep this new document “" + name + "”?"
-                        : "Do you want to save the changes made to the document “" + name + "”?",
-                  fresh ? "You can choose to save your changes, or delete this document immediately. You can’t undo this action."
-                        : "Your changes will be lost if you don’t save them.",
-                  [{ text: fresh ? "Save…" : "Save", role: "save", primary: true },
-                   { text: fresh ? "Delete" : "Revert Changes", role: "discard", discard: true },
-                   { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(fresh ? qsTr("Do you want to keep this new document “%1”?").arg(name)
+                        : qsTr("Do you want to save the changes made to the document “%1”?").arg(name),
+                  fresh ? qsTr("You can choose to save your changes, or delete this document immediately. You can’t undo this action.")
+                        : qsTr("Your changes will be lost if you don’t save them."),
+                  [{ text: fresh ? qsTr("Save…") : qsTr("Save"), role: "save", primary: true },
+                   { text: fresh ? qsTr("Delete") : qsTr("Revert Changes"), role: "discard", discard: true },
+                   { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "save") {
                           const run = takeCloseContinuations();
@@ -1299,16 +1299,16 @@ Window {
             if (hands.empty)
                 plain();
             else
-                alert.ask("Convert this document to plain text?",
-                          hands.attachments ? "Making a document plain text will remove all text styles, images, attachments, and document properties."
-                                            : "Making a document plain text will remove all text styles and document properties.",
-                          [{ text: "OK", role: "ok", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+                alert.ask(qsTr("Convert this document to plain text?"),
+                          hands.attachments ? qsTr("Making a document plain text will remove all text styles, images, attachments, and document properties.")
+                                            : qsTr("Making a document plain text will remove all text styles and document properties."),
+                          [{ text: qsTr("OK"), role: "ok", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                           (role) => { if (role === "ok") plain(); });
         } else {
             if (hands.largeMode) {
-                alert.ask("This document is too large to convert to rich text.",
-                          "Plain text documents larger than 256 KB stay in plain text so TextEdit remains responsive.",
-                          [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+                alert.ask(qsTr("This document is too large to convert to rich text."),
+                          qsTr("Plain text documents larger than 256 KB stay in plain text so TextEdit remains responsive."),
+                          [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
                 return;
             }
             const tabs = Array.from({ length: 12 }, (_, i) => 28 * (i + 1));
@@ -1366,8 +1366,8 @@ Window {
         if (done > 0)
             redraw();
         if (done < files.length)
-            alert.ask(done === 0 ? "None of the items could be attached." : "Some of the items could not be attached.", "",
-                      [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+            alert.ask(done === 0 ? qsTr("None of the items could be attached.") : qsTr("Some of the items could not be attached."), "",
+                      [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     // Two clicks on a file in the text open it (a place in the TextEdit).
     function openAttachmentAt(x, y) {
@@ -1385,9 +1385,9 @@ Window {
                 win.attachFiles(files);
         }
         function onRecentsCorrupt(path) {
-            alert.ask("Recent documents couldn’t be updated.",
-                      "“" + path + "” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.",
-                      [{ text: "OK", role: "ok", primary: true, cancel: true }], null, "recentsCorrupt");
+            alert.ask(qsTr("Recent documents couldn’t be updated."),
+                      qsTr("“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.").arg(path),
+                      [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null, "recentsCorrupt");
         }
     }
 
@@ -1721,8 +1721,8 @@ Window {
         holder.active = true;
         visible = true;
         if (failure !== "") {
-            alert.ask("The document “" + untitledName + "” could not be opened.", failure,
-                      [{ text: "OK", role: "ok", primary: true, cancel: true }], () => win.finish(null));
+            alert.ask(qsTr("The document “%1” could not be opened.").arg(untitledName), failure,
+                      [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], () => win.finish(null));
         } else if (App.find !== "") {
             findBar.text = App.find;
             finding = true;
@@ -2838,9 +2838,9 @@ Window {
                         if (!Places.setLocked(local, isLocked)) {
                             titlePopover.locked = win.readOnly || Places.isLocked(local);
                             win.titlePopoverOpen = false;
-                            alert.ask("Could not change lock state.",
-                                      "Check permissions for “" + win.name + "”.",
-                                      [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
+                            alert.ask(qsTr("Could not change lock state."),
+                                      qsTr("Check permissions for “%1”.").arg(win.name),
+                                      [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], () => {});
                             return;
                         }
                         titlePopover.locked = Places.isLocked(local);

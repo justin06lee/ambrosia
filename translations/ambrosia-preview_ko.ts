@@ -193,5 +193,37 @@
   <message><source>%1 matches</source><translation>%1개 일치</translation></message>
   <message><source>%1 matches…</source><translation>%1개 일치…</translation></message>
   <message><source>Page %1</source><translation>%1페이지</translation></message>
+  <message><source>Could not rename document.</source><translation>문서 이름을 변경할 수 없습니다.</translation></message>
+  <message><source>Could not move document.</source><translation>문서를 이동할 수 없습니다.</translation></message>
+  <message><source>Could not duplicate document.</source><translation>문서를 복제할 수 없습니다.</translation></message>
+  <message><source>Check permissions on the destination folder.</source><translation>대상 폴더의 권한을 확인하십시오.</translation></message>
+  <message><source>Could not move document to Trash.</source><translation>문서를 휴지통으로 이동할 수 없습니다.</translation></message>
+  <message><source>The file could not be trashed.</source><translation>파일을 휴지통으로 이동할 수 없습니다.</translation></message>
+  <message><source>Overwrite</source><translation>덮어쓰기</translation></message>
+  <message><source>The document %1 was moved or deleted.</source><translation>%1 문서가 이동되었거나 삭제되었습니다.</translation></message>
+  <message><source>Another application moved or deleted this file. Do you want to save a new copy at the original location?</source><translation>다른 응용 프로그램이 이 파일을 이동했거나 삭제했습니다. 원래 위치에 새 복사본을 저장하겠습니까?</translation></message>
+  <message><source>Save Again</source><translation>다시 저장</translation></message>
+  <message><source>The document %1 has been changed by another application.</source><translation>%1 문서가 다른 응용 프로그램에 의해 변경되었습니다.</translation></message>
+  <message><source>Saving will overwrite the changes made on disk since you opened or last saved it.</source><translation>저장하면 열거나 마지막으로 저장한 이후 디스크에서 변경된 내용을 덮어씁니다.</translation></message>
+  <message><source>%1 documents have been changed by another application.</source><translation>%1개의 문서가 다른 응용 프로그램에 의해 변경되었습니다.</translation></message>
+  <message><source>%1 documents were moved or deleted.</source><translation>%1개의 문서가 이동되었거나 삭제되었습니다.</translation></message>
+  <message><source>%1 documents were changed or removed on disk.</source><translation>%1개의 문서가 디스크에서 변경되었거나 제거되었습니다.</translation></message>
+  <message><source>Changed on disk: %1.</source><translation>디스크에서 변경됨: %1.</translation></message>
+  <message><source>Moved or deleted: %1.</source><translation>이동되었거나 삭제됨: %1.</translation></message>
+  <message><source>Saving will overwrite or recreate every listed file.</source><translation>저장하면 나열된 모든 파일을 덮어쓰거나 다시 생성합니다.</translation></message>
+  <message><source>Overwrite All</source><translation>모두 덮어쓰기</translation></message>
+  <message><source>Save All</source><translation>모두 저장</translation></message>
+  <message><source>The original file is gone and Preview has no edited pixel copy in memory to recreate it.</source><translation>원본 파일이 사라졌으며 미리보기의 메모리에 이를 다시 생성할 편집된 픽셀 복사본이 없습니다.</translation></message>
+  <message><source>The original files are gone and Preview has no edited pixel copy in memory to recreate them: %1.</source><translation>원본 파일이 사라졌으며 미리보기의 메모리에 다시 생성할 편집된 픽셀 복사본이 없습니다: %1.</translation></message>
+  <message><source>The file could not be read from disk. It may have been moved, deleted, or made unreadable.</source><translation>디스크에서 파일을 읽을 수 없습니다. 이동되었거나 삭제되었거나 읽을 수 없게 되었을 수 있습니다.</translation></message>
+  <message><source>Could not read from disk: %1.</source><translation>디스크에서 읽을 수 없음: %1.</translation></message>
+  <message><source>Do you want to save the changes made to the document “%1”?</source><translation>“%1” 문서의 변경사항을 저장하겠습니까?</translation></message>
+  <message><source>Do you want to save the changes made to %1 documents?</source><translation>%1개 문서의 변경사항을 저장하겠습니까?</translation></message>
+  <message><source>Your changes will be lost if you don’t save them.</source><translation>저장하지 않으면 변경사항이 유실됩니다.</translation></message>
+  <message><source>Revert Changes</source><translation>변경사항 복귀</translation></message>
+  <message><source>Recent items couldn’t be updated.</source><translation>최근 항목을 업데이트할 수 없습니다.</translation></message>
+  <message><source>“%1” is unreadable or corrupt and was left unchanged. Choose File ▸ Open Recent ▸ Clear Menu (or move that file aside) to reset it.</source><translation>“%1” 파일은 읽을 수 없거나 손상되어 변경하지 않고 유지했습니다. 재설정하려면 파일 ▸ 최근 사용 항목 열기 ▸ 메뉴 지우기를 선택하거나 해당 파일을 다른 곳으로 이동하십시오.</translation></message>
+  <message><source>Could not change lock state.</source><translation>잠금 상태를 변경할 수 없습니다.</translation></message>
+  <message><source>Check permissions for “%1”.</source><translation>“%1”의 권한을 확인하십시오.</translation></message>
 </context>
 </TS>

@@ -811,7 +811,7 @@ Window {
     // An event that repeats is changed for this time only or from this
     // time on: asked first.
     function askWhich(title, detail, one, future, then, onCancel) {
-        alert.ask(title, detail, [{ text: one, role: "one", primary: true }, { text: future, role: "future" }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(title, detail, [{ text: one, role: "one", primary: true }, { text: future, role: "future" }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role !== "cancel")
                           then(role);
@@ -823,11 +823,11 @@ Window {
     }
     function askDiscardEventChanges(onDiscard) {
         alert.ask(
-            "Changes to this event could not be saved.",
-            "Check that the calendar folder is writable and has free space. You can keep editing or discard your unsaved changes.",
+            qsTr("Changes to this event could not be saved."),
+            qsTr("Check that the calendar folder is writable and has free space. You can keep editing or discard your unsaved changes."),
             [
-                { text: "Keep Editing", role: "cancel", primary: true, cancel: true },
-                { text: "Discard Changes", role: "discard", discard: true }
+                { text: qsTr("Keep Editing"), role: "cancel", primary: true, cancel: true },
+                { text: qsTr("Discard Changes"), role: "discard", discard: true }
             ],
             (role) => {
                 if (role === "discard" && onDiscard)
@@ -878,8 +878,8 @@ Window {
                 onDone(ok ? "ok" : "failed");
             return ok;
         }
-        askWhich("You’re changing a repeating event.", "Do you want to change only this occurrence of the event, or this and all future occurrences?",
-                 "Only This Event", "All Future Events",
+        askWhich(qsTr("You’re changing a repeating event."), qsTr("Do you want to change only this occurrence of the event, or this and all future occurrences?"),
+                 qsTr("Only This Event"), qsTr("All Future Events"),
                  (role) => {
                      const ok = apply(role);
                      if (onDone)
@@ -1026,8 +1026,8 @@ Window {
             gone(() => Logic.remove(at.calendar, at.event));
             return;
         }
-        askWhich("You’re deleting a repeating event.", "Do you want to delete only this occurrence of the event, or this and all future occurrences?",
-                 "Delete Only This Event", "Delete All Future Events",
+        askWhich(qsTr("You’re deleting a repeating event."), qsTr("Do you want to delete only this occurrence of the event, or this and all future occurrences?"),
+                 qsTr("Delete Only This Event"), qsTr("Delete All Future Events"),
                  (role) => gone(() => role === "one" ? Logic.removeOne(at.calendar, at.event, at.day) : Logic.removeFuture(at.calendar, at.event, at.day)));
     }
     function duplicate() {
@@ -1224,8 +1224,8 @@ Window {
             gone();
             return;
         }
-        alert.ask("Are you sure you want to delete the calendar “" + calendar.name + "”?", "If you delete this calendar, all events associated with it will also be deleted.",
-                  [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Are you sure you want to delete the calendar “%1”?").arg(calendar.name), qsTr("If you delete this calendar, all events associated with it will also be deleted."),
+                  [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
                   (role) => {
                       if (role === "delete")
                           gone();
@@ -1484,7 +1484,7 @@ Window {
     }
     // Something said on an alert, with OK under it.
     function tell(title, detail) {
-        alert.ask(title, detail, [{ text: "OK", role: "ok", primary: true, cancel: true }], () => {});
+        alert.ask(title, detail, [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], () => {});
     }
 
     // Each key is also a menu item's shortcut: run once.

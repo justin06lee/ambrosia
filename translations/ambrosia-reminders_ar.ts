@@ -162,5 +162,19 @@ Choose File ▸ Save as Template… to turn any list into a reusable template.</
   <message><source>Couldn’t restore list “%1”. Check disk space and permissions.</source><translation>تعذر استعادة القائمة “%1”. تحقق من مساحة القرص والأذونات.</translation></message>
   <message><source>Couldn’t save template “%1”. Check disk space and permissions.</source><translation>تعذر حفظ القالب “%1”. تحقق من مساحة القرص والأذونات.</translation></message>
   <message><source>Couldn’t remove template “%1”. Check permissions.</source><translation>تعذر إزالة القالب “%1”. تحقق من الأذونات.</translation></message>
+  <message><source>Changes to this reminder could not be saved.</source><translation>تعذر حفظ التغييرات على هذا التذكير.</translation></message>
+  <message><source>Check that the Reminders folder is writable and has free space. You can keep editing or discard your unsaved changes.</source><translation>تحقق من أن مجلد التذكيرات قابل للكتابة ويحتوي على مساحة فارغة. يمكنك متابعة التعديل أو تجاهل التغييرات غير المحفوظة.</translation></message>
+  <message><source>Keep Editing</source><translation>متابعة التعديل</translation></message>
+  <message><source>Discard Changes</source><translation>تجاهل التغييرات</translation></message>
+  <message><source>Delete Reminder and Subtasks?</source><translation>هل تريد حذف التذكير والمهام الفرعية؟</translation></message>
+  <message><source>Delete Reminders and Subtasks?</source><translation>هل تريد حذف التذكيرات والمهام الفرعية؟</translation></message>
+  <message><source>This will also delete this reminder’s subtasks.</source><translation>سيؤدي هذا أيضًا إلى حذف المهام الفرعية لهذا التذكير.</translation></message>
+  <message><source>This will also delete these reminders’ subtasks.</source><translation>سيؤدي هذا أيضًا إلى حذف المهام الفرعية لهذه التذكيرات.</translation></message>
+  <message><source>Reminders can’t open “%1”.</source><translation>لا يمكن لتطبيق التذكيرات فتح “%1”.</translation></message>
+  <message><source>Delete Tag “#%1”?</source><translation>هل تريد حذف الوسم “#%1”؟</translation></message>
+  <message><source>#%1 is used in 1 reminder.</source><translation>الوسم #%1 مستخدم في تذكير واحد.</translation></message>
+  <message><source>#%1 is used in %2 reminders.</source><translation>الوسم #%1 مستخدم في %2 تذكيرات.</translation></message>
+  <message><source>Delete “%1”?</source><translation>هل تريد حذف “%1”؟</translation></message>
+  <message><source>This will delete all reminders in this list.</source><translation>سيؤدي هذا إلى حذف جميع التذكيرات في هذه القائمة.</translation></message>
 </context>
 </TS>

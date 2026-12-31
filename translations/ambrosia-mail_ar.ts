@@ -252,5 +252,7 @@
   <message><source>%1 unread</source><translation>%1 غير مقروءة</translation></message>
   <message><source>Unknown Sender</source><translation>مرسل غير معروف</translation></message>
   <message><source>(No Subject)</source><translation>(بلا موضوع)</translation></message>
+  <message><source>Save Message</source><translation>حفظ الرسالة</translation></message>
+  <message><source>Set a reminder for when Mail should remind you to reply to this message.</source><translation>عيّن تذكيرًا للوقت الذي يجب أن يذكّرك فيه البريد بالرد على هذه الرسالة.</translation></message>
 </context>
 </TS>
