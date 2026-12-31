@@ -45,7 +45,8 @@ Rectangle {
     }
 
     Row {
-        x: bar.standard ? Look.lightsX : 8
+        anchors.left: parent.left
+        anchors.leftMargin: bar.standard ? Look.lightsX : 8
         y: bar.standard ? Look.lightsY : 8
         spacing: bar.standard ? Look.lightPitch - Look.lightSize : 7
         HoverHandler { id: hover }

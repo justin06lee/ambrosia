@@ -230,5 +230,18 @@
   <message><source>Open and Save</source><translation>فتح وحفظ</translation></message>
   <message><source>characters</source><translation>أحرف</translation></message>
   <message><source>lines</source><translation>أسطر</translation></message>
+  <message><source>Cancel</source><translation>إلغاء</translation></message>
+  <message><source>Clear all</source><translation>مسح الكل</translation></message>
+  <message><source>Customize Encodings List</source><translation>تخصيص قائمة الترميزات</translation></message>
+  <message><source>Done</source><translation>تم</translation></message>
+  <message><source>Not found</source><translation>غير موجود</translation></message>
+  <message><source>OK</source><translation>موافق</translation></message>
+  <message><source>Options</source><translation>خيارات</translation></message>
+  <message><source>Redo</source><translation>إعادة</translation></message>
+  <message><source>Replace</source><translation>استبدال</translation></message>
+  <message><source>Revert to default</source><translation>العودة إلى الافتراضي</translation></message>
+  <message><source>Select all</source><translation>تحديد الكل</translation></message>
+  <message><source>Select the encodings you want to appear in text encoding menus.</source><translation>حدد الترميزات التي تريد ظهورها في قوائم ترميز النص.</translation></message>
+  <message><source>Undo</source><translation>تراجع</translation></message>
 </context>
 </TS>

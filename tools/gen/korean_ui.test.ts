@@ -921,4 +921,36 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(mjs).toContain('"Browse in Stack"');
         }
     });
+
+    test("Round AGW: TextEdit FindBar/PopUp/SizeField/PanelBar/EncodingsView use RTL anchors, all 5 secondary Windows wire LayoutMirroring, and KO/AR catalogs cover Find/Encodings/Table", () => {
+        for (const rel of [
+            "textedit/qml/SettingsWindow.qml",
+            "textedit/qml/EncodingsPanel.qml",
+            "textedit/qml/PropertiesPanel.qml",
+            "textedit/qml/SelectLinePanel.qml",
+            "textedit/qml/TablePanel.qml",
+        ]) {
+            expect(readFileSync(join(ROOT, rel), "utf8")).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        }
+        const fb = readFileSync(join(ROOT, "textedit/qml/FindBar.qml"), "utf8");
+        expect(fb).toContain('qsTr("Not found")');
+        expect(fb).not.toContain("x: bar.width - 68");
+        expect(fb).not.toContain("x: bar.width - 159");
+        const pb = readFileSync(join(ROOT, "textedit/qml/PanelBar.qml"), "utf8");
+        expect(pb).toContain("anchors.leftMargin: bar.standard ? Look.lightsX : 8");
+        const sw = readFileSync(join(ROOT, "textedit/qml/SettingsWindow.qml"), "utf8");
+        expect(sw).toContain("anchors.leftMargin: 43");
+        expect(sw).not.toContain("room: 409 - x - 14 - 4");
+        const pc = readFileSync(join(ROOT, "kit/PrefCheck.qml"), "utf8");
+        expect(pc).toContain("anchors.left: boxRect.right");
+        const tbl = readFileSync(join(ROOT, "textedit/qml/TablePanel.qml"), "utf8");
+        expect(tbl).toContain('qsTr("Color Fill") : qsTr("None")');
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-textedit_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>Customize Encodings List</source>");
+            expect(ts).toContain("<source>Done</source>");
+            expect(ts).toContain("<source>Replace</source>");
+            expect(ts).toContain("<source>Not found</source>");
+        }
+    });
 });

@@ -7164,23 +7164,13 @@ describe("QML runtime hygiene", () => {
             "music/qml/", "activity-monitor/qml/", "disk-utility/qml/",
             "fontbook/qml/", "calculator/qml/", "textedit/qml/",
         ];
-        // Temporary allowlist for Round AGW (TextEdit) & Round AGX (Calculator ConvertDisplay).
-        const pendingWindowMirror = new Set([
-            "textedit/qml/EncodingsPanel.qml",
-            "textedit/qml/PropertiesPanel.qml",
-            "textedit/qml/SelectLinePanel.qml",
-            "textedit/qml/SettingsWindow.qml",
-            "textedit/qml/TablePanel.qml",
-        ]);
+        // Zero pending Windows after Round AGW; every reachable app/kit Window mirrors in RTL.
+        const pendingWindowMirror = new Set<string>([]);
         const rawXAllowlist = new Set([
             // Physical LED dot on drawn external drive icon illustration.
             "disk-utility/qml/DiskIcon.qml",
-            // Scheduled for Round AGW (TextEdit) & Round AGX (Calculator ConvertDisplay).
+            // Scheduled for Round AGX (Calculator ConvertDisplay).
             "calculator/qml/ConvertDisplay.qml",
-            "textedit/qml/EncodingsView.qml",
-            "textedit/qml/FindBar.qml",
-            "textedit/qml/PopUp.qml",
-            "textedit/qml/SizeField.qml",
         ]);
         const rawTrailingRe = /\bx\s*:\s*(?:parent|root|bar|banner|box|pane|button|row|card|container|btn|pill|sheet|dlg|win|window|field)\.width\s*-/;
         const missingMirror: string[] = [];

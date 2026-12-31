@@ -22,6 +22,8 @@ import TextEditor
 // are the Mac's less its 32 bar.
 Window {
     id: settings
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     readonly property Appearance appearance: Appearance {}
     readonly property real bar: 0
@@ -56,6 +58,7 @@ Window {
     component Line: Text {
         property real mid
         y: mid - settings.bar - height / 2
+        horizontalAlignment: Text.AlignLeft
         color: settings.ink
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -65,12 +68,14 @@ Window {
         renderType: Text.NativeRendering
     }
     component Heading: Line {
-        x: 43
+        anchors.left: parent.left
+        anchors.leftMargin: 43
         font.weight: Font.Bold
     }
     component Check: PrefCheck {
         property real mid
-        x: 43
+        anchors.left: parent.left
+        anchors.leftMargin: 43
         y: mid - settings.bar - 7
         box: 14
         size: 11
@@ -78,7 +83,7 @@ Window {
         offFill: settings.dark ? "#484644" : "#e3e3e3"
         front: settings.looksActive
         // (Its words end inside the box: any too long stand a little closer.)
-        room: 409 - x - 14 - 4
+        room: 409 - anchors.leftMargin - 14 - 4
     }
     // One of a set: a ring, filled in the accent color with a white dot
     // when it is the choice (gray in a window that isn't in front).
@@ -88,7 +93,8 @@ Window {
         property bool chosen
         property string text
         signal picked()
-        x: 43
+        anchors.left: parent.left
+        anchors.leftMargin: 43
         y: mid - settings.bar - 7
         width: 14 + 4 + label.implicitWidth
         height: 14
@@ -96,6 +102,8 @@ Window {
         Accessible.name: text
         Accessible.checked: chosen
         Rectangle {
+            id: ring
+            anchors.left: parent.left
             width: 14
             height: 14
             radius: 7
@@ -114,9 +122,11 @@ Window {
         }
         Text {
             id: label
-            x: 18
+            anchors.left: ring.right
+            anchors.leftMargin: 4
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
+            horizontalAlignment: Text.AlignLeft
             text: radio.text
             color: settings.ink
             font.family: Theme.uiFont
@@ -138,7 +148,8 @@ Window {
         property int most: 999
         property bool forcedFocus: false
         signal took(int value)
-        x: 89
+        anchors.left: parent.left
+        anchors.leftMargin: 89
         y: mid - settings.bar - 11.5
         width: 40
         height: 23
@@ -220,7 +231,8 @@ Window {
         property real mid
         property string value
         signal took(string value)
-        x: 120.5
+        anchors.left: parent.left
+        anchors.leftMargin: 120.5
         y: mid - settings.bar - 12
         width: 276.5
         height: 24
@@ -242,6 +254,7 @@ Window {
             anchors.fill: parent
             leftPadding: 5
             rightPadding: 5
+            horizontalAlignment: TextInput.AlignLeft
             verticalAlignment: TextInput.AlignVCenter
             clip: true
             text: words.value
@@ -376,7 +389,8 @@ Window {
                 required property string modelData
                 required property int index
                 readonly property bool on: settings.tab === index
-                x: index * tabs.width / 2 + 1.5
+                anchors.left: parent.left
+                anchors.leftMargin: index * tabs.width / 2 + 1.5
                 y: 1.5
                 width: tabs.width / 2 - 3
                 height: tabs.height - 3
@@ -424,41 +438,44 @@ Window {
 
     Item {
         id: fontRows
+        anchors.fill: parent
         visible: settings.tab === 0
         readonly property real buttonX: Math.max(127, 43 + Math.ceil(Math.max(plainLabel.implicitWidth, richLabel.implicitWidth)) + 7)
 
         Heading { mid: 93; text: qsTr("Format") }
-        Line { x: 43; mid: 112; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: qsTr("Use the Format menu to choose settings for an open document.") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 112; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: qsTr("Use the Format menu to choose settings for an open document.") }
         Radio { mid: 131; text: qsTr("Rich text"); chosen: Prefs.rich; onPicked: Prefs.rich = true }
         // Beside the two (its box 7 right of its frame in the nib, as the others' are of theirs).
-        Check { x: 210; mid: 131; text: qsTr("Wrap to page"); checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
+        Check { anchors.leftMargin: 210; mid: 131; text: qsTr("Wrap to page"); checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
         Radio { mid: 149; text: qsTr("Plain text"); chosen: !Prefs.rich; onPicked: Prefs.rich = false }
 
         Heading { mid: 175; text: qsTr("Window Size") }
-        Line { x: 43; mid: 198; text: qsTr("Width:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 198; text: qsTr("Width:") }
         NumberField { mid: 198; value: Prefs.columns; least: 20; most: 400; forcedFocus: settings.forceFocus; onTook: (value) => Prefs.columns = value }
-        Line { x: 137; mid: 198; text: qsTr("characters") }
-        Line { x: 43; mid: 226; text: qsTr("Height:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 137; mid: 198; text: qsTr("characters") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 226; text: qsTr("Height:") }
         NumberField { mid: 226; value: Prefs.lines; least: 5; most: 200; onTook: (value) => Prefs.lines = value }
-        Line { x: 137; mid: 226; text: qsTr("lines") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 137; mid: 226; text: qsTr("lines") }
 
         Heading { mid: 253; text: qsTr("Font") }
         // The two buttons start where the longer label ends (127 on a Mac).
-        Line { id: plainLabel; x: 43; mid: 275; text: qsTr("Plain text font:") }
-        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: qsTr("Change…"); onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
-        Line { x: plainChange.x + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
-        Line { id: richLabel; x: 43; mid: 299; text: qsTr("Rich text font:") }
-        Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: qsTr("Change…"); onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
-        Line { x: plainChange.x + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
+        Line { id: plainLabel; anchors.left: parent.left; anchors.leftMargin: 43; mid: 275; text: qsTr("Plain text font:") }
+        Push { id: plainChange; anchors.left: parent.left; anchors.leftMargin: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: qsTr("Change…"); onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
+        Line { anchors.left: parent.left; anchors.leftMargin: fontRows.buttonX + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
+        Line { id: richLabel; anchors.left: parent.left; anchors.leftMargin: 43; mid: 299; text: qsTr("Rich text font:") }
+        Push { anchors.left: parent.left; anchors.leftMargin: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: qsTr("Change…"); onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
+        Line { anchors.left: parent.left; anchors.leftMargin: fontRows.buttonX + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
         // What a new document's properties start as (File ▸ Show
         // Properties has them, with the rest).
         Heading { mid: 323; text: qsTr("Properties") }
         Text {
-            x: 43
+            anchors.left: parent.left
+            anchors.leftMargin: 43
             y: 333.5 - settings.bar
             width: 342
             height: 42
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             fontSizeMode: Text.VerticalFit
             minimumPixelSize: 9
@@ -473,11 +490,11 @@ Window {
             font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
         }
-        Line { x: 43; mid: 390; text: qsTr("Author:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 390; text: qsTr("Author:") }
         WordField { mid: 390; value: Prefs.author; onTook: (value) => Prefs.author = value }
-        Line { x: 43; mid: 415; text: qsTr("Organization:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 415; text: qsTr("Organization:") }
         WordField { mid: 415; value: Prefs.company; onTook: (value) => Prefs.company = value }
-        Line { x: 43; mid: 440; text: qsTr("Copyright:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 440; text: qsTr("Copyright:") }
         WordField { mid: 440; value: Prefs.copyright; onTook: (value) => Prefs.copyright = value }
 
         // All 12 macOS 26 Options checkboxes (7 rows from 488, 20 pt pitch,
@@ -490,15 +507,16 @@ Window {
         Check { mid: 568; text: qsTr("Data detectors"); checked: Prefs.dataDetectors; onToggled: Prefs.dataDetectors = !checked }
         Check { mid: 588; text: qsTr("Smart quotes and dashes in rich text documents only"); checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
         Check { mid: 608; text: qsTr("Check and correct spelling in rich text documents only"); checked: Prefs.spellRichOnly; onToggled: Prefs.spellRichOnly = !checked }
-        Check { x: 286; mid: 488; text: qsTr("Smart copy/paste"); checked: Prefs.smartCopyPaste; onToggled: Prefs.smartCopyPaste = !checked }
-        Check { x: 286; mid: 508; text: qsTr("Smart quotes"); checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
-        Check { x: 286; mid: 528; text: qsTr("Smart dashes"); checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
-        Check { x: 286; mid: 548; text: qsTr("Smart links"); checked: Prefs.smartLinks; onToggled: Prefs.smartLinks = !checked }
-        Check { x: 286; mid: 568; text: qsTr("Text replacement"); checked: Prefs.textReplacement; onToggled: Prefs.textReplacement = !checked }
+        Check { anchors.leftMargin: 286; mid: 488; text: qsTr("Smart copy/paste"); checked: Prefs.smartCopyPaste; onToggled: Prefs.smartCopyPaste = !checked }
+        Check { anchors.leftMargin: 286; mid: 508; text: qsTr("Smart quotes"); checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
+        Check { anchors.leftMargin: 286; mid: 528; text: qsTr("Smart dashes"); checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
+        Check { anchors.leftMargin: 286; mid: 548; text: qsTr("Smart links"); checked: Prefs.smartLinks; onToggled: Prefs.smartLinks = !checked }
+        Check { anchors.leftMargin: 286; mid: 568; text: qsTr("Text replacement"); checked: Prefs.textReplacement; onToggled: Prefs.textReplacement = !checked }
     }
 
     Item {
         id: encodingRows
+        anchors.fill: parent
         visible: settings.tab === 1
         // The pop-ups in one column, clear of the longest name before them
         // (at 135 in the nib, 268 wide: to 403).
@@ -514,9 +532,10 @@ Window {
         ]
         component Pop: PrefPopup {
             property real mid
-            x: encodingRows.popX
+            anchors.left: parent.left
+            anchors.leftMargin: encodingRows.popX
             y: mid - settings.bar - 10
-            width: 403 - x
+            width: 403 - encodingRows.popX
             small: true
             dark: settings.dark
             color: settings.face
@@ -530,14 +549,14 @@ Window {
         Check { mid: 191; text: qsTr("Add “.txt” extension to plain text files"); checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
 
         Heading { mid: 223; text: qsTr("Plain Text File Encoding") }
-        Line { id: openingLabel; x: 43; mid: 248; text: qsTr("Opening files:") }
+        Line { id: openingLabel; anchors.left: parent.left; anchors.leftMargin: 43; mid: 248; text: qsTr("Opening files:") }
         Pop {
             mid: 248
             items: parent.encodings
             current: Prefs.openEncoding
             onChosen: (value) => value === "customize:" ? encodingsPanel.show() : (Prefs.openEncoding = value)
         }
-        Line { id: savingLabel; x: 43; mid: 276; text: qsTr("Saving files:") }
+        Line { id: savingLabel; anchors.left: parent.left; anchors.leftMargin: 43; mid: 276; text: qsTr("Saving files:") }
         Pop {
             mid: 276
             items: parent.encodings
@@ -547,7 +566,7 @@ Window {
 
         // How a web page is written (html.mjs's options).
         Heading { mid: 310; text: qsTr("HTML Saving Options") }
-        Line { id: typeLabel; x: 43; mid: 333; text: qsTr("Document type:") }
+        Line { id: typeLabel; anchors.left: parent.left; anchors.leftMargin: 43; mid: 333; text: qsTr("Document type:") }
         Pop {
             mid: 333
             items: [{ text: "HTML 4.01 Strict", value: "strict" }, { text: "HTML 4.01 Transitional", value: "transitional" },
@@ -555,14 +574,14 @@ Window {
             current: Prefs.htmlType
             onChosen: (value) => Prefs.htmlType = value
         }
-        Line { x: 43; mid: 361; text: qsTr("Styling:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 361; text: qsTr("Styling:") }
         Pop {
             mid: 361
             items: [{ text: qsTr("Embedded CSS"), value: "embedded" }, { text: qsTr("Inline CSS"), value: "inline" }, { text: qsTr("No CSS"), value: "none" }]
             current: Prefs.htmlStyling
             onChosen: (value) => Prefs.htmlStyling = value
         }
-        Line { x: 43; mid: 389; text: qsTr("Encoding:") }
+        Line { anchors.left: parent.left; anchors.leftMargin: 43; mid: 389; text: qsTr("Encoding:") }
         Pop {
             mid: 389
             items: [{ text: qsTr("Unicode (UTF-8)"), value: "utf-8" }, { text: qsTr("Unicode (UTF-16)"), value: "utf-16" }, { text: qsTr("Western (ISO Latin 1)"), value: "latin1" }]
@@ -578,7 +597,8 @@ Window {
     }
 
     Push {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 637 - settings.bar
         width: 143
         big: true

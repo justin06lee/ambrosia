@@ -20,6 +20,8 @@ import TextEditor
 // document's window, where a Mac has one for all.
 Window {
     id: panel
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // The document's window.
     required property var doc

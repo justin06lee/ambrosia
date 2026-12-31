@@ -7,6 +7,8 @@ import TextEditor
 // TextEdit's SelectEncodingsPanel.nib (336×211 pt).
 Window {
     id: panel
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property alias activeControls: content.activeControls
     property alias encodingsList: content.encodingsList
@@ -15,7 +17,7 @@ Window {
     function setAll(state) { content.setAll(state); }
     function toggleAt(idx) { content.toggleAt(idx); }
 
-    title: "Customize Encodings List"
+    title: qsTr("Customize Encodings List")
     flags: Qt.Tool | Qt.FramelessWindowHint
     width: 336
     height: 211

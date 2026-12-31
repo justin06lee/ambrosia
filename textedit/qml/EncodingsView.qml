@@ -104,7 +104,7 @@ Rectangle {
         id: titleBar
         visible: !view.matchNib
         panel: view.hostWindow
-        title: "Customize Encodings List"
+        title: qsTr("Customize Encodings List")
         dark: view.dark
         zoomable: true
         forceActive: view.activeControls
@@ -120,8 +120,11 @@ Rectangle {
         height: 187
 
         Text {
-            x: 9; y: 8.5; width: 320
-            text: "Select the encodings you want to appear in text encoding menus."
+            anchors.left: parent.left; anchors.leftMargin: 9
+            anchors.right: parent.right; anchors.rightMargin: 9
+            y: 8.5
+            horizontalAlignment: Text.AlignLeft
+            text: qsTr("Select the encodings you want to appear in text encoding menus.")
             font.family: Theme.uiFont
             font.pixelSize: 10
             font.weight: 400
@@ -154,7 +157,8 @@ Rectangle {
 
                     Rectangle {
                         id: cb
-                        x: 0; y: 2; width: 14; height: 14; radius: 3.5
+                        anchors.left: parent.left
+                        y: 2; width: 14; height: 14; radius: 3.5
                         color: modelData.enabled ? view.cbOnBg : view.cbOff
                         Canvas {
                             visible: modelData.enabled
@@ -179,9 +183,13 @@ Rectangle {
                     }
 
                     Text {
-                        x: 18
+                        anchors.left: cb.right
+                        anchors.leftMargin: 4
+                        anchors.right: parent.right
                         anchors.verticalCenter: cb.verticalCenter
                         anchors.verticalCenterOffset: 0.5
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
                         text: modelData.name
                         font.family: Theme.uiFont
                         font.pixelSize: 11
@@ -199,10 +207,11 @@ Rectangle {
                 }
             }
 
-            // macOS 27.3 narrow right scrollbar track + thumb inside the list box
+            // macOS 27.3 narrow trailing scrollbar track + thumb inside the list box
             Rectangle {
                 visible: !view.matchNib
-                x: parent.width - 11
+                anchors.right: parent.right
+                anchors.rightMargin: 4.5
                 y: 3
                 width: 6.5
                 height: parent.height - 6
@@ -221,12 +230,14 @@ Rectangle {
 
         // Select all (x=6, y=152, w=68, h=20, radius=5)
         Rectangle {
-            x: 6; y: 152; width: 68; height: 20; radius: 5
+            id: selAllBtn
+            anchors.left: parent.left; anchors.leftMargin: 6
+            y: 152; width: 68; height: 20; radius: 5
             color: selAllMa.pressed ? view.btnPressed : view.btnFace
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Select all"
+                text: qsTr("Select all")
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
@@ -239,13 +250,14 @@ Rectangle {
 
         // Clear all (x=82, y=152, w=63, h=20, radius=5)
         Rectangle {
-            x: 82; y: 152; width: 63; height: 20; radius: 5
+            anchors.left: selAllBtn.right; anchors.leftMargin: 8
+            y: 152; width: 63; height: 20; radius: 5
             color: clrAllMa.pressed ? view.btnPressed : view.btnFace
             Text {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -1
                 anchors.verticalCenterOffset: 0.5
-                text: "Clear all"
+                text: qsTr("Clear all")
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400
@@ -258,12 +270,13 @@ Rectangle {
 
         // Revert to default (x=222.5, y=152, w=107.5, h=20, radius=5)
         Rectangle {
-            x: 222.5; y: 152; width: 107.5; height: 20; radius: 5
+            anchors.right: parent.right; anchors.rightMargin: 6
+            y: 152; width: 107.5; height: 20; radius: 5
             color: revMa.pressed ? view.btnPressed : view.btnFace
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Revert to default"
+                text: qsTr("Revert to default")
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: 400

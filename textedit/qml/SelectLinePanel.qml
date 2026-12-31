@@ -17,6 +17,8 @@ import TextEditor
 // session's frame.
 Window {
     id: panel
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // The document's window.
     required property var doc
