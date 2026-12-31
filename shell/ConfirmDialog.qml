@@ -136,13 +136,22 @@ Item {
 
     Glass {
         anchors.fill: parent
-        material: "clear"
+        material: "regular"
         radius: 26
-        tint: Theme.dark ? "#464646" : "#f2f2f2"
+        tint: Theme.dark ? Qt.rgba(0.24, 0.24, 0.24, 0.94) : Qt.rgba(0.95, 0.95, 0.95, 0.96)
         rimColor: Theme.dark ? "#555454" : "#ffffff"
         edgeColor: Theme.dark ? "#282828" : "#c8c8c8"
         shadow: Theme.color.shadow.popover
         ring: true
+    }
+
+    // Frosted alert veil matching macOS 27.3 NSAlert legibility over dark or busy
+    // windows behind (Light #272727 ink stays >= 10:1 even over pure #000000).
+    Rectangle {
+        anchors.fill: parent
+        radius: 26
+        visible: !Theme.reduceTransparency
+        color: Theme.dark ? Qt.rgba(0.16, 0.16, 0.16, 0.30) : Qt.rgba(0.95, 0.95, 0.96, 0.68)
     }
 
     MouseArea {
@@ -160,6 +169,7 @@ Item {
         spacing: 0
 
         Item {
+            anchors.left: parent.left
             width: 64
             height: 64
             readonly property bool isPower: dialog.confirmation?.glyph === "power"
@@ -250,7 +260,7 @@ Item {
             font.letterSpacing: Tr.isArabic ? 0 : 0.02
             font.variableAxes: Theme.axesFor(13)
             lineHeightMode: Text.FixedHeight
-            lineHeight: 16
+            lineHeight: Tr.isArabic ? 20 : 16
             color: Theme.dark ? "#e4e4e4" : "#272727"
         }
 
@@ -270,7 +280,7 @@ Item {
             font.letterSpacing: Tr.isArabic ? 0 : 0.025
             font.variableAxes: Theme.axesFor(13)
             lineHeightMode: Text.FixedHeight
-            lineHeight: 16
+            lineHeight: Tr.isArabic ? 20 : 16
             color: Theme.dark ? "#e4e4e4" : "#272727"
         }
 
@@ -327,7 +337,7 @@ Item {
                 font.weight: Font.Normal
                 font.variableAxes: Theme.axesFor(13)
                 lineHeightMode: Text.FixedHeight
-                lineHeight: 16
+                lineHeight: Tr.isArabic ? 20 : 16
                 color: Theme.dark ? "#e4e4e4" : "#272727"
             }
             MouseArea {
