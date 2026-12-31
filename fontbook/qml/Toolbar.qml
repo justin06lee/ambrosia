@@ -90,7 +90,7 @@ Item {
         horizontalAlignment: Text.AlignLeft
         y: Theme.hasArabicScript(title.text) ? 31 : 27.5
         elide: Text.ElideRight
-        text: toolbar.page ? Book.stylesText(toolbar.window.openedFamily?.styles.length ?? 0) : Book.typefacesText(toolbar.window.listedFamilies.length)
+        text: toolbar.page ? toolbar.window.formatStyles(toolbar.window.openedFamily?.styles.length ?? 0) : toolbar.window.formatTypefaces(toolbar.window.listedFamilies.length)
         font.pixelSize: 11
         weight: 500
         color: toolbar.window.looksActive ? Look.subtitle : Look.titleInactive

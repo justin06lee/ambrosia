@@ -108,6 +108,13 @@ Window {
     readonly property real size: sizes[sizeKey] ?? 0.5
     readonly property var pane: view === "grid" ? gridPane.item : view === "samples" ? samplesPane.item : listPane.item
 
+    function formatStyles(count) {
+        return count === 1 ? qsTr("1 style") : qsTr("%1 styles").arg(count);
+    }
+    function formatTypefaces(count) {
+        return count === 1 ? qsTr("1 typeface") : qsTr("%1 typefaces").arg(count);
+    }
+
     // A window keeps its active look while one of its menus is open, as on
     // a Mac; --active draws it active for grabs.
     property int menusOpen: 0

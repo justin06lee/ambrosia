@@ -267,5 +267,44 @@
   <message><source>Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed.</source><translation>علامة خضراء: اجتاز الخط التحقق. تحذير أصفر: مشكلات بسيطة. خطأ أحمر: مشكلات جسيمة؛ يمكن تحديد الخطوط التي ثبتها المستخدم وإزالتها.</translation></message>
   <message><source>Remove Checked</source><translation>إزالة المحدد</translation></message>
   <message><source>Resolve Automatically</source><translation>حل تلقائيًا</translation></message>
+  <message><source>1 style</source><translation>نمط واحد</translation></message>
+  <message><source>%1 styles</source><translation>%1 أنماط</translation></message>
+  <message><source>1 typeface</source><translation>عائلة خط واحدة</translation></message>
+  <message><source>%1 typefaces</source><translation>%1 عائلة خطوط</translation></message>
+  <message><source>Off</source><translation>متوقف</translation></message>
+  <message><source>(Off)</source><translation>(متوقف)</translation></message>
+  <message><source>Typeface</source><translation>عائلة الخط</translation></message>
+  <message><source>Styles</source><translation>الأنماط</translation></message>
+  <message><source>Format</source><translation>التنسيق</translation></message>
+  <message><source>Preview</source><translation>معاينة</translation></message>
+  <message><source>Repertoire</source><translation>مسرد</translation></message>
+  <message><source>English</source><translation>الإنجليزية</translation></message>
+  <message><source>Korean</source><translation>الكورية</translation></message>
+  <message><source>Arabic</source><translation>العربية</translation></message>
+  <message><source>Japanese</source><translation>اليابانية</translation></message>
+  <message><source>Chinese</source><translation>الصينية</translation></message>
+  <message><source>Spanish</source><translation>الإسبانية</translation></message>
+  <message><source>French</source><translation>الفرنسية</translation></message>
+  <message><source>German</source><translation>الألمانية</translation></message>
+  <message><source>Russian</source><translation>الروسية</translation></message>
+  <message><source>Supported</source><translation>المدعومة</translation></message>
+  <message><source>Scripts</source><translation>أنظمة الكتابة</translation></message>
+  <message><source>Family Name</source><translation>اسم العائلة</translation></message>
+  <message><source>Style Name</source><translation>اسم النمط</translation></message>
+  <message><source>PostScript Name</source><translation>اسم PostScript</translation></message>
+  <message><source>Unique Name</source><translation>الاسم الفريد</translation></message>
+  <message><source>Copyright</source><translation>حقوق النشر</translation></message>
+  <message><source>Trademark</source><translation>العلامة التجارية</translation></message>
+  <message><source>License</source><translation>الترخيص</translation></message>
+  <message><source>Embedding</source><translation>التضمين</translation></message>
+  <message><source>Variation Axes</source><translation>محاور التباين</translation></message>
+  <message><source>System Font</source><translation>خط النظام</translation></message>
+  <message><source>Designer</source><translation>المصمم</translation></message>
+  <message><source>Manufacturer</source><translation>الشركة المصنّعة</translation></message>
+  <message><source>Glyph Count</source><translation>عدد الرموز</translation></message>
+  <message><source>Location</source><translation>الموقع</translation></message>
+  <message><source>Version</source><translation>الإصدار</translation></message>
+  <message><source>Yes</source><translation>نعم</translation></message>
+  <message><source>No</source><translation>لا</translation></message>
 </context>
 </TS>

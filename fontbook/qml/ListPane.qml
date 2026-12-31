@@ -69,7 +69,8 @@ Item {
 
             Rectangle {
                 visible: line.chosen || line.index % 2 === 1
-                x: Look.listInset
+                anchors.left: parent.left
+                anchors.leftMargin: Look.listInset
                 y: 0.5
                 width: parent.width - Look.listInset - 27
                 height: parent.height - 1
@@ -78,7 +79,8 @@ Item {
             }
             Glyph {
                 visible: line.family
-                x: 15
+                anchors.left: parent.left
+                anchors.leftMargin: 15
                 anchors.verticalCenter: parent.verticalCenter
                 name: line.modelData.open ? "chevronDown" : "chevronRight"
                 size: 11
@@ -92,18 +94,22 @@ Item {
                 }
             }
             Label {
-                x: line.family ? 32 : 50
-                width: pane.stylesX - 17 - x - 40
+                readonly property real startX: line.family ? 32 : 50
+                anchors.left: parent.left
+                anchors.leftMargin: startX
+                width: Math.max(0, pane.stylesX - 17 - startX - 40)
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
-                text: line.family ? (line.modelData.disabled ? (line.modelData.family || "") + "  (Off)" : (line.modelData.family || "")) : (line.modelData.style || "")
+                text: line.family ? (line.modelData.disabled ? (line.modelData.family || "") + "  " + qsTr("(Off)") : (line.modelData.family || "")) : (line.modelData.style || "")
                 font.pixelSize: pane.size
                 color: line.ink
                 opacity: line.modelData.disabled ? 0.5 : 1.0
             }
             Glyph {
                 visible: line.family && !line.modelData.user
-                x: pane.stylesX - 17 - 21
+                anchors.left: parent.left
+                anchors.leftMargin: pane.stylesX - 17 - 21
                 anchors.verticalCenter: parent.verticalCenter
                 name: "lock"
                 size: 11
@@ -111,19 +117,24 @@ Item {
             }
             Label {
                 visible: line.family
-                x: pane.stylesX - 7
-                width: pane.formatX - pane.stylesX - 20
+                anchors.left: parent.left
+                anchors.leftMargin: pane.stylesX - 7
+                width: Math.max(0, pane.formatX - pane.stylesX - 20)
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
-                text: line.family ? Book.stylesText(line.modelData.styles) : ""
+                text: line.family ? pane.window.formatStyles(line.modelData.styles) : ""
                 font.pixelSize: pane.size
                 color: line.accentRow ? Theme.accent.fg : Look.listSecondary
             }
             Label {
                 visible: line.family
-                x: pane.formatX - 6
-                width: parent.width - x - 34
+                readonly property real fmtStart: pane.formatX - 6
+                anchors.left: parent.left
+                anchors.leftMargin: fmtStart
+                width: Math.max(0, parent.width - fmtStart - 34)
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: line.family ? (line.modelData.format ?? "") : ""
                 font.pixelSize: pane.size
@@ -200,21 +211,24 @@ Item {
             color: Look.headerRule
         }
         Repeater {
-            model: [{ text: "Typeface", x: 32 }, { text: "Styles", x: pane.stylesX + 10, rule: pane.stylesX }, { text: "Format", x: pane.formatX + 10, rule: pane.formatX }]
+            model: [{ text: qsTr("Typeface"), x: 32 }, { text: qsTr("Styles"), x: pane.stylesX + 10, rule: pane.stylesX }, { text: qsTr("Format"), x: pane.formatX + 10, rule: pane.formatX }]
             Item {
                 required property var modelData
-                height: Look.header
+                anchors.fill: parent
                 Rectangle {
                     visible: modelData.rule !== undefined
-                    x: modelData.rule ?? 0
+                    anchors.left: parent.left
+                    anchors.leftMargin: modelData.rule ?? 0
                     y: 4.5
                     width: 1
                     height: Look.header - 9
                     color: Look.headerRule
                 }
                 Label {
-                    x: modelData.x
+                    anchors.left: parent.left
+                    anchors.leftMargin: modelData.x
                     y: (Look.header - height) / 2 - 0.5
+                    horizontalAlignment: Text.AlignLeft
                     text: modelData.text
                     font.pixelSize: 11
                     weight: 500

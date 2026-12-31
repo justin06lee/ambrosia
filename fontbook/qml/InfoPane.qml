@@ -27,7 +27,7 @@ Item {
     Accessible.name: "Font Info"
 
     Rectangle { anchors.fill: parent; color: Look.infoFill }
-    Rectangle { width: 0.5; height: parent.height; color: Look.infoLeftRule }
+    Rectangle { anchors.left: parent.left; width: 0.5; height: parent.height; color: Look.infoLeftRule }
     Rectangle { width: parent.width; height: 0.5; color: Look.infoTopRule }
     // Nothing under it takes the wheel or a click meant for it.
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
@@ -119,14 +119,21 @@ Item {
                 border.color: Theme.accent.bg
             }
             Label {
+                anchors.left: parent.left
+                anchors.right: partChevron.left
+                anchors.rightMargin: 8
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
                 text: part.title
                 font.pixelSize: 15
                 weight: 700
                 color: Look.infoHeading
             }
             Glyph {
-                x: parent.width - width - 5
+                id: partChevron
+                anchors.right: parent.right
+                anchors.rightMargin: 5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 1
                 name: part.isOpen ? "chevronDown" : "chevronRight"
@@ -160,7 +167,9 @@ Item {
             width: pane.inner
             spacing: 2
             Label {
-                text: entry.modelData.label
+                width: parent.width
+                horizontalAlignment: Text.AlignLeft
+                text: qsTr(entry.modelData.label)
                 style: Theme.text.footnote
                 font.weight: 600
                 color: Look.note
@@ -172,8 +181,9 @@ Item {
                     width: pane.inner
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.Wrap
-                        text: modelData.text
+                        text: modelData.text === "Yes" || modelData.text === "No" ? qsTr(modelData.text) : modelData.text
                         color: pane.ink
                         MouseArea {
                             anchors.fill: parent
@@ -223,11 +233,13 @@ Item {
             }
             Item { width: 1; height: 3.5 }
             Label {
+                width: parent.width
                 height: pane.onTypefacePage ? 19 : implicitHeight
+                horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: pane.onTypefacePage
                     ? ((pane.family?.styles?.[pane.window.openedStyle ?? 0]?.name) ?? "Regular")
-                    : Book.stylesText(pane.family?.styles.length ?? 0)
+                    : pane.window.formatStyles(pane.family?.styles.length ?? 0)
                 font.pixelSize: 15
                 weight: 400
                 color: pane.window.looksActive ? (Theme.dark ? "#ffffff" : "#000000") : Look.textInactive
@@ -262,9 +274,10 @@ Item {
                             return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
                         }
                         width: pane.inner
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.Wrap
                         textFormat: Text.StyledText
-                        text: "<b>" + esc(modelData.label) + ":</b> " + esc(modelData.text)
+                        text: "<b>" + esc(qsTr(modelData.label)) + ":</b> " + esc(modelData.text)
                         color: pane.ink
                     }
                 }

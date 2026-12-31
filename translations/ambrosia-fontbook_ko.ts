@@ -267,5 +267,44 @@
   <message><source>Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed.</source><translation>초록색 체크: 유효성 확인 통과. 노란색 경고: 사소한 문제 발견. 빨간색 오류: 심각한 문제 발견; 사용자가 설치한 서체는 선택하여 제거할 수 있습니다.</translation></message>
   <message><source>Remove Checked</source><translation>선택 항목 제거</translation></message>
   <message><source>Resolve Automatically</source><translation>자동으로 해결</translation></message>
+  <message><source>1 style</source><translation>1개의 스타일</translation></message>
+  <message><source>%1 styles</source><translation>%1개의 스타일</translation></message>
+  <message><source>1 typeface</source><translation>1개의 글자체</translation></message>
+  <message><source>%1 typefaces</source><translation>%1개의 글자체</translation></message>
+  <message><source>Off</source><translation>끔</translation></message>
+  <message><source>(Off)</source><translation>(끔)</translation></message>
+  <message><source>Typeface</source><translation>글자체</translation></message>
+  <message><source>Styles</source><translation>스타일</translation></message>
+  <message><source>Format</source><translation>포맷</translation></message>
+  <message><source>Preview</source><translation>미리보기</translation></message>
+  <message><source>Repertoire</source><translation>문자 목록</translation></message>
+  <message><source>English</source><translation>영어</translation></message>
+  <message><source>Korean</source><translation>한국어</translation></message>
+  <message><source>Arabic</source><translation>아랍어</translation></message>
+  <message><source>Japanese</source><translation>일본어</translation></message>
+  <message><source>Chinese</source><translation>중국어</translation></message>
+  <message><source>Spanish</source><translation>스페인어</translation></message>
+  <message><source>French</source><translation>프랑스어</translation></message>
+  <message><source>German</source><translation>독일어</translation></message>
+  <message><source>Russian</source><translation>러시아어</translation></message>
+  <message><source>Supported</source><translation>지원됨</translation></message>
+  <message><source>Scripts</source><translation>스크립트</translation></message>
+  <message><source>Family Name</source><translation>서체 모음 이름</translation></message>
+  <message><source>Style Name</source><translation>스타일 이름</translation></message>
+  <message><source>PostScript Name</source><translation>PostScript 이름</translation></message>
+  <message><source>Unique Name</source><translation>고유 이름</translation></message>
+  <message><source>Copyright</source><translation>저작권</translation></message>
+  <message><source>Trademark</source><translation>상표</translation></message>
+  <message><source>License</source><translation>라이선스</translation></message>
+  <message><source>Embedding</source><translation>포함</translation></message>
+  <message><source>Variation Axes</source><translation>가변 축</translation></message>
+  <message><source>System Font</source><translation>시스템 서체</translation></message>
+  <message><source>Designer</source><translation>디자이너</translation></message>
+  <message><source>Manufacturer</source><translation>제조업체</translation></message>
+  <message><source>Glyph Count</source><translation>글리프 개수</translation></message>
+  <message><source>Location</source><translation>위치</translation></message>
+  <message><source>Version</source><translation>버전</translation></message>
+  <message><source>Yes</source><translation>예</translation></message>
+  <message><source>No</source><translation>아니요</translation></message>
 </context>
 </TS>

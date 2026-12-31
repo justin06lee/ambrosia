@@ -770,4 +770,23 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(inspector).toContain("LayoutMirroring.enabled:");
         expect(inspector).toContain('past([qsTr("Executable Path:")], 98.5)');
     });
+
+    test("Round AGN: Font Book localizes typeface/style counts, ListPane headers, TypefacePage/InfoPane, and uses RTL-safe anchors", () => {
+        const win = readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8");
+        expect(win).toContain("function formatStyles(");
+        expect(win).toContain("function formatTypefaces(");
+        const listPane = readFileSync(join(ROOT, "fontbook/qml/ListPane.qml"), "utf8");
+        expect(listPane).toContain('qsTr("Typeface")');
+        expect(listPane).toContain("anchors.leftMargin: pane.stylesX - 7");
+        expect(listPane).not.toContain("x: pane.stylesX - 7");
+        const infoPane = readFileSync(join(ROOT, "fontbook/qml/InfoPane.qml"), "utf8");
+        expect(infoPane).toContain("anchors.rightMargin: 5");
+        expect(infoPane).not.toContain("x: parent.width - width - 5");
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-fontbook_${lang}.ts`), "utf8");
+            expect(ts).toContain("<source>%1 typefaces</source>");
+            expect(ts).toContain("<source>%1 styles</source>");
+            expect(ts).toContain("<source>English</source>");
+        }
+    });
 });
