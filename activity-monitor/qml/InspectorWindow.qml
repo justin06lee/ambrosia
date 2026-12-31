@@ -93,12 +93,12 @@ Window {
     readonly property Appearance appearance: Appearance {}
     Platform.MenuBar {
         Platform.Menu {
-            title: "File"
-            Platform.MenuItem { text: "Close"; shortcut: "Ctrl+W"; onTriggered: win.close() }
+            title: qsTr("File")
+            Platform.MenuItem { text: qsTr("Close"); shortcut: "Ctrl+W"; onTriggered: win.close() }
         }
         Platform.Menu {
-            title: "Window"
-            Platform.MenuItem { text: "Minimize"; shortcut: "Ctrl+M"; onTriggered: win.showMinimized() }
+            title: qsTr("Window")
+            Platform.MenuItem { text: qsTr("Minimize"); shortcut: "Ctrl+M"; onTriggered: win.showMinimized() }
         }
     }
     Connections {
@@ -171,17 +171,17 @@ Window {
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy Value"
+            text: qsTr("Copy Value")
             enabled: factMenu.valueText !== ""
             onTriggered: App.copy(factMenu.valueText)
         }
         Platform.MenuItem {
-            text: "Copy Process Summary"
+            text: qsTr("Copy Process Summary")
             onTriggered: win.copySummary()
         }
         Platform.MenuSeparator { visible: (win.about.exe ?? "") !== "" }
         Platform.MenuItem {
-            text: "Reveal Executable in Files"
+            text: qsTr("Reveal Executable in Files")
             visible: (win.about.exe ?? "") !== ""
             onTriggered: App.reveal(win.about.exe)
         }
@@ -192,12 +192,12 @@ Window {
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             enabled: textMenu.edit !== null && textMenu.edit.selectedText.length > 0
             onTriggered: textMenu.edit.copy()
         }
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             enabled: textMenu.edit !== null && textMenu.edit.text.length > 0
             onTriggered: textMenu.edit.selectAll()
         }
@@ -213,7 +213,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: Theme.axesFor(11, Look.dark)
         color: Look.inspectorInk
         textFormat: Text.PlainText
@@ -226,7 +226,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
     }
     function past(names, least) {
@@ -326,7 +326,7 @@ Window {
             y: 48.5
             width: 492
             at: win.exeAt
-            label: "Executable Path:"
+            label: qsTr("Executable Path:")
             value: win.about.exe ?? ""
         }
         // Show the file in Files.
@@ -344,7 +344,7 @@ Window {
                 onClicked: App.reveal(win.about.exe)
             }
         }
-        Words { x: 20.5; y: 70.5; height: 22; verticalAlignment: Text.AlignVCenter; text: "Parent Process:" }
+        Words { x: 20.5; y: 70.5; height: 22; verticalAlignment: Text.AlignVCenter; text: qsTr("Parent Process:") }
         Words {
             id: parentLink
             x: 20.5 + win.parentAt
@@ -366,7 +366,7 @@ Window {
             y: 70.5
             height: 22
             spacing: 6
-            Words { anchors.verticalCenter: parent.verticalCenter; text: "User:" }
+            Words { anchors.verticalCenter: parent.verticalCenter; text: qsTr("User:") }
             Words { anchors.verticalCenter: parent.verticalCenter; text: win.about.user ?? "" }
         }
         Fact {
@@ -374,7 +374,7 @@ Window {
             y: 92
             width: 500
             at: win.groupAt
-            label: "Process Group:"
+            label: qsTr("Process Group:")
             value: win.about.group ?? ""
         }
         Fact {
@@ -382,7 +382,7 @@ Window {
             y: 114
             width: 250
             at: win.groupAt
-            label: "% CPU:"
+            label: qsTr("% CPU:")
             value: win.gone ? "" : Monitor.percent(win.cpu, 2)
         }
         Row {
@@ -390,7 +390,7 @@ Window {
             y: 114.5
             height: 22
             spacing: 6
-            Words { anchors.verticalCenter: parent.verticalCenter; text: "Recent hangs:" }
+            Words { anchors.verticalCenter: parent.verticalCenter; text: qsTr("Recent hangs:") }
             Words {
                 anchors.verticalCenter: parent.verticalCenter
                 text: Monitor.count(win.about.hangs ?? 0)
@@ -415,10 +415,10 @@ Window {
                 y: 33
                 Repeater {
                     model: [
-                        { label: "Real Memory Size:", value: Monitor.bytes(win.about.rss) },
-                        { label: "Virtual Memory Size:", value: Monitor.bytes(win.about.vsize) },
-                        { label: "Shared Memory Size:", value: Monitor.bytes(win.about.shared) },
-                        { label: "Private Memory Size:", value: Monitor.bytes(win.about.own) },
+                        { label: qsTr("Real Memory Size:"), value: Monitor.bytes(win.about.rss) },
+                        { label: qsTr("Virtual Memory Size:"), value: Monitor.bytes(win.about.vsize) },
+                        { label: qsTr("Shared Memory Size:"), value: Monitor.bytes(win.about.shared) },
+                        { label: qsTr("Private Memory Size:"), value: Monitor.bytes(win.about.own) },
                     ]
                     Fact {
                         required property var modelData
@@ -435,10 +435,10 @@ Window {
                 y: 28
                 Repeater {
                     model: [
-                        { label: "Threads:", value: Monitor.count(win.about.threads) },
-                        { label: "CPU Time:", value: Monitor.cpuTime(win.about.cpuTime) },
-                        { label: "Context Switches:", value: Monitor.count(win.about.switches) },
-                        { label: "Faults:", value: Monitor.count(win.about.faults) },
+                        { label: qsTr("Threads:"), value: Monitor.count(win.about.threads) },
+                        { label: qsTr("CPU Time:"), value: Monitor.cpuTime(win.about.cpuTime) },
+                        { label: qsTr("Context Switches:"), value: Monitor.count(win.about.switches) },
+                        { label: qsTr("Faults:"), value: Monitor.count(win.about.faults) },
                     ]
                     Fact {
                         required property var modelData
@@ -455,10 +455,10 @@ Window {
                 y: 28
                 Repeater {
                     model: [
-                        { label: "Page Ins:", value: Monitor.count(win.about.pageIns) },
-                        { label: "Ports:", value: Monitor.count(win.about.ports) },
-                        { label: "System Calls:", value: Monitor.count(win.about.syscalls) },
-                        { label: "Disk I/O:", value: Monitor.bytes((win.about.readBytes ?? 0) + (win.about.writeBytes ?? 0)) },
+                        { label: qsTr("Page Ins:"), value: Monitor.count(win.about.pageIns) },
+                        { label: qsTr("Ports:"), value: Monitor.count(win.about.ports) },
+                        { label: qsTr("System Calls:"), value: Monitor.count(win.about.syscalls) },
+                        { label: qsTr("Disk I/O:"), value: Monitor.bytes((win.about.readBytes ?? 0) + (win.about.writeBytes ?? 0)) },
                     ]
                     Fact {
                         required property var modelData
@@ -522,7 +522,7 @@ Window {
         }
         Rectangle {
             id: segments
-            readonly property var names: ["Memory", "Statistics", "Open Files and Ports"]
+            readonly property var names: [qsTr("Memory"), qsTr("Statistics"), qsTr("Open Files and Ports")]
             readonly property var widths: [76.5, 86.5, 155]
             anchors.horizontalCenter: box.horizontalCenter
             y: box.y - 11.5
@@ -572,7 +572,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 13
                             font.weight: 400
-                            font.letterSpacing: Theme.trackingFor(13)
+                            font.letterSpacing: Theme.trackingFor(13, text)
                             font.variableAxes: Theme.axesFor(13, Look.dark)
                             color: Look.inspectorInk
                             renderType: Text.NativeRendering
@@ -597,7 +597,7 @@ Window {
                 textSize: 11
                 visible: win.pid > 0
                 enabled: !win.gone
-                text: "Sample"
+                text: qsTr("Sample")
                 onClicked: win.sampleRequested(win.pid)
             }
             PushButton {
@@ -607,7 +607,7 @@ Window {
                 textSize: 11
                 visible: win.pid > 1
                 enabled: !win.gone
-                text: "Quit"
+                text: qsTr("Quit")
                 onClicked: win.quit()
             }
         }
@@ -688,18 +688,18 @@ Window {
                     PushButton {
                         width: 56; height: 22; radius: 5; textSize: 11
                         enabled: win.sampleText.length > 0
-                        text: "Copy"
+                        text: qsTr("Copy")
                         onClicked: App.copy(win.sampleText)
                     }
                     PushButton {
                         width: 68; height: 22; radius: 5; textSize: 11
-                        text: "Refresh"
+                        text: qsTr("Refresh")
                         onClicked: win.sampleText = Sampler.sampleProcess(win.pid)
                     }
                     PushButton {
                         width: 60; height: 22; radius: 5; textSize: 11
                         primary: true
-                        text: "Done"
+                        text: qsTr("Done")
                         onClicked: win.showingSample = false
                     }
                 }

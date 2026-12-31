@@ -141,7 +141,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11)
             color: bar.dark ? "#dcdcdc" : "#2b2b2b"
             selectionColor: Theme.textHighlight
@@ -169,12 +169,12 @@ Rectangle {
                 id: entryMenu
                 onAboutToShow: if (bar.window) bar.window.menusOpen++
                 onAboutToHide: if (bar.window) bar.window.menusOpen = Math.max(0, bar.window.menusOpen - 1)
-                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: entry.canPaste; onTriggered: entry.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
-                Platform.MenuItem { text: "Clear"; enabled: entry.text.length > 0; onTriggered: entry.text = "" }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                Platform.MenuItem { text: qsTr("Clear"); enabled: entry.text.length > 0; onTriggered: entry.text = "" }
             }
         }
         Label {
@@ -249,7 +249,7 @@ Rectangle {
         y: 5
         width: (bar.replacing ? replaceGroup.x - 7.5 : arrows.x - 7) - x
         height: 22
-        hint: "Find"
+        hint: qsTr("Find")
         glyph: "search"
         clearable: true
         pill: true
@@ -373,7 +373,7 @@ Rectangle {
         Label {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Done"
+            text: qsTr("Done")
             font.pixelSize: 11
             font.weight: 400
             color: bar.btnText
@@ -434,7 +434,7 @@ Rectangle {
             x: box.width + 3.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
-            text: "Replace"
+            text: qsTr("Replace")
             font.pixelSize: 11
             font.weight: 400
             color: bar.dark ? "#dedddd" : "#272727"
@@ -452,7 +452,7 @@ Rectangle {
         y: 30
         width: search.width
         height: 22
-        hint: "Replace"
+        hint: qsTr("Replace")
         forceFocused: bar.forceFocusReplace
         onAccepted: bar.replaceOne()
     }
@@ -493,7 +493,7 @@ Rectangle {
             Label {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Replace"
+                text: qsTr("Replace")
                 font.pixelSize: 11
                 font.weight: 400
                 color: bar.btnText
@@ -537,7 +537,7 @@ Rectangle {
             Label {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "All"
+                text: qsTr("All")
                 font.pixelSize: 11
                 font.weight: 400
                 color: bar.btnText

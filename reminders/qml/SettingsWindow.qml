@@ -14,8 +14,8 @@ PreferencesWindow {
     dark: App.dark
     forceActive: App.active
     wide: 440
-    title: "Reminders Settings"
-    tabs: [{ title: "General", glyph: "gear", page: general }]
+    title: qsTr("Reminders Settings")
+    tabs: [{ title: qsTr("General"), glyph: "gear", page: general }]
 
     component Name: Text {
         property real mid
@@ -31,7 +31,7 @@ PreferencesWindow {
         id: general
         Item {
             implicitHeight: 104
-            Name { text: "Default list:"; mid: 32 }
+            Name { text: qsTr("Default list:"); mid: 32 }
             PrefPopup {
                 x: 205; y: 20; width: 170
                 dark: settings.dark
@@ -40,7 +40,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.defaultList = value
             }
             // When a reminder for a day, with no time, is told of.
-            Name { text: "Today Notification:"; mid: 64 }
+            Name { text: qsTr("Today Notification:"); mid: 64 }
             PrefCheck {
                 id: today
                 x: 205; y: 56

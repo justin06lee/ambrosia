@@ -343,5 +343,48 @@
         <source>Dismiss</source>
         <translation>닫기</translation>
     </message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Shared with You</source><translation>나와 공유됨</translation></message>
+  <message><source>Share Name and Photo</source><translation>이름 및 사진 공유</translation></message>
+  <message><source>Share Automatically:</source><translation>자동 공유:</translation></message>
+  <message><source>Contacts Only</source><translation>연락처만</translation></message>
+  <message><source>Always Ask</source><translation>항상 묻기</translation></message>
+  <message><source>Keep messages:</source><translation>메시지 유지:</translation></message>
+  <message><source>30 Days</source><translation>30일</translation></message>
+  <message><source>1 Year</source><translation>1년</translation></message>
+  <message><source>Forever</source><translation>영구적</translation></message>
+  <message><source>Unknown senders:</source><translation>알 수 없는 발신자:</translation></message>
+  <message><source>Screen unknown senders</source><translation>알 수 없는 발신자 필터링</translation></message>
+  <message><source>Notifications…</source><translation>알림…</translation></message>
+  <message><source>Filter spam</source><translation>스팸 필터링</translation></message>
+  <message><source>Application:</source><translation>응용 프로그램:</translation></message>
+  <message><source>Summarize messages</source><translation>메시지 요약</translation></message>
+  <message><source>Notify me about messages from unknown contacts</source><translation>알 수 없는 연락처에서 온 메시지 알림</translation></message>
+  <message><source>Notify me when my name is mentioned</source><translation>내 이름이 언급되면 알림</translation></message>
+  <message><source>Conversation backgrounds</source><translation>대화 배경</translation></message>
+  <message><source>Auto-play message effects</source><translation>메시지 효과 자동 재생</translation></message>
+  <message><source>Play sound effects</source><translation>사운드 효과 재생</translation></message>
+  <message><source>Suggestions:</source><translation>제안:</translation></message>
+  <message><source>Choose…</source><translation>선택…</translation></message>
+  <message><source>Message received sound:</source><translation>메시지 수신 사운드:</translation></message>
+  <message><source>Note</source><translation>메모</translation></message>
+  <message><source>Text size:</source><translation>텍스트 크기:</translation></message>
+  <message><source>Learn More About Online Safety…</source><translation>온라인 안전에 대해 더 알아보기…</translation></message>
+  <message><source>Enable Messages in iCloud</source><translation>iCloud에 메시지 활성화</translation></message>
+  <message><source>Send read receipts</source><translation>읽음 확인 보내기</translation></message>
+  <message><source>Sync Now</source><translation>지금 동기화</translation></message>
+  <message><source>Automatic Sharing: Not available</source><translation>자동 공유: 사용할 수 없음</translation></message>
+  <message><source>Shared with You cross-app syndication is not implemented on Ambrosia.</source><translation>Ambrosia에서는 앱 간 ‘나와 공유됨’ 연동이 지원되지 않습니다.</translation></message>
+  <message><source>Turn On</source><translation>켜기</translation></message>
+  <message><source>BlueBubbles Server URL (e.g. http://relay.local:1234)</source><translation>BlueBubbles 서버 URL(예: http://relay.local:1234)</translation></message>
+  <message><source>BlueBubbles Server Password</source><translation>BlueBubbles 서버 암호</translation></message>
+  <message><source>Disconnect</source><translation>연결 해제</translation></message>
+  <message><source>To: Phone number or Apple ID</source><translation>받는 사람: 전화번호 또는 Apple ID</translation></message>
+  <message><source>Send</source><translation>보내기</translation></message>
+  <message><source>Ambrosia Messages connects over your local BlueBubbles relay or configured endpoint; no message contents leave your devices.</source><translation>Ambrosia Messages는 로컬 BlueBubbles 릴레이 또는 설정된 엔드포인트로 연결되며, 메시지 내용은 사용자의 기기 밖으로 전송되지 않습니다.</translation></message>
+  <message><source>Relay Server:</source><translation>릴레이 서버:</translation></message>
+  <message><source>Ambrosia Messages syncs iMessage, SMS, and tapbacks securely through your BlueBubbles relay server over Tailscale.</source><translation>Ambrosia Messages는 Tailscale을 통해 BlueBubbles 릴레이 서버로 iMessage, SMS 및 탭백을 안전하게 동기화합니다.</translation></message>
+  <message><source>Connect iMessage Relay</source><translation>iMessage 릴레이 연결</translation></message>
+  <message><source>Run BlueBubbles Server on a relay host and enter its network address &amp; server password to send and receive blue-bubble iMessages.</source><translation>릴레이 호스트에서 BlueBubbles 서버를 실행하고 네트워크 주소와 서버 암호를 입력하여 iMessage를 주고받으십시오.</translation></message>
 </context>
 </TS>

@@ -98,5 +98,32 @@
         <source>Tonight</source>
         <translation>الليلة</translation>
     </message>
+  <message><source>Reminders Settings</source><translation>إعدادات Reminders</translation></message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Default list:</source><translation>القائمة الافتراضية:</translation></message>
+  <message><source>Today Notification:</source><translation>إشعار اليوم:</translation></message>
+  <message><source>Open URL</source><translation>فتح الرابط</translation></message>
+  <message><source>Add Tags</source><translation>إضافة وسوم</translation></message>
+  <message><source>Add URL</source><translation>إضافة رابط</translation></message>
+  <message><source>remind me</source><translation>تذكيري</translation></message>
+  <message><source>On a Day</source><translation>في يوم</translation></message>
+  <message><source>At a Time</source><translation>في وقت</translation></message>
+  <message><source>Custom</source><translation>مخصص</translation></message>
+  <message><source>on</source><translation>في</translation></message>
+  <message><source>Folder</source><translation>مجلد</translation></message>
+  <message><source>Clock</source><translation>ساعة</translation></message>
+  <message><source>Any Date</source><translation>أي تاريخ</translation></message>
+  <message><source>Overdue</source><translation>متأخر</translation></message>
+  <message><source>No Date</source><translation>بدون تاريخ</translation></message>
+  <message><source>Any Priority</source><translation>أي أولوية</translation></message>
+  <message><source>Smart List</source><translation>قائمة ذكية</translation></message>
+  <message><source>Color:</source><translation>اللون:</translation></message>
+  <message><source>Icon:</source><translation>الأيقونة:</translation></message>
+  <message><source>List Type:</source><translation>نوع القائمة:</translation></message>
+  <message><source>Organize using tags and other filters.</source><translation>التنظيم باستخدام الوسوم والفلاتر الأخرى.</translation></message>
+  <message><source>Date:</source><translation>التاريخ:</translation></message>
+  <message><source>Priority:</source><translation>الأولوية:</translation></message>
+  <message><source>Keyword:</source><translation>الكلمة المفتاحية:</translation></message>
+  <message><source>Optional text</source><translation>نص اختياري</translation></message>
 </context>
 </TS>

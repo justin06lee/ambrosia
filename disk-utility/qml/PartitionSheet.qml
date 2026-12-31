@@ -208,7 +208,7 @@ Item {
         Text {
             x: 107; y: 44; width: 666
             wrapMode: Text.WordWrap
-            text: "Click add (+) to increase the number of partitions on the device. Click on each partition to change the name and format. Drag the resize control or enter the size of each partition and click Apply."
+            text: qsTr("Click add (+) to increase the number of partitions on the device. Click on each partition to change the name and format. Drag the resize control or enter the size of each partition and click Apply.")
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
@@ -390,21 +390,21 @@ Item {
         }
 
         // === Right Column: Device Information ===
-        Text { x: 356; y: 142.5; text: "Device Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 356; y: 142.5; text: qsTr("Device Information"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: "Device:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Device:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: "Scheme:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Scheme:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Size:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         // === Right Column: Partition Information ===
-        Text { x: 356; y: 250.5; text: "Partition Information"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { x: 356; y: 250.5; text: qsTr("Partition Information"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: "Name:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Name:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 416; y: 274; width: 351.5; height: 26; radius: 7
             color: sheet.fieldFill
@@ -446,19 +446,19 @@ Item {
                     id: partNameCtxMenu
                     onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                     onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); nameInput.textEdited(); } }
-                    Platform.MenuItem { text: "Redo"; enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); nameInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: nameInput.canUndo; onTriggered: { nameInput.undo(); nameInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: nameInput.canRedo; onTriggered: { nameInput.redo(); nameInput.textEdited(); } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); nameInput.textEdited(); } }
-                    Platform.MenuItem { text: "Copy"; enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); nameInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: nameInput.selectedText.length > 0; onTriggered: { nameInput.cut(); nameInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: nameInput.selectedText.length > 0; onTriggered: nameInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: nameInput.canPaste; onTriggered: { nameInput.paste(); nameInput.textEdited(); } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: nameInput.text.length > 0; onTriggered: nameInput.selectAll() }
                 }
             }
         }
 
-        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: "Format:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Format:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 417; y: 307; width: 350; height: 24; radius: 6
             color: fmtMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
@@ -485,7 +485,7 @@ Item {
             MouseArea { id: fmtMa; anchors.fill: parent; onClicked: sheet.openPopup = (sheet.openPopup === "format" ? "" : "format") }
         }
 
-        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: "Size:"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Size:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
             x: 416; y: 338; width: 66; height: 26; radius: 7
             color: sheet.fieldFill
@@ -540,14 +540,14 @@ Item {
                     id: partSizeCtxMenu
                     onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                     onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: sizeInput.canUndo; onTriggered: { sizeInput.undo(); sizeInput.textEdited(); } }
-                    Platform.MenuItem { text: "Redo"; enabled: sizeInput.canRedo; onTriggered: { sizeInput.redo(); sizeInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: sizeInput.canUndo; onTriggered: { sizeInput.undo(); sizeInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: sizeInput.canRedo; onTriggered: { sizeInput.redo(); sizeInput.textEdited(); } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: sizeInput.selectedText.length > 0; onTriggered: { sizeInput.cut(); sizeInput.textEdited(); } }
-                    Platform.MenuItem { text: "Copy"; enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: sizeInput.canPaste; onTriggered: { sizeInput.paste(); sizeInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: sizeInput.selectedText.length > 0; onTriggered: { sizeInput.cut(); sizeInput.textEdited(); } }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: sizeInput.selectedText.length > 0; onTriggered: sizeInput.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: sizeInput.canPaste; onTriggered: { sizeInput.paste(); sizeInput.textEdited(); } }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: sizeInput.text.length > 0; onTriggered: sizeInput.selectAll() }
                 }
             }
         }
@@ -655,7 +655,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (revMa.pressed ? sheet.btnPressed : sheet.btnFace)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: "Revert"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: qsTr("Revert"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? sheet.bodyInk : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: revMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.revert() }
         }
         Rectangle {
@@ -663,7 +663,7 @@ Item {
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: "Cancel"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: qsTr("Cancel"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
@@ -671,7 +671,7 @@ Item {
             color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
-            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: "Apply"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
+            Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0; text: qsTr("Apply"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.hasChanges ? 500 : 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.hasChanges ? "#ffffff" : sheet.disabledInk; renderType: Text.NativeRendering }
             MouseArea { id: appMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.applyNow() }
         }
     }

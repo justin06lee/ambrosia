@@ -13,21 +13,28 @@ const MAC27_CORETEXT = [
 ] as const;
 
 describe("macOS 27.3 small-text width & optical-size invariants (10–13 pt)", () => {
-    test("Theme.trackingFor compensates 10–11 pt caption width (+0.022) and returns 0 for 12–18 pt", () => {
+    test("Theme.trackingFor compensates 10–11 pt caption width (+0.022), returns 0 for 12–18 pt, and zeroes cursive Arabic", () => {
         const themeQml = readFileSync("dist/qml/Ambrosia/Theme.qml", "utf8");
-        const m = themeQml.match(/function trackingFor\(size\)\s*\{([\s\S]*?)\n\s*\}/);
+        const am = themeQml.match(/function hasArabicScript\(text\)\s*\{([\s\S]*?)\n\s*\}/);
+        const m = themeQml.match(/function trackingFor\(size,\s*text\)\s*\{([\s\S]*?)\n\s*\}/);
+        expect(am).not.toBeNull();
         expect(m).not.toBeNull();
+        const hasArabicScript = new Function("text", am?.[1] ?? "") as (t: unknown) => boolean;
         const body = m?.[1] ?? "";
         expect(body.length).toBeGreaterThan(0);
-        const fn = new Function("size", body) as (s: number) => number;
+        const fn = new Function("size", "text", "hasArabicScript", "isRtl", body) as (s: number, t: string | undefined, h: typeof hasArabicScript, rtl: boolean) => number;
         for (const s of [10, 11]) {
-            expect(fn(s)).toBeCloseTo(0.022, 4);
+            expect(fn(s, undefined, hasArabicScript, false)).toBeCloseTo(0.022, 4);
+            expect(fn(s, "Capacity", hasArabicScript, false)).toBeCloseTo(0.022, 4);
+            expect(fn(s, "الألوان", hasArabicScript, false)).toBe(0);
+            expect(fn(s, undefined, hasArabicScript, true)).toBe(0);
         }
         for (const s of [12, 13, 14, 16, 18]) {
-            expect(fn(s)).toBe(0);
+            expect(fn(s, undefined, hasArabicScript, false)).toBe(0);
         }
-        // Large display sizes (> 18 pt) still tighten slightly.
-        expect(fn(26)).toBeLessThan(0);
+        // Large display sizes (> 18 pt) still tighten slightly for Latin, zero for Arabic.
+        expect(fn(26, undefined, hasArabicScript, false)).toBeLessThan(0);
+        expect(fn(26, "بحث Spotlight", hasArabicScript, false)).toBe(0);
     });
 
     test("Theme.axesFor applies opsz and weight-aware Light/Dark GRAD (465/560 Regular, 400/450 Medium+)", () => {

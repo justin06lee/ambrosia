@@ -203,7 +203,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark, 700)
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -221,7 +221,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, sheet.dark)
             renderType: Text.NativeRendering
             lineHeight: 14
@@ -235,12 +235,12 @@ Item {
             y: 99.5
             width: 82
             height: 16
-            text: "Restore from:"
+            text: qsTr("Restore from:")
             color: sheet.labelInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Normal
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, sheet.dark)
             renderType: Text.NativeRendering
             verticalAlignment: Text.AlignVCenter
@@ -290,7 +290,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -397,7 +397,7 @@ Item {
                             elide: Text.ElideRight
                             font.family: Theme.uiFont
                             font.pixelSize: 13
-                            font.letterSpacing: Theme.trackingFor(13)
+                            font.letterSpacing: Theme.trackingFor(13, text)
                             font.variableAxes: Theme.axesFor(13, sheet.dark)
                             color: !optRow.validOpt ? sheet.disabledInk : (optRow.highlighted ? "#ffffff" : sheet.btnInk)
                             renderType: Text.NativeRendering
@@ -433,12 +433,12 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Image..."
+                text: qsTr("Image...")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
             }
@@ -492,7 +492,7 @@ Item {
                 x: 22
                 y: 0
                 height: 16
-                text: "Restore to new volume"
+                text: qsTr("Restore to new volume")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -522,12 +522,12 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Cancel"
+                text: qsTr("Cancel")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
             }
@@ -557,12 +557,12 @@ Item {
                 anchors.centerIn: parent
                 anchors.horizontalCenterOffset: -0.5
                 anchors.verticalCenterOffset: 0.5
-                text: "Restore"
+                text: qsTr("Restore")
                 color: sheet.hasValidSource ? sheet.btnInk : sheet.disabledInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Font.Normal
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 renderType: Text.NativeRendering
             }

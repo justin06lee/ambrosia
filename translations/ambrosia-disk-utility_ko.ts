@@ -347,5 +347,58 @@
         <source>Disabled</source>
         <translation>비활성화됨</translation>
     </message>
+  <message><source>Copy All Info</source><translation>모든 정보 복사</translation></message>
+  <message><source>Save Info As…</source><translation>정보 별도 저장…</translation></message>
+  <message><source>Format:</source><translation>포맷:</translation></message>
+  <message><source>Scheme:</source><translation>설계:</translation></message>
+  <message><source>Security Options...</source><translation>보안 옵션…</translation></message>
+  <message><source>Click add (+) to increase the number of partitions on the device. Click on each partition to change the name and format. Drag the resize control or enter the size of each partition and click Apply.</source><translation>기기의 파티션 수를 늘리려면 추가(+)를 클릭하십시오. 이름과 포맷을 변경하려면 각 파티션을 클릭하십시오. 크기 조절 제어기를 드래그하거나 각 파티션의 크기를 입력한 다음 적용을 클릭하십시오.</translation></message>
+  <message><source>Device Information</source><translation>기기 정보</translation></message>
+  <message><source>Size:</source><translation>크기:</translation></message>
+  <message><source>Partition Information</source><translation>파티션 정보</translation></message>
+  <message><source>Revert</source><translation>복귀</translation></message>
+  <message><source>Apply</source><translation>적용</translation></message>
+  <message><source>Restore from:</source><translation>복원 소스:</translation></message>
+  <message><source>Image...</source><translation>이미지…</translation></message>
+  <message><source>Restore to new volume</source><translation>새로운 볼륨으로 복원</translation></message>
+  <message><source>Encryption:</source><translation>암호화:</translation></message>
+  <message><source>Partitions:</source><translation>파티션:</translation></message>
+  <message><source>Image Format:</source><translation>이미지 포맷:</translation></message>
+  <message><source>First Aid process is complete. Click Done to continue.</source><translation>검사/복구 프로세스가 완료되었습니다. 계속하려면 완료를 클릭하십시오.</translation></message>
+  <message><source>Checking file system…</source><translation>파일 시스템 확인 중…</translation></message>
+  <message><source>Running First Aid on “%1”</source><translation>“%1”에서 검사/복구 실행 중</translation></message>
+  <message><source>Show Details</source><translation>세부사항 보기</translation></message>
+  <message><source>Hide Details</source><translation>세부사항 가리기</translation></message>
+  <message><source>%1 Info</source><translation>%1 정보</translation></message>
+  <message><source>Media name</source><translation>미디어 이름</translation></message>
+  <message><source>Media type</source><translation>미디어 유형</translation></message>
+  <message><source>Device node</source><translation>기기 노드</translation></message>
+  <message><source>Connection</source><translation>연결</translation></message>
+  <message><source>Location</source><translation>위치</translation></message>
+  <message><source>Partition map</source><translation>파티션 맵</translation></message>
+  <message><source>Disk capacity</source><translation>디스크 용량</translation></message>
+  <message><source>Child count</source><translation>하위 개수</translation></message>
+  <message><source>Writable</source><translation>쓰기 가능</translation></message>
+  <message><source>Ejectable</source><translation>추출 가능</translation></message>
+  <message><source>Solid state</source><translation>솔리드 스테이트</translation></message>
+  <message><source>S.M.A.R.T. status</source><translation>S.M.A.R.T. 상태</translation></message>
+  <message><source>Serial number</source><translation>일련번호</translation></message>
+  <message><source>Revision</source><translation>수정 버전</translation></message>
+  <message><source>Disk image path</source><translation>디스크 이미지 경로</translation></message>
+  <message><source>Volume name</source><translation>볼륨 이름</translation></message>
+  <message><source>Volume type</source><translation>볼륨 유형</translation></message>
+  <message><source>Mount point</source><translation>마운트 위치</translation></message>
+  <message><source>File system</source><translation>파일 시스템</translation></message>
+  <message><source>File system UUID</source><translation>파일 시스템 UUID</translation></message>
+  <message><source>Volume capacity</source><translation>볼륨 용량</translation></message>
+  <message><source>Available space</source><translation>사용 가능한 공간</translation></message>
+  <message><source>Free space</source><translation>여유 공간</translation></message>
+  <message><source>Used space</source><translation>사용된 공간</translation></message>
+  <message><source>Owners enabled</source><translation>소유자 활성화됨</translation></message>
+  <message><source>Is encrypted</source><translation>암호화됨</translation></message>
+  <message><source>Partition number</source><translation>파티션 번호</translation></message>
+  <message><source>Partition name</source><translation>파티션 이름</translation></message>
+  <message><source>Partition type</source><translation>파티션 유형</translation></message>
+  <message><source>Parent disks</source><translation>상위 디스크</translation></message>
 </context>
 </TS>

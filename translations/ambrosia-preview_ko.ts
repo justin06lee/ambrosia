@@ -111,5 +111,60 @@
     <message><source>Zoom In</source><translation>확대</translation></message>
     <message><source>Zoom Out</source><translation>축소</translation></message>
     <message><source>Zoom to Fit</source><translation>크기에 맞게 확대/축소</translation></message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Images</source><translation>이미지</translation></message>
+  <message><source>Window background:</source><translation>윈도우 배경:</translation></message>
+  <message><source>Reset</source><translation>재설정</translation></message>
+  <message><source>Annotations:</source><translation>주석:</translation></message>
+  <message><source>Add name to annotations</source><translation>주석에 이름 추가</translation></message>
+  <message><source>When opening files:</source><translation>파일을 열 때:</translation></message>
+  <message><source>Open groups of files in the same window</source><translation>같은 윈도우에서 파일 그룹 열기</translation></message>
+  <message><source>Open each file in its own window</source><translation>각 파일을 별도의 윈도우에서 열기</translation></message>
+  <message><source>Define 100% scale as:</source><translation>100% 크기 정의:</translation></message>
+  <message><source>1 image pixel equals 1 screen point</source><translation>이미지 1픽셀을 화면 1포인트와 같게</translation></message>
+  <message><source>Size on screen equals size on printout</source><translation>화면 크기를 인쇄물 크기와 같게</translation></message>
+  <message><source>1 point equals 1 screen pixel</source><translation>1포인트를 화면 1픽셀과 같게</translation></message>
+  <message><source>When opening PDFs:</source><translation>PDF를 열 때:</translation></message>
+  <message><source>Start on the last viewed page</source><translation>마지막으로 본 페이지에서 시작</translation></message>
+  <message><source>Default View:</source><translation>기본 보기:</translation></message>
+  <message><source>Display as</source><translation>표시 방식</translation></message>
+  <message><source>Viewing documents:</source><translation>도큐멘트 보기:</translation></message>
+  <message><source>Use logical page numbers (e.g., “iv”)</source><translation>논리적 페이지 번호 사용(예: “iv”)</translation></message>
+  <message><source>3D Objects:</source><translation>3D 대상체:</translation></message>
+  <message><source>Show bounding box</source><translation>테두리 상자 보기</translation></message>
+  <message><source>Not available. 3D object viewing is not supported.</source><translation>사용할 수 없습니다. 3D 대상체 보기는 지원되지 않습니다.</translation></message>
+  <message><source>Image Dimensions</source><translation>이미지 크기</translation></message>
+  <message><source>Fit into:</source><translation>크기에 맞추기:</translation></message>
+  <message><source>Custom</source><translation>사용자 설정</translation></message>
+  <message><source>pixels</source><translation>픽셀</translation></message>
+  <message><source>Width:</source><translation>너비:</translation></message>
+  <message><source>Height:</source><translation>높이:</translation></message>
+  <message><source>percent</source><translation>퍼센트</translation></message>
+  <message><source>inches</source><translation>인치</translation></message>
+  <message><source>points</source><translation>포인트</translation></message>
+  <message><source>Resolution:</source><translation>해상도:</translation></message>
+  <message><source>pixels/inch</source><translation>픽셀/인치</translation></message>
+  <message><source>pixels/cm</source><translation>픽셀/cm</translation></message>
+  <message><source>Scale proportionally</source><translation>비율에 맞춰 크기 조절</translation></message>
+  <message><source>Resample image</source><translation>이미지 리샘플링</translation></message>
+  <message><source>Resulting Size</source><translation>결과 크기</translation></message>
+  <message><source>Adjust Color</source><translation>색상 조절</translation></message>
+  <message><source>Auto Levels</source><translation>자동 레벨</translation></message>
+  <message><source>Exposure:</source><translation>노출:</translation></message>
+  <message><source>Contrast:</source><translation>대비:</translation></message>
+  <message><source>Highlights:</source><translation>하이라이트:</translation></message>
+  <message><source>Shadows:</source><translation>그림자:</translation></message>
+  <message><source>Saturation:</source><translation>채도:</translation></message>
+  <message><source>Temperature:</source><translation>색온도:</translation></message>
+  <message><source>Tint:</source><translation>색조:</translation></message>
+  <message><source>Sepia:</source><translation>세피아:</translation></message>
+  <message><source>Sharpness:</source><translation>선명도:</translation></message>
+  <message><source>Reset All</source><translation>모두 재설정</translation></message>
+  <message><source>Copy Value</source><translation>값 복사</translation></message>
+  <message><source>Copy Row</source><translation>행 복사</translation></message>
+  <message><source>Copy All Info</source><translation>모든 정보 복사</translation></message>
+  <message><source>No Keywords</source><translation>키워드 없음</translation></message>
+  <message><source>No Annotations</source><translation>주석 없음</translation></message>
+  <message><source>Go to page:</source><translation>페이지로 이동:</translation></message>
 </context>
 </TS>

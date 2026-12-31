@@ -94,5 +94,84 @@
     <message><source>Window</source><translation>نافذة</translation></message>
     <message><source>Year</source><translation>سنة</translation></message>
     <message><source>Zoom</source><translation>تكبير/تصغير</translation></message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Accounts</source><translation>الحسابات</translation></message>
+  <message><source>Alerts</source><translation>التنبيهات</translation></message>
+  <message><source>Advanced</source><translation>متقدم</translation></message>
+  <message><source>Calendar Help</source><translation>مساعدة Calendar</translation></message>
+  <message><source>Default calendar app:</source><translation>تطبيق التقويم الافتراضي:</translation></message>
+  <message><source>Days per week:</source><translation>أيام الأسبوع:</translation></message>
+  <message><source>Start week on:</source><translation>بداية الأسبوع في:</translation></message>
+  <message><source>Calendar will use the setting from</source><translation>سيستخدم التقويم الإعداد من</translation></message>
+  <message><source>Language &amp; Region</source><translation>اللغة والمنطقة</translation></message>
+  <message><source>Scroll in week view by:</source><translation>التمرير في عرض الأسبوع حسب:</translation></message>
+  <message><source>Week, stop on today</source><translation>أسبوع، مع التوقف عند اليوم</translation></message>
+  <message><source>Day starts at:</source><translation>يبدأ اليوم في:</translation></message>
+  <message><source>Day ends at:</source><translation>ينتهي اليوم في:</translation></message>
+  <message><source>Show:</source><translation>إظهار:</translation></message>
+  <message><source>hours at a time</source><translation>ساعات في المرة</translation></message>
+  <message><source>Default event duration:</source><translation>المدة الافتراضية للحدث:</translation></message>
+  <message><source>Default Calendar:</source><translation>التقويم الافتراضي:</translation></message>
+  <message><source>Selected calendar</source><translation>التقويم المحدد</translation></message>
+  <message><source>Show Birthdays calendar</source><translation>إظهار تقويم أعياد الميلاد</translation></message>
+  <message><source>Show Holidays calendar</source><translation>إظهار تقويم العطلات</translation></message>
+  <message><source>Show alternate calendar:</source><translation>إظهار تقويم بديل:</translation></message>
+  <message><source>Chinese</source><translation>الصيني</translation></message>
+  <message><source>Hebrew</source><translation>العبري</translation></message>
+  <message><source>Islamic</source><translation>الهجري</translation></message>
+  <message><source>Korean</source><translation>الكوري</translation></message>
+  <message><source>General Calendar Settings</source><translation>إعدادات التقويم العامة</translation></message>
+  <message><source>Local Calendars</source><translation>التقويمات المحلية</translation></message>
+  <message><source>Description:</source><translation>الوصف:</translation></message>
+  <message><source>Refresh Calendars:</source><translation>تحديث التقويمات:</translation></message>
+  <message><source>Automatically</source><translation>تلقائيًا</translation></message>
+  <message><source>Every 15 minutes</source><translation>كل 15 دقيقة</translation></message>
+  <message><source>Manually</source><translation>يدويًا</translation></message>
+  <message><source>Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account.</source><translation>قم بإدارة حسابات تقويم iCloud وCalDAV في إعدادات النظام ▸ حساب Apple.</translation></message>
+  <message><source>Calendar Accounts</source><translation>حسابات التقويم</translation></message>
+  <message><source>Account:</source><translation>الحساب:</translation></message>
+  <message><source>Events:</source><translation>الأحداث:</translation></message>
+  <message><source>All Day Events:</source><translation>أحداث طوال اليوم:</translation></message>
+  <message><source>Use these default alerts on only this computer</source><translation>استخدام هذه التنبيهات الافتراضية على هذا الكمبيوتر فقط</translation></message>
+  <message><source>Birthdays:</source><translation>أعياد الميلاد:</translation></message>
+  <message><source>Time to Leave</source><translation>وقت المغادرة</translation></message>
+  <message><source>Not available. Time to Leave requires location services and live traffic routing.</source><translation>غير متوفر. يتطلب وقت المغادرة خدمات الموقع وتوجيه حركة المرور المباشر.</translation></message>
+  <message><source>Show shared calendar messages in Notification Center</source><translation>إظهار رسائل التقويم المشترك في مركز الإشعارات</translation></message>
+  <message><source>Show invitation messages in Notification Center</source><translation>إظهار رسائل الدعوات في مركز الإشعارات</translation></message>
+  <message><source>Not available — shared calendar and invitation server notifications are not supported.</source><translation>غير متوفر — إشعارات التقويم المشترك وخادم الدعوات غير مدعومة.</translation></message>
+  <message><source>Calendar Alerts</source><translation>تنبيهات التقويم</translation></message>
+  <message><source>Recognize Event Details</source><translation>التعرف على تفاصيل الحدث</translation></message>
+  <message><source>Configure search and suggestions in </source><translation>تكوين البحث والاقتراحات في </translation></message>
+  <message><source>Spotlight Settings</source><translation>إعدادات Spotlight</translation></message>
+  <message><source>Turn on time zone support</source><translation>تشغيل دعم النطاق الزمني</translation></message>
+  <message><source>Show events in year view</source><translation>إظهار الأحداث في عرض السنة</translation></message>
+  <message><source>Show week numbers</source><translation>إظهار أرقام الأسابيع</translation></message>
+  <message><source>Show invitee declines</source><translation>إظهار حالات رفض المدعوين</translation></message>
+  <message><source>Open events in separate windows</source><translation>فتح الأحداث في نوافذ منفصلة</translation></message>
+  <message><source>Ask before sending changes to events</source><translation>السؤال قبل إرسال التغييرات إلى الأحداث</translation></message>
+  <message><source>Not available — events edit inline and iTIP email updates are not sent.</source><translation>غير متوفر — يتم تحرير الأحداث مباشرةً ولا تُرسل تحديثات البريد الإلكتروني iTIP.</translation></message>
+  <message><source>Remove all recent locations and attendees</source><translation>إزالة جميع المواقع والحضور الأخيرة</translation></message>
+  <message><source>Advanced Calendar Settings</source><translation>إعدادات التقويم المتقدمة</translation></message>
+  <message><source>Add Location</source><translation>إضافة موقع</translation></message>
+  <message><source>time zone</source><translation>النطاق الزمني</translation></message>
+  <message><source>Custom</source><translation>مخصص</translation></message>
+  <message><source>end repeat</source><translation>إنهاء التكرار</translation></message>
+  <message><source>Never</source><translation>أبدًا</translation></message>
+  <message><source>On Date</source><translation>في تاريخ</translation></message>
+  <message><source>Custom…</source><translation>مخصص…</translation></message>
+  <message><source>minutes</source><translation>دقائق</translation></message>
+  <message><source>hours</source><translation>ساعات</translation></message>
+  <message><source>days</source><translation>أيام</translation></message>
+  <message><source>travel time</source><translation>وقت السفر</translation></message>
+  <message><source>show as</source><translation>إظهار كـ</translation></message>
+  <message><source>Add Invitees</source><translation>إضافة مدعوين</translation></message>
+  <message><source>Add URL</source><translation>إضافة رابط</translation></message>
+  <message><source>Add Notes</source><translation>إضافة ملاحظات</translation></message>
+  <message><source>Open URL</source><translation>فتح الرابط</translation></message>
+  <message><source>Enter the URL of the calendar you want to subscribe to.</source><translation>أدخل رابط التقويم الذي تريد الاشتراك فيه.</translation></message>
+  <message><source>Calendar URL:</source><translation>رابط التقويم:</translation></message>
+  <message><source>Subscribe</source><translation>اشتراك</translation></message>
+  <message><source>Go to date</source><translation>الانتقال إلى تاريخ</translation></message>
+  <message><source>Date:</source><translation>التاريخ:</translation></message>
 </context>
 </TS>

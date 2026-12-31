@@ -235,5 +235,37 @@
         <source>Smart Collections</source>
         <translation>스마트 모음</translation>
     </message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Sidebar</source><translation>사이드바</translation></message>
+  <message><source>Installation</source><translation>설치</translation></message>
+  <message><source>Advanced</source><translation>고급</translation></message>
+  <message><source>Show Waterfall Sample</source><translation>폭포 샘플 보기</translation></message>
+  <message><source>Resolve duplicates by moving files to the Trash when possible</source><translation>가능한 경우 파일을 휴지통으로 이동하여 중복 해결</translation></message>
+  <message><source>Reset all dialog warnings:</source><translation>모든 대화상자 경고 재설정:</translation></message>
+  <message><source>Reset Warnings</source><translation>경고 재설정</translation></message>
+  <message><source>Maximum search results:</source><translation>최대 검색 결과 수:</translation></message>
+  <message><source>Show Languages in sidebar</source><translation>사이드바에 언어 보기</translation></message>
+  <message><source>Show Smart Collections</source><translation>스마트 모음 보기</translation></message>
+  <message><source>Default Install Location:</source><translation>기본 설치 위치:</translation></message>
+  <message><source>Current User</source><translation>현재 사용자</translation></message>
+  <message><source>All Users</source><translation>모든 사용자</translation></message>
+  <message><source>Refresh Font Library:</source><translation>서체 보관함 새로 고침:</translation></message>
+  <message><source>Copy Family Name</source><translation>서체 모음 이름 복사</translation></message>
+  <message><source>Reveal in Files</source><translation>Files에서 보기</translation></message>
+  <message><source>No Fonts Selected</source><translation>선택된 서체 없음</translation></message>
+  <message><source>Select a font to view its detailed information.</source><translation>세부 정보를 보려면 서체를 선택하십시오.</translation></message>
+  <message><source>Language Support</source><translation>언어 지원</translation></message>
+  <message><source>Identifiers</source><translation>식별자</translation></message>
+  <message><source>Usage</source><translation>사용</translation></message>
+  <message><source>Details</source><translation>세부사항</translation></message>
+  <message><source>All</source><translation>모두</translation></message>
+  <message><source>Warnings and Errors</source><translation>경고 및 오류</translation></message>
+  <message><source>Errors</source><translation>오류</translation></message>
+  <message><source>Select all fonts</source><translation>모든 서체 선택</translation></message>
+  <message><source>Fonts installed either as part of the system or by system utilities cannot be selected for removal.</source><translation>시스템의 일부로 설치되었거나 시스템 유틸리티로 설치된 서체는 제거할 수 없습니다.</translation></message>
+  <message><source>All installed fonts are unique. No duplicate copies were found.</source><translation>설치된 모든 서체가 고유합니다. 중복된 복사본이 발견되지 않았습니다.</translation></message>
+  <message><source>Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed.</source><translation>초록색 체크: 유효성 확인 통과. 노란색 경고: 사소한 문제 발견. 빨간색 오류: 심각한 문제 발견; 사용자가 설치한 서체는 선택하여 제거할 수 있습니다.</translation></message>
+  <message><source>Remove Checked</source><translation>선택 항목 제거</translation></message>
+  <message><source>Resolve Automatically</source><translation>자동으로 해결</translation></message>
 </context>
 </TS>

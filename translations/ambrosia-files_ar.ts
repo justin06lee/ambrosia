@@ -157,5 +157,44 @@
     <message><source>Save As:</source><translation>حفظ باسم:</translation></message>
     <message><source>Save As</source><translation>حفظ باسم</translation></message>
     <message><source>Tags:</source><translation>العلامات:</translation></message>
+  <message><source>Files Settings</source><translation>إعدادات الملفات</translation></message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Sidebar</source><translation>الشريط الجانبي</translation></message>
+  <message><source>Advanced</source><translation>متقدم</translation></message>
+  <message><source>Show these items on the desktop:</source><translation>إظهار هذه العناصر على سطح المكتب:</translation></message>
+  <message><source>Hard disks</source><translation>الأقراص الصلبة</translation></message>
+  <message><source>External disks</source><translation>الأقراص الخارجية</translation></message>
+  <message><source>CDs, DVDs, and iPods</source><translation>أقراص CD وDVD وiPod</translation></message>
+  <message><source>Connected servers</source><translation>الخوادم المتصلة</translation></message>
+  <message><source>New Files windows show:</source><translation>إظهار نوافذ الملفات الجديدة:</translation></message>
+  <message><source>Sync Desktop &amp; Documents folders</source><translation>مزامنة مجلدي سطح المكتب والمستندات</translation></message>
+  <message><source>Not available. Ambrosia does not sync Desktop &amp; Documents folders to iCloud Drive.</source><translation>غير متوفر. لا يزامن Ambrosia مجلدي سطح المكتب والمستندات مع iCloud Drive.</translation></message>
+  <message><source>Open folders in tabs instead of new windows</source><translation>فتح المجلدات في علامات تبويب بدلًا من نوافذ جديدة</translation></message>
+  <message><source>Suggest file names</source><translation>اقتراح أسماء الملفات</translation></message>
+  <message><source>Not available. Suggested names when renaming, saving, and editing files require content-based naming.</source><translation>غير متوفر. يتطلب اقتراح الأسماء عند إعادة التسمية والحفظ والتحرير تسمية مبنية على المحتوى.</translation></message>
+  <message><source>Show these tags in the sidebar:</source><translation>إظهار هذه الوسوم في الشريط الجانبي:</translation></message>
+  <message><source>Drag your favorite tags to the area below to make them</source><translation>اسحب وسومك المفضلة إلى المنطقة أدناه لجعلها</translation></message>
+  <message><source>available for quick use in Files menus.</source><translation>متاحة للاستخدام السريع في قوائم الملفات.</translation></message>
+  <message><source>Favorite Tags</source><translation>الوسوم المفضلة</translation></message>
+  <message><source>Tint folders based on tags</source><translation>تلوين المجلدات حسب الوسوم</translation></message>
+  <message><source>Show these items in the sidebar:</source><translation>إظهار هذه العناصر في الشريط الجانبي:</translation></message>
+  <message><source>Shared</source><translation>مشترك</translation></message>
+  <message><source>Cloud Storage</source><translation>التخزين السحابي</translation></message>
+  <message><source>CDs, DVDs, and iOS Devices</source><translation>أقراص CD وDVD وأجهزة iOS</translation></message>
+  <message><source>AirDrop</source><translation>AirDrop</translation></message>
+  <message><source>Bonjour computers</source><translation>أجهزة كمبيوتر Bonjour</translation></message>
+  <message><source>Recent Tags</source><translation>الوسوم الأخيرة</translation></message>
+  <message><source>Show all filename extensions</source><translation>إظهار كافة ملحقات أسماء الملفات</translation></message>
+  <message><source>Show warning before changing an extension</source><translation>إظهار تحذير قبل تغيير الملحق</translation></message>
+  <message><source>Show warning before removing from iCloud Drive</source><translation>إظهار تحذير قبل الإزالة من iCloud Drive</translation></message>
+  <message><source>Show warning before emptying the Trash</source><translation>إظهار تحذير قبل إفراغ سلة المهملات</translation></message>
+  <message><source>Remove items from the Trash after 30 days</source><translation>إزالة العناصر من سلة المهملات بعد 30 يومًا</translation></message>
+  <message><source>Keep folders on top:</source><translation>إبقاء المجلدات في الأعلى:</translation></message>
+  <message><source>In windows when sorting by name</source><translation>في النوافذ عند الفرز حسب الاسم</translation></message>
+  <message><source>On Desktop</source><translation>على سطح المكتب</translation></message>
+  <message><source>When performing a search:</source><translation>عند إجراء بحث:</translation></message>
+  <message><source>Search This Computer</source><translation>البحث في هذا الكمبيوتر</translation></message>
+  <message><source>Search the Current Folder</source><translation>البحث في المجلد الحالي</translation></message>
+  <message><source>Use the Previous Search Scope</source><translation>استخدام نطاق البحث السابق</translation></message>
 </context>
 </TS>

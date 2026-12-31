@@ -17,11 +17,11 @@ PreferencesWindow {
     strip: dark ? "#312e2d" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     tabs: [
-        { title: "General", glyph: "gear", page: general },
-        { title: "Accounts", glyph: "accounts", page: accounts },
-        { title: "Fonts & Colors", glyph: "page", page: fontsColors },
-        { title: "Viewing", glyph: "sidebar", page: viewing },
-        { title: "Composing", glyph: "document", page: composing },
+        { title: qsTr("General"), glyph: "gear", page: general },
+        { title: qsTr("Accounts"), glyph: "accounts", page: accounts },
+        { title: qsTr("Fonts & Colors"), glyph: "page", page: fontsColors },
+        { title: qsTr("Viewing"), glyph: "sidebar", page: viewing },
+        { title: qsTr("Composing"), glyph: "document", page: composing },
     ]
 
     readonly property color btnFace: dark ? "#3b3938" : "#efefef"
@@ -114,7 +114,7 @@ PreferencesWindow {
 
     component HelpCircle: Rectangle {
         id: helpBtn
-        property string helpTitle: "Mail Help"
+        property string helpTitle: qsTr("Mail Help")
         property string helpBody: ""
         width: 24; height: 24; radius: 12
         color: helpArea.containsMouse ? Qt.lighter(settings.btnFace, settings.dark ? 1.2 : 0.94) : settings.btnFace
@@ -144,27 +144,27 @@ PreferencesWindow {
         Item {
             implicitHeight: 276
 
-            RightLabel { rightEdge: 205; topY: 24; text: "Check for new messages:" }
+            RightLabel { rightEdge: 205; topY: 24; text: qsTr("Check for new messages:") }
             Popup {
                 x: 213; y: 20; width: 220
                 items: [
-                    { text: "Automatically", value: "auto" },
-                    { text: "Every minute", value: "1m" },
-                    { text: "Every 5 minutes", value: "5m" },
-                    { text: "Every 15 minutes", value: "15m" },
-                    { text: "Every hour", value: "60m" },
-                    { text: "Manually", value: "manual" },
+                    { text: qsTr("Automatically"), value: "auto" },
+                    { text: qsTr("Every minute"), value: "1m" },
+                    { text: qsTr("Every 5 minutes"), value: "5m" },
+                    { text: qsTr("Every 15 minutes"), value: "15m" },
+                    { text: qsTr("Every hour"), value: "60m" },
+                    { text: qsTr("Manually"), value: "manual" },
                 ]
                 current: Prefs.checkInterval
                 onChosen: (v) => Prefs.checkInterval = v
             }
 
-            RightLabel { rightEdge: 205; topY: 60; text: "New messages sound:" }
+            RightLabel { rightEdge: 205; topY: 60; text: qsTr("New messages sound:") }
             Popup {
                 x: 213; y: 56; width: 220
                 items: [
-                    { text: "None", value: "none" },
-                    { text: "New Messages Sound", value: "new-mail" },
+                    { text: qsTr("None"), value: "none" },
+                    { text: qsTr("New Messages Sound"), value: "new-mail" },
                     { text: "Boop", value: "boop" },
                     { text: "Breeze", value: "breeze" },
                     { text: "Bubble", value: "bubble" },
@@ -187,26 +187,26 @@ PreferencesWindow {
                 }
             }
 
-            RightLabel { rightEdge: 205; topY: 96; text: "Dock unread count:" }
+            RightLabel { rightEdge: 205; topY: 96; text: qsTr("Dock unread count:") }
             Popup {
                 x: 213; y: 92; width: 220
                 items: [
-                    { text: "Inbox Only", value: "inbox" },
-                    { text: "All Mailboxes", value: "all" },
-                    { text: "Off", value: "off" },
+                    { text: qsTr("Inbox Only"), value: "inbox" },
+                    { text: qsTr("All Mailboxes"), value: "all" },
+                    { text: qsTr("Off"), value: "off" },
                 ]
                 current: Prefs.dockBadge
                 onChosen: (v) => Prefs.dockBadge = v
             }
 
-            RightLabel { rightEdge: 205; topY: 132; text: "Downloads folder:" }
+            RightLabel { rightEdge: 205; topY: 132; text: qsTr("Downloads folder:") }
             Popup {
                 x: 213; y: 128; width: 220
                 items: {
                     const presets = [
-                        { text: "Downloads", value: "~/Downloads" },
-                        { text: "Desktop", value: "~/Desktop" },
-                        { text: "Documents", value: "~/Documents" },
+                        { text: qsTr("Downloads"), value: "~/Downloads" },
+                        { text: qsTr("Desktop"), value: "~/Desktop" },
+                        { text: qsTr("Documents"), value: "~/Documents" },
                     ];
                     const cur = Prefs.downloadsFolder || "~/Downloads";
                     if (!presets.some(p => p.value === cur)) {
@@ -214,7 +214,7 @@ PreferencesWindow {
                         const base = parts[parts.length - 1] || cur;
                         presets.push({ text: base, value: cur });
                     }
-                    presets.push({ text: "Other…", value: "__other__" });
+                    presets.push({ text: qsTr("Other…"), value: "__other__" });
                     return presets;
                 }
                 current: Prefs.downloadsFolder
@@ -232,18 +232,18 @@ PreferencesWindow {
                 }
             }
 
-            RightLabel { rightEdge: 205; topY: 168; text: "Focus filter:" }
+            RightLabel { rightEdge: 205; topY: 168; text: qsTr("Focus filter:") }
             Popup {
                 objectName: "mailFocusFilterModePopup"
                 x: 213; y: 164; width: 220
                 items: {
                     const list = [
-                        { text: "Off", value: "" },
-                        { text: "Do Not Disturb", value: "Do Not Disturb" },
-                        { text: "Work", value: "Work" },
-                        { text: "Personal", value: "Personal" },
-                        { text: "Sleep", value: "Sleep" },
-                        { text: "Reduce Interruptions", value: "Reduce Interruptions" },
+                        { text: qsTr("Off"), value: "" },
+                        { text: qsTr("Do Not Disturb"), value: "Do Not Disturb" },
+                        { text: qsTr("Work"), value: "Work" },
+                        { text: qsTr("Personal"), value: "Personal" },
+                        { text: qsTr("Sleep"), value: "Sleep" },
+                        { text: qsTr("Reduce Interruptions"), value: "Reduce Interruptions" },
                     ];
                     const seen = new Set(list.map(x => x.value));
                     for (const name of (App.customFocusModes || [])) {
@@ -262,13 +262,13 @@ PreferencesWindow {
                 onChosen: (v) => Prefs.focusFilterFocusMode = v
             }
 
-            RightLabel { rightEdge: 205; topY: 204; text: "Focus shows:"; opacity: Prefs.focusFilterFocusMode !== "" ? 1.0 : 0.45 }
+            RightLabel { rightEdge: 205; topY: 204; text: qsTr("Focus shows:"); opacity: Prefs.focusFilterFocusMode !== "" ? 1.0 : 0.45 }
             Popup {
                 x: 213; y: 200; width: 220
                 enabled: Prefs.focusFilterFocusMode !== ""
                 opacity: enabled ? 1.0 : 0.45
                 items: {
-                    const list = [{ text: "VIPs & Flagged", value: "vip" }];
+                    const list = [{ text: qsTr("VIPs & Flagged"), value: "vip" }];
                     for (const acc of (MailStore.accounts || [])) {
                         if (acc && acc.id)
                             list.push({ text: acc.name || acc.email || acc.id, value: "account:" + acc.id });
@@ -279,17 +279,17 @@ PreferencesWindow {
                 onChosen: (v) => Prefs.focusFilterScope = v
             }
 
-            RightLabel { rightEdge: 205; topY: 238; text: "Follow Up:"; opacity: 0.45 }
+            RightLabel { rightEdge: 205; topY: 238; text: qsTr("Follow Up:"); opacity: 0.45 }
             Check {
                 x: 213; y: 238
-                text: "Enable message follow up suggestions"
+                text: qsTr("Enable message follow up suggestions")
                 checked: false
                 enabled: false // Unavailable: message follow-up suggestions are not implemented
             }
 
             HelpCircle {
                 x: 503; y: 232
-                helpTitle: "General Mail Settings"
+                helpTitle: qsTr("General Mail Settings")
                 helpBody: "Choose how often Mail checks for new messages, which sound plays when new mail arrives, how Dock unread counts are calculated, where downloaded attachments are saved, and whether a Focus filter applies."
             }
         }
@@ -303,7 +303,7 @@ PreferencesWindow {
 
             Label13 {
                 x: 24; y: 22
-                text: "Mail Accounts"
+                text: qsTr("Mail Accounts")
                 font.weight: 600
             }
             Rectangle {
@@ -337,28 +337,28 @@ PreferencesWindow {
                 Label13 {
                     visible: MailStore.accounts.length === 0
                     anchors.centerIn: parent
-                    text: "No Accounts Configured"
+                    text: qsTr("No Accounts Configured")
                     color: settings.colors.label.secondary
                 }
             }
             FlatButton {
                 x: 24; y: 216
                 width: 112
-                text: "Sync All Mail"
+                text: qsTr("Sync All Mail")
                 onClicked: MailStore.syncAll()
             }
             FlatButton {
                 objectName: "mailEditSmtpBtn"
                 x: 146; y: 216
                 width: 168
-                text: "Edit SMTP Server List…"
+                text: qsTr("Edit SMTP Server List…")
                 enabled: (MailStore.accounts || []).length > 0
                 opacity: enabled ? 1.0 : 0.45
                 onClicked: settings.openSmtpServerList()
             }
             HelpCircle {
                 x: 503; y: 232
-                helpTitle: "Mail Accounts"
+                helpTitle: qsTr("Mail Accounts")
                 helpBody: "View configured IMAP and local mail accounts. Click Sync All Mail to fetch new messages immediately, or add and edit accounts from Mail ▸ Add Account…"
             }
         }
@@ -371,11 +371,11 @@ PreferencesWindow {
             implicitHeight: 301
 
             readonly property var quotePalette: [
-                { text: "Blue", value: "blue", hex: "#007aff" },
-                { text: "Green", value: "green", hex: "#34c759" },
-                { text: "Magenta", value: "magenta", hex: "#ff2d55" },
-                { text: "Purple", value: "purple", hex: "#af52de" },
-                { text: "Orange", value: "orange", hex: "#ff9500" },
+                { text: qsTr("Blue"), value: "blue", hex: "#007aff" },
+                { text: qsTr("Green"), value: "green", hex: "#34c759" },
+                { text: qsTr("Magenta"), value: "magenta", hex: "#ff2d55" },
+                { text: qsTr("Purple"), value: "purple", hex: "#af52de" },
+                { text: qsTr("Orange"), value: "orange", hex: "#ff9500" },
             ]
             function quoteHex(val) {
                 for (let i = 0; i < quotePalette.length; i++)
@@ -403,7 +403,7 @@ PreferencesWindow {
                 return cur !== "" && list.indexOf(cur) < 0 ? [cur].concat(list) : list;
             }
 
-            RightLabel { rightEdge: 128; topY: 23; text: "Message list font:" }
+            RightLabel { rightEdge: 128; topY: 23; text: qsTr("Message list font:") }
             FontBox {
                 x: 134; y: 19; labelText: Prefs.listFont
                 PopupButton {
@@ -423,11 +423,11 @@ PreferencesWindow {
             FlatButton {
                 id: listFontSelectBtn
                 objectName: "mailListFontSelectBtn"
-                x: 456.5; y: 19; width: 72.5; text: "Select…"
+                x: 456.5; y: 19; width: 72.5; text: qsTr("Select…")
                 onClicked: listFontPopup.open()
             }
 
-            RightLabel { rightEdge: 128; topY: 58; text: "Message font:" }
+            RightLabel { rightEdge: 128; topY: 58; text: qsTr("Message font:") }
             FontBox {
                 x: 134; y: 54; labelText: Prefs.messageFont
                 PopupButton {
@@ -447,11 +447,11 @@ PreferencesWindow {
             FlatButton {
                 id: msgFontSelectBtn
                 objectName: "mailMsgFontSelectBtn"
-                x: 456.5; y: 54; width: 72.5; text: "Select…"
+                x: 456.5; y: 54; width: 72.5; text: qsTr("Select…")
                 onClicked: msgFontPopup.open()
             }
 
-            RightLabel { rightEdge: 128; topY: 93; text: "Fixed-width font:" }
+            RightLabel { rightEdge: 128; topY: 93; text: qsTr("Fixed-width font:") }
             FontBox {
                 x: 134; y: 89; labelText: Prefs.fixedFont
                 PopupButton {
@@ -471,19 +471,19 @@ PreferencesWindow {
             FlatButton {
                 id: fixedFontSelectBtn
                 objectName: "mailFixedFontSelectBtn"
-                x: 456.5; y: 89; width: 72.5; text: "Select…"
+                x: 456.5; y: 89; width: 72.5; text: qsTr("Select…")
                 onClicked: fixedFontPopup.open()
             }
 
             Check {
                 x: 19; y: 130
-                text: "Use fixed-width font for plain text messages"
+                text: qsTr("Use fixed-width font for plain text messages")
                 checked: Prefs.fixedWidthPlain
                 onToggled: Prefs.fixedWidthPlain = !Prefs.fixedWidthPlain
             }
             Check {
                 x: 19; y: 162
-                text: "Color quoted text"
+                text: qsTr("Color quoted text")
                 checked: Prefs.colorQuoted
                 onToggled: Prefs.colorQuoted = !Prefs.colorQuoted
             }
@@ -516,24 +516,24 @@ PreferencesWindow {
                 border.color: settings.quoteRim
                 Label13 {
                     x: 6; y: 5
-                    text: "Level One"
+                    text: qsTr("Level One")
                     color: Prefs.colorQuoted ? fontsColorsPage.quoteHex(Prefs.quoteColor1) : settings.colors.label.primary
                 }
                 Label13 {
                     x: 6; y: 31
-                    text: "Level Two"
+                    text: qsTr("Level Two")
                     color: Prefs.colorQuoted ? fontsColorsPage.quoteHex(Prefs.quoteColor2) : settings.colors.label.primary
                 }
                 Label13 {
                     x: 6; y: 57
-                    text: "Level Three"
+                    text: qsTr("Level Three")
                     color: Prefs.colorQuoted ? fontsColorsPage.quoteHex(Prefs.quoteColor3) : settings.colors.label.primary
                 }
             }
 
             HelpCircle {
                 x: 513; y: 254
-                helpTitle: "Fonts & Colors"
+                helpTitle: qsTr("Fonts & Colors")
                 helpBody: "Customize the fonts used for your mailbox list, message list, and message body, choose fixed-width fonts for plain-text mail, and colorize quoted replies by nesting level."
             }
         }
@@ -546,27 +546,27 @@ PreferencesWindow {
             readonly property real dShift: settings.dark ? 0 : -22
             implicitHeight: 412 + dShift
 
-            Label13 { x: 41; y: 20; text: "List preview:" }
+            Label13 { x: 41; y: 20; text: qsTr("List preview:") }
             Popup {
                 x: 127.5; y: 16; width: 95
                 items: [
-                    { text: "None", value: "0" },
-                    { text: "1 Line", value: "1" },
-                    { text: "2 Lines", value: "2" },
-                    { text: "3 Lines", value: "3" },
-                    { text: "4 Lines", value: "4" },
-                    { text: "5 Lines", value: "5" },
+                    { text: qsTr("None"), value: "0" },
+                    { text: qsTr("1 Line"), value: "1" },
+                    { text: qsTr("2 Lines"), value: "2" },
+                    { text: qsTr("3 Lines"), value: "3" },
+                    { text: qsTr("4 Lines"), value: "4" },
+                    { text: qsTr("5 Lines"), value: "5" },
                 ]
                 current: Prefs.listPreview
                 onChosen: (v) => Prefs.listPreview = v
             }
 
-            Label13 { x: 41; y: 54; text: "Move discarded messages into:" }
+            Label13 { x: 41; y: 54; text: qsTr("Move discarded messages into:") }
             Popup {
                 x: 242; y: 50; width: 95
                 items: [
-                    { text: "Trash", value: "trash" },
-                    { text: "Archive", value: "archive" },
+                    { text: qsTr("Trash"), value: "trash" },
+                    { text: qsTr("Archive"), value: "archive" },
                 ]
                 current: Prefs.discardTarget
                 onChosen: (v) => Prefs.discardTarget = v
@@ -574,20 +574,20 @@ PreferencesWindow {
 
             Check {
                 x: 43; y: 82
-                text: "Automatically view next message after discarding or archiving a message"
+                text: qsTr("Automatically view next message after discarding or archiving a message")
                 checked: Prefs.autoViewNext
                 onToggled: Prefs.autoViewNext = !Prefs.autoViewNext
             }
 
-            Label13 { x: 41; y: 122; text: "Show message headers:" }
+            Label13 { x: 41; y: 122; text: qsTr("Show message headers:") }
             Popup {
                 objectName: "mailHeaderDetailPopup"
                 x: 198.5; y: 118; width: 115
                 items: [
-                    { text: "None", value: "none" },
-                    { text: "Default", value: "default" },
-                    { text: "All", value: "all" },
-                    { text: "Custom…", value: "custom" },
+                    { text: qsTr("None"), value: "none" },
+                    { text: qsTr("Default"), value: "default" },
+                    { text: qsTr("All"), value: "all" },
+                    { text: qsTr("Custom…"), value: "custom" },
                 ]
                 current: Prefs.headerDetail
                 onChosen: (v) => {
@@ -601,35 +601,35 @@ PreferencesWindow {
                 objectName: "mailEditHeadersBtn"
                 visible: Prefs.headerDetail === "custom"
                 x: 322; y: 118; width: 108
-                text: "Edit Headers…"
+                text: qsTr("Edit Headers…")
                 onClicked: settings.openMessageHeadersSheet()
             }
 
             Check {
                 x: 56; y: 150
-                text: "Display unread messages with bold font"
+                text: qsTr("Display unread messages with bold font")
                 checked: Prefs.boldUnread
                 onToggled: Prefs.boldUnread = !Prefs.boldUnread
             }
             Check {
                 x: 56; y: 172
-                text: "Use Smart Addresses"
+                text: qsTr("Use Smart Addresses")
                 checked: Prefs.smartAddresses
                 onToggled: Prefs.smartAddresses = !Prefs.smartAddresses
             }
-            Caption11 { x: 75; y: 188; text: "Turn this off to always display names and addresses." }
+            Caption11 { x: 75; y: 188; text: qsTr("Turn this off to always display names and addresses.") }
             Check {
                 visible: settings.dark
                 x: 56; y: 208
-                text: "Use dark backgrounds for messages"
+                text: qsTr("Use dark backgrounds for messages")
                 checked: Prefs.darkMessageBackgrounds
                 onToggled: Prefs.darkMessageBackgrounds = !Prefs.darkMessageBackgrounds
             }
 
-            Label13 { x: 41; y: 236 + dShift; text: "View conversations:" }
+            Label13 { x: 41; y: 236 + dShift; text: qsTr("View conversations:") }
             Check {
                 x: 56; y: 260 + dShift
-                text: "Highlight messages with color when not grouped"
+                text: qsTr("Highlight messages with color when not grouped")
                 checked: Prefs.highlightUngrouped
                 onToggled: Prefs.highlightUngrouped = !Prefs.highlightUngrouped
             }
@@ -644,35 +644,35 @@ PreferencesWindow {
                     color: Prefs.highlightColor
                 }
             }
-            Caption11 { x: 73; y: 279 + dShift; text: "Use the View menu to group messages by conversation." }
+            Caption11 { x: 73; y: 279 + dShift; text: qsTr("Use the View menu to group messages by conversation.") }
             Check {
                 x: 56; y: 301 + dShift
-                text: "Include related messages"
+                text: qsTr("Include related messages")
                 checked: Prefs.includeRelated
                 onToggled: Prefs.includeRelated = !Prefs.includeRelated
             }
             Check {
                 x: 56; y: 323 + dShift
-                text: "Show most recent message at the top"
+                text: qsTr("Show most recent message at the top")
                 checked: Prefs.mostRecentTop
                 onToggled: Prefs.mostRecentTop = !Prefs.mostRecentTop
             }
 
-            Label13 { x: 41; y: 355 + dShift; text: "Mark as Read Behavior:" }
+            Label13 { x: 41; y: 355 + dShift; text: qsTr("Mark as Read Behavior:") }
             Popup {
                 x: 193; y: 351 + dShift; width: 127.5
                 items: [
-                    { text: "Default", value: "default" },
-                    { text: "Never Automatically", value: "never" },
+                    { text: qsTr("Default"), value: "default" },
+                    { text: qsTr("Never Automatically"), value: "never" },
                 ]
                 current: Prefs.markAsRead
                 onChosen: (v) => Prefs.markAsRead = v
             }
-            Caption11 { x: 41; y: 378 + dShift; text: "Visible messages are marked as read when opening a conversation." }
+            Caption11 { x: 41; y: 378 + dShift; text: qsTr("Visible messages are marked as read when opening a conversation.") }
 
             HelpCircle {
                 x: 503; y: 372 + dShift
-                helpTitle: "Viewing Messages"
+                helpTitle: qsTr("Viewing Messages")
                 helpBody: "Control message list preview length, conversation threading, contact photos, dark message backgrounds, and when visible messages are marked as read."
             }
         }
@@ -684,55 +684,55 @@ PreferencesWindow {
         Item {
             implicitHeight: 574
 
-            Label13 { x: 38; y: 16; text: "Composing:" }
-            Label13 { x: 72; y: 46; text: "Message format:" }
+            Label13 { x: 38; y: 16; text: qsTr("Composing:") }
+            Label13 { x: 72; y: 46; text: qsTr("Message format:") }
             Popup {
                 x: 187; y: 42; width: 163
                 items: [
-                    { text: "Rich Text", value: "rich" },
-                    { text: "Plain Text", value: "plain" },
+                    { text: qsTr("Rich Text"), value: "rich" },
+                    { text: qsTr("Plain Text"), value: "plain" },
                 ]
                 current: Prefs.messageFormat
                 onChosen: (v) => Prefs.messageFormat = v
             }
-            Label13 { x: 72; y: 80; text: "Check spelling:"; opacity: 0.45 }
+            Label13 { x: 72; y: 80; text: qsTr("Check spelling:"); opacity: 0.45 }
             Popup {
                 x: 187; y: 76; width: 163
                 items: [
-                    { text: "As I Type", value: "type" },
-                    { text: "When I Click Send", value: "send" },
-                    { text: "Never", value: "never" },
+                    { text: qsTr("As I Type"), value: "type" },
+                    { text: qsTr("When I Click Send"), value: "send" },
+                    { text: qsTr("Never"), value: "never" },
                 ]
                 current: "never"
                 enabled: false // Unavailable: compose spell-checking is not implemented
             }
             Check {
                 x: 75; y: 114
-                text: "Automatically"
+                text: qsTr("Automatically")
                 checked: Prefs.autoCopySelf
                 onToggled: Prefs.autoCopySelf = !Prefs.autoCopySelf
             }
             Popup {
                 x: 187; y: 110; width: 109
                 items: [
-                    { text: "Cc:", value: "cc" },
-                    { text: "Bcc:", value: "bcc" },
+                    { text: qsTr("Cc:"), value: "cc" },
+                    { text: qsTr("Bcc:"), value: "bcc" },
                 ]
                 current: Prefs.autoCopyKind
                 onChosen: (v) => Prefs.autoCopyKind = v
             }
             Label13 { x: 304; y: 114; text: "myself" }
 
-            Label13 { x: 38; y: 164; text: "Addressing:" }
+            Label13 { x: 38; y: 164; text: qsTr("Addressing:") }
             Check {
                 x: 75; y: 194
-                text: "When sending to a group, show all member addresses"
+                text: qsTr("When sending to a group, show all member addresses")
                 checked: false
                 enabled: false // Unavailable: contact-group address expansion is not implemented
             }
             Check {
                 x: 75; y: 224
-                text: "Mark addresses not ending with"
+                text: qsTr("Mark addresses not ending with")
                 checked: Prefs.markExternalDomains
                 onToggled: Prefs.markExternalDomains = !Prefs.markExternalDomains
             }
@@ -764,23 +764,23 @@ PreferencesWindow {
                         id: domainsMenu
                         onAboutToShow: settings.menusOpen++
                         onAboutToHide: settings.menusOpen = Math.max(0, settings.menusOpen - 1)
-                        Platform.MenuItem { text: "Undo"; enabled: domainsInput.canUndo; onTriggered: { domainsInput.undo(); Prefs.internalDomains = domainsInput.text; } }
-                        Platform.MenuItem { text: "Redo"; enabled: domainsInput.canRedo; onTriggered: { domainsInput.redo(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuItem { text: qsTr("Undo"); enabled: domainsInput.canUndo; onTriggered: { domainsInput.undo(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuItem { text: qsTr("Redo"); enabled: domainsInput.canRedo; onTriggered: { domainsInput.redo(); Prefs.internalDomains = domainsInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Cut"; enabled: domainsInput.selectedText.length > 0; onTriggered: { domainsInput.cut(); Prefs.internalDomains = domainsInput.text; } }
-                        Platform.MenuItem { text: "Copy"; enabled: domainsInput.selectedText.length > 0; onTriggered: domainsInput.copy() }
-                        Platform.MenuItem { text: "Paste"; enabled: domainsInput.canPaste; onTriggered: { domainsInput.paste(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuItem { text: qsTr("Cut"); enabled: domainsInput.selectedText.length > 0; onTriggered: { domainsInput.cut(); Prefs.internalDomains = domainsInput.text; } }
+                        Platform.MenuItem { text: qsTr("Copy"); enabled: domainsInput.selectedText.length > 0; onTriggered: domainsInput.copy() }
+                        Platform.MenuItem { text: qsTr("Paste"); enabled: domainsInput.canPaste; onTriggered: { domainsInput.paste(); Prefs.internalDomains = domainsInput.text; } }
                         Platform.MenuSeparator {}
-                        Platform.MenuItem { text: "Select All"; enabled: domainsInput.text.length > 0; onTriggered: domainsInput.selectAll() }
+                        Platform.MenuItem { text: qsTr("Select All"); enabled: domainsInput.text.length > 0; onTriggered: domainsInput.selectAll() }
                     }
                 }
             }
-            Label13 { x: 73; y: 254; text: "Send new messages from:" }
+            Label13 { x: 73; y: 254; text: qsTr("Send new messages from:") }
             Popup {
                 objectName: "mailSendFromPopup"
                 x: 240.5; y: 250; width: 252.5
                 items: {
-                    const list = [{ text: "Automatically select best account", value: "auto" }];
+                    const list = [{ text: qsTr("Automatically select best account"), value: "auto" }];
                     for (const a of (MailStore.accounts || [])) {
                         if (a && a.id)
                             list.push({ text: (a.name || a.email || a.id) + (a.email ? (" (" + a.email + ")") : ""), value: String(a.id) });
@@ -791,53 +791,53 @@ PreferencesWindow {
                 onChosen: (v) => Prefs.sendFromAccount = v
             }
 
-            Label13 { x: 38; y: 304; text: "Responding:" }
+            Label13 { x: 38; y: 304; text: qsTr("Responding:") }
             Check {
                 x: 75; y: 334
-                text: "Personalize Smart Replies"
+                text: qsTr("Personalize Smart Replies")
                 checked: false
                 enabled: false // Unavailable: Smart Replies are not implemented
             }
             Check {
                 x: 75; y: 364
-                text: "Use the same message format as the original message"
+                text: qsTr("Use the same message format as the original message")
                 checked: Prefs.sameFormatAsOriginal
                 onToggled: Prefs.sameFormatAsOriginal = !Prefs.sameFormatAsOriginal
             }
-            Caption11 { x: 92; y: 384; text: "Respond using Rich or Plain Text" }
+            Caption11 { x: 92; y: 384; text: qsTr("Respond using Rich or Plain Text") }
             Check {
                 x: 75; y: 406
-                text: "Quote the text of the original message"
+                text: qsTr("Quote the text of the original message")
                 checked: Prefs.quoteOriginal
                 onToggled: Prefs.quoteOriginal = !Prefs.quoteOriginal
             }
             Check {
                 x: 75; y: 432
-                text: "Increase quote level"
+                text: qsTr("Increase quote level")
                 checked: Prefs.increaseQuoteLevel
                 onToggled: Prefs.increaseQuoteLevel = !Prefs.increaseQuoteLevel
             }
-            Label13 { x: 72; y: 458; text: "When quoting text in replies or forwards:" }
+            Label13 { x: 72; y: 458; text: qsTr("When quoting text in replies or forwards:") }
             Radio {
                 x: 73; y: 482
-                text: "Include all of the original message text"
+                text: qsTr("Include all of the original message text")
                 chosen: Prefs.quoteScope === "all"
                 onPicked: Prefs.quoteScope = "all"
             }
             Radio {
                 x: 73; y: 506
-                text: "Include selected text, if any; otherwise include all text"
+                text: qsTr("Include selected text, if any; otherwise include all text")
                 chosen: Prefs.quoteScope === "selected"
                 onPicked: Prefs.quoteScope = "selected"
             }
-            Label13 { x: 72; y: 538; text: "Undo send delay:" }
+            Label13 { x: 72; y: 538; text: qsTr("Undo send delay:") }
             Popup {
                 x: 187; y: 534; width: 132
                 items: [
-                    { text: "Off", value: "0" },
-                    { text: "10 Seconds", value: "10" },
-                    { text: "20 Seconds", value: "20" },
-                    { text: "30 Seconds", value: "30" },
+                    { text: qsTr("Off"), value: "0" },
+                    { text: qsTr("10 Seconds"), value: "10" },
+                    { text: qsTr("20 Seconds"), value: "20" },
+                    { text: qsTr("30 Seconds"), value: "30" },
                 ]
                 current: String(Prefs.undoSendDelay)
                 onChosen: (v) => Prefs.undoSendDelay = Number(v) || 0

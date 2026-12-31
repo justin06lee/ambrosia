@@ -507,5 +507,65 @@
         <source>Find in %1</source>
         <translation>%1에서 찾기</translation>
     </message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Playback</source><translation>재생</translation></message>
+  <message><source>Files</source><translation>파일</translation></message>
+  <message><source>Advanced</source><translation>고급</translation></message>
+  <message><source>Music Help</source><translation>Music 도움말</translation></message>
+  <message><source>Library:</source><translation>보관함:</translation></message>
+  <message><source>Sync Cloud Music Library</source><translation>클라우드 음악 보관함 동기화</translation></message>
+  <message><source>Cloud Music Library syncing is not available yet.</source><translation>클라우드 음악 보관함 동기화는 아직 사용할 수 없습니다.</translation></message>
+  <message><source>Automatic Downloads</source><translation>자동 다운로드</translation></message>
+  <message><source>Not available. Music plays local files and has no cloud download backend.</source><translation>사용할 수 없습니다. Music은 로컬 파일을 재생하며 클라우드 다운로드 백엔드가 없습니다.</translation></message>
+  <message><source>Show:</source><translation>보기:</translation></message>
+  <message><source>Star ratings</source><translation>별점</translation></message>
+  <message><source>Songs list checkboxes</source><translation>노래 목록 체크상자</translation></message>
+  <message><source>List Size:</source><translation>목록 크기:</translation></message>
+  <message><source>Small</source><translation>작게</translation></message>
+  <message><source>Medium</source><translation>중간</translation></message>
+  <message><source>Large</source><translation>크게</translation></message>
+  <message><source>Notifications:</source><translation>알림:</translation></message>
+  <message><source>When song changes</source><translation>노래가 변경될 때</translation></message>
+  <message><source>General Music Settings</source><translation>일반 Music 설정</translation></message>
+  <message><source>Crossfade Songs</source><translation>노래 크로스페이드</translation></message>
+  <message><source>Crossfade Duration:</source><translation>크로스페이드 길이:</translation></message>
+  <message><source>Sound Enhancer</source><translation>음질 보정</translation></message>
+  <message><source>Not available</source><translation>사용할 수 없음</translation></message>
+  <message><source>Sound Check</source><translation>음량 자동 조절</translation></message>
+  <message><source>Automatically adjusts song playback volume to the same level.</source><translation>노래 재생 음량을 자동으로 동일한 수준으로 조절합니다.</translation></message>
+  <message><source>Audio Quality</source><translation>오디오 음질</translation></message>
+  <message><source>Enable Lossless Audio</source><translation>무손실 오디오 활성화</translation></message>
+  <message><source>Streaming:</source><translation>스트리밍:</translation></message>
+  <message><source>High Quality (AAC 256 kbps)</source><translation>고음질(AAC 256kbps)</translation></message>
+  <message><source>Lossless (ALAC up to 24-bit/48 kHz)</source><translation>무손실(ALAC 최대 24비트/48kHz)</translation></message>
+  <message><source>Hi-Res Lossless (ALAC up to 24-bit/192 kHz)</source><translation>고해상도 무손실(ALAC 최대 24비트/192kHz)</translation></message>
+  <message><source>Download:</source><translation>다운로드:</translation></message>
+  <message><source>Spatial Audio</source><translation>공간 음향</translation></message>
+  <message><source>Dolby Atmos:</source><translation>Dolby Atmos:</translation></message>
+  <message><source>Playback Settings</source><translation>재생 설정</translation></message>
+  <message><source>Media Location:</source><translation>미디어 폴더 위치:</translation></message>
+  <message><source>Change…</source><translation>변경…</translation></message>
+  <message><source>Reset</source><translation>재설정</translation></message>
+  <message><source>Keep Media folder organized</source><translation>미디어 폴더 정리 유지</translation></message>
+  <message><source>Not available. Music scans your Media folder in place without moving or renaming files.</source><translation>사용할 수 없습니다. Music은 파일을 이동하거나 이름을 변경하지 않고 미디어 폴더를 제자리에서 스캔합니다.</translation></message>
+  <message><source>Copy files to Media folder when adding to library</source><translation>보관함에 추가할 때 미디어 폴더로 파일 복사</translation></message>
+  <message><source>Import Settings…</source><translation>가져오기 설정…</translation></message>
+  <message><source>Music Files Settings</source><translation>Music 파일 설정</translation></message>
+  <message><source>Add &amp; Delete Playlist Songs</source><translation>플레이리스트 노래 추가 및 삭제</translation></message>
+  <message><source>Not available. Local playlists reference tracks already in your library.</source><translation>사용할 수 없습니다. 로컬 플레이리스트는 보관함에 이미 있는 트랙을 참조합니다.</translation></message>
+  <message><source>Add &amp; Delete Favorite Songs</source><translation>즐겨찾는 노래 추가 및 삭제</translation></message>
+  <message><source>Not available. Local favorites reference tracks already in your library.</source><translation>사용할 수 없습니다. 로컬 즐겨찾기는 보관함에 이미 있는 트랙을 참조합니다.</translation></message>
+  <message><source>Automatically update artwork for imported songs</source><translation>가져온 노래의 앨범 표지 자동 업데이트</translation></message>
+  <message><source>Not available. Music reads embedded and local folder artwork.</source><translation>사용할 수 없습니다. Music은 임베드된 앨범 표지와 로컬 폴더 표지를 읽습니다.</translation></message>
+  <message><source>No remotes paired with this computer:</source><translation>이 컴퓨터와 페어링된 리모컨 없음:</translation></message>
+  <message><source>Forget All Remotes</source><translation>모든 리모컨 지우기</translation></message>
+  <message><source>Reset all dialog warnings:</source><translation>모든 대화상자 경고 재설정:</translation></message>
+  <message><source>Reset Warnings</source><translation>경고 재설정</translation></message>
+  <message><source>Reset Music Store cache:</source><translation>Music Store 캐시 재설정:</translation></message>
+  <message><source>Window:</source><translation>윈도우:</translation></message>
+  <message><source>Keep MiniPlayer on top of all other windows</source><translation>다른 모든 윈도우 위에 미니플레이어 유지</translation></message>
+  <message><source>Keep video playback on top of all other windows</source><translation>다른 모든 윈도우 위에 비디오 재생 유지</translation></message>
+  <message><source>Animated Art</source><translation>움직이는 앨범 표지</translation></message>
+  <message><source>Advanced Music Settings</source><translation>고급 Music 설정</translation></message>
 </context>
 </TS>

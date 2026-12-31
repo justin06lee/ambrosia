@@ -78,7 +78,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight
-            text: "This note is locked."
+            text: qsTr("This note is locked.")
             font.family: Theme.uiFont
             font.pixelSize: 18
             font.weight: 700
@@ -147,16 +147,16 @@ Item {
                     id: pwMenu
                     onAboutToShow: { const w = pw.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen++; }
                     onAboutToHide: { const w = pw.Window.window; if (w && w.menusOpen !== undefined) w.menusOpen = Math.max(0, w.menusOpen - 1); }
-                    Platform.MenuItem { text: "Paste"; enabled: pw.canPaste; onTriggered: pw.paste() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: pw.canPaste; onTriggered: pw.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: pw.text.length > 0; onTriggered: pw.selectAll() }
-                    Platform.MenuItem { text: "Clear"; enabled: pw.text.length > 0; onTriggered: { pw.text = ""; view.errorText = ""; } }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: pw.text.length > 0; onTriggered: pw.selectAll() }
+                    Platform.MenuItem { text: qsTr("Clear"); enabled: pw.text.length > 0; onTriggered: { pw.text = ""; view.errorText = ""; } }
                 }
 
                 Text {
                     visible: pw.text === ""
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Enter Password"
+                    text: qsTr("Enter Password")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     color: view.mutedInk
@@ -202,7 +202,7 @@ Item {
             }
             Text {
                 anchors.centerIn: parent
-                text: "Unlock"
+                text: qsTr("Unlock")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: 500

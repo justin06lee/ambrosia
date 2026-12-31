@@ -16,9 +16,9 @@ PreferencesWindow {
     strip: dark ? "#312e2d" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     tabs: [
-        { title: "General", glyph: "gear", page: general },
+        { title: qsTr("General"), glyph: "gear", page: general },
         { title: "iMessage", glyph: "bubble", page: imessage },
-        { title: "Shared with You", glyph: "people", page: shared },
+        { title: qsTr("Shared with You"), glyph: "people", page: shared },
     ]
 
     readonly property color btnFace: dark ? "#3b3938" : "#efefef"
@@ -114,14 +114,14 @@ PreferencesWindow {
                 id: niMenu
                 onAboutToShow: settings.menusOpen++
                 onAboutToHide: settings.menusOpen = Math.max(0, settings.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: ti.canUndo; onTriggered: { ti.undo(); ni.edited(ti.text); } }
-                Platform.MenuItem { text: "Redo"; enabled: ti.canRedo; onTriggered: { ti.redo(); ni.edited(ti.text); } }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: ti.canUndo; onTriggered: { ti.undo(); ni.edited(ti.text); } }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: ti.canRedo; onTriggered: { ti.redo(); ni.edited(ti.text); } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: ti.selectedText.length > 0; onTriggered: { ti.cut(); ni.edited(ti.text); } }
-                Platform.MenuItem { text: "Copy"; enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: ti.canPaste; onTriggered: { ti.paste(); ni.edited(ti.text); } }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: ti.selectedText.length > 0; onTriggered: { ti.cut(); ni.edited(ti.text); } }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: ti.selectedText.length > 0; onTriggered: ti.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: ti.canPaste; onTriggered: { ti.paste(); ni.edited(ti.text); } }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: ti.text.length > 0; onTriggered: ti.selectAll() }
             }
         }
         Text {
@@ -154,7 +154,7 @@ PreferencesWindow {
             implicitHeight: 641
 
             // Name & Photo Sharing
-            Name { text: "Name:"; topY: 97 }
+            Name { text: qsTr("Name:"); topY: 97 }
             NameInput {
                 x: 204.5; y: 92
                 value: Prefs.firstName
@@ -167,16 +167,16 @@ PreferencesWindow {
             }
             Check {
                 x: 204.5; y: 127
-                text: "Share Name and Photo"
+                text: qsTr("Share Name and Photo")
                 checked: false
                 enabled: false // Unavailable: Name and Photo sharing over relay is not implemented
             }
-            Name { text: "Share Automatically:"; topY: 157; opacity: 0.45 }
+            Name { text: qsTr("Share Automatically:"); topY: 157; opacity: 0.45 }
             Popup {
                 x: 204.5; y: 153
                 items: [
-                    { text: "Contacts Only", value: "contacts" },
-                    { text: "Always Ask", value: "ask" },
+                    { text: qsTr("Contacts Only"), value: "contacts" },
+                    { text: qsTr("Always Ask"), value: "ask" },
                 ]
                 current: Prefs.shareAutomatically
                 enabled: false // Unavailable: Name and Photo sharing over relay is not implemented
@@ -189,93 +189,95 @@ PreferencesWindow {
             }
 
             // Retention & Unknown Senders
-            Name { text: "Keep messages:"; topY: 217 }
+            Name { text: qsTr("Keep messages:"); topY: 217 }
             Popup {
                 x: 204.5; y: 213
                 items: [
-                    { text: "30 Days", value: "30days" },
-                    { text: "1 Year", value: "1year" },
-                    { text: "Forever", value: "forever" },
+                    { text: qsTr("30 Days"), value: "30days" },
+                    { text: qsTr("1 Year"), value: "1year" },
+                    { text: qsTr("Forever"), value: "forever" },
                 ]
                 current: Prefs.keepMessages
                 onChosen: (v) => Prefs.keepMessages = v
             }
-            Name { text: "Unknown senders:"; topY: 250 }
+            Name { text: qsTr("Unknown senders:"); topY: 250 }
             Check {
+                id: screenUnknownChk
                 x: 204.5; y: 250
-                text: "Screen unknown senders"
+                text: qsTr("Screen unknown senders")
                 checked: Prefs.screenUnknown
                 onToggled: Prefs.screenUnknown = !Prefs.screenUnknown
             }
             FlatButton {
                 id: msgNotifBtn
-                x: 387; y: 246
+                x: Math.min(parent.width - width - 14, Math.max(387, screenUnknownChk.x + screenUnknownChk.implicitWidth + 8))
+                y: 246
                 width: 111.5
                 property string notice: ""
-                text: "Notifications…"
+                text: qsTr("Notifications…")
                 onClicked: App.openSettings("notifications")
             }
             Check {
                 x: 204.5; y: 280
-                text: "Filter spam"
+                text: qsTr("Filter spam")
                 checked: Prefs.filterSpam
                 onToggled: Prefs.filterSpam = !Prefs.filterSpam
             }
 
             // Application options
-            Name { text: "Application:"; topY: 310 }
+            Name { text: qsTr("Application:"); topY: 310 }
             Check {
                 x: 204.5; y: 310
-                text: "Summarize messages"
+                text: qsTr("Summarize messages")
                 checked: false
                 enabled: false // Unavailable: message summarization is not implemented
             }
             Check {
                 x: 204.5; y: 340
-                text: "Notify me about messages from unknown contacts"
+                text: qsTr("Notify me about messages from unknown contacts")
                 checked: Prefs.notifyUnknown
                 onToggled: Prefs.notifyUnknown = !Prefs.notifyUnknown
             }
             Check {
                 x: 204.5; y: 370
-                text: "Notify me when my name is mentioned"
+                text: qsTr("Notify me when my name is mentioned")
                 checked: Prefs.notifyMentions
                 onToggled: Prefs.notifyMentions = !Prefs.notifyMentions
             }
             Check {
                 x: 204.5; y: 400
-                text: "Conversation backgrounds"
+                text: qsTr("Conversation backgrounds")
                 checked: Prefs.conversationBackgrounds
                 onToggled: Prefs.conversationBackgrounds = !Prefs.conversationBackgrounds
             }
             Check {
                 x: 204.5; y: 430
-                text: "Auto-play message effects"
+                text: qsTr("Auto-play message effects")
                 checked: false
                 enabled: false // Unavailable: message bubble/screen effects playback is not implemented
             }
             Check {
                 x: 204.5; y: 460
-                text: "Play sound effects"
+                text: qsTr("Play sound effects")
                 checked: Prefs.playSoundEffects
                 onToggled: Prefs.playSoundEffects = !Prefs.playSoundEffects
             }
 
             // Suggestions & Sound
-            Name { text: "Suggestions:"; topY: 488; opacity: 0.45 }
+            Name { text: qsTr("Suggestions:"); topY: 488; opacity: 0.45 }
             FlatButton {
                 x: 204.5; y: 484
                 width: 80.5
-                text: "Choose…"
+                text: qsTr("Choose…")
                 enabled: false // Unavailable: smart message suggestions are not implemented
                 onClicked: {}
             }
-            Name { text: "Message received sound:"; topY: 517.5 }
+            Name { text: qsTr("Message received sound:"); topY: 517.5 }
             Popup {
                 x: 204.5; y: 513.5
                 items: [
-                    { text: "None", value: "none" },
-                    { text: "Note", value: "note" },
+                    { text: qsTr("None"), value: "none" },
+                    { text: qsTr("Note"), value: "note" },
                     { text: "Boop", value: "boop" },
                     { text: "Breeze", value: "breeze" },
                     { text: "Bubble", value: "bubble" },
@@ -299,7 +301,7 @@ PreferencesWindow {
             }
 
             // Text size 7-tick slider
-            Name { text: "Text size:"; topY: 561 }
+            Name { text: qsTr("Text size:"); topY: 561 }
             Text {
                 x: 204.5; y: 562
                 text: "A"
@@ -378,9 +380,9 @@ PreferencesWindow {
             FlatButton {
                 x: 319; y: 597
                 width: 226.5
-                text: "Learn More About Online Safety…"
+                text: qsTr("Learn More About Online Safety…")
                 onClicked: {
-                    msgNotifBtn.notice = "Ambrosia Messages connects over your local Mac Relay or configured endpoint; no message contents leave your devices.";
+                    msgNotifBtn.notice = qsTr("Ambrosia Messages connects over your local BlueBubbles relay or configured endpoint; no message contents leave your devices.");
                     msgNoticeTimer.restart();
                 }
             }
@@ -434,7 +436,7 @@ PreferencesWindow {
         Item {
             implicitHeight: 280
 
-            Name { text: "Mac Relay:"; topY: 30 }
+            Name { text: qsTr("Relay Server:"); topY: 30 }
             Text {
                 x: 204.5; y: 30
                 text: MessagesClient.connected ? "Connected (" + MessagesClient.serverUrl + ")" : "Not Connected"
@@ -446,20 +448,20 @@ PreferencesWindow {
             }
             Check {
                 x: 204.5; y: 66
-                text: "Enable Messages in iCloud"
+                text: qsTr("Enable Messages in iCloud")
                 checked: false
-                enabled: false // Unavailable: Messages syncs via local Mac Relay, not iCloud
+                enabled: false // Unavailable: Messages syncs via local BlueBubbles relay, not iCloud
             }
             Check {
                 x: 204.5; y: 96
-                text: "Send read receipts"
+                text: qsTr("Send read receipts")
                 checked: false
                 enabled: false // Unavailable: sending read receipts over relay is not implemented
             }
             FlatButton {
                 x: 204.5; y: 134
                 width: 112
-                text: "Sync Now"
+                text: qsTr("Sync Now")
                 onClicked: MessagesClient.refreshChats()
             }
             Rectangle {
@@ -471,7 +473,7 @@ PreferencesWindow {
                 x: 204.5; y: 202
                 width: 360
                 wrapMode: Text.WordWrap
-                text: "Ambrosia Messages syncs iMessage, SMS, and tapbacks securely through your Mac's BlueBubbles relay over Tailscale."
+                text: qsTr("Ambrosia Messages syncs iMessage, SMS, and tapbacks securely through your BlueBubbles relay server over Tailscale.")
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 12
@@ -487,7 +489,7 @@ PreferencesWindow {
 
             Text {
                 x: 28; y: 28
-                text: "Automatic Sharing: Not available"
+                text: qsTr("Automatic Sharing: Not available")
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -498,7 +500,7 @@ PreferencesWindow {
                 x: 28; y: 52
                 width: 430
                 wrapMode: Text.WordWrap
-                text: "Shared with You cross-app syndication is not implemented on Ambrosia."
+                text: qsTr("Shared with You cross-app syndication is not implemented on Ambrosia.")
                 color: settings.colors.label.secondary
                 font.family: Theme.uiFont
                 font.pixelSize: 12
@@ -507,7 +509,7 @@ PreferencesWindow {
             FlatButton {
                 x: 485; y: 24
                 width: 85
-                text: "Turn On"
+                text: qsTr("Turn On")
                 enabled: false // Unavailable: Shared with You cross-app syndication is not implemented
                 onClicked: {}
             }

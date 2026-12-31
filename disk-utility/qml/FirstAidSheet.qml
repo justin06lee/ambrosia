@@ -12,7 +12,7 @@ Item {
     property real progress: 0.0
     property bool done: false
     property bool showDetails: false
-    property string statusText: done ? "First Aid process is complete. Click Done to continue." : "Checking file system…"
+    property string statusText: done ? qsTr("First Aid process is complete. Click Done to continue.") : qsTr("Checking file system…")
     property string detailsLog: ""
 
     signal cancelled()
@@ -79,13 +79,13 @@ Item {
             x: 92
             y: 20.5
             width: parent.width - 112
-            text: "Running First Aid on \u201c" + root.diskName + "\u201d"
+            text: qsTr("Running First Aid on “%1”").arg(root.diskName)
             textFormat: Text.PlainText
             color: root.headingInk
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: Font.Bold
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
             elide: Text.ElideRight
@@ -131,7 +131,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: Font.Normal
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             renderType: Text.NativeRendering
             elide: Text.ElideRight
@@ -172,13 +172,13 @@ Item {
             Text {
                 x: 20
                 y: 0.5
-                text: root.showDetails ? "Hide Details" : "Show Details"
+                text: root.showDetails ? qsTr("Hide Details") : qsTr("Show Details")
                 textFormat: Text.PlainText
                 color: root.ink
                 font.family: Theme.uiFont
                 font.pixelSize: 11
                 font.weight: Font.Normal
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: ({ "opsz": 11 })
                 renderType: Text.NativeRendering
             }
@@ -228,13 +228,13 @@ Item {
             Text {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: root.done ? "Done" : "Cancel"
+                text: root.done ? qsTr("Done") : qsTr("Cancel")
                 textFormat: Text.PlainText
                 color: root.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: root.done ? Font.Medium : Font.Normal
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }

@@ -140,6 +140,9 @@ QtObject {
         ? color.accents[highlightName].highlight : accent.highlight
     readonly property QtObject windowControls: color.windowControls
 
+    // Cached once at Theme startup so trackingFor() never calls Qt.locale() per Label.
+    readonly property bool isRtl: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+
     // Cursive Arabic script must never receive non-zero Latin tracking (Round AFB/AFL).
     function hasArabicScript(text) {
         return typeof text === "string" && /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF]/.test(text);
@@ -150,7 +153,7 @@ QtObject {
     // clamps at 17 and FreeType native advances run ~0.022 pt/glyph narrower
     // than macOS 27.3 CoreText on multi-word captions, so add +0.022 pt.
     function trackingFor(size, text) {
-        if (text !== undefined ? hasArabicScript(text) : (Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft))
+        if (text !== undefined ? hasArabicScript(text) : isRtl)
             return 0;
         const s = Number(size) > 0 ? Number(size) : 13;
         if (s <= 11) return 0.022;

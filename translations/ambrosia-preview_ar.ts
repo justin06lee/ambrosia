@@ -111,5 +111,60 @@
     <message><source>Zoom In</source><translation>تكبير</translation></message>
     <message><source>Zoom Out</source><translation>تصغير</translation></message>
     <message><source>Zoom to Fit</source><translation>تكبير/تصغير لاحتواء</translation></message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Images</source><translation>الصور</translation></message>
+  <message><source>Window background:</source><translation>خلفية النافذة:</translation></message>
+  <message><source>Reset</source><translation>إعادة تعيين</translation></message>
+  <message><source>Annotations:</source><translation>التعليقات التوضيحية:</translation></message>
+  <message><source>Add name to annotations</source><translation>إضافة الاسم إلى التعليقات التوضيحية</translation></message>
+  <message><source>When opening files:</source><translation>عند فتح الملفات:</translation></message>
+  <message><source>Open groups of files in the same window</source><translation>فتح مجموعات الملفات في نفس النافذة</translation></message>
+  <message><source>Open each file in its own window</source><translation>فتح كل ملف في نافذته الخاصة</translation></message>
+  <message><source>Define 100% scale as:</source><translation>تحديد مقياس 100% كـ:</translation></message>
+  <message><source>1 image pixel equals 1 screen point</source><translation>بكسل صورة واحد يساوي نقطة شاشة واحدة</translation></message>
+  <message><source>Size on screen equals size on printout</source><translation>الحجم على الشاشة يساوي الحجم عند الطباعة</translation></message>
+  <message><source>1 point equals 1 screen pixel</source><translation>نقطة واحدة تساوي بكسل شاشة واحدًا</translation></message>
+  <message><source>When opening PDFs:</source><translation>عند فتح ملفات PDF:</translation></message>
+  <message><source>Start on the last viewed page</source><translation>البدء من آخر صفحة تمت مشاهدتها</translation></message>
+  <message><source>Default View:</source><translation>العرض الافتراضي:</translation></message>
+  <message><source>Display as</source><translation>العرض كـ</translation></message>
+  <message><source>Viewing documents:</source><translation>عرض المستندات:</translation></message>
+  <message><source>Use logical page numbers (e.g., “iv”)</source><translation>استخدام أرقام الصفحات المنطقية (مثل “iv”)</translation></message>
+  <message><source>3D Objects:</source><translation>الكائنات ثلاثية الأبعاد:</translation></message>
+  <message><source>Show bounding box</source><translation>إظهار المربع المحيط</translation></message>
+  <message><source>Not available. 3D object viewing is not supported.</source><translation>غير متوفر. عرض الكائنات ثلاثية الأبعاد غير مدعوم.</translation></message>
+  <message><source>Image Dimensions</source><translation>أبعاد الصورة</translation></message>
+  <message><source>Fit into:</source><translation>ملاءمة في:</translation></message>
+  <message><source>Custom</source><translation>مخصص</translation></message>
+  <message><source>pixels</source><translation>بكسل</translation></message>
+  <message><source>Width:</source><translation>العرض:</translation></message>
+  <message><source>Height:</source><translation>الارتفاع:</translation></message>
+  <message><source>percent</source><translation>بالمئة</translation></message>
+  <message><source>inches</source><translation>بوصة</translation></message>
+  <message><source>points</source><translation>نقطة</translation></message>
+  <message><source>Resolution:</source><translation>الدقة:</translation></message>
+  <message><source>pixels/inch</source><translation>بكسل/بوصة</translation></message>
+  <message><source>pixels/cm</source><translation>بكسل/سم</translation></message>
+  <message><source>Scale proportionally</source><translation>تغيير الحجم بشكل تناسبي</translation></message>
+  <message><source>Resample image</source><translation>إعادة تشكيل الصورة</translation></message>
+  <message><source>Resulting Size</source><translation>الحجم الناتج</translation></message>
+  <message><source>Adjust Color</source><translation>ضبط اللون</translation></message>
+  <message><source>Auto Levels</source><translation>مستويات تلقائية</translation></message>
+  <message><source>Exposure:</source><translation>التعرض للضوء:</translation></message>
+  <message><source>Contrast:</source><translation>التباين:</translation></message>
+  <message><source>Highlights:</source><translation>الإضاءات:</translation></message>
+  <message><source>Shadows:</source><translation>الظلال:</translation></message>
+  <message><source>Saturation:</source><translation>التشبع:</translation></message>
+  <message><source>Temperature:</source><translation>درجة الحرارة:</translation></message>
+  <message><source>Tint:</source><translation>الصبغة:</translation></message>
+  <message><source>Sepia:</source><translation>بني داكن:</translation></message>
+  <message><source>Sharpness:</source><translation>الحدة:</translation></message>
+  <message><source>Reset All</source><translation>إعادة تعيين الكل</translation></message>
+  <message><source>Copy Value</source><translation>نسخ القيمة</translation></message>
+  <message><source>Copy Row</source><translation>نسخ الصف</translation></message>
+  <message><source>Copy All Info</source><translation>نسخ جميع المعلومات</translation></message>
+  <message><source>No Keywords</source><translation>لا توجد كلمات مفتاحية</translation></message>
+  <message><source>No Annotations</source><translation>لا توجد تعليقات توضيحية</translation></message>
+  <message><source>Go to page:</source><translation>الانتقال إلى الصفحة:</translation></message>
 </context>
 </TS>

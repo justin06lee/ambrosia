@@ -137,5 +137,42 @@
     <message><source>Zoom</source><translation>تكبير/تصغير</translation></message>
     <message><source>as Gallery</source><translation>كمعرض</translation></message>
     <message><source>as List</source><translation>كقائمة</translation></message>
+  <message><source>Notes Settings</source><translation>إعدادات Notes</translation></message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Sort notes by:</source><translation>ترتيب الملاحظات حسب:</translation></message>
+  <message><source>Date Edited</source><translation>تاريخ التعديل</translation></message>
+  <message><source>Date Created</source><translation>تاريخ الإنشاء</translation></message>
+  <message><source>New notes start with:</source><translation>تبدأ الملاحظات الجديدة بـ:</translation></message>
+  <message><source>Default account:</source><translation>الحساب الافتراضي:</translation></message>
+  <message><source>On This Computer</source><translation>على هذا الكمبيوتر</translation></message>
+  <message><source>Not available. Notes are stored locally; iCloud sync is read-only.</source><translation>غير متوفر. يتم حفظ الملاحظات محليًا؛ ومزامنة iCloud للقراءة فقط.</translation></message>
+  <message><source>Group notes by date</source><translation>تجميع الملاحظات حسب التاريخ</translation></message>
+  <message><source>When sorted by Date Edited or Date Created, group notes by date.</source><translation>عند الترتيب حسب تاريخ التعديل أو تاريخ الإنشاء، يتم تجميع الملاحظات حسب التاريخ.</translation></message>
+  <message><source>Always resume to last Quick Note</source><translation>استئناف آخر ملاحظة سريعة دائمًا</translation></message>
+  <message><source>When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one.</source><translation>عند فتح ملاحظة سريعة باستخدام زاوية ساخنة أو اختصار لوحة المفاتيح، يتم استئناف آخر ملاحظة سريعة بدلًا من إنشاء ملاحظة جديدة.</translation></message>
+  <message><source>Automatically sort checked items</source><translation>ترتيب العناصر المحددة تلقائيًا</translation></message>
+  <message><source>Automatically move checklist items to the bottom of the list as they are checked.</source><translation>نقل عناصر قائمة الاختيار تلقائيًا إلى أسفل القائمة عند تحديدها.</translation></message>
+  <message><source>Allow mention notifications</source><translation>السماح بإشعارات الإشارة</translation></message>
+  <message><source>Not available. Shared notes and mention notifications are not supported.</source><translation>غير متوفر. الملاحظات المشتركة وإشعارات الإشارة غير مدعومة.</translation></message>
+  <message><source>Enable the On My Computer account</source><translation>تمكين حساب على هذا الكمبيوتر</translation></message>
+  <message><source>Notes are always stored on this computer and cannot be disabled.</source><translation>تُحفظ الملاحظات دائمًا على هذا الكمبيوتر ولا يمكن تعطيلها.</translation></message>
+  <message><source>Default text size:</source><translation>حجم النص الافتراضي:</translation></message>
+  <message><source>Use dark backgrounds for note content</source><translation>استخدام خلفيات داكنة لمحتوى الملاحظات</translation></message>
+  <message><source>Locked notes:</source><translation>الملاحظات المقفلة:</translation></message>
+  <message><source>Use Custom Password</source><translation>استخدام كلمة سر مخصصة</translation></message>
+  <message><source>Change Password…</source><translation>تغيير كلمة السر…</translation></message>
+  <message><source>Notes Help</source><translation>مساعدة Notes</translation></message>
+  <message><source>Clear</source><translation>مسح</translation></message>
+  <message><source>All</source><translation>الكل</translation></message>
+  <message><source>Link To:</source><translation>ربط بـ:</translation></message>
+  <message><source>Enter a URL or search notes…</source><translation>أدخل رابطًا أو ابحث في الملاحظات…</translation></message>
+  <message><source>Optional</source><translation>اختياري</translation></message>
+  <message><source>Remove Link</source><translation>إزالة الرابط</translation></message>
+  <message><source>Password:</source><translation>كلمة السر:</translation></message>
+  <message><source>Verify:</source><translation>التحقق:</translation></message>
+  <message><source>Hint:</source><translation>تلميح:</translation></message>
+  <message><source>This note is locked.</source><translation>هذه الملاحظة مقفلة.</translation></message>
+  <message><source>Enter Password</source><translation>إدخال كلمة السر</translation></message>
+  <message><source>Unlock</source><translation>فتح القفل</translation></message>
 </context>
 </TS>

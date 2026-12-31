@@ -28,11 +28,11 @@ PreferencesWindow {
     readonly property color linkBlue: Theme.accentName === "blue" ? (dark ? "#188cff" : "#007aff") : Theme.accent.bg
 
     tabs: [
-        { title: "General", glyph: "gear", wide: 629, page: general },
-        { title: "Accounts", glyph: "accounts", wide: 537, page: accounts },
+        { title: qsTr("General"), glyph: "gear", wide: 629, page: general },
+        { title: qsTr("Accounts"), glyph: "accounts", wide: 537, page: accounts },
         // (A bell, drawn here in the kit's 24 box.)
-        { title: "Alerts", glyph: { width: 1.4, stroke: "M12 4.6a4.7 4.7 0 0 0-4.7 4.7v3.2l-1.6 2.9a.7.7 0 0 0 .6 1.05h11.4a.7.7 0 0 0 .6-1.05l-1.6-2.9V9.3A4.7 4.7 0 0 0 12 4.6zM10.1 18.2a2.0 2.0 0 0 0 3.8 0" }, wide: 537, page: alerts },
-        { title: "Advanced", glyph: "gears", wide: 537, page: advanced },
+        { title: qsTr("Alerts"), glyph: { width: 1.4, stroke: "M12 4.6a4.7 4.7 0 0 0-4.7 4.7v3.2l-1.6 2.9a.7.7 0 0 0 .6 1.05h11.4a.7.7 0 0 0 .6-1.05l-1.6-2.9V9.3A4.7 4.7 0 0 0 12 4.6zM10.1 18.2a2.0 2.0 0 0 0 3.8 0" }, wide: 537, page: alerts },
+        { title: qsTr("Advanced"), glyph: "gears", wide: 537, page: advanced },
     ]
 
     component Name: Text {
@@ -49,14 +49,14 @@ PreferencesWindow {
     component HelpCircle: PrefHelpButton {
         dark: settings.dark
         face: settings.groundPopup
-        helpTitle: "Calendar Help"
+        helpTitle: qsTr("Calendar Help")
     }
 
     Component {
         id: general
         Item {
             implicitHeight: 557.5
-            Name { text: "Default calendar app:"; mid: 31.5 }
+            Name { text: qsTr("Default calendar app:"); mid: 31.5 }
             PrefPopup {
                 x: 289; y: 19.5; width: 198
                 dark: settings.dark
@@ -86,7 +86,7 @@ PreferencesWindow {
                 }
             }
 
-            Name { text: "Days per week:"; mid: 64.5 }
+            Name { text: qsTr("Days per week:"); mid: 64.5 }
             PrefPopup {
                 x: 289; y: 52.5; width: 198
                 dark: settings.dark
@@ -96,7 +96,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.daysPerWeek = value
             }
 
-            Name { text: "Start week on:"; mid: 97.5 }
+            Name { text: qsTr("Start week on:"); mid: 97.5 }
             PrefPopup {
                 x: 289; y: 85.5; width: 198
                 dark: settings.dark
@@ -115,11 +115,11 @@ PreferencesWindow {
                 x: 289; y: 113.5
                 spacing: 0
                 Text {
-                    text: "Calendar will use the setting from"
+                    text: qsTr("Calendar will use the setting from")
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, settings.dark)
                     lineHeightMode: Text.FixedHeight
                     lineHeight: 14
@@ -128,11 +128,11 @@ PreferencesWindow {
                 Row {
                     spacing: 0
                     Text {
-                        text: "Language & Region"
+                        text: qsTr("Language & Region")
                         color: settings.linkBlue
                         font.family: Theme.uiFont
                         font.pixelSize: 11
-                        font.letterSpacing: Theme.trackingFor(11)
+                        font.letterSpacing: Theme.trackingFor(11, text)
                         font.variableAxes: Theme.axesFor(11, settings.dark)
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 14
@@ -148,7 +148,7 @@ PreferencesWindow {
                         color: settings.colors.label.primary
                         font.family: Theme.uiFont
                         font.pixelSize: 11
-                        font.letterSpacing: Theme.trackingFor(11)
+                        font.letterSpacing: Theme.trackingFor(11, text)
                         font.variableAxes: Theme.axesFor(11, settings.dark)
                         lineHeightMode: Text.FixedHeight
                         lineHeight: 14
@@ -157,15 +157,15 @@ PreferencesWindow {
                 }
             }
 
-            Name { text: "Scroll in week view by:"; mid: 160.5 }
+            Name { text: qsTr("Scroll in week view by:"); mid: 160.5 }
             PrefPopup {
                 x: 289; y: 148.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
                 items: [
-                    { text: "Day", value: "day" },
-                    { text: "Week", value: "week" },
-                    { text: "Week, stop on today", value: "weekToday" },
+                    { text: qsTr("Day"), value: "day" },
+                    { text: qsTr("Week"), value: "week" },
+                    { text: qsTr("Week, stop on today"), value: "weekToday" },
                 ]
                 current: Prefs.scrollBy
                 onChosen: (value) => Prefs.scrollBy = value
@@ -173,7 +173,7 @@ PreferencesWindow {
 
             Rectangle { x: 36; y: 192; width: parent.width - 72; height: 1; color: settings.ruleColor }
 
-            Name { text: "Day starts at:"; mid: 225.5 }
+            Name { text: qsTr("Day starts at:"); mid: 225.5 }
             PrefPopup {
                 x: 289; y: 213.5; width: 198
                 dark: settings.dark
@@ -184,7 +184,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.dayStart = value
             }
 
-            Name { text: "Day ends at:"; mid: 258.5 }
+            Name { text: qsTr("Day ends at:"); mid: 258.5 }
             PrefPopup {
                 x: 289; y: 246.5; width: 198
                 dark: settings.dark
@@ -195,7 +195,7 @@ PreferencesWindow {
                 onChosen: (value) => Prefs.dayEnd = value
             }
 
-            Name { text: "Show:"; mid: 291.5 }
+            Name { text: qsTr("Show:"); mid: 291.5 }
             PrefPopup {
                 x: 289; y: 279.5; width: 63.5
                 dark: settings.dark
@@ -206,7 +206,7 @@ PreferencesWindow {
             }
             Text {
                 x: 360.5; y: 291.5 - height / 2 + 0.5
-                text: "hours at a time"
+                text: qsTr("hours at a time")
                 color: settings.colors.label.primary
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -214,7 +214,7 @@ PreferencesWindow {
                 renderType: Text.NativeRendering
             }
 
-            Name { text: "Default event duration:"; mid: 324.5 }
+            Name { text: qsTr("Default event duration:"); mid: 324.5 }
             PrefPopup {
                 x: 289; y: 312.5; width: 198
                 dark: settings.dark
@@ -227,12 +227,12 @@ PreferencesWindow {
 
             Rectangle { x: 36; y: 356; width: parent.width - 72; height: 1; color: settings.ruleColor }
 
-            Name { text: "Default Calendar:"; mid: 389.5 }
+            Name { text: qsTr("Default Calendar:"); mid: 389.5 }
             PrefPopup {
                 x: 289; y: 377.5; width: 198
                 dark: settings.dark
                 color: settings.groundPopup
-                items: [{ text: "Selected calendar", value: "" }].concat(Prefs.calendarNames)
+                items: [{ text: qsTr("Selected calendar"), value: "" }].concat(Prefs.calendarNames)
                 current: Prefs.calendarNames.some(item => item.value === Prefs.defaultCalendar) ? Prefs.defaultCalendar : ""
                 onChosen: (value) => Prefs.defaultCalendar = value
             }
@@ -244,7 +244,7 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show Birthdays calendar"
+                text: qsTr("Show Birthdays calendar")
                 checked: Prefs.showBirthdays
                 onToggled: Prefs.showBirthdays = !Prefs.showBirthdays
             }
@@ -253,7 +253,7 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show Holidays calendar"
+                text: qsTr("Show Holidays calendar")
                 checked: Prefs.showHolidays
                 onToggled: Prefs.showHolidays = !Prefs.showHolidays
             }
@@ -265,7 +265,7 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show alternate calendar:"
+                text: qsTr("Show alternate calendar:")
                 checked: Prefs.alternateCalendar
                 onToggled: Prefs.alternateCalendar = !Prefs.alternateCalendar
             }
@@ -275,17 +275,17 @@ PreferencesWindow {
                 enabled: Prefs.alternateCalendar
                 color: Prefs.alternateCalendar ? settings.groundPopup : settings.disabledPopup
                 items: [
-                    { text: "Chinese", value: "chinese" },
-                    { text: "Hebrew", value: "hebrew" },
-                    { text: "Islamic", value: "islamic" },
-                    { text: "Korean", value: "korean" },
+                    { text: qsTr("Chinese"), value: "chinese" },
+                    { text: qsTr("Hebrew"), value: "hebrew" },
+                    { text: qsTr("Islamic"), value: "islamic" },
+                    { text: qsTr("Korean"), value: "korean" },
                 ]
                 current: Prefs.alternateCalendarKind
                 onChosen: (value) => Prefs.alternateCalendarKind = value
             }
             HelpCircle {
                 x: 585; y: 513.5
-                helpTitle: "General Calendar Settings"
+                helpTitle: qsTr("General Calendar Settings")
                 helpBody: "Choose how many days appear in Week view, which day starts your week, your working hours, your default calendar for new events, and whether Birthdays, Holidays, or alternate lunar calendars appear."
             }
         }
@@ -311,13 +311,13 @@ PreferencesWindow {
                         x: 10; anchors.verticalCenter: parent.verticalCenter
                         spacing: 1
                         Text {
-                            text: "On My Computer"
+                            text: qsTr("On My Computer")
                             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 600
                             color: settings.colors.label.primary
                             renderType: Text.NativeRendering
                         }
                         Text {
-                            text: "Local Calendars"
+                            text: qsTr("Local Calendars")
                             font.family: Theme.uiFont; font.pixelSize: 11
                             color: settings.colors.label.secondary
                             renderType: Text.NativeRendering
@@ -330,27 +330,27 @@ PreferencesWindow {
                 width: parent.width - 222; height: 220
                 radius: 10
                 color: settings.boxFill
-                Name { text: "Description:"; mid: 34; rightEdge: 106 }
+                Name { text: qsTr("Description:"); mid: 34; rightEdge: 106 }
                 Text {
                     x: 114; y: 34 - height / 2
-                    text: "On My Computer"
+                    text: qsTr("On My Computer")
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: settings.colors.label.primary
                     renderType: Text.NativeRendering
                 }
-                Name { text: "Refresh Calendars:"; mid: 68; rightEdge: 106 }
+                Name { text: qsTr("Refresh Calendars:"); mid: 68; rightEdge: 106 }
                 PrefPopup {
                     x: 114; y: 56; width: 170
                     dark: settings.dark
                     color: settings.cardPopup
-                    items: [{ text: "Automatically", value: "auto" }, { text: "Every 15 minutes", value: "15" }, { text: "Manually", value: "manual" }]
+                    items: [{ text: qsTr("Automatically"), value: "auto" }, { text: qsTr("Every 15 minutes"), value: "15" }, { text: qsTr("Manually"), value: "manual" }]
                     current: Prefs.refreshInterval
                     onChosen: (value) => Prefs.refreshInterval = value
                 }
                 Text {
                     x: 20; y: 110; width: parent.width - 40
                     wrapMode: Text.WordWrap
-                    text: "Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account."
+                    text: qsTr("Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account.")
                     font.family: Theme.uiFont; font.pixelSize: 11
                     color: settings.colors.label.secondary
                     renderType: Text.NativeRendering
@@ -358,7 +358,7 @@ PreferencesWindow {
             }
             HelpCircle {
                 x: 493; y: 244
-                helpTitle: "Calendar Accounts"
+                helpTitle: qsTr("Calendar Accounts")
                 helpBody: "Local calendars are stored as standard iCalendar (.ics) files in your home folder. You can import or export .ics files and Calendar Archives (.icbu) from the File menu."
             }
         }
@@ -368,13 +368,13 @@ PreferencesWindow {
         id: alerts
         Item {
             implicitHeight: 398
-            Name { text: "Account:"; mid: 31.5; rightEdge: 201 }
+            Name { text: qsTr("Account:"); mid: 31.5; rightEdge: 201 }
             PrefPopup {
                 id: alertsAccountPop
                 x: 209; y: 19.5; width: 181
                 dark: settings.dark
                 color: settings.groundPopup
-                items: [{ text: "On My Computer", value: "local" }]
+                items: [{ text: qsTr("On My Computer"), value: "local" }]
                 current: "local"
             }
 
@@ -384,7 +384,7 @@ PreferencesWindow {
                 height: 134
                 radius: 12
                 color: settings.boxFill
-                Name { text: "Events:"; mid: 32; rightEdge: 195.5 }
+                Name { text: qsTr("Events:"); mid: 32; rightEdge: 195.5 }
                 PrefPopup {
                     x: 203.5; y: 20; width: 188.5
                     dark: settings.dark
@@ -393,7 +393,7 @@ PreferencesWindow {
                     current: Prefs.alertFor(false) ?? "none"
                     onChosen: (value) => Prefs.alert = value === "none" ? "" : String(value)
                 }
-                Name { text: "All Day Events:"; mid: 66; rightEdge: 195.5 }
+                Name { text: qsTr("All Day Events:"); mid: 66; rightEdge: 195.5 }
                 PrefPopup {
                     x: 203.5; y: 54; width: 188.5
                     dark: settings.dark
@@ -410,11 +410,11 @@ PreferencesWindow {
                     front: settings.looksActive
                     accent: settings.checkAccent
                     checked: false
-                    text: "Use these default alerts on only this computer"
+                    text: qsTr("Use these default alerts on only this computer")
                 }
             }
 
-            Name { text: "Birthdays:"; mid: 229.5; rightEdge: 215.5 }
+            Name { text: qsTr("Birthdays:"); mid: 229.5; rightEdge: 215.5 }
             PrefPopup {
                 x: 223.5; y: 217.5; width: 188.5
                 dark: settings.dark
@@ -431,19 +431,19 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Time to Leave"
+                text: qsTr("Time to Leave")
                 checked: false
             }
             Text {
                 x: 36; y: 275
                 width: 465
                 wrapMode: Text.WordWrap
-                text: "Not available. Time to Leave requires location services and live traffic routing."
+                text: qsTr("Not available. Time to Leave requires location services and live traffic routing.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 11
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: Theme.axesFor(11, settings.dark)
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
@@ -458,7 +458,7 @@ PreferencesWindow {
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show shared calendar messages in Notification Center"
+                text: qsTr("Show shared calendar messages in Notification Center")
                 checked: false
             }
             PrefCheck {
@@ -468,25 +468,25 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show invitation messages in Notification Center"
+                text: qsTr("Show invitation messages in Notification Center")
                 checked: false
             }
             Text {
                 x: 36; y: 374
                 width: 445
                 wrapMode: Text.WordWrap
-                text: "Not available — shared calendar and invitation server notifications are not supported."
+                text: qsTr("Not available — shared calendar and invitation server notifications are not supported.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 10
-                font.letterSpacing: Theme.trackingFor(10)
+                font.letterSpacing: Theme.trackingFor(10, text)
                 font.variableAxes: Theme.axesFor(10, settings.dark)
                 renderType: Text.NativeRendering
             }
             HelpCircle {
                 x: 493; y: 346.5
-                helpTitle: "Calendar Alerts"
+                helpTitle: qsTr("Calendar Alerts")
                 helpBody: "Set default reminder times for timed events, all-day events, and birthdays."
             }
         }
@@ -501,7 +501,7 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Recognize Event Details"
+                text: qsTr("Recognize Event Details")
                 checked: Prefs.recognizeEventDetails
                 onToggled: Prefs.recognizeEventDetails = !Prefs.recognizeEventDetails
             }
@@ -509,20 +509,20 @@ PreferencesWindow {
                 x: 36; y: 38
                 spacing: 0
                 Text {
-                    text: "Configure search and suggestions in "
+                    text: qsTr("Configure search and suggestions in ")
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, settings.dark)
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    text: "Spotlight Settings"
+                    text: qsTr("Spotlight Settings")
                     color: settings.linkBlue
                     font.family: Theme.uiFont
                     font.pixelSize: 11
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, settings.dark)
                     renderType: Text.NativeRendering
                     MouseArea {
@@ -541,7 +541,7 @@ PreferencesWindow {
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Turn on time zone support"
+                text: qsTr("Turn on time zone support")
                 checked: Prefs.timeZoneSupport
                 onToggled: Prefs.timeZoneSupport = !Prefs.timeZoneSupport
             }
@@ -554,7 +554,7 @@ PreferencesWindow {
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show events in year view"
+                text: qsTr("Show events in year view")
                 checked: Prefs.yearEvents
                 onToggled: Prefs.yearEvents = !Prefs.yearEvents
             }
@@ -565,7 +565,7 @@ PreferencesWindow {
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show week numbers"
+                text: qsTr("Show week numbers")
                 checked: Prefs.weekNumbers
                 onToggled: Prefs.weekNumbers = !Prefs.weekNumbers
             }
@@ -575,7 +575,7 @@ PreferencesWindow {
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Show invitee declines"
+                text: qsTr("Show invitee declines")
                 checked: Prefs.showInviteeDeclines
                 onToggled: Prefs.showInviteeDeclines = !Prefs.showInviteeDeclines
             }
@@ -590,7 +590,7 @@ PreferencesWindow {
                 offFill: settings.checkOff
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Open events in separate windows"
+                text: qsTr("Open events in separate windows")
                 checked: false
             }
             PrefCheck {
@@ -600,18 +600,18 @@ PreferencesWindow {
                 dark: settings.dark
                 front: settings.looksActive
                 accent: settings.checkAccent
-                text: "Ask before sending changes to events"
+                text: qsTr("Ask before sending changes to events")
                 checked: false
             }
             Text {
                 x: 36; y: 260
                 width: 445
-                text: "Not available — events edit inline and iTIP email updates are not sent."
+                text: qsTr("Not available — events edit inline and iTIP email updates are not sent.")
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 font.family: Theme.uiFont
                 font.pixelSize: 10
-                font.letterSpacing: Theme.trackingFor(10)
+                font.letterSpacing: Theme.trackingFor(10, text)
                 font.variableAxes: Theme.axesFor(10, settings.dark)
                 renderType: Text.NativeRendering
             }
@@ -636,7 +636,7 @@ PreferencesWindow {
                 border.color: settings.dark ? "#545251" : "#d0d0d0"
                 Text {
                     anchors.centerIn: parent
-                    text: "Remove all recent locations and attendees"
+                    text: qsTr("Remove all recent locations and attendees")
                     color: removeRecentsBtn.canClear
                         ? settings.colors.label.primary
                         : (settings.dark ? "#6d6c6b" : "#b8b8b8")
@@ -662,7 +662,7 @@ PreferencesWindow {
             }
             HelpCircle {
                 x: 493; y: 301.5
-                helpTitle: "Advanced Calendar Settings"
+                helpTitle: qsTr("Advanced Calendar Settings")
                 helpBody: "Enable time zone support to view and schedule events in any city’s time zone, show ISO week numbers in Month and Year views, or show events directly in Year view."
             }
         }

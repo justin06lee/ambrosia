@@ -110,11 +110,11 @@ Sheet {
         }
     }
 
-    Words { x: 20; y: 25; text: "Line height multiple" }
+    Words { x: 20; y: 25; text: qsTr("Line height multiple") }
     Row { id: multipleRow; y: 20; unit: "times"; by: 0.5; field.from: sheet.matchNib ? -1 : 0.5; field.to: 100; field.next: least }
     readonly property SheetField multiple: multipleRow.field
 
-    Words { x: 20; y: 78; text: "Line height" }
+    Words { x: 20; y: 78; text: qsTr("Line height") }
     Rectangle {
         x: 120
         y: 58
@@ -155,11 +155,11 @@ Sheet {
     Row { id: mostRow; y: 90; on: sheet.matchNib || (sheet.capped && !sheet.exact); field.next: leading }
     readonly property SheetField most: mostRow.field
 
-    Words { x: 20; y: 129; text: "Inter-line spacing" }
+    Words { x: 20; y: 129; text: qsTr("Inter-line spacing") }
     Row { id: leadingRow; y: 124; field.from: -1000; field.next: before }
     readonly property SheetField leading: leadingRow.field
 
-    Words { x: 20; y: 180; text: "Paragraph spacing" }
+    Words { x: 20; y: 180; text: qsTr("Paragraph spacing") }
     Words { x: 124; y: 163; width: 42; horizontalAlignment: Text.AlignHCenter; text: "before" }
     Row { id: beforeRow; y: 158; field.next: after }
     readonly property SheetField before: beforeRow.field
@@ -174,7 +174,7 @@ Sheet {
         width: 58
         small: true
         face: sheet.dark ? "#3d3a3a" : "#efefef"
-        text: "Cancel"
+        text: qsTr("Cancel")
         onClicked: sheet.answer(false)
     }
     PushButton {
@@ -184,7 +184,7 @@ Sheet {
         width: 58
         small: true
         face: sheet.dark ? "#3d3a3a" : "#efefef"
-        text: "OK"
+        text: qsTr("OK")
         onClicked: sheet.answer(true)
     }
 }

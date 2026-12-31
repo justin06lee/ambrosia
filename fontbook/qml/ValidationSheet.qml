@@ -29,9 +29,9 @@ Item {
     signal removeCheckedRequested(var files)
 
     readonly property var filterChoices: [
-        { text: "All", value: "all" },
-        { text: "Warnings and Errors", value: "warnings" },
-        { text: "Errors", value: "errors" },
+        { text: qsTr("All"), value: "all" },
+        { text: qsTr("Warnings and Errors"), value: "warnings" },
+        { text: qsTr("Errors"), value: "errors" },
     ]
     readonly property string filterLabel: {
         for (let i = 0; i < filterChoices.length; ++i)
@@ -273,7 +273,7 @@ Item {
                 textFormat: Text.PlainText
                 font.pixelSize: 15
                 font.weight: 700
-                font.letterSpacing: Theme.trackingFor(15)
+                font.letterSpacing: Theme.trackingFor(15, text)
                 font.variableAxes: Theme.axesFor(15, sheet.dark)
                 color: sheet.inkTitle
             }
@@ -307,7 +307,7 @@ Item {
                     textFormat: Text.PlainText
                     font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, sheet.dark)
                     color: sheet.inkPrimary
                 }
@@ -339,19 +339,19 @@ Item {
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
                     Platform.MenuItem {
-                        text: "All"
+                        text: qsTr("All")
                         checkable: true
                         checked: sheet.filterMode === "all"
                         onTriggered: sheet.filterMode = "all"
                     }
                     Platform.MenuItem {
-                        text: "Warnings and Errors"
+                        text: qsTr("Warnings and Errors")
                         checkable: true
                         checked: sheet.filterMode === "warnings"
                         onTriggered: sheet.filterMode = "warnings"
                     }
                     Platform.MenuItem {
-                        text: "Errors"
+                        text: qsTr("Errors")
                         checkable: true
                         checked: sheet.filterMode === "errors"
                         onTriggered: sheet.filterMode = "errors"
@@ -399,11 +399,11 @@ Item {
                     visible: searchInput.text.length === 0
                     x: 33
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Search"
+                    text: qsTr("Search")
                     textFormat: Text.PlainText
                     font.pixelSize: 13
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, sheet.dark)
                     color: sheet.dark ? "#9c9a98" : "#808080"
                 }
@@ -418,7 +418,7 @@ Item {
                     text: sheet.searchQuery
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, sheet.dark)
                     color: sheet.inkPrimary
                     selectionColor: Theme.textHighlight
@@ -602,7 +602,7 @@ Item {
                                     textFormat: Text.PlainText
                                     font.pixelSize: 13
                                     font.weight: 400
-                                    font.letterSpacing: Theme.trackingFor(13)
+                                    font.letterSpacing: Theme.trackingFor(13, text)
                                     font.variableAxes: Theme.axesFor(13, sheet.dark)
                                     color: resRow.removable ? sheet.inkPrimary : sheet.inkDisabled
                                 }
@@ -715,11 +715,11 @@ Item {
                 Label {
                     x: 19
                     y: 0.5
-                    text: "Select all fonts"
+                    text: qsTr("Select all fonts")
                     textFormat: Text.PlainText
                     font.pixelSize: 11
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, sheet.dark)
                     color: selectAllRow.canSelect ? sheet.inkPrimary : sheet.inkDisabled
                 }
@@ -737,11 +737,11 @@ Item {
                 y: 19.5
                 width: parent.width
                 wrapMode: Text.WordWrap
-                text: "Fonts installed either as part of the system or by system utilities cannot be selected for removal."
+                text: qsTr("Fonts installed either as part of the system or by system utilities cannot be selected for removal.")
                 textFormat: Text.PlainText
                 font.pixelSize: 11
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: Theme.axesFor(11, sheet.dark)
                 color: sheet.inkPrimary
             }
@@ -754,7 +754,7 @@ Item {
                 textFormat: Text.PlainText
                 font.pixelSize: 11
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(11)
+                font.letterSpacing: Theme.trackingFor(11, text)
                 font.variableAxes: Theme.axesFor(11, sheet.dark)
                 color: sheet.inkPrimary
             }
@@ -810,7 +810,7 @@ Item {
                     textFormat: Text.PlainText
                     font.pixelSize: 11
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(11)
+                    font.letterSpacing: Theme.trackingFor(11, text)
                     font.variableAxes: Theme.axesFor(11, sheet.dark)
                     color: sheet.inkPrimary
                 }
@@ -832,7 +832,7 @@ Item {
             Label {
                 visible: (sheet.duplicates.groups || []).length === 0
                 anchors.centerIn: parent
-                text: "All installed fonts are unique. No duplicate copies were found."
+                text: qsTr("All installed fonts are unique. No duplicate copies were found.")
                 textFormat: Text.PlainText
                 font.pixelSize: 13
                 color: sheet.dark ? "#909090" : "#777777"
@@ -942,7 +942,7 @@ Item {
                 x: 10; y: 9
                 width: parent.width - 20
                 wrapMode: Text.WordWrap
-                text: "Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed."
+                text: qsTr("Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed.")
                 textFormat: Text.PlainText
                 font.pixelSize: 11
                 color: sheet.inkPrimary
@@ -972,11 +972,11 @@ Item {
             Label {
                 anchors.centerIn: parent
                 anchors.verticalCenterOffset: 0.5
-                text: "Remove Checked"
+                text: qsTr("Remove Checked")
                 textFormat: Text.PlainText
                 font.pixelSize: 13
                 font.weight: removeBtn.canRemove ? 600 : 400
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: Theme.axesFor(13, sheet.dark)
                 color: removeBtn.canRemove ? Theme.accent.fg : (sheet.dark ? "#747170" : "#b8b8b8")
             }
@@ -999,7 +999,7 @@ Item {
             PushButton {
                 visible: (sheet.duplicates.removable || []).length > 0
                 width: 156; height: 24
-                text: "Resolve Automatically"
+                text: qsTr("Resolve Automatically")
                 primary: true
                 onClicked: {
                     const files = sheet.duplicates.removable.slice();
@@ -1009,7 +1009,7 @@ Item {
             }
             PushButton {
                 width: 76; height: 24
-                text: "Done"
+                text: qsTr("Done")
                 primary: (sheet.duplicates.removable || []).length === 0
                 onSheet: (sheet.duplicates.removable || []).length > 0
                 onClicked: sheet.dismiss()

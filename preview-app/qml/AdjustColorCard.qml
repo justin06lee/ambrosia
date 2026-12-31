@@ -16,7 +16,7 @@ Item {
     property bool activeControls: true
     property bool showHistogram: true
     property bool cardShadow: true
-    property string panelTitle: "Adjust Color"
+    property string panelTitle: qsTr("Adjust Color")
 
     // Live adjustment parameters matching macOS 27.3 PVAdjustColor slider ranges
     property real exposure: 0.0        // -2.0 .. 2.0 (default 0.0)
@@ -623,11 +623,11 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1.0
-                    text: "Auto Levels"
+                    text: qsTr("Auto Levels")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(12)
+                    font.letterSpacing: Theme.trackingFor(12, text)
                     font.variableAxes: Theme.axesFor(12, true)
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
@@ -642,22 +642,22 @@ Item {
             HSep { y: 189.5 }
 
             // === Section 1: Exposure, Contrast, Highlights, Shadows ===
-            Text { x: 14; y: 206.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Exposure:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 206.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Exposure:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 204.5; kind: "expLow" }
             ColorSlider { x: 129; y: 204; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
             AdjIcon { x: 294.75; y: 204.5; kind: "expHigh" }
 
-            Text { x: 14; y: 227.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Contrast:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 227.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Contrast:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 225.5; kind: "conLow" }
             ColorSlider { x: 129; y: 225; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
             AdjIcon { x: 294.75; y: 225.5; kind: "conHigh" }
 
-            Text { x: 14; y: 248.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Highlights:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 248.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Highlights:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 246.5; kind: "hiLow" }
             ColorSlider { x: 129; y: 246; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
             AdjIcon { x: 294.75; y: 246.5; kind: "hiHigh" }
 
-            Text { x: 14; y: 269.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Shadows:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 269.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Shadows:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 267.5; kind: "shLow" }
             ColorSlider { x: 129; y: 267; minVal: 0.0; maxVal: 1.0; value: sheet.shadows; onMoved: (v) => sheet.shadows = v }
             AdjIcon { x: 294.75; y: 267.5; kind: "shHigh" }
@@ -665,12 +665,12 @@ Item {
             HSep { y: 299.5 }
 
             // === Section 2: Saturation, Temperature, Tint (+ Eyedropper), Sepia ===
-            Text { x: 14; y: 318.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Saturation:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 318.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Saturation:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 316.5; kind: "satLow" }
             ColorSlider { x: 129; y: 316; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
             AdjIcon { x: 294.75; y: 316.5; kind: "satHigh" }
 
-            Text { x: 14; y: 339.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Temperature:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 339.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Temperature:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 337.5; kind: "tempLow" }
             ColorSlider { x: 129; y: 337; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
             AdjIcon { x: 294.75; y: 337.5; kind: "tempHigh" }
@@ -738,12 +738,12 @@ Item {
                 }
             }
 
-            Text { x: 62; y: 360.5; width: 34; horizontalAlignment: Text.AlignRight; text: "Tint:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 62; y: 360.5; width: 34; horizontalAlignment: Text.AlignRight; text: qsTr("Tint:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 358.5; kind: "tintLow" }
             ColorSlider { x: 129; y: 358; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
             AdjIcon { x: 294.75; y: 358.5; kind: "tintHigh" }
 
-            Text { x: 14; y: 381.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Sepia:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 381.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Sepia:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 379.5; kind: "sepLow" }
             ColorSlider { x: 129; y: 379; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
             AdjIcon { x: 294.75; y: 379.5; kind: "sepHigh" }
@@ -751,7 +751,7 @@ Item {
             HSep { y: 411.5 }
 
             // === Section 3: Sharpness ===
-            Text { x: 14; y: 430.5; width: 82; horizontalAlignment: Text.AlignRight; text: "Sharpness:"; font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            Text { x: 14; y: 430.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Sharpness:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
             AdjIcon { x: 105.75; y: 428.5; kind: "shpLow" }
             ColorSlider { x: 129; y: 428; minVal: -1.0; maxVal: 1.0; value: sheet.sharpness; onMoved: (v) => sheet.sharpness = v }
             AdjIcon { x: 294.75; y: 428.5; kind: "shpHigh" }
@@ -766,11 +766,11 @@ Item {
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 1.5
-                    text: "Reset All"
+                    text: qsTr("Reset All")
                     font.family: Theme.uiFont
                     font.pixelSize: 12
                     font.weight: 400
-                    font.letterSpacing: Theme.trackingFor(12)
+                    font.letterSpacing: Theme.trackingFor(12, text)
                     font.variableAxes: Theme.axesFor(12, true)
                     color: sheet.modified ? sheet.bodyInk : sheet.disabledInk
                     renderType: Text.NativeRendering

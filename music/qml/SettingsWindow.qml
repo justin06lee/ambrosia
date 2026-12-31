@@ -15,10 +15,10 @@ PreferencesWindow {
     strip: dark ? "#312e2d" : "#ffffff"
     hairline: dark ? "#3a3837" : "#e8e8e8"
     tabs: [
-        { title: "General", glyph: "gear", page: general, wide: 680 },
-        { title: "Playback", glyph: "play", page: playback, wide: 640 },
-        { title: "Files", glyph: "folder", page: files, wide: 794 },
-        { title: "Advanced", glyph: "gears", page: advanced, wide: 882 },
+        { title: qsTr("General"), glyph: "gear", page: general, wide: 680 },
+        { title: qsTr("Playback"), glyph: "play", page: playback, wide: 640 },
+        { title: qsTr("Files"), glyph: "folder", page: files, wide: 794 },
+        { title: qsTr("Advanced"), glyph: "gears", page: advanced, wide: 882 },
     ]
 
     readonly property color btnFace: dark ? "#353333" : "#ebebeb"
@@ -111,7 +111,7 @@ PreferencesWindow {
 
     component HelpCircle: Rectangle {
         id: helpBtn
-        property string helpTitle: "Music Help"
+        property string helpTitle: qsTr("Music Help")
         property string helpBody: ""
         width: 24; height: 24; radius: 12
         color: helpArea.containsMouse ? Qt.lighter(settings.btnFace, settings.dark ? 1.2 : 0.94) : settings.btnFace
@@ -141,22 +141,22 @@ PreferencesWindow {
         Item {
             implicitHeight: 350
 
-            RightLabel { rightEdge: 174; topY: 20; text: "Library:" }
+            RightLabel { rightEdge: 174; topY: 20; text: qsTr("Library:") }
             Check {
                 x: 180; y: 20
-                text: "Sync Cloud Music Library"
+                text: qsTr("Sync Cloud Music Library")
                 checked: false
                 enabled: false // Unavailable: no Cloud Music Library sync backend
             }
             Caption11 {
                 x: 198; y: 42; width: 450; wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
-                text: "Cloud Music Library syncing is not available yet."
+                text: qsTr("Cloud Music Library syncing is not available yet.")
             }
             Check {
                 objectName: "musicAutoDownloadsCheck"
                 x: 180; y: 78
-                text: "Automatic Downloads"
+                text: qsTr("Automatic Downloads")
                 checked: false
                 enabled: false // Unavailable: no cloud or store music download backend
             }
@@ -164,10 +164,10 @@ PreferencesWindow {
                 x: 198; y: 100; width: 444
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available. Music plays local files and has no cloud download backend."
+                text: qsTr("Not available. Music plays local files and has no cloud download backend.")
             }
 
-            RightLabel { rightEdge: 174; topY: 132; text: "Show:" }
+            RightLabel { rightEdge: 174; topY: 132; text: qsTr("Show:") }
             Check {
                 x: 180; y: 132
                 text: "Apple Music"
@@ -177,33 +177,33 @@ PreferencesWindow {
             Check {
                 objectName: "musicStarRatingsCheck"
                 x: 180; y: 158
-                text: "Star ratings"
+                text: qsTr("Star ratings")
                 checked: Prefs.showStarRatings
                 onToggled: Prefs.showStarRatings = !Prefs.showStarRatings
             }
             Check {
                 x: 180; y: 184
-                text: "Songs list checkboxes"
+                text: qsTr("Songs list checkboxes")
                 checked: Prefs.songsListCheckboxes
                 onToggled: Prefs.songsListCheckboxes = !Prefs.songsListCheckboxes
             }
 
-            RightLabel { rightEdge: 174; topY: 218; text: "List Size:" }
+            RightLabel { rightEdge: 174; topY: 218; text: qsTr("List Size:") }
             Popup {
                 x: 180; y: 214; width: 110
                 items: [
-                    { text: "Small", value: "small" },
-                    { text: "Medium", value: "medium" },
-                    { text: "Large", value: "large" },
+                    { text: qsTr("Small"), value: "small" },
+                    { text: qsTr("Medium"), value: "medium" },
+                    { text: qsTr("Large"), value: "large" },
                 ]
                 current: Prefs.listSize
                 onChosen: (v) => Prefs.listSize = v
             }
 
-            RightLabel { rightEdge: 174; topY: 254; text: "Notifications:" }
+            RightLabel { rightEdge: 174; topY: 254; text: qsTr("Notifications:") }
             Check {
                 x: 180; y: 254
-                text: "When song changes"
+                text: qsTr("When song changes")
                 checked: Prefs.notifyOnSongChange
                 onToggled: Prefs.notifyOnSongChange = !Prefs.notifyOnSongChange
             }
@@ -211,11 +211,11 @@ PreferencesWindow {
             Rectangle { x: 0; y: 289.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
                 x: 20; y: 303
-                helpTitle: "General Music Settings"
+                helpTitle: qsTr("General Music Settings")
                 helpBody: "Configure your Music library name, automatic downloads, star ratings, and library sync options. Use File ▸ Library to import or export M3U/M3U8 playlists."
             }
-            FlatButton { x: parent.width - 164; y: 303; width: 66; text: "Cancel"; onClicked: settings.close() }
-            FlatButton { x: parent.width - 86; y: 303; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+            FlatButton { x: parent.width - 164; y: 303; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { x: parent.width - 86; y: 303; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 
@@ -228,11 +228,11 @@ PreferencesWindow {
             Check {
                 objectName: "musicCrossfadeCheck"
                 x: 125; y: 20
-                text: "Crossfade Songs"
+                text: qsTr("Crossfade Songs")
                 checked: Prefs.crossfadeSongs
                 onToggled: Prefs.crossfadeSongs = !Prefs.crossfadeSongs
             }
-            Label13 { x: 143; y: 48; text: "Crossfade Duration:" }
+            Label13 { x: 143; y: 48; text: qsTr("Crossfade Duration:") }
             Item {
                 id: cfSlider
                 x: 286; y: 48; width: 243; height: 16
@@ -279,7 +279,7 @@ PreferencesWindow {
             Check {
                 objectName: "musicSoundEnhancerCheck"
                 x: 125; y: 98
-                text: "Sound Enhancer"
+                text: qsTr("Sound Enhancer")
                 checked: false
                 enabled: false // Unavailable: no audio DSP sound-enhancer backend
             }
@@ -287,61 +287,61 @@ PreferencesWindow {
                 x: 258; y: 100
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available"
+                text: qsTr("Not available")
             }
             Check {
                 x: 125; y: 126
-                text: "Sound Check"
+                text: qsTr("Sound Check")
                 checked: Prefs.soundCheck
                 onToggled: Prefs.soundCheck = !Prefs.soundCheck
             }
             Caption11 {
                 x: 143; y: 148
                 color: settings.colors.label.secondary
-                text: "Automatically adjusts song playback volume to the same level."
+                text: qsTr("Automatically adjusts song playback volume to the same level.")
             }
 
             Rectangle { x: 20; y: 176.5; width: parent.width - 40; height: 1; color: settings.sepColor }
 
-            Label13 { x: 143; y: 192; text: "Audio Quality"; font.weight: 600 }
+            Label13 { x: 143; y: 192; text: qsTr("Audio Quality"); font.weight: 600 }
             Check {
                 x: 125; y: 218
-                text: "Enable Lossless Audio"
+                text: qsTr("Enable Lossless Audio")
                 checked: Prefs.losslessAudio
                 onToggled: Prefs.losslessAudio = !Prefs.losslessAudio
             }
-            RightLabel { rightEdge: 139; topY: 250; text: "Streaming:" }
+            RightLabel { rightEdge: 139; topY: 250; text: qsTr("Streaming:") }
             Popup {
                 x: 145; y: 246; width: 320
                 items: [
-                    { text: "High Quality (AAC 256 kbps)", value: "aac256" },
-                    { text: "Lossless (ALAC up to 24-bit/48 kHz)", value: "lossless" },
-                    { text: "Hi-Res Lossless (ALAC up to 24-bit/192 kHz)", value: "hires" },
+                    { text: qsTr("High Quality (AAC 256 kbps)"), value: "aac256" },
+                    { text: qsTr("Lossless (ALAC up to 24-bit/48 kHz)"), value: "lossless" },
+                    { text: qsTr("Hi-Res Lossless (ALAC up to 24-bit/192 kHz)"), value: "hires" },
                 ]
                 current: Prefs.losslessStreaming
                 onChosen: (v) => Prefs.losslessStreaming = v
             }
-            RightLabel { rightEdge: 139; topY: 282; text: "Download:"; opacity: 0.45 }
+            RightLabel { rightEdge: 139; topY: 282; text: qsTr("Download:"); opacity: 0.45 }
             Popup {
                 objectName: "musicLosslessDownloadPop"
                 x: 145; y: 278; width: 320
                 enabled: false // Unavailable: no cloud/store music download backend
                 opacity: 0.45
                 items: [
-                    { text: "Not available", value: "none" },
+                    { text: qsTr("Not available"), value: "none" },
                 ]
                 current: "none"
             }
 
-            Label13 { x: 143; y: 318; text: "Spatial Audio"; font.weight: 600; opacity: 0.45 }
-            RightLabel { rightEdge: 139; topY: 348; text: "Dolby Atmos:"; opacity: 0.45 }
+            Label13 { x: 143; y: 318; text: qsTr("Spatial Audio"); font.weight: 600; opacity: 0.45 }
+            RightLabel { rightEdge: 139; topY: 348; text: qsTr("Dolby Atmos:"); opacity: 0.45 }
             Popup {
                 objectName: "musicDolbyAtmosPop"
                 x: 145; y: 344; width: 140
                 enabled: false // Unavailable: no spatial audio / Dolby Atmos decoder
                 opacity: 0.45
                 items: [
-                    { text: "Off", value: "off" },
+                    { text: qsTr("Off"), value: "off" },
                 ]
                 current: "off"
             }
@@ -349,17 +349,17 @@ PreferencesWindow {
                 x: 295; y: 349
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available"
+                text: qsTr("Not available")
             }
 
             Rectangle { x: 0; y: 391.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
                 x: 20; y: 405
-                helpTitle: "Playback Settings"
+                helpTitle: qsTr("Playback Settings")
                 helpBody: "Adjust Crossfade Songs, Sound Enhancer, Sound Check loudness normalization, and Audio Quality settings for local playback."
             }
-            FlatButton { x: parent.width - 164; y: 405; width: 66; text: "Cancel"; onClicked: settings.close() }
-            FlatButton { x: parent.width - 86; y: 405; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+            FlatButton { x: parent.width - 164; y: 405; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { x: parent.width - 86; y: 405; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 
@@ -369,7 +369,7 @@ PreferencesWindow {
         Item {
             implicitHeight: 360
 
-            RightLabel { rightEdge: 148; topY: 14; text: "Media Location:" }
+            RightLabel { rightEdge: 148; topY: 14; text: qsTr("Media Location:") }
             Label13 {
                 x: 162; y: 66
                 text: Prefs.mediaLocation
@@ -378,7 +378,7 @@ PreferencesWindow {
 
             FlatButton {
                 x: 154; y: 144; width: 81
-                text: "Change…"
+                text: qsTr("Change…")
                 onClicked: App.chooseMediaFolder(settings, Prefs.mediaLocation)
             }
             Connections {
@@ -390,7 +390,7 @@ PreferencesWindow {
             }
             FlatButton {
                 x: 243; y: 144; width: 81
-                text: "Reset"
+                text: qsTr("Reset")
                 onClicked: {
                     Prefs.mediaLocation = "~/Music/Media";
                     Library.setMediaLocation(Prefs.mediaLocation);
@@ -400,7 +400,7 @@ PreferencesWindow {
             Check {
                 objectName: "musicKeepOrganizedCheck"
                 x: 154; y: 176
-                text: "Keep Media folder organized"
+                text: qsTr("Keep Media folder organized")
                 checked: false
                 enabled: false // Unavailable: Music scans existing folders in place without reorganizing files
             }
@@ -409,19 +409,19 @@ PreferencesWindow {
                 wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available. Music scans your Media folder in place without moving or renaming files."
+                text: qsTr("Not available. Music scans your Media folder in place without moving or renaming files.")
             }
             Check {
                 objectName: "musicCopyToMediaCheck"
                 x: 154; y: 236
-                text: "Copy files to Media folder when adding to library"
+                text: qsTr("Copy files to Media folder when adding to library")
                 checked: false
                 enabled: false // Unavailable: Music indexes tracks in place without copying files
             }
             FlatButton {
                 objectName: "musicImportSettingsBtn"
                 x: 154; y: 260; width: 128
-                text: "Import Settings…"
+                text: qsTr("Import Settings…")
                 enabled: false // Unavailable: no CD ripping or audio transcoding backend
                 onClicked: importSheet.open(Prefs.importEncoder, Prefs.importQuality, Prefs.importErrorCorrection)
             }
@@ -429,17 +429,17 @@ PreferencesWindow {
                 x: 292; y: 265
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available"
+                text: qsTr("Not available")
             }
 
             Rectangle { x: 0; y: 299.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
                 x: 20; y: 313
-                helpTitle: "Music Files Settings"
+                helpTitle: qsTr("Music Files Settings")
                 helpBody: "Choose where your Music Media folder lives, whether Music keeps imported tracks organized, and configure import encoding options."
             }
-            FlatButton { x: 630; y: 313; width: 66; text: "Cancel"; onClicked: settings.close() }
-            FlatButton { x: 708; y: 313; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+            FlatButton { x: 630; y: 313; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { x: 708; y: 313; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 
@@ -449,11 +449,11 @@ PreferencesWindow {
         Item {
             implicitHeight: 403
 
-            RightLabel { rightEdge: 154; topY: 20; text: "Library:" }
+            RightLabel { rightEdge: 154; topY: 20; text: qsTr("Library:") }
             Check {
                 objectName: "musicAddDeletePlaylistCheck"
                 x: 160; y: 20
-                text: "Add & Delete Playlist Songs"
+                text: qsTr("Add & Delete Playlist Songs")
                 checked: false
                 enabled: false // Unavailable: local playlists always reference tracks already in the library
             }
@@ -462,12 +462,12 @@ PreferencesWindow {
                 wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available. Local playlists reference tracks already in your library."
+                text: qsTr("Not available. Local playlists reference tracks already in your library.")
             }
             Check {
                 objectName: "musicAddDeleteFavoriteCheck"
                 x: 160; y: 66
-                text: "Add & Delete Favorite Songs"
+                text: qsTr("Add & Delete Favorite Songs")
                 checked: false
                 enabled: false // Unavailable: local favorites always reference tracks already in the library
             }
@@ -476,12 +476,12 @@ PreferencesWindow {
                 wrapMode: Text.WordWrap
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available. Local favorites reference tracks already in your library."
+                text: qsTr("Not available. Local favorites reference tracks already in your library.")
             }
             Check {
                 objectName: "musicAutoArtworkCheck"
                 x: 160; y: 124
-                text: "Automatically update artwork for imported songs"
+                text: qsTr("Automatically update artwork for imported songs")
                 checked: false
                 enabled: false // Unavailable: no online artwork lookup backend
             }
@@ -489,30 +489,30 @@ PreferencesWindow {
                 x: 180; y: 147; width: 484
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available. Music reads embedded and local folder artwork."
+                text: qsTr("Not available. Music reads embedded and local folder artwork.")
             }
 
             Rectangle { x: 20; y: 167.5; width: 842; height: 1; color: settings.sepColor }
 
-            Label13 { x: 180; y: 180; width: 256; elide: Text.ElideRight; text: "No remotes paired with this computer:" }
+            Label13 { x: 180; y: 180; width: 256; elide: Text.ElideRight; text: qsTr("No remotes paired with this computer:") }
             FlatButton {
                 id: forgetRemotesBtn
                 x: 443.5; y: 175; width: 139
                 enabled: false // Unavailable: no paired remote devices backend
-                text: "Forget All Remotes"
+                text: qsTr("Forget All Remotes")
                 onClicked: {}
             }
 
-            Label13 { x: 180; y: 209; text: "Reset all dialog warnings:" }
+            Label13 { x: 180; y: 209; text: qsTr("Reset all dialog warnings:") }
             FlatButton {
                 id: resetMusicWarnBtn
                 x: 443.5; y: 205; width: 139
                 enabled: false // Unavailable: no suppressed Music dialog warnings
-                text: "Reset Warnings"
+                text: qsTr("Reset Warnings")
                 onClicked: {}
             }
 
-            Label13 { x: 180; y: 240; text: "Reset Music Store cache:" }
+            Label13 { x: 180; y: 240; text: qsTr("Reset Music Store cache:") }
             FlatButton {
                 id: resetMusicCacheBtn
                 x: 443.5; y: 236; width: 139
@@ -524,17 +524,17 @@ PreferencesWindow {
 
             Rectangle { x: 20; y: 266.5; width: 842; height: 1; color: settings.sepColor }
 
-            RightLabel { rightEdge: 154; topY: 275; text: "Window:" }
+            RightLabel { rightEdge: 154; topY: 275; text: qsTr("Window:") }
             Check {
                 objectName: "musicMiniPlayerTopCheck"
                 x: 160; y: 275
-                text: "Keep MiniPlayer on top of all other windows"
+                text: qsTr("Keep MiniPlayer on top of all other windows")
                 checked: Prefs.keepMiniPlayerOnTop
                 onToggled: Prefs.keepMiniPlayerOnTop = !Prefs.keepMiniPlayerOnTop
             }
             Check {
                 x: 160; y: 298
-                text: "Keep video playback on top of all other windows"
+                text: qsTr("Keep video playback on top of all other windows")
                 checked: Prefs.keepVideoOnTop
                 onToggled: Prefs.keepVideoOnTop = !Prefs.keepVideoOnTop
             }
@@ -544,7 +544,7 @@ PreferencesWindow {
             Check {
                 objectName: "musicAnimatedArtCheck"
                 x: 160; y: 323
-                text: "Animated Art"
+                text: qsTr("Animated Art")
                 checked: false
                 enabled: false // Unavailable: no animated album-artwork playback backend
             }
@@ -552,17 +552,17 @@ PreferencesWindow {
                 x: 278; y: 325
                 color: settings.colors.label.secondary
                 opacity: 0.65
-                text: "Not available"
+                text: qsTr("Not available")
             }
 
             Rectangle { x: 0; y: 342.5; width: parent.width; height: 1; color: settings.sepColor }
             HelpCircle {
                 x: 20; y: 356
-                helpTitle: "Advanced Music Settings"
+                helpTitle: qsTr("Advanced Music Settings")
                 helpBody: "Control MiniPlayer and video floating window behavior, animated artwork, and dialog warnings."
             }
-            FlatButton { x: 718; y: 356; width: 66; text: "Cancel"; onClicked: settings.close() }
-            FlatButton { x: 796; y: 356; width: 66; text: "OK"; primary: true; onClicked: settings.close() }
+            FlatButton { x: 718; y: 356; width: 66; text: qsTr("Cancel"); onClicked: settings.close() }
+            FlatButton { x: 796; y: 356; width: 66; text: qsTr("OK"); primary: true; onClicked: settings.close() }
         }
     }
 

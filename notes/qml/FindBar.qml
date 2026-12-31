@@ -156,12 +156,12 @@ Rectangle {
                 id: entryMenu
                 onAboutToShow: if (bar.window) bar.window.menusOpen++
                 onAboutToHide: if (bar.window) bar.window.menusOpen = Math.max(0, bar.window.menusOpen - 1)
-                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: entry.canPaste; onTriggered: entry.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
-                Platform.MenuItem { text: "Clear"; enabled: entry.text.length > 0; onTriggered: entry.text = "" }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                Platform.MenuItem { text: qsTr("Clear"); enabled: entry.text.length > 0; onTriggered: entry.text = "" }
             }
         }
         Label {
@@ -231,7 +231,7 @@ Rectangle {
         y: 5
         width: arrows.x - x - 7
         height: 22
-        hint: "Find"
+        hint: qsTr("Find")
         glyph: "search"
         clearable: true
         pill: true
@@ -340,7 +340,7 @@ Rectangle {
         Accessible.name: "Done"
         Label {
             anchors.centerIn: parent
-            text: "Done"
+            text: qsTr("Done")
             font.pixelSize: 11
             font.weight: bar.dark ? 500 : 400
             color: bar.btnText
@@ -381,7 +381,7 @@ Rectangle {
             id: replaceLabel
             x: box.width + 4.5
             anchors.verticalCenter: parent.verticalCenter
-            text: "Replace"
+            text: qsTr("Replace")
             font.pixelSize: 11
             font.weight: bar.dark ? 500 : 400
             color: bar.dark ? "#dedddd" : "#272727"
@@ -399,7 +399,7 @@ Rectangle {
         y: 30
         width: search.width
         height: 22
-        hint: "Replace"
+        hint: qsTr("Replace")
         onAccepted: bar.replaceOne()
     }
     // macOS 27.3 joined segmented pill: Replace | All.
@@ -425,7 +425,7 @@ Rectangle {
             Accessible.name: "Replace"
             Label {
                 anchors.centerIn: parent
-                text: "Replace"
+                text: qsTr("Replace")
                 font.pixelSize: 11
                 font.weight: bar.dark ? 500 : 400
                 color: bar.btnText
@@ -455,7 +455,7 @@ Rectangle {
             Accessible.name: "All"
             Label {
                 anchors.centerIn: parent
-                text: "All"
+                text: qsTr("All")
                 font.pixelSize: 11
                 font.weight: bar.dark ? 500 : 400
                 color: bar.btnText

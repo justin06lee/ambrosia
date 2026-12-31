@@ -475,5 +475,87 @@
         <source>Duplicates</source>
         <translation>التكرارات</translation>
     </message>
+  <message><source>Photos Settings</source><translation>إعدادات Photos</translation></message>
+  <message><source>General</source><translation>عام</translation></message>
+  <message><source>Shared Library</source><translation>المكتبة المشتركة</translation></message>
+  <message><source>Choose Library</source><translation>اختيار مكتبة</translation></message>
+  <message><source>Choose</source><translation>اختيار</translation></message>
+  <message><source>Library Location:</source><translation>موقع المكتبة:</translation></message>
+  <message><source>The pictures in this folder, and in the folders inside it.</source><translation>الصور الموجودة في هذا المجلد والمجلدات الفرعية داخله.</translation></message>
+  <message><source>Use as System Photo Library</source><translation>الاستخدام كمكتبة صور النظام</translation></message>
+  <message><source>Privacy:</source><translation>الخصوصية:</translation></message>
+  <message><source>Use Password to Unlock</source><translation>استخدام كلمة السر لفتح القفل</translation></message>
+  <message><source>Hidden and Recently Deleted albums will require authentication to access their contents.</source><translation>ستتطلب ألبومات المخفية والمحذوفة مؤخرًا المصادقة للوصول إلى محتوياتها.</translation></message>
+  <message><source>Photos:</source><translation>الصور:</translation></message>
+  <message><source>Autoplay Videos and Live Photos</source><translation>تشغيل الفيديوهات وLive Photos تلقائيًا</translation></message>
+  <message><source>Show Rating Controls</source><translation>إظهار عناصر التحكم في التقييم</translation></message>
+  <message><source>HDR:</source><translation>HDR:</translation></message>
+  <message><source>View Full HDR</source><translation>عرض HDR بالكامل</translation></message>
+  <message><source>Not available. HDR display tone-mapping is not implemented.</source><translation>غير متوفر. تخطيط درجات ألوان HDR غير متاح.</translation></message>
+  <message><source>Memories:</source><translation>الذكريات:</translation></message>
+  <message><source>Show Featured Content</source><translation>إظهار المحتوى المميز</translation></message>
+  <message><source>Show Holiday Events</source><translation>إظهار أحداث العطلات</translation></message>
+  <message><source>Show Memories Notification</source><translation>إظهار إشعار الذكريات</translation></message>
+  <message><source>Reset Suggested Memories</source><translation>إعادة تعيين الذكريات المقترحة</translation></message>
+  <message><source>Reset Suggested People &amp; Pets</source><translation>إعادة تعيين الأشخاص والحيوانات المقترحة</translation></message>
+  <message><source>Importing:</source><translation>الاستيراد:</translation></message>
+  <message><source>Copy items to the Photos library</source><translation>نسخ العناصر إلى مكتبة الصور</translation></message>
+  <message><source>Only items copied to the library will upload to iCloud Photos.</source><translation>سيتم تحميل العناصر المنسوخة إلى المكتبة فقط إلى صور iCloud.</translation></message>
+  <message><source>Sharing:</source><translation>المشاركة:</translation></message>
+  <message><source>Include location information</source><translation>تضمين معلومات الموقع</translation></message>
+  <message><source>Search:</source><translation>البحث:</translation></message>
+  <message><source>Enhanced Visual Search</source><translation>البحث المرئي المحسّن</translation></message>
+  <message><source>Allow Photos to privately match places in your photos with a global index so you can search by almost any landmark or point of interest.</source><translation>السماح لتطبيق الصور بمطابقة المواقع في صورك بخصوصية مع فهرس عالمي للبحث بأي معلم أو مكان.</translation></message>
+  <message><source>iCloud Photos</source><translation>صور iCloud</translation></message>
+  <message><source>Not available here. Read-only iCloud Photos downloads are configured in System Settings ▸ Apple Account; uploading from Photos is not supported.</source><translation>غير متوفر هنا. يتم إعداد تنزيل صور iCloud للقراءة فقط في إعدادات النظام ▸ حساب Apple؛ والرفع من الصور غير مدعوم.</translation></message>
+  <message><source>Download Originals to this Computer</source><translation>تنزيل النسخ الأصلية على هذا الكمبيوتر</translation></message>
+  <message><source>Store original photos and videos on this computer. Choose this option if you want to access full-resolution versions of your entire library, even when offline.</source><translation>تخزين الصور والفيديوهات الأصلية على هذا الكمبيوتر. اختر هذا الخيار للوصول إلى النسخ عالية الدقة حتى دون اتصال.</translation></message>
+  <message><source>Optimize Storage</source><translation>تحسين مساحة التخزين</translation></message>
+  <message><source>If your computer is low on space, full-resolution photos and videos are automatically replaced with smaller versions.</source><translation>إذا انخفضت مساحة التخزين على الكمبيوتر، تُستبدل الصور والفيديوهات عالية الدقة تلقائيًا بنسخ أصغر.</translation></message>
+  <message><source>Shared Albums</source><translation>الألبومات المشتركة</translation></message>
+  <message><source>Not available. iCloud Shared Albums are not supported.</source><translation>غير متوفر. ألبومات iCloud المشتركة غير مدعومة.</translation></message>
+  <message><source>iCloud Shared Photo Library is only available when using the System Photo Library with iCloud Photos enabled.</source><translation>تتوفر مكتبة صور iCloud المشتركة فقط عند استخدام مكتبة صور النظام مع تمكين صور iCloud.</translation></message>
+  <message><source>Adjust</source><translation>ضبط</translation></message>
+  <message><source>Filters</source><translation>الفلاتر</translation></message>
+  <message><source>Crop</source><translation>قص</translation></message>
+  <message><source>Exposure</source><translation>التعرض</translation></message>
+  <message><source>Contrast</source><translation>التباين</translation></message>
+  <message><source>Highlights</source><translation>الإضاءات</translation></message>
+  <message><source>Shadows</source><translation>الظلال</translation></message>
+  <message><source>Warmth</source><translation>الدفء</translation></message>
+  <message><source>Black &amp; White</source><translation>أبيض وأسود</translation></message>
+  <message><source>Aspect Ratio</source><translation>نسبة العرض إلى الارتفاع</translation></message>
+  <message><source>Original</source><translation>الأصلي</translation></message>
+  <message><source>Square (1:1)</source><translation>مربع (1:1)</translation></message>
+  <message><source>Widescreen (16:9)</source><translation>شاشة عريضة (16:9)</translation></message>
+  <message><source>Classic (4:3)</source><translation>كلاسيكي (4:3)</translation></message>
+  <message><source>35mm (3:2)</source><translation>35 مم (3:2)</translation></message>
+  <message><source>Copy Photo Info</source><translation>نسخ معلومات الصورة</translation></message>
+  <message><source>Copy Filename</source><translation>نسخ اسم الملف</translation></message>
+  <message><source>Copy File Path</source><translation>نسخ مسار الملف</translation></message>
+  <message><source>No Photo Selected</source><translation>لم يتم تحديد صورة</translation></message>
+  <message><source>Set Title for All Selected…</source><translation>تعيين عنوان لجميع المحدد…</translation></message>
+  <message><source>Set Caption for All Selected…</source><translation>تعيين تسمية توضيحية لجميع المحدد…</translation></message>
+  <message><source>Add Keywords to All Selected…</source><translation>إضافة كلمات مفتاحية لجميع المحدد…</translation></message>
+  <message><source>Add a Title</source><translation>إضافة عنوان</translation></message>
+  <message><source>Add a Caption</source><translation>إضافة تسمية توضيحية</translation></message>
+  <message><source>Add Keywords (comma-separated)</source><translation>إضافة كلمات مفتاحية (مفصولة بفواصل)</translation></message>
+  <message><source>Photo Kind:</source><translation>نوع الصورة:</translation></message>
+  <message><source>JPEG Quality:</source><translation>جودة JPEG:</translation></message>
+  <message><source>16 Bit</source><translation>16 بت</translation></message>
+  <message><source>Color Profile:</source><translation>ملف تعريف اللون:</translation></message>
+  <message><source>Size:</source><translation>الحجم:</translation></message>
+  <message><source>Max</source><translation>الأقصى</translation></message>
+  <message><source>of:</source><translation>من:</translation></message>
+  <message><source>Movie Quality:</source><translation>جودة الفيلم:</translation></message>
+  <message><source>Export Original</source><translation>تصدير الأصل</translation></message>
+  <message><source>Export IPTC as XMP</source><translation>تصدير IPTC كـ XMP</translation></message>
+  <message><source>Include:</source><translation>تضمين:</translation></message>
+  <message><source>Title, Keywords, and Caption</source><translation>العنوان والكلمات المفتاحية والتسمية</translation></message>
+  <message><source>Location Information</source><translation>معلومات الموقع</translation></message>
+  <message><source>File Naming</source><translation>تسمية الملفات</translation></message>
+  <message><source>File Name:</source><translation>اسم الملف:</translation></message>
+  <message><source>Sequential Prefix:</source><translation>بادئة تسلسلية:</translation></message>
+  <message><source>Subfolder Format:</source><translation>تنسيق المجلد الفرعي:</translation></message>
 </context>
 </TS>

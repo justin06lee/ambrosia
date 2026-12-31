@@ -519,5 +519,32 @@
         <source>Rcvd Packets</source>
         <translation>수신된 패킷</translation>
     </message>
+  <message><source>Copy Value</source><translation>값 복사</translation></message>
+  <message><source>Copy Process Summary</source><translation>프로세스 요약 복사</translation></message>
+  <message><source>Reveal Executable in Files</source><translation>Files에서 실행 파일 보기</translation></message>
+  <message><source>Executable Path:</source><translation>실행 파일 경로:</translation></message>
+  <message><source>Parent Process:</source><translation>상위 프로세스:</translation></message>
+  <message><source>Process Group:</source><translation>프로세스 그룹:</translation></message>
+  <message><source>% CPU:</source><translation>% CPU:</translation></message>
+  <message><source>Recent hangs:</source><translation>최근 응답 없음:</translation></message>
+  <message><source>Real Memory Size:</source><translation>실제 메모리 크기:</translation></message>
+  <message><source>Virtual Memory Size:</source><translation>가상 메모리 크기:</translation></message>
+  <message><source>Shared Memory Size:</source><translation>공유 메모리 크기:</translation></message>
+  <message><source>Private Memory Size:</source><translation>전용 메모리 크기:</translation></message>
+  <message><source>CPU Time:</source><translation>CPU 시간:</translation></message>
+  <message><source>Context Switches:</source><translation>컨텍스트 전환:</translation></message>
+  <message><source>Faults:</source><translation>폴트:</translation></message>
+  <message><source>Page Ins:</source><translation>페이지 인:</translation></message>
+  <message><source>Ports:</source><translation>포트:</translation></message>
+  <message><source>System Calls:</source><translation>시스템 호출:</translation></message>
+  <message><source>Disk I/O:</source><translation>디스크 입출력:</translation></message>
+  <message><source>Sample</source><translation>샘플</translation></message>
+  <message><source>Quit</source><translation>종료</translation></message>
+  <message><source>Refresh</source><translation>새로 고침</translation></message>
+  <message><source>Spindump</source><translation>스핀덤프</translation></message>
+  <message><source>System Diagnostics</source><translation>시스템 진단</translation></message>
+  <message><source>Sample of %1</source><translation>%1 샘플</translation></message>
+  <message><source>Statistics</source><translation>통계</translation></message>
+  <message><source>Open Files and Ports</source><translation>열려 있는 파일 및 포트</translation></message>
 </context>
 </TS>

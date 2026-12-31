@@ -137,5 +137,42 @@
     <message><source>Zoom</source><translation>확대/축소</translation></message>
     <message><source>as Gallery</source><translation>갤러리</translation></message>
     <message><source>as List</source><translation>목록</translation></message>
+  <message><source>Notes Settings</source><translation>Notes 설정</translation></message>
+  <message><source>General</source><translation>일반</translation></message>
+  <message><source>Sort notes by:</source><translation>메모 정렬 기준:</translation></message>
+  <message><source>Date Edited</source><translation>편집일</translation></message>
+  <message><source>Date Created</source><translation>생성일</translation></message>
+  <message><source>New notes start with:</source><translation>새로운 메모 시작 스타일:</translation></message>
+  <message><source>Default account:</source><translation>기본 계정:</translation></message>
+  <message><source>On This Computer</source><translation>이 컴퓨터</translation></message>
+  <message><source>Not available. Notes are stored locally; iCloud sync is read-only.</source><translation>사용할 수 없습니다. 메모는 로컬에 저장되며 iCloud 동기화는 읽기 전용입니다.</translation></message>
+  <message><source>Group notes by date</source><translation>날짜별로 메모 그룹화</translation></message>
+  <message><source>When sorted by Date Edited or Date Created, group notes by date.</source><translation>편집일 또는 생성일 기준으로 정렬할 때 날짜별로 메모를 그룹화합니다.</translation></message>
+  <message><source>Always resume to last Quick Note</source><translation>항상 마지막 빠른 메모로 재개</translation></message>
+  <message><source>When invoking Quick Note using a hot corner or keyboard shortcut, resume to last Quick Note instead of creating a new one.</source><translation>핫 코너 또는 키보드 단축키로 빠른 메모를 열 때 새로운 메모를 생성하는 대신 마지막 빠른 메모를 재개합니다.</translation></message>
+  <message><source>Automatically sort checked items</source><translation>체크된 항목 자동 정렬</translation></message>
+  <message><source>Automatically move checklist items to the bottom of the list as they are checked.</source><translation>체크리스트 항목을 체크하면 자동으로 목록 하단으로 이동합니다.</translation></message>
+  <message><source>Allow mention notifications</source><translation>멘션 알림 허용</translation></message>
+  <message><source>Not available. Shared notes and mention notifications are not supported.</source><translation>사용할 수 없습니다. 공유 메모 및 멘션 알림은 지원되지 않습니다.</translation></message>
+  <message><source>Enable the On My Computer account</source><translation>이 컴퓨터 계정 활성화</translation></message>
+  <message><source>Notes are always stored on this computer and cannot be disabled.</source><translation>메모는 항상 이 컴퓨터에 저장되며 비활성화할 수 없습니다.</translation></message>
+  <message><source>Default text size:</source><translation>기본 텍스트 크기:</translation></message>
+  <message><source>Use dark backgrounds for note content</source><translation>메모 콘텐츠에 어두운 배경 사용</translation></message>
+  <message><source>Locked notes:</source><translation>잠긴 메모:</translation></message>
+  <message><source>Use Custom Password</source><translation>사용자 설정 암호 사용</translation></message>
+  <message><source>Change Password…</source><translation>암호 변경…</translation></message>
+  <message><source>Notes Help</source><translation>Notes 도움말</translation></message>
+  <message><source>Clear</source><translation>지우기</translation></message>
+  <message><source>All</source><translation>모두</translation></message>
+  <message><source>Link To:</source><translation>링크 대상:</translation></message>
+  <message><source>Enter a URL or search notes…</source><translation>URL 입력 또는 메모 검색…</translation></message>
+  <message><source>Optional</source><translation>선택 사항</translation></message>
+  <message><source>Remove Link</source><translation>링크 제거</translation></message>
+  <message><source>Password:</source><translation>암호:</translation></message>
+  <message><source>Verify:</source><translation>확인:</translation></message>
+  <message><source>Hint:</source><translation>힌트:</translation></message>
+  <message><source>This note is locked.</source><translation>이 메모는 잠겨 있습니다.</translation></message>
+  <message><source>Enter Password</source><translation>암호 입력</translation></message>
+  <message><source>Unlock</source><translation>잠금 해제</translation></message>
 </context>
 </TS>

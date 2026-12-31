@@ -121,14 +121,14 @@ Rectangle {
                 id: linkFieldMenu
                 onAboutToShow: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen++
                 onAboutToHide: if (sheet.window && sheet.window.menusOpen !== undefined) sheet.window.menusOpen = Math.max(0, sheet.window.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: entry.canUndo; onTriggered: entry.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: entry.canRedo; onTriggered: entry.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: entry.canUndo; onTriggered: entry.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: entry.canRedo; onTriggered: entry.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: entry.canPaste; onTriggered: entry.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
             }
         }
     }
@@ -173,8 +173,8 @@ Rectangle {
             Item { width: 1; height: 1 }
             Row {
                 spacing: 8
-                Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Link To:" }
-                Field { id: where; width: column.width - 66; hint: "Enter a URL or search notes…"; name: "Link To" }
+                Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: qsTr("Link To:") }
+                Field { id: where; width: column.width - 66; hint: qsTr("Enter a URL or search notes…"); name: "Link To" }
             }
             // Matching note suggestions for internal note-to-note links.
             Rectangle {
@@ -224,8 +224,8 @@ Rectangle {
             }
             Row {
                 spacing: 8
-                Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: "Name:" }
-                Field { id: named; width: column.width - 66; hint: "Optional"; name: "Name" }
+                Label { width: 58; height: 22; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; text: qsTr("Name:") }
+                Field { id: named; width: column.width - 66; hint: qsTr("Optional"); name: "Name" }
             }
             Item { width: 1; height: 2 }
             Item {
@@ -234,14 +234,14 @@ Rectangle {
                 PushButton {
                     visible: sheet.editing
                     height: 24
-                    text: "Remove Link"
+                    text: qsTr("Remove Link")
                     onClicked: sheet.done({ remove: true })
                 }
                 Row {
                     anchors.right: parent.right
                     spacing: 8
-                    PushButton { width: 76; height: 24; text: "Cancel"; onClicked: sheet.done(null) }
-                    PushButton { width: 76; height: 24; text: "Done"; primary: true; enabled: sheet.address !== ""; onClicked: sheet.done({ link: sheet.address, name: named.text.trim() }) }
+                    PushButton { width: 76; height: 24; text: qsTr("Cancel"); onClicked: sheet.done(null) }
+                    PushButton { width: 76; height: 24; text: qsTr("Done"); primary: true; enabled: sheet.address !== ""; onClicked: sheet.done({ link: sheet.address, name: named.text.trim() }) }
                 }
             }
         }

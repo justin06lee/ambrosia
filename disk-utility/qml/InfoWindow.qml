@@ -39,7 +39,7 @@ Window {
     visible: true
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: name + " Info"
+    title: qsTr("%1 Info").arg(name)
 
     readonly property Appearance appearance: Appearance {}
     onVisibleChanged: {
@@ -81,23 +81,23 @@ Window {
         onAboutToShow: win.menusOpen += 1
         onAboutToHide: win.menusOpen = Math.max(0, win.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy Value"
+            text: qsTr("Copy Value")
             enabled: rowMenu.rowValue !== ""
             onTriggered: App.copyText(rowMenu.rowValue)
         }
         Platform.MenuItem {
-            text: "Copy Row"
+            text: qsTr("Copy Row")
             enabled: rowMenu.rowLabel !== ""
             onTriggered: App.copyText(rowMenu.rowLabel + "\t" + rowMenu.rowValue)
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Copy All Info"
+            text: qsTr("Copy All Info")
             enabled: win.rows.length > 0
             onTriggered: win.copyAllInfo()
         }
         Platform.MenuItem {
-            text: "Save Info As…"
+            text: qsTr("Save Info As…")
             enabled: win.rows.length > 0
             onTriggered: win.saveInfoAs()
         }
@@ -148,7 +148,7 @@ Window {
                             anchors.verticalCenterOffset: -0.5
                             font.weight: 400
                             elide: Text.ElideRight
-                            text: modelData[0]
+                            text: qsTr(modelData[0])
                             color: Look.infoText
                         }
                         Label {

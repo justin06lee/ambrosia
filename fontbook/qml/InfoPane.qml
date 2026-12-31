@@ -38,18 +38,18 @@ Item {
         onAboutToShow: pane.window.menusOpen++
         onAboutToHide: pane.window.menusOpen = Math.max(0, pane.window.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             enabled: infoMenu.valueText !== ""
             onTriggered: App.copyText(infoMenu.valueText)
         }
         Platform.MenuItem {
-            text: "Copy Family Name"
+            text: qsTr("Copy Family Name")
             enabled: pane.family !== null
             onTriggered: if (pane.family) App.copyText(pane.family.family)
         }
         Platform.MenuSeparator { visible: pane.family !== null }
         Platform.MenuItem {
-            text: "Reveal in Files"
+            text: qsTr("Reveal in Files")
             visible: pane.family !== null
             onTriggered: pane.window.revealSelected()
         }
@@ -70,7 +70,7 @@ Item {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: "No Fonts Selected"
+            text: qsTr("No Fonts Selected")
             font.weight: 700
             color: pane.ink
         }
@@ -78,7 +78,7 @@ Item {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
-            text: "Select a font to view its detailed information."
+            text: qsTr("Select a font to view its detailed information.")
             style: Theme.text.footnote
             color: Look.note
         }
@@ -252,7 +252,7 @@ Item {
 
             Part {
                 key: "language"
-                title: "Language Support"
+                title: qsTr("Language Support")
                 topRule: !pane.onTypefacePage
                 Repeater {
                     model: pane.told?.language ?? []
@@ -271,17 +271,17 @@ Item {
             }
             Part {
                 key: "identifiers"
-                title: "Identifiers"
+                title: qsTr("Identifiers")
                 Rows { model: pane.told?.identifiers ?? [] }
             }
             Part {
                 key: "usage"
-                title: "Usage"
+                title: qsTr("Usage")
                 Rows { model: pane.told?.usage ?? [] }
             }
             Part {
                 key: "details"
-                title: "Details"
+                title: qsTr("Details")
                 Rows { model: pane.told?.details ?? [] }
             }
             Rectangle { width: parent.width; height: 1; color: Look.infoRule }

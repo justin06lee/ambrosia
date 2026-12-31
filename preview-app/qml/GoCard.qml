@@ -75,7 +75,7 @@ Rectangle {
             x: 20
             anchors.verticalCenter: pageBox.verticalCenter
             anchors.verticalCenterOffset: 0.5
-            text: "Go to page:"
+            text: qsTr("Go to page:")
             style: Theme.text.caption
             font.weight: Theme.dark ? 500 : 400
             color: Theme.dark ? "#e4e4e4" : "#262626"
@@ -113,7 +113,7 @@ Rectangle {
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.weight: Theme.dark ? 500 : 400
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 color: Theme.dark ? "#e4e4e4" : "#262626"
@@ -145,14 +145,14 @@ Rectangle {
                     id: goEntryMenu
                     onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                     onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                    Platform.MenuItem { text: "Undo"; enabled: entry.canUndo; onTriggered: entry.undo() }
-                    Platform.MenuItem { text: "Redo"; enabled: entry.canRedo; onTriggered: entry.redo() }
+                    Platform.MenuItem { text: qsTr("Undo"); enabled: entry.canUndo; onTriggered: entry.undo() }
+                    Platform.MenuItem { text: qsTr("Redo"); enabled: entry.canRedo; onTriggered: entry.redo() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Cut"; enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
-                    Platform.MenuItem { text: "Copy"; enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
-                    Platform.MenuItem { text: "Paste"; enabled: entry.canPaste; onTriggered: entry.paste() }
+                    Platform.MenuItem { text: qsTr("Cut"); enabled: entry.selectedText.length > 0; onTriggered: entry.cut() }
+                    Platform.MenuItem { text: qsTr("Copy"); enabled: entry.selectedText.length > 0; onTriggered: entry.copy() }
+                    Platform.MenuItem { text: qsTr("Paste"); enabled: entry.canPaste; onTriggered: entry.paste() }
                     Platform.MenuSeparator {}
-                    Platform.MenuItem { text: "Select All"; enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
+                    Platform.MenuItem { text: qsTr("Select All"); enabled: entry.text.length > 0; onTriggered: entry.selectAll() }
                 }
             }
         }
@@ -164,7 +164,7 @@ Rectangle {
             height: 24
             radius: 5.5
             face: Theme.dark ? "#44403d" : "#efefef"
-            text: "Cancel"
+            text: qsTr("Cancel")
             onClicked: sheet.done(false)
         }
         PushButton {
@@ -173,7 +173,7 @@ Rectangle {
             width: 66
             height: 24
             radius: 5.5
-            text: "OK"
+            text: qsTr("OK")
             primary: true
             enabled: sheet.fine
             onClicked: sheet.done(true)

@@ -148,7 +148,7 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: 2
                 Repeater {
-                    model: [{ id: "adjust", label: "Adjust" }, { id: "filters", label: "Filters" }, { id: "crop", label: "Crop" }]
+                    model: [{ id: "adjust", label: qsTr("Adjust") }, { id: "filters", label: qsTr("Filters") }, { id: "crop", label: qsTr("Crop") }]
                     delegate: Rectangle {
                         required property var modelData
                         width: parent.width / 3
@@ -180,15 +180,15 @@ Rectangle {
             PushButton {
                 width: parent.width
                 height: 26
-                text: "Auto Enhance"
+                text: qsTr("Auto Enhance")
                 onClicked: panel.runAutoEnhance()
             }
-            SliderRow { label: "Exposure"; minVal: -1; maxVal: 1; value: panel.params.exposure ?? 0; onMoved: (v) => panel.commitPatch({ exposure: v }) }
-            SliderRow { label: "Contrast"; minVal: -1; maxVal: 1; value: panel.params.contrast ?? 0; onMoved: (v) => panel.commitPatch({ contrast: v }) }
-            SliderRow { label: "Highlights"; minVal: -1; maxVal: 1; value: panel.params.highlights ?? 0; onMoved: (v) => panel.commitPatch({ highlights: v }) }
-            SliderRow { label: "Shadows"; minVal: -1; maxVal: 1; value: panel.params.shadows ?? 0; onMoved: (v) => panel.commitPatch({ shadows: v }) }
-            SliderRow { label: "Saturation"; minVal: 0; maxVal: 2; defaultVal: 1; value: panel.params.saturation ?? 1; onMoved: (v) => panel.commitPatch({ saturation: v }) }
-            SliderRow { label: "Warmth"; minVal: -1; maxVal: 1; value: panel.params.warmth ?? 0; onMoved: (v) => panel.commitPatch({ warmth: v }) }
+            SliderRow { label: qsTr("Exposure"); minVal: -1; maxVal: 1; value: panel.params.exposure ?? 0; onMoved: (v) => panel.commitPatch({ exposure: v }) }
+            SliderRow { label: qsTr("Contrast"); minVal: -1; maxVal: 1; value: panel.params.contrast ?? 0; onMoved: (v) => panel.commitPatch({ contrast: v }) }
+            SliderRow { label: qsTr("Highlights"); minVal: -1; maxVal: 1; value: panel.params.highlights ?? 0; onMoved: (v) => panel.commitPatch({ highlights: v }) }
+            SliderRow { label: qsTr("Shadows"); minVal: -1; maxVal: 1; value: panel.params.shadows ?? 0; onMoved: (v) => panel.commitPatch({ shadows: v }) }
+            SliderRow { label: qsTr("Saturation"); minVal: 0; maxVal: 2; defaultVal: 1; value: panel.params.saturation ?? 1; onMoved: (v) => panel.commitPatch({ saturation: v }) }
+            SliderRow { label: qsTr("Warmth"); minVal: -1; maxVal: 1; value: panel.params.warmth ?? 0; onMoved: (v) => panel.commitPatch({ warmth: v }) }
             Row {
                 width: parent.width
                 spacing: 8
@@ -210,7 +210,7 @@ Rectangle {
                 }
                 Label {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Black & White"
+                    text: qsTr("Black & White")
                     font.pixelSize: 12
                     color: panel.dark ? "#e5e5e5" : "#222222"
                     MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ bw: !panel.params.bw }) }
@@ -259,18 +259,18 @@ Rectangle {
             width: parent.width
             spacing: 6
             Label {
-                text: "Aspect Ratio"
+                text: qsTr("Aspect Ratio")
                 font.pixelSize: 11
                 font.weight: 600
                 color: panel.dark ? "#b0aeac" : "#666666"
             }
             Repeater {
                 model: [
-                    { id: "original", label: "Original" },
-                    { id: "1:1", label: "Square (1:1)" },
-                    { id: "16:9", label: "Widescreen (16:9)" },
-                    { id: "4:3", label: "Classic (4:3)" },
-                    { id: "3:2", label: "35mm (3:2)" }
+                    { id: "original", label: qsTr("Original") },
+                    { id: "1:1", label: qsTr("Square (1:1)") },
+                    { id: "16:9", label: qsTr("Widescreen (16:9)") },
+                    { id: "4:3", label: qsTr("Classic (4:3)") },
+                    { id: "3:2", label: qsTr("35mm (3:2)") }
                 ]
                 delegate: Rectangle {
                     required property var modelData
@@ -335,14 +335,14 @@ Rectangle {
             PushButton {
                 width: parent.width - 76
                 height: 26
-                text: "Revert to Original"
+                text: qsTr("Revert to Original")
                 enabled: panel.hasEdits
                 onClicked: panel.revert()
             }
             PushButton {
                 width: 68
                 height: 26
-                text: "Done"
+                text: qsTr("Done")
                 primary: true
                 onClicked: panel.closeRequested()
             }

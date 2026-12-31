@@ -49,5 +49,9 @@
     <message><source>Undo Delete History</source><translation>تراجع عن حذف السجل</translation></message>
     <message><source>View</source><translation>عرض</translation></message>
     <message><source>Window</source><translation>نافذة</translation></message>
+  <message><source>Search History…</source><translation>البحث في السجل…</translation></message>
+  <message><source>Clear All History…</source><translation>مسح كل السجل…</translation></message>
+  <message><source>Search all units</source><translation>البحث في جميع الوحدات</translation></message>
+  <message><source>European Central Bank</source><translation>البنك المركزي الأوروبي</translation></message>
 </context>
 </TS>

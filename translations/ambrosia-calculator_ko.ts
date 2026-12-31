@@ -49,5 +49,9 @@
     <message><source>Undo Delete History</source><translation>기록 삭제 실행 취소</translation></message>
     <message><source>View</source><translation>보기</translation></message>
     <message><source>Window</source><translation>윈도우</translation></message>
+  <message><source>Search History…</source><translation>기록 검색…</translation></message>
+  <message><source>Clear All History…</source><translation>모든 기록 지우기…</translation></message>
+  <message><source>Search all units</source><translation>모든 단위 검색</translation></message>
+  <message><source>European Central Bank</source><translation>유럽 중앙 은행</translation></message>
 </context>
 </TS>

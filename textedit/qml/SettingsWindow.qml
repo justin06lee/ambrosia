@@ -41,7 +41,7 @@ Window {
     property bool forceFocus: false
     property int tab: 0
 
-    title: "Settings"
+    title: qsTr("Settings")
     flags: Qt.Window | Qt.FramelessWindowHint
     readonly property real tall: 676
     width: 439
@@ -60,7 +60,7 @@ Window {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: Theme.axesFor(11, settings.dark)
         renderType: Text.NativeRendering
     }
@@ -122,7 +122,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
         }
@@ -177,7 +177,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -202,14 +202,14 @@ Window {
                 id: numMenu
                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: input.canUndo; onTriggered: input.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: input.canRedo; onTriggered: input.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: input.canUndo; onTriggered: input.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: input.canRedo; onTriggered: input.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: input.selectedText.length > 0; onTriggered: input.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: input.selectedText.length > 0; onTriggered: input.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: input.canPaste; onTriggered: input.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: input.selectedText.length > 0; onTriggered: input.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: input.selectedText.length > 0; onTriggered: input.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: input.canPaste; onTriggered: input.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: input.text.length > 0; onTriggered: input.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: input.text.length > 0; onTriggered: input.selectAll() }
             }
         }
     }
@@ -251,7 +251,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
             selectByMouse: true
@@ -273,14 +273,14 @@ Window {
                 id: wordMenu
                 onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
                 onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-                Platform.MenuItem { text: "Undo"; enabled: typed.canUndo; onTriggered: typed.undo() }
-                Platform.MenuItem { text: "Redo"; enabled: typed.canRedo; onTriggered: typed.redo() }
+                Platform.MenuItem { text: qsTr("Undo"); enabled: typed.canUndo; onTriggered: typed.undo() }
+                Platform.MenuItem { text: qsTr("Redo"); enabled: typed.canRedo; onTriggered: typed.redo() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Cut"; enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
-                Platform.MenuItem { text: "Copy"; enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
-                Platform.MenuItem { text: "Paste"; enabled: typed.canPaste; onTriggered: typed.paste() }
+                Platform.MenuItem { text: qsTr("Cut"); enabled: typed.selectedText.length > 0; onTriggered: typed.cut() }
+                Platform.MenuItem { text: qsTr("Copy"); enabled: typed.selectedText.length > 0; onTriggered: typed.copy() }
+                Platform.MenuItem { text: qsTr("Paste"); enabled: typed.canPaste; onTriggered: typed.paste() }
                 Platform.MenuSeparator {}
-                Platform.MenuItem { text: "Select All"; enabled: typed.text.length > 0; onTriggered: typed.selectAll() }
+                Platform.MenuItem { text: qsTr("Select All"); enabled: typed.text.length > 0; onTriggered: typed.selectAll() }
             }
         }
     }
@@ -338,7 +338,7 @@ Window {
 
         PanelBar {
             panel: settings
-            title: "Settings"
+            title: qsTr("Settings")
             dark: settings.dark
             standard: true
             forceActive: settings.looksActive
@@ -362,7 +362,7 @@ Window {
     // The tabs, astride the box's top edge.
     Rectangle {
         id: tabs
-        readonly property var names: ["New Document", "Open and Save"]
+        readonly property var names: [qsTr("New Document"), qsTr("Open and Save")]
         x: 99
         y: 52.5 - settings.bar
         width: 241.5
@@ -412,7 +412,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: 400
-                        font.letterSpacing: Theme.trackingFor(13)
+                        font.letterSpacing: Theme.trackingFor(13, text)
                         font.variableAxes: Theme.axesFor(13, settings.dark)
                         renderType: Text.NativeRendering
                     }
@@ -427,33 +427,33 @@ Window {
         visible: settings.tab === 0
         readonly property real buttonX: Math.max(127, 43 + Math.ceil(Math.max(plainLabel.implicitWidth, richLabel.implicitWidth)) + 7)
 
-        Heading { mid: 93; text: "Format" }
-        Line { x: 43; mid: 112; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: "Use the Format menu to choose settings for an open document." }
-        Radio { mid: 131; text: "Rich text"; chosen: Prefs.rich; onPicked: Prefs.rich = true }
+        Heading { mid: 93; text: qsTr("Format") }
+        Line { x: 43; mid: 112; width: 352; fontSizeMode: Text.HorizontalFit; minimumPixelSize: 9; text: qsTr("Use the Format menu to choose settings for an open document.") }
+        Radio { mid: 131; text: qsTr("Rich text"); chosen: Prefs.rich; onPicked: Prefs.rich = true }
         // Beside the two (its box 7 right of its frame in the nib, as the others' are of theirs).
-        Check { x: 210; mid: 131; text: "Wrap to page"; checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
-        Radio { mid: 149; text: "Plain text"; chosen: !Prefs.rich; onPicked: Prefs.rich = false }
+        Check { x: 210; mid: 131; text: qsTr("Wrap to page"); checked: Prefs.wrapToPage; onToggled: Prefs.wrapToPage = !checked }
+        Radio { mid: 149; text: qsTr("Plain text"); chosen: !Prefs.rich; onPicked: Prefs.rich = false }
 
-        Heading { mid: 175; text: "Window Size" }
-        Line { x: 43; mid: 198; text: "Width:" }
+        Heading { mid: 175; text: qsTr("Window Size") }
+        Line { x: 43; mid: 198; text: qsTr("Width:") }
         NumberField { mid: 198; value: Prefs.columns; least: 20; most: 400; forcedFocus: settings.forceFocus; onTook: (value) => Prefs.columns = value }
-        Line { x: 137; mid: 198; text: "characters" }
-        Line { x: 43; mid: 226; text: "Height:" }
+        Line { x: 137; mid: 198; text: qsTr("characters") }
+        Line { x: 43; mid: 226; text: qsTr("Height:") }
         NumberField { mid: 226; value: Prefs.lines; least: 5; most: 200; onTook: (value) => Prefs.lines = value }
-        Line { x: 137; mid: 226; text: "lines" }
+        Line { x: 137; mid: 226; text: qsTr("lines") }
 
-        Heading { mid: 253; text: "Font" }
+        Heading { mid: 253; text: qsTr("Font") }
         // The two buttons start where the longer label ends (127 on a Mac).
-        Line { id: plainLabel; x: 43; mid: 275; text: "Plain text font:" }
-        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
+        Line { id: plainLabel; x: 43; mid: 275; text: qsTr("Plain text font:") }
+        Push { id: plainChange; x: fontRows.buttonX; y: 275 - settings.bar - 10; width: 70; text: qsTr("Change…"); onClicked: fonts.choose(true, Prefs.plainFont, Prefs.plainSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 275; text: Prefs.plainFont + " " + Prefs.plainSize }
-        Line { id: richLabel; x: 43; mid: 299; text: "Rich text font:" }
-        Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: "Change…"; onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
+        Line { id: richLabel; x: 43; mid: 299; text: qsTr("Rich text font:") }
+        Push { x: fontRows.buttonX; y: 299 - settings.bar - 10; width: 70; text: qsTr("Change…"); onClicked: fonts.choose(false, Prefs.richFamily, Prefs.richSize) }
         Line { x: plainChange.x + plainChange.width + 10; mid: 299; text: Prefs.richFamily + " " + Prefs.richSize }
 
         // What a new document's properties start as (File ▸ Show
         // Properties has them, with the rest).
-        Heading { mid: 323; text: "Properties" }
+        Heading { mid: 323; text: qsTr("Properties") }
         Text {
             x: 43
             y: 333.5 - settings.bar
@@ -464,37 +464,37 @@ Window {
             minimumPixelSize: 9
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
-            text: "Document properties are saved only with rich text files. Choose File > Show Properties to change the properties for an open document."
+            text: qsTr("Document properties are saved only with rich text files. Choose File > Show Properties to change the properties for an open document.")
             color: settings.ink
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: Theme.axesFor(11, settings.dark)
             renderType: Text.NativeRendering
         }
-        Line { x: 43; mid: 390; text: "Author:" }
+        Line { x: 43; mid: 390; text: qsTr("Author:") }
         WordField { mid: 390; value: Prefs.author; onTook: (value) => Prefs.author = value }
-        Line { x: 43; mid: 415; text: "Organization:" }
+        Line { x: 43; mid: 415; text: qsTr("Organization:") }
         WordField { mid: 415; value: Prefs.company; onTook: (value) => Prefs.company = value }
-        Line { x: 43; mid: 440; text: "Copyright:" }
+        Line { x: 43; mid: 440; text: qsTr("Copyright:") }
         WordField { mid: 440; value: Prefs.copyright; onTook: (value) => Prefs.copyright = value }
 
         // All 12 macOS 26 Options checkboxes (7 rows from 488, 20 pt pitch,
         // left column x = 43, right column x = 286).
-        Heading { mid: 466; text: "Options" }
-        Check { mid: 488; text: "Check spelling as you type"; checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
-        Check { mid: 508; text: "Check grammar with spelling"; checked: Prefs.grammar; onToggled: Prefs.grammar = !checked }
-        Check { mid: 528; text: "Correct spelling automatically"; checked: Prefs.autoCorrect; onToggled: Prefs.autoCorrect = !checked }
-        Check { mid: 548; text: "Show ruler"; checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
-        Check { mid: 568; text: "Data detectors"; checked: Prefs.dataDetectors; onToggled: Prefs.dataDetectors = !checked }
-        Check { mid: 588; text: "Smart quotes and dashes in rich text documents only"; checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
-        Check { mid: 608; text: "Check and correct spelling in rich text documents only"; checked: Prefs.spellRichOnly; onToggled: Prefs.spellRichOnly = !checked }
-        Check { x: 286; mid: 488; text: "Smart copy/paste"; checked: Prefs.smartCopyPaste; onToggled: Prefs.smartCopyPaste = !checked }
-        Check { x: 286; mid: 508; text: "Smart quotes"; checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
-        Check { x: 286; mid: 528; text: "Smart dashes"; checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
-        Check { x: 286; mid: 548; text: "Smart links"; checked: Prefs.smartLinks; onToggled: Prefs.smartLinks = !checked }
-        Check { x: 286; mid: 568; text: "Text replacement"; checked: Prefs.textReplacement; onToggled: Prefs.textReplacement = !checked }
+        Heading { mid: 466; text: qsTr("Options") }
+        Check { mid: 488; text: qsTr("Check spelling as you type"); checked: Prefs.spelling; onToggled: Prefs.spelling = !checked }
+        Check { mid: 508; text: qsTr("Check grammar with spelling"); checked: Prefs.grammar; onToggled: Prefs.grammar = !checked }
+        Check { mid: 528; text: qsTr("Correct spelling automatically"); checked: Prefs.autoCorrect; onToggled: Prefs.autoCorrect = !checked }
+        Check { mid: 548; text: qsTr("Show ruler"); checked: Prefs.ruler; onToggled: Prefs.ruler = !checked }
+        Check { mid: 568; text: qsTr("Data detectors"); checked: Prefs.dataDetectors; onToggled: Prefs.dataDetectors = !checked }
+        Check { mid: 588; text: qsTr("Smart quotes and dashes in rich text documents only"); checked: Prefs.smartRichOnly; onToggled: Prefs.smartRichOnly = !checked }
+        Check { mid: 608; text: qsTr("Check and correct spelling in rich text documents only"); checked: Prefs.spellRichOnly; onToggled: Prefs.spellRichOnly = !checked }
+        Check { x: 286; mid: 488; text: qsTr("Smart copy/paste"); checked: Prefs.smartCopyPaste; onToggled: Prefs.smartCopyPaste = !checked }
+        Check { x: 286; mid: 508; text: qsTr("Smart quotes"); checked: Prefs.smartQuotes; onToggled: Prefs.smartQuotes = !checked }
+        Check { x: 286; mid: 528; text: qsTr("Smart dashes"); checked: Prefs.smartDashes; onToggled: Prefs.smartDashes = !checked }
+        Check { x: 286; mid: 548; text: qsTr("Smart links"); checked: Prefs.smartLinks; onToggled: Prefs.smartLinks = !checked }
+        Check { x: 286; mid: 568; text: qsTr("Text replacement"); checked: Prefs.textReplacement; onToggled: Prefs.textReplacement = !checked }
     }
 
     Item {
@@ -504,13 +504,13 @@ Window {
         // (at 135 in the nib, 268 wide: to 403).
         readonly property real popX: Math.max(135, 43 + Math.ceil(Math.max(openingLabel.implicitWidth, savingLabel.implicitWidth, typeLabel.implicitWidth)) + 6)
         readonly property var encodings: [
-            { text: "Automatic", value: "auto" },
+            { text: qsTr("Automatic"), value: "auto" },
             {},
-            { text: "Unicode (UTF-8)", value: "utf-8" },
-            { text: "Unicode (UTF-16)", value: "utf-16" },
-            { text: "Western (ISO Latin 1)", value: "latin1" },
+            { text: qsTr("Unicode (UTF-8)"), value: "utf-8" },
+            { text: qsTr("Unicode (UTF-16)"), value: "utf-16" },
+            { text: qsTr("Western (ISO Latin 1)"), value: "latin1" },
             {},
-            { text: "Customize Encodings List…", value: "customize:" },
+            { text: qsTr("Customize Encodings List…"), value: "customize:" },
         ]
         component Pop: PrefPopup {
             property real mid
@@ -522,22 +522,22 @@ Window {
             color: settings.face
         }
 
-        Heading { mid: 93; text: "When Opening a File:" }
-        Check { mid: 115; text: "Display HTML files as HTML code instead of formatted text"; checked: Prefs.htmlAsCode; onToggled: Prefs.htmlAsCode = !checked }
-        Check { mid: 136; text: "Display RTF files as RTF code instead of formatted text"; checked: Prefs.rtfAsCode; onToggled: Prefs.rtfAsCode = !checked }
+        Heading { mid: 93; text: qsTr("When Opening a File:") }
+        Check { mid: 115; text: qsTr("Display HTML files as HTML code instead of formatted text"); checked: Prefs.htmlAsCode; onToggled: Prefs.htmlAsCode = !checked }
+        Check { mid: 136; text: qsTr("Display RTF files as RTF code instead of formatted text"); checked: Prefs.rtfAsCode; onToggled: Prefs.rtfAsCode = !checked }
 
-        Heading { mid: 169; text: "When Saving a File:" }
-        Check { mid: 191; text: "Add “.txt” extension to plain text files"; checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
+        Heading { mid: 169; text: qsTr("When Saving a File:") }
+        Check { mid: 191; text: qsTr("Add “.txt” extension to plain text files"); checked: Prefs.addTxt; onToggled: Prefs.addTxt = !checked }
 
-        Heading { mid: 223; text: "Plain Text File Encoding" }
-        Line { id: openingLabel; x: 43; mid: 248; text: "Opening files:" }
+        Heading { mid: 223; text: qsTr("Plain Text File Encoding") }
+        Line { id: openingLabel; x: 43; mid: 248; text: qsTr("Opening files:") }
         Pop {
             mid: 248
             items: parent.encodings
             current: Prefs.openEncoding
             onChosen: (value) => value === "customize:" ? encodingsPanel.show() : (Prefs.openEncoding = value)
         }
-        Line { id: savingLabel; x: 43; mid: 276; text: "Saving files:" }
+        Line { id: savingLabel; x: 43; mid: 276; text: qsTr("Saving files:") }
         Pop {
             mid: 276
             items: parent.encodings
@@ -546,8 +546,8 @@ Window {
         }
 
         // How a web page is written (html.mjs's options).
-        Heading { mid: 310; text: "HTML Saving Options" }
-        Line { id: typeLabel; x: 43; mid: 333; text: "Document type:" }
+        Heading { mid: 310; text: qsTr("HTML Saving Options") }
+        Line { id: typeLabel; x: 43; mid: 333; text: qsTr("Document type:") }
         Pop {
             mid: 333
             items: [{ text: "HTML 4.01 Strict", value: "strict" }, { text: "HTML 4.01 Transitional", value: "transitional" },
@@ -555,21 +555,21 @@ Window {
             current: Prefs.htmlType
             onChosen: (value) => Prefs.htmlType = value
         }
-        Line { x: 43; mid: 361; text: "Styling:" }
+        Line { x: 43; mid: 361; text: qsTr("Styling:") }
         Pop {
             mid: 361
-            items: [{ text: "Embedded CSS", value: "embedded" }, { text: "Inline CSS", value: "inline" }, { text: "No CSS", value: "none" }]
+            items: [{ text: qsTr("Embedded CSS"), value: "embedded" }, { text: qsTr("Inline CSS"), value: "inline" }, { text: qsTr("No CSS"), value: "none" }]
             current: Prefs.htmlStyling
             onChosen: (value) => Prefs.htmlStyling = value
         }
-        Line { x: 43; mid: 389; text: "Encoding:" }
+        Line { x: 43; mid: 389; text: qsTr("Encoding:") }
         Pop {
             mid: 389
-            items: [{ text: "Unicode (UTF-8)", value: "utf-8" }, { text: "Unicode (UTF-16)", value: "utf-16" }, { text: "Western (ISO Latin 1)", value: "latin1" }]
+            items: [{ text: qsTr("Unicode (UTF-8)"), value: "utf-8" }, { text: qsTr("Unicode (UTF-16)"), value: "utf-16" }, { text: qsTr("Western (ISO Latin 1)"), value: "latin1" }]
             current: Prefs.htmlEncoding
             onChosen: (value) => Prefs.htmlEncoding = value
         }
-        Check { mid: 414; text: "Preserve white space"; checked: Prefs.htmlPreserve; onToggled: Prefs.htmlPreserve = !checked }
+        Check { mid: 414; text: qsTr("Preserve white space"); checked: Prefs.htmlPreserve; onToggled: Prefs.htmlPreserve = !checked }
     }
 
     EncodingsPanel {
@@ -582,7 +582,7 @@ Window {
         y: 637 - settings.bar
         width: 143
         big: true
-        text: "Restore All Defaults"
+        text: qsTr("Restore All Defaults")
         onClicked: Prefs.restore()
     }
     }

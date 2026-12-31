@@ -93,7 +93,7 @@ Window {
     maximumWidth: 280
     color: "transparent"
     flags: Qt.Window | Qt.FramelessWindowHint
-    title: "Info"
+    title: qsTr("Info")
 
     // The window's menus stay in the bar while the panel has the keys.
     MenuBar { photos: panel.window }
@@ -127,23 +127,23 @@ Window {
         onAboutToShow: panel.menusOpen += 1
         onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
         Platform.MenuItem {
-            text: "Cut"
+            text: qsTr("Cut")
             enabled: fieldMenu.edit !== null && !fieldMenu.edit.readOnly && fieldMenu.edit.selectedText.length > 0
             onTriggered: fieldMenu.edit.cut()
         }
         Platform.MenuItem {
-            text: "Copy"
+            text: qsTr("Copy")
             enabled: fieldMenu.edit !== null && fieldMenu.edit.selectedText.length > 0
             onTriggered: fieldMenu.edit.copy()
         }
         Platform.MenuItem {
-            text: "Paste"
+            text: qsTr("Paste")
             enabled: fieldMenu.edit !== null && !fieldMenu.edit.readOnly && fieldMenu.edit.canPaste
             onTriggered: fieldMenu.edit.paste()
         }
         Platform.MenuSeparator {}
         Platform.MenuItem {
-            text: "Select All"
+            text: qsTr("Select All")
             enabled: fieldMenu.edit !== null && fieldMenu.edit.text.length > 0
             onTriggered: fieldMenu.edit.selectAll()
         }
@@ -153,23 +153,23 @@ Window {
         onAboutToShow: panel.menusOpen += 1
         onAboutToHide: panel.menusOpen = Math.max(0, panel.menusOpen - 1)
         Platform.MenuItem {
-            text: "Copy Photo Info"
+            text: qsTr("Copy Photo Info")
             enabled: panel.one
             onTriggered: panel.copyPhotoInfo()
         }
         Platform.MenuItem {
-            text: "Copy Filename"
+            text: qsTr("Copy Filename")
             enabled: panel.one && (panel.about.name ?? "") !== ""
             onTriggered: App.copyText(panel.about.name)
         }
         Platform.MenuItem {
-            text: "Copy File Path"
+            text: qsTr("Copy File Path")
             enabled: panel.one && (panel.about.path ?? "") !== ""
             onTriggered: App.copyText(panel.about.path)
         }
         Platform.MenuSeparator { visible: panel.one && (panel.about.path ?? "") !== "" }
         Platform.MenuItem {
-            text: "Show in Files"
+            text: qsTr("Show in Files")
             visible: panel.one && (panel.about.path ?? "") !== ""
             onTriggered: App.reveal(panel.about.path)
         }
@@ -208,7 +208,7 @@ Window {
             }
             Label {
                 anchors.centerIn: parent
-                text: "Info"
+                text: qsTr("Info")
                 font.weight: 700
                 color: panel.looksActive ? (Look.dark ? "#9e9d9d" : "#454545") : Look.textInactive
             }
@@ -225,7 +225,7 @@ Window {
             visible: !panel.one && !panel.many
             anchors.horizontalCenter: parent.horizontalCenter
             y: panel.bar + 24
-            text: "No Photo Selected"
+            text: qsTr("No Photo Selected")
             font.pixelSize: 15
             font.weight: 600
             color: Look.second
@@ -296,7 +296,7 @@ Window {
                     Text {
                         visible: batchTitle.text === "" && !batchTitle.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Set Title for All Selected…"
+                        text: qsTr("Set Title for All Selected…")
                         font: batchTitle.font
                         color: Look.faint
                         renderType: Text.NativeRendering
@@ -342,7 +342,7 @@ Window {
                     Text {
                         visible: batchCaption.text === "" && !batchCaption.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Set Caption for All Selected…"
+                        text: qsTr("Set Caption for All Selected…")
                         font: batchCaption.font
                         color: Look.faint
                         renderType: Text.NativeRendering
@@ -390,7 +390,7 @@ Window {
                     Text {
                         visible: batchKw.text === "" && !batchKw.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Add Keywords to All Selected…"
+                        text: qsTr("Add Keywords to All Selected…")
                         font: batchKw.font
                         color: Look.faint
                         renderType: Text.NativeRendering
@@ -399,7 +399,7 @@ Window {
             }
             Words {
                 width: parent.width
-                text: "Adjust Date and Time…"
+                text: qsTr("Adjust Date and Time…")
                 color: multiAdjHover.hovered ? Theme.accent.bg : Look.second
                 HoverHandler { id: multiAdjHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: panel.window.openAdjustDateTime() }
@@ -428,7 +428,7 @@ Window {
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: 600
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: Theme.axesFor(13, Look.dark)
                     color: Look.title
                     selectionColor: Look.selection
@@ -471,7 +471,7 @@ Window {
                     }
                     Text {
                         visible: title.text === "" && !title.activeFocus
-                        text: "Add a Title"
+                        text: qsTr("Add a Title")
                         font: title.font
                         color: Look.faint
                         renderType: Text.NativeRendering
@@ -515,7 +515,7 @@ Window {
                     wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    font.letterSpacing: Theme.trackingFor(12)
+                    font.letterSpacing: Theme.trackingFor(12, text)
                     font.variableAxes: Theme.axesFor(12, Look.dark)
                     color: Look.text
                     selectionColor: Look.selection
@@ -556,7 +556,7 @@ Window {
                     }
                     Text {
                         visible: captionField.text === "" && !captionField.activeFocus
-                        text: "Add a Caption"
+                        text: qsTr("Add a Caption")
                         font: captionField.font
                         color: Look.faint
                         renderType: Text.NativeRendering
@@ -584,7 +584,7 @@ Window {
                     anchors.right: parent.right
                     anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Adjust"
+                    text: qsTr("Adjust")
                     font.pixelSize: 11
                     font.weight: 500
                     color: adjustHover.hovered ? Theme.accent.bg : Look.second
@@ -638,7 +638,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             font.weight: 400
-                            font.letterSpacing: Theme.trackingFor(12)
+                            font.letterSpacing: Theme.trackingFor(12, text)
                             font.variableAxes: Theme.axesFor(12, Look.dark)
                             color: panel.about.camera !== undefined ? (Look.dark ? "#f2f2f2" : "#111111") : Look.second
                             renderType: Text.NativeRendering
@@ -673,7 +673,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 12
                         font.weight: 400
-                        font.letterSpacing: Theme.trackingFor(12)
+                        font.letterSpacing: Theme.trackingFor(12, text)
                         font.variableAxes: Theme.axesFor(12, Look.dark)
                         color: Look.dark ? "#f2f2f2" : "#111111"
                         renderType: Text.NativeRendering
@@ -693,7 +693,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             font.weight: 400
-                            font.letterSpacing: Theme.trackingFor(12)
+                            font.letterSpacing: Theme.trackingFor(12, text)
                             font.variableAxes: Theme.axesFor(12, Look.dark)
                             color: Look.dark ? "#f2f2f2" : "#111111"
                             renderType: Text.NativeRendering
@@ -706,7 +706,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             font.weight: 400
-                            font.letterSpacing: Theme.trackingFor(12)
+                            font.letterSpacing: Theme.trackingFor(12, text)
                             font.variableAxes: Theme.axesFor(12, Look.dark)
                             color: Look.dark ? "#f2f2f2" : "#111111"
                             renderType: Text.NativeRendering
@@ -719,7 +719,7 @@ Window {
                             font.family: Theme.uiFont
                             font.pixelSize: 12
                             font.weight: 400
-                            font.letterSpacing: Theme.trackingFor(12)
+                            font.letterSpacing: Theme.trackingFor(12, text)
                             font.variableAxes: Theme.axesFor(12, Look.dark)
                             color: Look.dark ? "#f2f2f2" : "#111111"
                             renderType: Text.NativeRendering
@@ -753,7 +753,7 @@ Window {
                                     font.family: Theme.uiFont
                                     font.pixelSize: 10
                                     font.weight: 400
-                                    font.letterSpacing: Theme.trackingFor(10)
+                                    font.letterSpacing: Theme.trackingFor(10, text)
                                     font.variableAxes: Theme.axesFor(10, Look.dark)
                                     color: Look.dark ? "#f2f2f2" : "#111111"
                                     renderType: Text.NativeRendering
@@ -823,7 +823,7 @@ Window {
                     Text {
                         visible: kwInput.text === "" && !kwInput.activeFocus
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Add Keywords (comma-separated)"
+                        text: qsTr("Add Keywords (comma-separated)")
                         font: kwInput.font
                         color: Look.faint
                         renderType: Text.NativeRendering
