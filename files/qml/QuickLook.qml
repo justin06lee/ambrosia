@@ -414,7 +414,7 @@ Window {
                     width: 28; height: 28
                     Label {
                         anchors.centerIn: parent
-                        text: "‹"
+                        text: look.LayoutMirroring.enabled ? "›" : "‹"
                         font.pixelSize: 22
                         font.weight: 500
                         color: "#f2f2f2"
@@ -435,7 +435,7 @@ Window {
                     width: 28; height: 28
                     Label {
                         anchors.centerIn: parent
-                        text: "›"
+                        text: look.LayoutMirroring.enabled ? "‹" : "›"
                         font.pixelSize: 22
                         font.weight: 500
                         color: "#f2f2f2"

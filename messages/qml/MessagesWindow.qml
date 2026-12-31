@@ -1700,13 +1700,13 @@ Window {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "‹"
+                        text: frame.LayoutMirroring.enabled ? "›" : "‹"
                         font.pixelSize: 15; color: Look.ink
                         MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: win.stepThreadFind(-1) }
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "›"
+                        text: frame.LayoutMirroring.enabled ? "‹" : "›"
                         font.pixelSize: 15; color: Look.ink
                         MouseArea { anchors.fill: parent; anchors.margins: -3; cursorShape: Qt.PointingHandCursor; onClicked: win.stepThreadFind(1) }
                     }

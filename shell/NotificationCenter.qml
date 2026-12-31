@@ -1471,7 +1471,7 @@ Item {
                         width: 16; height: 16
                         Label {
                             anchors.centerIn: parent
-                            text: "‹"
+                            text: Tr.isRtl ? "›" : "‹"
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
                             color: prevMonthArea.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary
@@ -1488,7 +1488,7 @@ Item {
                         width: 16; height: 16
                         Label {
                             anchors.centerIn: parent
-                            text: "›"
+                            text: Tr.isRtl ? "‹" : "›"
                             font.pixelSize: 13
                             font.weight: Font.DemiBold
                             color: nextMonthArea.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary

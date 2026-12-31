@@ -154,7 +154,6 @@ Item {
                         size: 10
                         weight: 2.0
                         color: sidebar.front ? Look.sidebarCount : Look.sidebarCountInactive
-                        transform: Scale { origin.x: width / 2; xScale: sidebar.LayoutMirroring.enabled && (row.modelData.collapsed ?? false) ? -1 : 1 }
                         MouseArea {
                             anchors.fill: parent
                             anchors.margins: -5

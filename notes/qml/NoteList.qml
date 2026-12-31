@@ -471,7 +471,8 @@ Item {
         // Pinned notes can be shut away.
         Glyph {
             visible: list.held?.key === "pinned"
-            x: parent.width - 37
+            anchors.right: parent.right
+            anchors.rightMargin: 23.5
             y: (parent.height - height) / 2
             name: list.window.pinnedShut ? "chevronRight" : "chevronDown"
             size: 13.5

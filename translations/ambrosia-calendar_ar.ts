@@ -176,5 +176,7 @@
   <message><source>%1 more…</source><translation>%1 إضافية…</translation></message>
   <message><source>%1 more</source><translation>%1 إضافية</translation></message>
   <message><source>all-day</source><translation>طوال اليوم</translation></message>
+  <message><source>From %1 · </source><translation>من %1 · </translation></message>
+  <message><source>Import Invitation</source><translation>استيراد دعوة</translation></message>
 </context>
 </TS>

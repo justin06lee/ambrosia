@@ -76,7 +76,6 @@ Item {
                 }
                 Glyph {
                     anchors.centerIn: parent; name: "back"; size: 15; color: panelBar.btnInk
-                    transform: Scale { origin.x: 7.5; xScale: pNav.LayoutMirroring.enabled ? -1 : 1 }
                 }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoBack; onClicked: toolbar.finder.back() }
             }
@@ -101,7 +100,6 @@ Item {
                 }
                 Glyph {
                     anchors.centerIn: parent; name: "forward"; size: 15; color: panelBar.btnInk
-                    transform: Scale { origin.x: 7.5; xScale: pNav.LayoutMirroring.enabled ? -1 : 1 }
                 }
                 MouseArea { anchors.fill: parent; enabled: toolbar.finder.canGoForward; onClicked: toolbar.finder.forward() }
             }

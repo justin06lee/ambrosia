@@ -54,10 +54,6 @@ Item {
         name: button.glyph
         size: button.glyphSize
         color: button.enabled_ ? Theme.color.label.primary : Theme.color.label.tertiary
-        transform: Scale {
-            origin.x: button.glyphSize / 2
-            xScale: button.LayoutMirroring.enabled && (button.glyph === "back" || button.glyph === "forward") ? -1 : 1
-        }
     }
     TapHandler {
         id: tap

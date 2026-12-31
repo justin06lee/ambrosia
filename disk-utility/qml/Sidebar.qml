@@ -245,7 +245,6 @@ Item {
                                     name: row.modelData.shut ? "chevronRight" : "chevronDown"
                                     size: 11
                                     color: row.activeChosen ? "#ffffff" : sidebar.window.looksActive ? Look.sidebarChevron : Look.sidebarGlyphInactive
-                                    transform: Scale { origin.x: 5.5; xScale: row.modelData.shut && sidebar.LayoutMirroring.enabled ? -1 : 1 }
                                 }
                                 MouseArea {
                                     anchors.fill: parent

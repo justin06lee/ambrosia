@@ -14,6 +14,11 @@ Item {
     readonly property var shape: Glyphs.glyphs[name] ?? {}
     property real weight: shape.width ?? 1.5
 
+    readonly property bool flipRtl: LayoutMirroring.enabled
+        && (name === "chevronLeft" || name === "chevronRight"
+            || name === "back" || name === "forward"
+            || name === "chevron.left" || name === "chevron.right")
+
     implicitWidth: size
     implicitHeight: size
 
@@ -22,6 +27,10 @@ Item {
         height: 24
         scale: glyph.size / 24
         transformOrigin: Item.TopLeft
+        transform: Scale {
+            origin.x: glyph.size / 2
+            xScale: glyph.flipRtl ? -1 : 1
+        }
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {

@@ -45,7 +45,7 @@ Item {
                     anchors.fill: parent; anchors.margins: -2
                     radius: 16; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
                 }
-                Text { anchors.centerIn: parent; text: "‹"; font.pixelSize: 18; color: Look.ink; renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; text: backBtn.LayoutMirroring.enabled ? "›" : "‹"; font.pixelSize: 18; color: Look.ink; renderType: Text.NativeRendering }
                 MouseArea { anchors.fill: parent; enabled: web.canGoBack; onClicked: web.goBack() }
             }
             Rectangle {
@@ -66,7 +66,7 @@ Item {
                     anchors.fill: parent; anchors.margins: -2
                     radius: 16; color: "transparent"; border.width: 2; border.color: Theme.accent.bg
                 }
-                Text { anchors.centerIn: parent; text: "›"; font.pixelSize: 18; color: Look.ink; renderType: Text.NativeRendering }
+                Text { anchors.centerIn: parent; text: fwdBtn.LayoutMirroring.enabled ? "‹" : "›"; font.pixelSize: 18; color: Look.ink; renderType: Text.NativeRendering }
                 MouseArea { anchors.fill: parent; enabled: web.canGoForward; onClicked: web.goForward() }
             }
             Rectangle {

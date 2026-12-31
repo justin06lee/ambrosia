@@ -466,7 +466,8 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(formRow).toContain("anchors.rightMargin: Look.boxPadding");
         const navRow = readFileSync(join(ROOT, "settings/qml/NavRow.qml"), "utf8");
         expect(navRow).toContain("anchors.right: chevron.left");
-        expect(navRow).toContain("xScale: row.LayoutMirroring.enabled ? -1 : 1");
+        const settingsGlyph = readFileSync(join(ROOT, "settings/qml/Glyph.qml"), "utf8");
+        expect(settingsGlyph).toContain("readonly property bool flipRtl: LayoutMirroring.enabled");
         const secHead = readFileSync(join(ROOT, "settings/qml/SectionHeading.qml"), "utf8");
         expect(secHead).toContain("anchors.leftMargin: Look.boxPadding");
     });
@@ -665,5 +666,54 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const enc = readFileSync(join(ROOT, "preview-app/qml/PdfEncryptionViewerPane.qml"), "utf8");
         expect(enc).toContain('qsTr("Encrypted")');
         expect(enc).toContain('qsTr("Unlock as Owner")');
+    });
+
+    test("Round AGI: all 11 vector Glyph.qml components auto-flip directional chevrons in RTL with zero double-flip Scale workarounds, text ‹/› flip in RTL, and Calendar inboxOpen popover is RTL-anchored & localized", () => {
+        for (const app of [
+            "activity-monitor", "calendar", "disk-utility", "files", "fontbook",
+            "notes", "photos", "preview-app", "reminders", "settings", "textedit",
+        ]) {
+            const g = readFileSync(join(ROOT, `${app}/qml/Glyph.qml`), "utf8");
+            expect(g, `${app}/qml/Glyph.qml missing flipRtl`).toContain("readonly property bool flipRtl: LayoutMirroring.enabled");
+            expect(g, `${app}/qml/Glyph.qml missing origin.x: glyph.size / 2`).toContain("origin.x: glyph.size / 2");
+            expect(g, `${app}/qml/Glyph.qml missing xScale`).toContain("xScale: glyph.flipRtl ? -1 : 1");
+        }
+        // Zero broken origin.x: width / 2 or double-flip Scale on directional Glyph sites
+        for (const rel of [
+            "calendar/qml/CalendarWindow.qml",
+            "calendar/qml/Sidebar.qml",
+            "disk-utility/qml/Sidebar.qml",
+            "files/qml/ToolButton.qml",
+            "files/qml/Toolbar.qml",
+            "notes/qml/Sidebar.qml",
+            "photos/qml/Toolbar.qml",
+            "reminders/qml/Sidebar.qml",
+            "settings/qml/NavRow.qml",
+            "settings/qml/Toolbar.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} still has redundant Scale`).not.toMatch(/transform:\s*Scale\s*\{/);
+        }
+        // Reminders ListPane disclosure uses chevronDown instead of rotating a flipped chevronRight
+        const remList = readFileSync(join(ROOT, "reminders/qml/ListPane.qml"), "utf8");
+        expect(remList).toContain('name: row.modelData.folded ? "chevronRight" : "chevronDown"');
+        // Plain-text ‹ / › prev/next buttons flip in RTL
+        for (const rel of [
+            "files/qml/QuickLook.qml",
+            "messages/qml/MessagesWindow.qml",
+            "music/qml/AppleMusicView.qml",
+            "preview-app/qml/Sidebar.qml",
+            "shell/NotificationCenter.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} missing RTL flip for ‹/›`).toMatch(/\?\s*"›"\s*:\s*"‹"/);
+            expect(src, `${rel} missing RTL flip for ›/‹`).toMatch(/\?\s*"‹"\s*:\s*"›"/);
+        }
+        // Calendar Toolbar inboxOpen invitations popover is RTL-anchored & localized
+        const calTb = readFileSync(join(ROOT, "calendar/qml/Toolbar.qml"), "utf8");
+        expect(calTb).toContain("Math.min(toolbar.width - width - 12");
+        expect(calTb).toContain('qsTr("New Event")');
+        expect(calTb).toContain('qsTr("From %1 · ")');
+        expect(calTb).toContain("Logic.localeTime(");
     });
 });

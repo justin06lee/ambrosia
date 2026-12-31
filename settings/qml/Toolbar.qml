@@ -195,7 +195,6 @@ Item {
                     name: button.modelData.glyph
                     size: 19.5
                     color: button.modelData.enabled ? Theme.color.label.primary : Theme.color.label.tertiary
-                    transform: Scale { origin.x: 9.75; xScale: toolbar.LayoutMirroring.enabled ? -1 : 1 }
                 }
                 TapHandler {
                     id: tap

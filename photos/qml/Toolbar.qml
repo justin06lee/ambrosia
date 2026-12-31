@@ -103,7 +103,6 @@ Item {
                 glyph: "chevronLeft"
                 glyphSize: 18
                 onClicked: toolbar.window.closeViewer()
-                transform: Scale { origin.x: width / 2; xScale: toolbar.LayoutMirroring.enabled ? -1 : 1 }
             }
         }
     }

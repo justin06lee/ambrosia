@@ -431,7 +431,6 @@ Rectangle {
                 name: turn.glyph
                 size: 13
                 color: sidebar.front ? Look.second : Look.glyphInactive
-                transform: Scale { origin.x: width / 2; xScale: sidebar.LayoutMirroring.enabled ? -1 : 1 }
             }
             MouseArea { anchors.fill: parent; onClicked: sidebar.month = Logic.stepped("month", sidebar.month, turn.by) }
         }
