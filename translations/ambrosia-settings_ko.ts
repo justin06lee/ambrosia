@@ -272,5 +272,472 @@
     <message><source>Clock Appearance…</source><translation>시계 모양…</translation></message>
     <message><source>Add Photo…</source><translation>사진 추가…</translation></message>
     <message><source>Type</source><translation>유형</translation></message>
+    <message><source>Calendars</source><translation>캘린더</translation></message>
+    <message><source>Contacts</source><translation>연락처</translation></message>
+    <message><source>Files &amp; Folders</source><translation>파일 및 폴더</translation></message>
+    <message><source>Full Disk Access</source><translation>전체 디스크 접근 권한</translation></message>
+    <message><source>Home</source><translation>홈</translation></message>
+    <message><source>Media &amp; Music</source><translation>미디어 및 음악</translation></message>
+    <message><source>Passkeys Access for Web Browsers</source><translation>웹 브라우저의 패스키 접근 권한</translation></message>
+    <message><source>Photos</source><translation>사진</translation></message>
+    <message><source>Camera</source><translation>카메라</translation></message>
+    <message><source>Microphone</source><translation>마이크</translation></message>
+    <message><source>Screen &amp; System Audio Recording</source><translation>화면 및 시스템 오디오 녹음</translation></message>
+    <message><source>Motion</source><translation>동작</translation></message>
+    <message><source>Audio</source><translation>오디오</translation></message>
+    <message><source>Pointer Control</source><translation>포인터 제어기</translation></message>
+    <message><source>Couldn’t save settings.</source><translation>설정을 저장할 수 없습니다.</translation></message>
+    <message><source>Wi‑Fi Help</source><translation>Wi‑Fi 도움말</translation></message>
+    <message><source>Connect to wireless networks, inspect IP/DNS details, or join hidden networks.</source><translation>무선 네트워크에 연결하거나 IP/DNS 세부 정보를 확인하고 가려진 네트워크에 연결합니다.</translation></message>
+    <message><source>Click Details… beside a connected network to edit DNS, proxy, or manual IP settings.</source><translation>연결된 네트워크 옆의 세부사항…을 클릭하여 DNS, 프록시 또는 수동 IP 설정을 편집하십시오.</translation></message>
+    <message><source>Toggle Wi‑Fi from Control Center or the Menu Bar for quick access.</source><translation>빠르게 접근하려면 제어 센터 또는 메뉴 막대에서 Wi‑Fi를 전환하십시오.</translation></message>
+    <message><source>Bluetooth Help</source><translation>Bluetooth 도움말</translation></message>
+    <message><source>Pair headphones, keyboards, mice, and other nearby Bluetooth accessories.</source><translation>헤드폰, 키보드, 마우스 및 기타 주변 Bluetooth 액세서리를 페어링합니다.</translation></message>
+    <message><source>Put your accessory in pairing mode to see it under Nearby Devices.</source><translation>주변 기기 아래에 표시되도록 액세서리를 페어링 모드로 전환하십시오.</translation></message>
+    <message><source>Click the info button (ⓘ) beside a paired device to forget or manage it.</source><translation>페어링된 기기 옆의 정보 버튼(ⓘ)을 클릭하여 연결을 해제하거나 관리하십시오.</translation></message>
+    <message><source>Network Help</source><translation>네트워크 도움말</translation></message>
+    <message><source>View Ethernet, Wi‑Fi, and VPN connections and manage network locations.</source><translation>이더넷, Wi‑Fi 및 VPN 연결을 보고 네트워크 위치를 관리합니다.</translation></message>
+    <message><source>Select any network service to inspect its IP address, router, DNS servers, and proxies.</source><translation>네트워크 서비스를 선택하여 IP 주소, 라우터, DNS 서버 및 프록시를 확인하십시오.</translation></message>
+    <message><source>Enable Firewall to block unwanted incoming network connections.</source><translation>원치 않는 들어오는 네트워크 연결을 차단하려면 방화벽을 활성화하십시오.</translation></message>
+    <message><source>Network Service Help</source><translation>네트워크 서비스 도움말</translation></message>
+    <message><source>Configure TCP/IP, DNS, and HTTP/SOCKS proxy settings for this interface.</source><translation>이 인터페이스의 TCP/IP, DNS 및 HTTP/SOCKS 프록시 설정을 구성합니다.</translation></message>
+    <message><source>Use DHCP for automatic addresses or switch to Manual to specify a static IP.</source><translation>자동 주소를 사용하려면 DHCP를 선택하고 고정 IP를 지정하려면 수동으로 전환하십시오.</translation></message>
+    <message><source>VPN Help</source><translation>VPN 도움말</translation></message>
+    <message><source>Connect and manage WireGuard and OpenVPN tunnels.</source><translation>WireGuard 및 OpenVPN 터널을 연결하고 관리합니다.</translation></message>
+    <message><source>Import an existing VPN configuration file using the Add VPN menu.</source><translation>VPN 추가 메뉴를 사용하여 기존 VPN 구성 파일을 가져오십시오.</translation></message>
+    <message><source>Battery Help</source><translation>배터리 도움말</translation></message>
+    <message><source>Energy Help</source><translation>에너지 도움말</translation></message>
+    <message><source>Balance performance and energy use with power profiles and display sleep timers.</source><translation>전원 프로필과 디스플레이 잠자기 타이머로 성능과 에너지 사용의 균형을 맞춥니다.</translation></message>
+    <message><source>Low Power Mode reduces background energy use and dims performance scaling.</source><translation>저전력 모드는 백그라운드 에너지 사용을 줄이고 성능 스케일링을 낮춥니다.</translation></message>
+    <message><source>Use Lock Screen settings to configure when the display turns off while idle.</source><translation>유휴 상태일 때 디스플레이가 꺼지는 시점을 구성하려면 잠금 화면 설정을 사용하십시오.</translation></message>
+    <message><source>General Help</source><translation>일반 도움말</translation></message>
+    <message><source>Access computer info, software updates, storage, date &amp; time, language, login items, and sharing.</source><translation>컴퓨터 정보, 소프트웨어 업데이트, 저장 공간, 날짜 및 시간, 언어, 로그인 항목 및 공유에 접근합니다.</translation></message>
+    <message><source>Press ⌘F to jump directly to any setting by keyword.</source><translation>키워드로 원하는 설정으로 바로 이동하려면 ⌘F를 누르십시오.</translation></message>
+    <message><source>Use ⌘[ and ⌘] to move back and forward through visited panes.</source><translation>방문한 패널 사이를 뒤로 및 앞으로 이동하려면 ⌘[ 및 ⌘]를 사용하십시오.</translation></message>
+    <message><source>About Help</source><translation>정보 도움말</translation></message>
+    <message><source>Inspect hardware specs, display resolution, storage capacity, and OS version.</source><translation>하드웨어 사양, 디스플레이 해상도, 저장 용량 및 OS 버전을 확인합니다.</translation></message>
+    <message><source>Rename your computer here to update how it appears on the local network.</source><translation>로컬 네트워크에 표시되는 이름을 변경하려면 여기에서 컴퓨터 이름을 바꾸십시오.</translation></message>
+    <message><source>Software Update Help</source><translation>소프트웨어 업데이트 도움말</translation></message>
+    <message><source>Check for and install Ambrosia system and package updates.</source><translation>Ambrosia 시스템 및 패키지 업데이트를 확인하고 설치합니다.</translation></message>
+    <message><source>Enable automatic updates to keep security patches current.</source><translation>보안 패치를 최신 상태로 유지하려면 자동 업데이트를 활성화하십시오.</translation></message>
+    <message><source>Storage Help</source><translation>저장 공간 도움말</translation></message>
+    <message><source>See how disk space is divided across Applications, Documents, Photos, and System Data.</source><translation>응용 프로그램, 문서, 사진 및 시스템 데이터에 디스크 공간이 어떻게 나뉘어 있는지 확인합니다.</translation></message>
+    <message><source>Open Files from any category to inspect or remove large files.</source><translation>큰 파일을 확인하거나 제거하려면 아무 카테고리에서나 파일을 여십시오.</translation></message>
+    <message><source>Date &amp; Time Help</source><translation>날짜 및 시간 도움말</translation></message>
+    <message><source>Synchronize system time automatically over NTP and choose your time zone.</source><translation>NTP를 통해 시스템 시간을 자동으로 동기화하고 시간대를 선택합니다.</translation></message>
+    <message><source>Turn on 24-hour time to update the menu bar clock, lock screen, and Calendar.</source><translation>메뉴 막대 시계, 잠금 화면 및 캘린더를 업데이트하려면 24시간제를 켜십시오.</translation></message>
+    <message><source>Language &amp; Region Help</source><translation>언어 및 지역 도움말</translation></message>
+    <message><source>Choose preferred languages, temperature units, measurement system, and first day of week.</source><translation>선호하는 언어, 온도 단위, 측정 단위 및 주의 시작 요일을 선택합니다.</translation></message>
+    <message><source>Temperature and measurement preferences also apply to Spotlight conversions and Notification Center.</source><translation>온도 및 측정 단위 설정은 Spotlight 변환 및 알림 센터에도 적용됩니다.</translation></message>
+    <message><source>Login Items &amp; Extensions Help</source><translation>로그인 항목 및 확장 프로그램 도움말</translation></message>
+    <message><source>Control which apps open automatically when you log in.</source><translation>로그인할 때 자동으로 열리는 앱을 제어합니다.</translation></message>
+    <message><source>Use + and − to add or remove autostart applications.</source><translation>자동 시작 응용 프로그램을 추가하거나 제거하려면 + 및 −를 사용하십시오.</translation></message>
+    <message><source>Sharing Help</source><translation>공유 도움말</translation></message>
+    <message><source>Configure local hostname, AirDrop visibility, SSH remote login, and file or screen sharing.</source><translation>로컬 호스트 이름, AirDrop 공개 범위, SSH 원격 로그인 및 파일 또는 화면 공유를 구성합니다.</translation></message>
+    <message><source>AirDrop can also be switched quickly from Control Center.</source><translation>AirDrop은 제어 센터에서도 빠르게 전환할 수 있습니다.</translation></message>
+    <message><source>Accessibility Help</source><translation>손쉬운 사용 도움말</translation></message>
+    <message><source>Customize Vision, Hearing, and Motor features including Zoom, Contrast, Motion, and Pointer Control.</source><translation>확대/축소, 대비, 동작 및 포인터 제어기를 포함한 시각, 청각 및 동작 기능을 사용자화합니다.</translation></message>
+    <message><source>Spotlight Quick Keys ic (Invert Colors), cf (Color Filters), and rm (Reduce Motion) toggle common options instantly.</source><translation>Spotlight 빠른 키 ic(색상 반전), cf(색상 필터) 및 rm(동작 줄이기)으로 자주 쓰는 옵션을 즉시 전환할 수 있습니다.</translation></message>
+    <message><source>Zoom Help</source><translation>확대/축소 도움말</translation></message>
+    <message><source>Magnify the whole screen or a lens around the pointer with keyboard shortcuts or scroll gestures.</source><translation>키보드 단축키 또는 스크롤 제스처로 전체 화면이나 포인터 주변 렌즈를 확대합니다.</translation></message>
+    <message><source>Use ⌥⌘8 to toggle Zoom, ⌥⌘= to zoom in, and ⌥⌘- to zoom out.</source><translation>⌥⌘8로 확대/축소를 전환하고, ⌥⌘=으로 확대, ⌥⌘-로 축소합니다.</translation></message>
+    <message><source>Display Accessibility Help</source><translation>디스플레이 손쉬운 사용 도움말</translation></message>
+    <message><source>Improve readability with Invert Colors, Increase Contrast, Reduce Transparency, Show Borders, and Color Filters.</source><translation>색상 반전, 대비 증가, 투명도 줄이기, 테두리 보기 및 색상 필터로 가독성을 높입니다.</translation></message>
+    <message><source>Differentiate Without Color shows persistent symbols on switches and window controls.</source><translation>색상 없이 구별하기를 켜면 스위치와 윈도우 제어기에 항상 기호가 표시됩니다.</translation></message>
+    <message><source>Motion Help</source><translation>동작 도움말</translation></message>
+    <message><source>Reduce animations across windows, Spaces, and transitions.</source><translation>윈도우, Spaces 및 화면 전환 전반의 애니메이션을 줄입니다.</translation></message>
+    <message><source>Turn on Reduce Motion to disable spring and zoom transitions globally.</source><translation>스프링 및 확대/축소 전환 효과를 전역적으로 끄려면 동작 줄이기를 켜십시오.</translation></message>
+    <message><source>Audio Accessibility Help</source><translation>오디오 손쉬운 사용 도움말</translation></message>
+    <message><source>Flash the screen when an alert sound occurs or combine stereo channels into mono.</source><translation>알림 사운드가 울릴 때 화면을 깜박이거나 스테레오 채널을 모노로 결합합니다.</translation></message>
+    <message><source>Mono Audio routes both left and right channels equally to every speaker or earbud.</source><translation>모노 오디오는 왼쪽과 오른쪽 채널을 모든 스피커나 이어버드로 동일하게 전달합니다.</translation></message>
+    <message><source>Keyboard Accessibility Help</source><translation>키보드 손쉬운 사용 도움말</translation></message>
+    <message><source>Enable Sticky Keys, Slow Keys, or Full Keyboard Navigation.</source><translation>고정 키, 느린 키 또는 전체 키보드 탐색을 활성화합니다.</translation></message>
+    <message><source>Sticky Keys lets you press modifier keys sequentially instead of holding them together.</source><translation>고정 키를 사용하면 보조 키를 동시에 누르고 있지 않고 차례로 누를 수 있습니다.</translation></message>
+    <message><source>Pointer Control Help</source><translation>포인터 제어기 도움말</translation></message>
+    <message><source>Adjust double-click interval, spring-loading delay, and Mouse Keys.</source><translation>이중 클릭 간격, 스프링 로드 지연 시간 및 마우스 키를 조절합니다.</translation></message>
+    <message><source>Double-click speed updates Qt and KDE applications immediately.</source><translation>이중 클릭 속도는 Qt 및 KDE 응용 프로그램에 즉시 적용됩니다.</translation></message>
+    <message><source>Appearance Help</source><translation>화면 모드 도움말</translation></message>
+    <message><source>Switch between Light, Dark, and Auto appearance, accent color, highlight color, and Liquid Glass tint.</source><translation>라이트, 다크 및 자동 화면 모드, 강조 색상, 하이라이트 색상 및 Liquid Glass 색조를 전환합니다.</translation></message>
+    <message><source>Auto follows sunrise and sunset automatically.</source><translation>자동 모드는 일출 및 일몰에 따라 자동으로 전환됩니다.</translation></message>
+    <message><source>Highlight color updates text selection across every native Ambrosia app.</source><translation>하이라이트 색상은 모든 기본 Ambrosia 앱의 텍스트 선택 색상을 업데이트합니다.</translation></message>
+    <message><source>Desktop &amp; Dock Help</source><translation>데스크탑 및 Dock 도움말</translation></message>
+    <message><source>Customize Dock size, magnification, screen position, auto-hide, minimized window placement, and hot corners.</source><translation>Dock 크기, 확대, 화면 위치, 자동 가리기, 최소화된 윈도우 위치 및 핫 코너를 사용자화합니다.</translation></message>
+    <message><source>Right-click the Dock divider for quick toggles including Position, Hiding, and Minimize into App Icon.</source><translation>Dock 구분선을 오른쪽 클릭하여 위치, 가리기 및 앱 아이콘으로 최소화 같은 빠른 전환 메뉴를 열 수 있습니다.</translation></message>
+    <message><source>Displays Help</source><translation>디스플레이 도움말</translation></message>
+    <message><source>Adjust resolution scaling, refresh rate, display arrangement, and Night Shift warmth.</source><translation>해상도 크기 조절, 재생률, 디스플레이 정렬 및 Night Shift 색온도를 조절합니다.</translation></message>
+    <message><source>Drag displays in Arrangement to match their physical desk layout.</source><translation>정렬에서 디스플레이를 드래그하여 실제 책상 배치와 맞추십시오.</translation></message>
+    <message><source>Menu Bar Help</source><translation>메뉴 막대 도움말</translation></message>
+    <message><source>Choose which status items appear in the menu bar, clock options, and auto-hide behavior.</source><translation>메뉴 막대에 표시할 상태 항목, 시계 옵션 및 자동 가리기 동작을 선택합니다.</translation></message>
+    <message><source>Hold ⌘ and drag status icons directly in the menu bar to reorder them.</source><translation>메뉴 막대에서 ⌘ 키를 누른 채 상태 아이콘을 직접 드래그하여 순서를 바꿀 수 있습니다.</translation></message>
+    <message><source>Spotlight Help</source><translation>Spotlight 도움말</translation></message>
+    <message><source>Control which categories appear in Spotlight (⌘Space), Quick Keys, and search history.</source><translation>Spotlight(⌘Space)에 표시할 카테고리, 빠른 키 및 검색 기록을 제어합니다.</translation></message>
+    <message><source>Type unit conversions, math, colors, ports, or 2-letter Quick Keys (dm, nn, nm, lk, sc) directly in Spotlight.</source><translation>Spotlight에 단위 변환, 계산, 색상, 포트 또는 2글자 빠른 키(dm, nn, nm, lk, sc)를 바로 입력할 수 있습니다.</translation></message>
+    <message><source>Wallpaper Help</source><translation>배경화면 도움말</translation></message>
+    <message><source>Pick a built-in wallpaper, solid color, or custom image and choose how it fills the screen.</source><translation>내장 배경화면, 단색 또는 사용자 지정 이미지를 선택하고 화면 채우기 방식을 고릅니다.</translation></message>
+    <message><source>Show large clock controls whether the giant clock appears on the Lock Screen.</source><translation>큰 시계 보기 옵션은 잠금 화면에 대형 시계를 표시할지 제어합니다.</translation></message>
+    <message><source>Notifications Help</source><translation>알림 도움말</translation></message>
+    <message><source>Control notification previews, summaries, lock-screen visibility, and per-app alert toggles.</source><translation>알림 미리보기, 요약, 잠금 화면 표시 여부 및 앱별 알림 스위치를 제어합니다.</translation></message>
+    <message><source>Middle-click or swipe right on any banner to dismiss it; right-click to silence its app.</source><translation>배너를 가운데 클릭하거나 오른쪽으로 쓸어넘겨 닫고, 오른쪽 클릭하여 해당 앱의 알림을 끄십시오.</translation></message>
+    <message><source>Sound Help</source><translation>사운드 도움말</translation></message>
+    <message><source>Pick alert sounds, adjust output and input volume, and select active audio devices.</source><translation>알림 사운드를 선택하고 출력 및 입력 음량을 조절하며 활성 오디오 기기를 선택합니다.</translation></message>
+    <message><source>Hold ⌥ while clicking Sound in the menu bar to switch input and output devices.</source><translation>메뉴 막대에서 ⌥ 키를 누른 채 사운드를 클릭하여 입력 및 출력 기기를 전환할 수 있습니다.</translation></message>
+    <message><source>Focus Help</source><translation>집중 모드 도움말</translation></message>
+    <message><source>Pause notification banners with Do Not Disturb or timed Focus sessions.</source><translation>방해 금지 모드 또는 시간 제한 집중 모드 세션으로 알림 배너를 일시 중단합니다.</translation></message>
+    <message><source>Urgent notifications still break through Do Not Disturb so critical alerts are never missed.</source><translation>긴급 알림은 방해 금지 모드 중에도 표시되므로 중요한 알림을 놓치지 않습니다.</translation></message>
+    <message><source>Lock Screen Help</source><translation>잠금 화면 도움말</translation></message>
+    <message><source>Set display idle timeout, password lock delay, custom lock message, and login window controls.</source><translation>디스플레이 유휴 시간 제한, 암호 잠금 지연, 사용자 지정 잠금 메시지 및 로그인 윈도우 제어기를 설정합니다.</translation></message>
+    <message><source>Press ⌃⌘Q at any time to lock the screen immediately.</source><translation>언제든지 ⌃⌘Q를 눌러 즉시 화면을 잠글 수 있습니다.</translation></message>
+    <message><source>Privacy &amp; Security Help</source><translation>개인정보 보호 및 보안 도움말</translation></message>
+    <message><source>Review which apps may access your camera, microphone, and screen recording.</source><translation>카메라, 마이크 및 화면 기록에 접근할 수 있는 앱을 검토합니다.</translation></message>
+    <message><source>Select a category to inspect or revoke app permissions.</source><translation>카테고리를 선택하여 앱 권한을 확인하거나 철회하십시오.</translation></message>
+    <message><source>Camera Privacy Help</source><translation>카메라 개인정보 보호 도움말</translation></message>
+    <message><source>Manage apps permitted to capture video from your camera.</source><translation>카메라에서 비디오를 캡처할 수 있는 앱을 관리합니다.</translation></message>
+    <message><source>Revoke access for any app you no longer want using the camera.</source><translation>더 이상 카메라 사용을 원하지 않는 앱의 접근 권한을 철회하십시오.</translation></message>
+    <message><source>Microphone Privacy Help</source><translation>마이크 개인정보 보호 도움말</translation></message>
+    <message><source>Manage apps permitted to record audio from your microphone.</source><translation>마이크에서 오디오를 녹음할 수 있는 앱을 관리합니다.</translation></message>
+    <message><source>Revoke access for any app you no longer want using the microphone.</source><translation>더 이상 마이크 사용을 원하지 않는 앱의 접근 권한을 철회하십시오.</translation></message>
+    <message><source>Screen Recording Privacy Help</source><translation>화면 기록 개인정보 보호 도움말</translation></message>
+    <message><source>Manage apps allowed to capture your screen or system audio.</source><translation>화면 또는 시스템 오디오를 캡처할 수 있는 앱을 관리합니다.</translation></message>
+    <message><source>Screen recording permissions are enforced by the compositor portal.</source><translation>화면 기록 권한은 컴포지터 포털에서 강제 적용됩니다.</translation></message>
+    <message><source>Login Password Help</source><translation>로그인 암호 도움말</translation></message>
+    <message><source>Update the password used to log in, unlock your screen, and authorize admin actions.</source><translation>로그인, 화면 잠금 해제 및 관리자 작업 승인에 사용되는 암호를 업데이트합니다.</translation></message>
+    <message><source>Choose a strong password that differs from other accounts.</source><translation>다른 계정과 다른 안전한 암호를 선택하십시오.</translation></message>
+    <message><source>Users &amp; Groups Help</source><translation>사용자 및 그룹 도움말</translation></message>
+    <message><source>Add or manage user accounts, administrator privileges, and account pictures.</source><translation>사용자 계정, 관리자 권한 및 계정 사진을 추가하거나 관리합니다.</translation></message>
+    <message><source>Unlock with your administrator password to add or delete accounts.</source><translation>계정을 추가하거나 삭제하려면 관리자 암호로 잠금을 해제하십시오.</translation></message>
+    <message><source>Keyboard Help</source><translation>키보드 도움말</translation></message>
+    <message><source>Adjust key repeat rate, input sources, and Command-key keyboard shortcuts.</source><translation>키 반복 속도, 입력 소스 및 Command 키 단축키를 조절합니다.</translation></message>
+    <message><source>Press ⌃Space to switch between configured keyboard layouts.</source><translation>구성된 키보드 레이아웃 사이를 전환하려면 ⌃Space를 누르십시오.</translation></message>
+    <message><source>Mouse Help</source><translation>마우스 도움말</translation></message>
+    <message><source>Configure pointer tracking speed, natural scrolling, and secondary click.</source><translation>포인터 이동 속도, 자연스러운 스크롤 및 보조 클릭을 구성합니다.</translation></message>
+    <message><source>Double-click speed can be fine-tuned under Accessibility › Pointer Control.</source><translation>이중 클릭 속도는 손쉬운 사용 › 포인터 제어기에서 미세 조정할 수 있습니다.</translation></message>
+    <message><source>Trackpad Help</source><translation>트랙패드 도움말</translation></message>
+    <message><source>Configure tap-to-click, natural scrolling, tracking speed, and multi-finger gestures.</source><translation>탭하여 클릭하기, 자연스러운 스크롤, 이동 속도 및 멀티 손가락 제스처를 구성합니다.</translation></message>
+    <message><source>Three-finger swipe up opens Mission Control; left/right switches Spaces.</source><translation>세 손가락으로 위로 쓸어올리면 Mission Control이 열리고, 왼쪽/오른쪽으로 쓸어넘기면 Spaces가 전환됩니다.</translation></message>
+    <message><source>Printers &amp; Scanners Help</source><translation>프린터 및 스캐너 도움말</translation></message>
+    <message><source>Add network or USB printers via CUPS and choose default printer and paper size.</source><translation>CUPS를 통해 네트워크 또는 USB 프린터를 추가하고 기본 프린터와 용지 크기를 선택합니다.</translation></message>
+    <message><source>Press ⌘P in native Ambrosia apps to print or save directly as PDF.</source><translation>기본 Ambrosia 앱에서 ⌘P를 눌러 인쇄하거나 바로 PDF로 저장할 수 있습니다.</translation></message>
+    <message><source>Apple Account Help</source><translation>Apple 계정 도움말</translation></message>
+    <message><source>Manage account sync preferences for Mail, Calendar, Contacts, Notes, and Reminders.</source><translation>Mail, 캘린더, 연락처, 메모 및 미리 알림의 계정 동기화 설정을 관리합니다.</translation></message>
+    <message><source>Sign in with an app-specific password for CalDAV, CardDAV, and IMAP sync.</source><translation>CalDAV, CardDAV 및 IMAP 동기화를 위해 앱 전용 암호로 로그인하십시오.</translation></message>
+    <message><source>Configure %1 preferences for your Ambrosia desktop.</source><translation>Ambrosia 데스크탑의 %1 설정을 구성합니다.</translation></message>
+    <message><source>Use ⌘F to search settings across every pane, or ⌘[ and ⌘] to navigate back and forward.</source><translation>⌘F로 모든 패널의 설정을 검색하거나 ⌘[ 및 ⌘]로 뒤로 및 앞으로 이동하십시오.</translation></message>
+    <message><source>Blue Violet</source><translation>청자색</translation></message>
+    <message><source>Dusty Rose</source><translation>더스티 로즈</translation></message>
+    <message><source>Electric Blue</source><translation>일렉트릭 블루</translation></message>
+    <message><source>Gold</source><translation>골드</translation></message>
+    <message><source>Nectar</source><translation>넥타</translation></message>
+    <message><source>Custom Color</source><translation>사용자 지정 색상</translation></message>
+    <message><source>Fill Screen</source><translation>화면 채우기</translation></message>
+    <message><source>Fit to Screen</source><translation>화면에 맞추기</translation></message>
+    <message><source>Stretch to Fill Screen</source><translation>늘여서 화면 채우기</translation></message>
+    <message><source>Center</source><translation>중앙</translation></message>
+    <message><source>Tile</source><translation>타일</translation></message>
+    <message><source>Show on all Spaces: Not available</source><translation>모든 Space에 보기: 사용할 수 없음</translation></message>
+    <message><source>Screen Saver</source><translation>화면 보호기</translation></message>
+    <message><source>Show as screen saver</source><translation>화면 보호기로 보기</translation></message>
+    <message><source>Show with clock</source><translation>시계와 함께 보기</translation></message>
+    <message><source>Clock Appearance</source><translation>시계 모양</translation></message>
+    <message><source>Show large clock</source><translation>큰 시계 보기</translation></message>
+    <message><source>On Screen Saver and Lock Screen</source><translation>화면 보호기 및 잠금 화면에서</translation></message>
+    <message><source>On Lock Screen</source><translation>잠금 화면에서</translation></message>
+    <message><source>Never</source><translation>안 함</translation></message>
+    <message><source>Clock style</source><translation>시계 스타일</translation></message>
+    <message><source>Serif</source><translation>세리프</translation></message>
+    <message><source>Monospaced</source><translation>고정폭</translation></message>
+    <message><source>Clock weight</source><translation>시계 두께</translation></message>
+    <message><source>Regular</source><translation>보통</translation></message>
+    <message><source>Semibold</source><translation>세미볼드</translation></message>
+    <message><source>Bold</source><translation>볼드</translation></message>
+    <message><source>Add Display</source><translation>디스플레이 추가</translation></message>
+    <message><source>Detect Displays</source><translation>디스플레이 감지</translation></message>
+    <message><source>Display Mode…</source><translation>디스플레이 모드…</translation></message>
+    <message><source>Display Arrangement…</source><translation>디스플레이 정렬…</translation></message>
+    <message><source>Larger Text</source><translation>큰 텍스트</translation></message>
+    <message><source>More Space</source><translation>더 넓은 공간</translation></message>
+    <message><source>%1 × %2 (Default)</source><translation>%1 × %2(기본값)</translation></message>
+    <message><source>%1 × %2</source><translation>%1 × %2</translation></message>
+    <message><source>Use as</source><translation>사용 방식</translation></message>
+    <message><source>Mode…</source><translation>모드…</translation></message>
+    <message><source>Main Display</source><translation>주 디스플레이</translation></message>
+    <message><source>Main display</source><translation>주 디스플레이</translation></message>
+    <message><source>Extended display</source><translation>확장 디스플레이</translation></message>
+    <message><source>Mirror for %1</source><translation>%1 미러링</translation></message>
+    <message><source>Color profile</source><translation>색상 프로필</translation></message>
+    <message><source>Refresh rate</source><translation>재생률</translation></message>
+    <message><source>High Dynamic Range</source><translation>HDR(High Dynamic Range)</translation></message>
+    <message><source>Automatically adjust the display to show high dynamic range content.</source><translation>HDR 콘텐츠를 표시하도록 디스플레이를 자동으로 조절합니다.</translation></message>
+    <message><source>Rotation</source><translation>회전</translation></message>
+    <message><source>Standard</source><translation>표준</translation></message>
+    <message><source>90°</source><translation>90°</translation></message>
+    <message><source>180°</source><translation>180°</translation></message>
+    <message><source>270°</source><translation>270°</translation></message>
+    <message><source>When connected to TV</source><translation>TV에 연결된 경우</translation></message>
+    <message><source>Choose what to show or use the TV as a secondary display.</source><translation>표시할 항목을 선택하거나 TV를 보조 디스플레이로 사용합니다.</translation></message>
+    <message><source>Advanced…</source><translation>고급…</translation></message>
+    <message><source>Night Shift…</source><translation>Night Shift…</translation></message>
+    <message><source>Display Connected:</source><translation>연결된 디스플레이:</translation></message>
+    <message><source>Mirror Displays</source><translation>디스플레이 미러링</translation></message>
+    <message><source>Extend Desktop</source><translation>데스크탑 확장</translation></message>
+    <message><source>Show resolutions as list</source><translation>해상도를 목록으로 보기</translation></message>
+    <message><source>Night Shift automatically shifts the colors of your display to the warmer end of the color spectrum after dark. This may help you get a better night&apos;s sleep.</source><translation>Night Shift는 해가 진 후 디스플레이 색상을 스펙트럼의 따뜻한 색상으로 자동으로 전환합니다. 숙면을 취하는 데 도움이 될 수 있습니다.</translation></message>
+    <message><source>Schedule</source><translation>일정</translation></message>
+    <message><source>Custom</source><translation>사용자 설정</translation></message>
+    <message><source>Sunset to Sunrise</source><translation>일몰에서 일출까지</translation></message>
+    <message><source>From</source><translation>시작</translation></message>
+    <message><source>To</source><translation>종료</translation></message>
+    <message><source>Turn on until tomorrow</source><translation>내일까지 켜기</translation></message>
+    <message><source>Color temperature</source><translation>색온도</translation></message>
+    <message><source>Warmer settings may affect the appearance of some onscreen motion.</source><translation>더 따뜻한 설정은 화면의 일부 동작 표시에 영향을 줄 수 있습니다.</translation></message>
+    <message><source>Less Warm</source><translation>덜 따뜻하게</translation></message>
+    <message><source>More Warm</source><translation>더 따뜻하게</translation></message>
+    <message><source>Play sound</source><translation>사운드 재생</translation></message>
+    <message><source>Speakers</source><translation>스피커</translation></message>
+    <message><source>Service Recommended</source><translation>서비스 권장</translation></message>
+    <message><source>Normal</source><translation>정상</translation></message>
+    <message><source>Charging, %1%</source><translation>충전 중, %1%</translation></message>
+    <message><source>Fully charged</source><translation>완전히 충전됨</translation></message>
+    <message><source>Charged to %1% Limit</source><translation>%1% 한도까지 충전됨</translation></message>
+    <message><source>Not charging, %1%</source><translation>충전 안 됨, %1%</translation></message>
+    <message><source>%1%</source><translation>%1%</translation></message>
+    <message><source>Low Power Mode</source><translation>저전력 모드</translation></message>
+    <message><source>Prevent automatic sleeping when the display is off</source><translation>디스플레이가 꺼져 있을 때 자동으로 잠자기 상태로 전환 방지</translation></message>
+    <message><source>Put hard disks to sleep when possible</source><translation>가능한 경우 하드 디스크를 잠자기 상태로 전환</translation></message>
+    <message><source>Wake for network access</source><translation>네트워크 접근을 위해 깨우기</translation></message>
+    <message><source>While sleeping, your computer can receive incoming network traffic, such as messages and updates, to keep your applications up to date.</source><translation>잠자기 상태에서도 컴퓨터가 메시지 및 업데이트 같은 들어오는 네트워크 트래픽을 수신하여 응용 프로그램을 최신 상태로 유지할 수 있습니다.</translation></message>
+    <message><source>Start up when power is connected</source><translation>전원이 연결되면 시동</translation></message>
+    <message><source>Automatically start after a power failure.</source><translation>정전 후 자동으로 시동합니다.</translation></message>
+    <message><source>Only on Battery</source><translation>배터리 사용 시에만</translation></message>
+    <message><source>Only on Power Adapter</source><translation>전원 어댑터 사용 시에만</translation></message>
+    <message><source>Battery Health</source><translation>배터리 성능 상태</translation></message>
+    <message><source>Charging</source><translation>충전 중</translation></message>
+    <message><source>Battery Level</source><translation>배터리 잔량</translation></message>
+    <message><source>Options…</source><translation>옵션…</translation></message>
+    <message><source>Battery Condition</source><translation>배터리 상태</translation></message>
+    <message><source>Maximum Capacity</source><translation>성능 최대치</translation></message>
+    <message><source>Cycle Count</source><translation>사이클 수</translation></message>
+    <message><source>Charging Rate</source><translation>충전 속도</translation></message>
+    <message><source>Power Usage</source><translation>전력 사용량</translation></message>
+    <message><source>%1 W</source><translation>%1 W</translation></message>
+    <message><source>Maximum capacity measures the battery&apos;s charge against when it was new. Lower capacity may mean less time between charges.</source><translation>성능 최대치는 배터리가 새 제품이었을 때와 비교한 충전 용량을 측정합니다. 용량이 낮아지면 충전 사이의 사용 시간이 줄어들 수 있습니다.</translation></message>
+    <message><source>Charge Limit</source><translation>충전 한도</translation></message>
+    <message><source>Your computer will charge to a %1% limit. Stopping short of full helps the battery last longer.</source><translation>컴퓨터가 %1% 한도까지 충전됩니다. 완전 충전 전에 멈추면 배터리 수명을 연장하는 데 도움이 됩니다.</translation></message>
+    <message><source>Slightly dim the display on battery</source><translation>배터리 사용 시 디스플레이 약간 흐리게 하기</translation></message>
+    <message><source>Prevent automatic sleeping on power adapter when the display is off</source><translation>전원 어댑터 사용 시 디스플레이가 꺼져 있을 때 자동 잠자기 방지</translation></message>
+    <message><source>Set time and date automatically</source><translation>날짜 및 시간 자동으로 설정</translation></message>
+    <message><source>Source</source><translation>소스</translation></message>
+    <message><source>Set…</source><translation>설정…</translation></message>
+    <message><source>Date and time</source><translation>날짜 및 시간</translation></message>
+    <message><source>24-hour time</source><translation>24시간제</translation></message>
+    <message><source>Set time zone automatically using your current location</source><translation>현재 위치를 사용하여 자동으로 시간대 설정</translation></message>
+    <message><source>Time zone</source><translation>시간대</translation></message>
+    <message><source>Time zone city</source><translation>시간대 도시</translation></message>
+    <message><source>Select a time zone</source><translation>시간대 선택</translation></message>
+    <message><source>Set</source><translation>설정</translation></message>
+    <message><source>Date</source><translation>날짜</translation></message>
+    <message><source>Show date</source><translation>날짜 보기</translation></message>
+    <message><source>Show the day of the week</source><translation>요일 보기</translation></message>
+    <message><source>Time</source><translation>시간</translation></message>
+    <message><source>Style</source><translation>스타일</translation></message>
+    <message><source>Digital</source><translation>디지털</translation></message>
+    <message><source>Analog</source><translation>아날로그</translation></message>
+    <message><source>Use a 24-hour clock</source><translation>24시간 시계 사용</translation></message>
+    <message><source>Show AM/PM</source><translation>오전/오후 보기</translation></message>
+    <message><source>Flash the time separators</source><translation>시간 구분자 깜박임</translation></message>
+    <message><source>Display the time with seconds</source><translation>초 단위까지 시간 표시</translation></message>
+    <message><source>While some applications and web pages can use the selected language, it is not fully
+supported by Ambrosia.</source><translation>일부 응용 프로그램 및 웹 페이지는 선택한 언어를 사용할 수 있지만
+Ambrosia에서는 완전히 지원되지 않습니다.</translation></message>
+    <message><source>Calculating…</source><translation>계산 중…</translation></message>
+    <message><source>Recommendations</source><translation>권장사항</translation></message>
+    <message><source>Store in iCloud</source><translation>iCloud에 저장</translation></message>
+    <message><source>Store all files, photos, and messages in iCloud and save space by keeping only recent files and optimized photos on this computer when storage space is needed.</source><translation>모든 파일, 사진 및 메시지를 iCloud에 저장하고 저장 공간이 필요할 때 이 컴퓨터에는 최근 파일과 최적화된 사진만 유지하여 공간을 절약합니다.</translation></message>
+    <message><source>Store in iCloud…</source><translation>iCloud에 저장…</translation></message>
+    <message><source>Optimize Storage: Not available</source><translation>저장 공간 최적화: 사용할 수 없음</translation></message>
+    <message><source>Optimize Storage</source><translation>저장 공간 최적화</translation></message>
+    <message><source>Save space by automatically removing movies and TV shows that you&apos;ve already watched from this computer.</source><translation>이미 시청한 영화 및 TV 프로그램을 이 컴퓨터에서 자동으로 제거하여 공간을 절약합니다.</translation></message>
+    <message><source>Empty Trash automatically</source><translation>휴지통 자동으로 비우기</translation></message>
+    <message><source>Save space by automatically erasing items that have been in the Trash for more than 30 days.</source><translation>휴지통에 30일 이상 보관된 항목을 자동으로 지워 공간을 절약합니다.</translation></message>
+    <message><source>Turn Off</source><translation>끄기</translation></message>
+    <message><source>Turn On…</source><translation>켜기…</translation></message>
+    <message><source>Trash</source><translation>휴지통</translation></message>
+    <message><source>Trash is empty.</source><translation>휴지통이 비어 있습니다.</translation></message>
+    <message><source>No large items found in this category.</source><translation>이 카테고리에서 큰 항목을 찾을 수 없습니다.</translation></message>
+    <message><source>Empty Trash</source><translation>휴지통 비우기</translation></message>
+    <message><source>Reading the package lists…</source><translation>패키지 목록 읽는 중…</translation></message>
+    <message><source>Checking for updates…</source><translation>업데이트 확인 중…</translation></message>
+    <message><source>Installing updates… %1%</source><translation>업데이트 설치 중… %1%</translation></message>
+    <message><source>Couldn&apos;t check for updates.</source><translation>업데이트를 확인할 수 없습니다.</translation></message>
+    <message><source>1 update available</source><translation>업데이트 1개 사용 가능</translation></message>
+    <message><source>%1 updates available</source><translation>업데이트 %1개 사용 가능</translation></message>
+    <message><source>%1 is up to date.</source><translation>%1이(가) 최신 상태입니다.</translation></message>
+    <message><source>%1 packages ready to install</source><translation>%1개 패키지 설치 준비됨</translation></message>
+    <message><source>Check for Updates</source><translation>업데이트 확인</translation></message>
+    <message><source>Update Now</source><translation>지금 업데이트</translation></message>
+    <message><source>This update provides improvements, bug fixes, and security updates for %1. Click the info button to review all %2 waiting packages before installing.</source><translation>이 업데이트는 %1에 대한 개선사항, 버그 수정 및 보안 업데이트를 제공합니다. 설치하기 전에 대기 중인 %2개 패키지를 모두 검토하려면 정보 버튼을 클릭하십시오.</translation></message>
+    <message><source>Installed</source><translation>설치됨</translation></message>
+    <message><source>Automatic Updates</source><translation>자동 업데이트</translation></message>
+    <message><source>Beta Updates</source><translation>베타 업데이트</translation></message>
+    <message><source>Use of this software is subject to the &lt;u&gt;original license agreement&lt;/u&gt; that accompanied the software being updated.</source><translation>이 소프트웨어의 사용은 업데이트되는 소프트웨어와 함께 제공된 &lt;u&gt;원래 사용권 계약&lt;/u&gt;을 따릅니다.</translation></message>
+    <message><source>Available Packages (%1)</source><translation>사용 가능한 패키지(%1)</translation></message>
+    <message><source>Install 1 update?</source><translation>업데이트 1개를 설치하겠습니까?</translation></message>
+    <message><source>Install %1 updates?</source><translation>업데이트 %1개를 설치하겠습니까?</translation></message>
+    <message><source> and %1 more</source><translation> 외 %1개</translation></message>
+    <message><source>Packages to update: %1%2. Some apps may need to restart afterwards.</source><translation>업데이트할 패키지: %1%2. 일부 앱은 나중에 다시 시작해야 할 수 있습니다.</translation></message>
+    <message><source>This updates the whole system. Some apps may need to restart afterwards.</source><translation>전체 시스템이 업데이트됩니다. 일부 앱은 나중에 다시 시작해야 할 수 있습니다.</translation></message>
+    <message><source>Not Now</source><translation>지금 안 함</translation></message>
+    <message><source>Install</source><translation>설치</translation></message>
+    <message><source>Updates are installed through PackageKit and your system package manager.</source><translation>업데이트는 PackageKit 및 시스템 패키지 관리자를 통해 설치됩니다.</translation></message>
+    <message><source>Open at Login</source><translation>로그인 시 열기</translation></message>
+    <message><source>These items will open automatically when you log in.</source><translation>이 항목은 로그인할 때 자동으로 열립니다.</translation></message>
+    <message><source>Item</source><translation>항목</translation></message>
+    <message><source>Application</source><translation>응용 프로그램</translation></message>
+    <message><source>Background App Activity</source><translation>백그라운드 앱 활동</translation></message>
+    <message><source>These apps can automatically run in the background to do things like sync data and check for updates.</source><translation>이 앱들은 데이터 동기화 및 업데이트 확인 같은 작업을 수행하기 위해 백그라운드에서 자동으로 실행될 수 있습니다.</translation></message>
+    <message><source>No background items</source><translation>백그라운드 항목 없음</translation></message>
+    <message><source>Extensions</source><translation>확장 프로그램</translation></message>
+    <message><source>Manage Quick Actions shown in Files contextual menus and previews.</source><translation>파일 단축 메뉴 및 미리보기에 표시되는 빠른 동작을 관리합니다.</translation></message>
+    <message><source>Quick Actions</source><translation>빠른 동작</translation></message>
+    <message><source>%1 of %2 enabled in Files</source><translation>파일에서 %2개 중 %1개 활성화됨</translation></message>
+    <message><source>Select an app to open at login</source><translation>로그인 시 열 앱 선택</translation></message>
+    <message><source>Service</source><translation>서비스</translation></message>
+    <message><source>Status</source><translation>상태</translation></message>
+    <message><source>Show When Active</source><translation>활성 상태일 때 보기</translation></message>
+    <message><source>Always Show</source><translation>항상 보기</translation></message>
+    <message><source>Automatically hide and show the menu bar</source><translation>메뉴 막대 자동으로 가리기 및 보기</translation></message>
+    <message><source>On Desktop Only</source><translation>데스크탑에서만</translation></message>
+    <message><source>In Full Screen Only</source><translation>전체 화면에서만</translation></message>
+    <message><source>Show menu bar background</source><translation>메뉴 막대 배경 보기</translation></message>
+    <message><source>Recent documents, applications, and servers</source><translation>최근 문서, 응용 프로그램 및 서버</translation></message>
+    <message><source>None</source><translation>없음</translation></message>
+    <message><source>Show suggestions in Control Gallery</source><translation>제어기 갤러리에서 제안 보기</translation></message>
+    <message><source>Menu Bar Options</source><translation>메뉴 막대 옵션</translation></message>
+    <message><source>Clock</source><translation>시계</translation></message>
+    <message><source>Clock Options…</source><translation>시계 옵션…</translation></message>
+    <message><source>AirDrop</source><translation>AirDrop</translation></message>
+    <message><source>Show Percentage</source><translation>퍼센트 보기</translation></message>
+    <message><source>Screen Mirroring</source><translation>화면 미러링</translation></message>
+    <message><source>Fast User Switching</source><translation>빠른 사용자 전환</translation></message>
+    <message><source>Icon</source><translation>아이콘</translation></message>
+    <message><source>Full Name</source><translation>전체 이름</translation></message>
+    <message><source>Account Name</source><translation>계정 이름</translation></message>
+    <message><source>Time Machine</source><translation>Time Machine</translation></message>
+    <message><source>VPN</source><translation>VPN</translation></message>
+    <message><source>Weather</source><translation>날씨</translation></message>
+    <message><source>Live Activities</source><translation>실시간 현황</translation></message>
+    <message><source>Follow ongoing activity with up-to-date information displayed in the Menu Bar. Live Activities can help you track updates and progress for tasks or events such as sports, timers, deliveries, live workouts, and more.</source><translation>메뉴 막대에 표시되는 최신 정보로 진행 중인 활동을 추적합니다. 실시간 현황을 통해 스포츠, 타이머, 배달, 실시간 운동 등의 작업이나 이벤트의 업데이트와 진행 상황을 확인할 수 있습니다.</translation></message>
+    <message><source>Now Playing</source><translation>지금 재생 중</translation></message>
+    <message><source>Screenshot</source><translation>스크린샷</translation></message>
+    <message><source>Allow in the Menu Bar</source><translation>메뉴 막대에서 허용</translation></message>
+    <message><source>Menu Bar Controls…</source><translation>메뉴 막대 제어기…</translation></message>
+    <message><source>Reset Control Center…</source><translation>제어 센터 재설정…</translation></message>
+    <message><source>About Search &amp; Privacy</source><translation>검색 및 개인정보 보호에 관하여</translation></message>
+    <message><source>Spotlight searches your apps, files, folders, Contacts, Mail, Music, Calendar events, Reminders, Notes, System Settings, calculations, and unit conversions locally on this computer. Optional web searches and live currency lookups only run when you explicitly invoke them.</source><translation>Spotlight는 이 컴퓨터에서 로컬로 앱, 파일, 폴더, 연락처, Mail, 음악, 캘린더 이벤트, 미리 알림, 메모, 시스템 설정, 계산 및 단위 변환을 검색합니다. 선택적인 웹 검색 및 실시간 환율 조회는 사용자가 명시적으로 실행할 때만 동작합니다.</translation></message>
+    <message><source>Spotlight helps you quickly find things on your computer and shows suggestions from the Internet, Music, App Store, movie showtimes, locations nearby, and more.</source><translation>Spotlight는 컴퓨터에서 항목을 빠르게 찾도록 돕고 인터넷, 음악, App Store, 영화 상영 시간, 주변 장소 등의 제안을 표시합니다.</translation></message>
+    <message><source>Show Related Content</source><translation>관련 콘텐츠 보기</translation></message>
+    <message><source>Allow content from partners to be shown when searching or when looking up text or objects and photos.</source><translation>검색하거나 텍스트 또는 사진의 대상체를 찾아볼 때 파트너 콘텐츠가 표시되도록 허용합니다.</translation></message>
+    <message><source>About Search &amp; Privacy…</source><translation>검색 및 개인정보 보호에 관하여…</translation></message>
+    <message><source>Reset Quick Keys</source><translation>빠른 키 재설정</translation></message>
+    <message><source>Restore Spotlight Quick Keys to their default settings.</source><translation>Spotlight 빠른 키를 기본 설정으로 복원합니다.</translation></message>
+    <message><source>Reset Quick Keys…</source><translation>빠른 키 재설정…</translation></message>
+    <message><source>Reset Spotlight Quick Keys?</source><translation>Spotlight 빠른 키를 재설정하겠습니까?</translation></message>
+    <message><source>This restores all custom Spotlight Quick Keys to their default settings.</source><translation>모든 사용자 지정 Spotlight 빠른 키가 기본 설정으로 복원됩니다.</translation></message>
+    <message><source>Reset</source><translation>재설정</translation></message>
+    <message><source>Save Recent Searches</source><translation>최근 검색 저장</translation></message>
+    <message><source>Spotlight Search History</source><translation>Spotlight 검색 기록</translation></message>
+    <message><source>Delete Search History…</source><translation>검색 기록 삭제…</translation></message>
+    <message><source>Delete Spotlight Search History?</source><translation>Spotlight 검색 기록을 삭제하겠습니까?</translation></message>
+    <message><source>All recent Spotlight searches stored on this computer will be permanently cleared.</source><translation>이 컴퓨터에 저장된 최근 Spotlight 검색 기록이 모두 영구적으로 지워집니다.</translation></message>
+    <message><source>Delete</source><translation>삭제</translation></message>
+    <message><source>Help Improve Search</source><translation>검색 기능 향상 돕기</translation></message>
+    <message><source>Help improve Search by allowing local search ranking to learn from your Spotlight and Lookup queries. The information stays private and is used to improve search results.&lt;br&gt;Searches include general knowledge queries and requests to do things like play music and get directions.</source><translation>로컬 검색 순위가 Spotlight 및 찾아보기 쿼리에서 학습하도록 허용하여 검색 기능 향상을 돕습니다. 정보는 비공개로 유지되며 검색 결과를 개선하는 데 사용됩니다.&lt;br&gt;검색에는 일반 지식 쿼리와 음악 재생, 길찾기 같은 요청이 포함됩니다.</translation></message>
+    <message><source>Results from System</source><translation>시스템 결과</translation></message>
+    <message><source>Allows items and their content to appear in Spotlight.</source><translation>항목과 해당 콘텐츠가 Spotlight에 표시되도록 허용합니다.</translation></message>
+    <message><source>Apps</source><translation>앱</translation></message>
+    <message><source>Files</source><translation>파일</translation></message>
+    <message><source>Folders</source><translation>폴더</translation></message>
+    <message><source>Phone Apps</source><translation>전화 앱</translation></message>
+    <message><source>Menu Items</source><translation>메뉴 항목</translation></message>
+    <message><source>Results from Clipboard</source><translation>클립보드 결과</translation></message>
+    <message><source>Allow Spotlight to search and display items you’ve copied to your clipboard. Personal and sensitive information may appear in search results.</source><translation>Spotlight가 클립보드에 복사한 항목을 검색하고 표시하도록 허용합니다. 검색 결과에 개인적이고 민감한 정보가 나타날 수 있습니다.</translation></message>
+    <message><source>Clipboard history is available in Spotlight</source><translation>Spotlight에서 클립보드 기록 사용 가능</translation></message>
+    <message><source>30 minutes</source><translation>30분</translation></message>
+    <message><source>8 hours</source><translation>8시간</translation></message>
+    <message><source>7 days</source><translation>7일</translation></message>
+    <message><source>Clear Clipboard History</source><translation>클립보드 기록 지우기</translation></message>
+    <message><source>Clear Clipboard History?</source><translation>클립보드 기록을 지우겠습니까?</translation></message>
+    <message><source>All recent clipboard entries stored for Spotlight search will be cleared.</source><translation>Spotlight 검색용으로 저장된 최근 클립보드 항목이 모두 지워집니다.</translation></message>
+    <message><source>Search Privacy…</source><translation>검색 개인정보 보호…</translation></message>
+    <message><source>Choose an existing folder.</source><translation>기존 폴더를 선택하십시오.</translation></message>
+    <message><source>Search Privacy</source><translation>검색 개인정보 보호</translation></message>
+    <message><source>Prevent Spotlight from searching these folders:</source><translation>Spotlight가 다음 폴더를 검색하지 않도록 설정:</translation></message>
+    <message><source>~/Private or click + to choose a folder</source><translation>~/Private 또는 +를 클릭하여 폴더 선택</translation></message>
+    <message><source>These kinds of file are shown in Spotlight results when Files is on.</source><translation>파일이 켜져 있을 때 Spotlight 결과에 다음 종류의 파일이 표시됩니다.</translation></message>
+    <message><source>Developer</source><translation>개발자</translation></message>
+    <message><source>Images</source><translation>이미지</translation></message>
+    <message><source>Movies</source><translation>동영상</translation></message>
+    <message><source>Music</source><translation>음악</translation></message>
+    <message><source>Others</source><translation>기타</translation></message>
+    <message><source>PDFs</source><translation>PDF 문서</translation></message>
+    <message><source>Presentations</source><translation>프레젠테이션</translation></message>
+    <message><source>Spreadsheets</source><translation>스프레드시트</translation></message>
+    <message><source>For 1 minute</source><translation>1분 동안</translation></message>
+    <message><source>For 2 minutes</source><translation>2분 동안</translation></message>
+    <message><source>For 3 minutes</source><translation>3분 동안</translation></message>
+    <message><source>For 5 minutes</source><translation>5분 동안</translation></message>
+    <message><source>For 10 minutes</source><translation>10분 동안</translation></message>
+    <message><source>For 20 minutes</source><translation>20분 동안</translation></message>
+    <message><source>For 30 minutes</source><translation>30분 동안</translation></message>
+    <message><source>For 1 hour</source><translation>1시간 동안</translation></message>
+    <message><source>For 1 hour, 30 minutes</source><translation>1시간 30분 동안</translation></message>
+    <message><source>For 2 hours</source><translation>2시간 동안</translation></message>
+    <message><source>For 2 hours, 30 minutes</source><translation>2시간 30분 동안</translation></message>
+    <message><source>For 3 hours</source><translation>3시간 동안</translation></message>
+    <message><source>For %1 minutes</source><translation>%1분 동안</translation></message>
+    <message><source>For 1 second</source><translation>1초 동안</translation></message>
+    <message><source>For %1 seconds</source><translation>%1초 동안</translation></message>
+    <message><source>Immediately</source><translation>즉시</translation></message>
+    <message><source>After 5 seconds</source><translation>5초 후</translation></message>
+    <message><source>After 1 minute</source><translation>1분 후</translation></message>
+    <message><source>After 5 minutes</source><translation>5분 후</translation></message>
+    <message><source>After 15 minutes</source><translation>15분 후</translation></message>
+    <message><source>After 1 hour</source><translation>1시간 후</translation></message>
+    <message><source>After 4 hours</source><translation>4시간 후</translation></message>
+    <message><source>After 8 hours</source><translation>8시간 후</translation></message>
+    <message><source>Never letting your display turn off may shorten its lifespan and increase energy usage.</source><translation>디스플레이가 꺼지지 않도록 설정하면 수명이 단축되고 에너지 사용량이 증가할 수 있습니다.</translation></message>
+    <message><source>Turn display off on battery when inactive</source><translation>배터리 사용 시 사용하지 않으면 디스플레이 끄기</translation></message>
+    <message><source>Turn display off on power adapter when inactive</source><translation>전원 어댑터 사용 시 사용하지 않으면 디스플레이 끄기</translation></message>
+    <message><source>Turn display off when inactive</source><translation>사용하지 않으면 디스플레이 끄기</translation></message>
+    <message><source>Require password after screen saver begins or display is turned off</source><translation>화면 보호기 시작 또는 디스플레이가 꺼진 후 암호 요구</translation></message>
+    <message><source>Show user name and photo</source><translation>사용자 이름 및 사진 보기</translation></message>
+    <message><source>Show password hints</source><translation>암호 힌트 보기</translation></message>
+    <message><source>Show message when locked</source><translation>잠겼을 때 메시지 보기</translation></message>
+    <message><source>Show Live Activities when locked</source><translation>잠겼을 때 실시간 현황 보기</translation></message>
+    <message><source>When Switching User</source><translation>사용자 전환 시</translation></message>
+    <message><source>Login window shows</source><translation>로그인 윈도우 보기</translation></message>
+    <message><source>Show the Sleep, Restart, and Shut Down buttons</source><translation>잠자기, 재시동 및 시스템 종료 버튼 보기</translation></message>
+    <message><source>Accessibility Options…</source><translation>손쉬운 사용 옵션…</translation></message>
+    <message><source>Password hint</source><translation>암호 힌트</translation></message>
+    <message><source>Enter password hint</source><translation>암호 힌트 입력</translation></message>
+    <message><source>Application Windows</source><translation>응용 프로그램 윈도우</translation></message>
+    <message><source>Notification Center</source><translation>알림 센터</translation></message>
+    <message><source>Quick Note</source><translation>빠른 메모</translation></message>
+    <message><source>Control Center</source><translation>제어 센터</translation></message>
+    <message><source>Put Display to Sleep</source><translation>디스플레이 잠자기</translation></message>
+    <message><source>Connected</source><translation>연결됨</translation></message>
+    <message><source>Connecting…</source><translation>연결 중…</translation></message>
+    <message><source>Inactive</source><translation>비활성</translation></message>
+    <message><source>Not configured</source><translation>구성되지 않음</translation></message>
+    <message><source>Not connected</source><translation>연결되지 않음</translation></message>
+    <message><source>Add</source><translation>추가</translation></message>
+    <message><source>Remove</source><translation>제거</translation></message>
+    <message><source>Slider</source><translation>슬라이더</translation></message>
+    <message><source>Switch</source><translation>스위치</translation></message>
+    <message><source>Show Detail</source><translation>세부사항 보기</translation></message>
+    <message><source>More</source><translation>더 보기</translation></message>
+    <message><source>Not Connected</source><translation>연결되지 않음</translation></message>
+    <message><source>Disconnect</source><translation>연결 해제</translation></message>
+    <message><source>Connect</source><translation>연결</translation></message>
+    <message><source>Devices</source><translation>기기</translation></message>
 </context>
 </TS>

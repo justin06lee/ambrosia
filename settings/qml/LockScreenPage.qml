@@ -39,7 +39,9 @@ Page {
         ];
         if (!items.some(item => item.value === current))
             items.splice(items.findIndex(item => item.value === 0 || item.value > current), 0,
-                         { text: current % 60 === 0 ? qsTr("For %n minute(s)", "", current / 60) : qsTr("For %n second(s)", "", current), value: current });
+                         { text: current % 60 === 0
+                                 ? (current === 60 ? qsTr("For 1 minute") : qsTr("For %1 minutes").arg(current / 60))
+                                 : (current === 1 ? qsTr("For 1 second") : qsTr("For %1 seconds").arg(current)), value: current });
         return items;
     }
     readonly property var waitItems: [

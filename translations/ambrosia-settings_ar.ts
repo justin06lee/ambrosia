@@ -268,5 +268,472 @@
   <message><source>Drag windows to top of screen to enter Mission Control</source><translation>سحب النوافذ إلى أعلى الشاشة للدخول إلى Mission Control</translation></message>
   <message><source>Shortcuts…</source><translation>الاختصارات…</translation></message>
   <message><source>Hot Corners…</source><translation>الزوايا النشطة…</translation></message>
+    <message><source>Calendars</source><translation>التقويمات</translation></message>
+    <message><source>Contacts</source><translation>جهات الاتصال</translation></message>
+    <message><source>Files &amp; Folders</source><translation>الملفات والمجلدات</translation></message>
+    <message><source>Full Disk Access</source><translation>الوصول الكامل إلى القرص</translation></message>
+    <message><source>Home</source><translation>المنزل</translation></message>
+    <message><source>Media &amp; Music</source><translation>الوسائط والموسيقى</translation></message>
+    <message><source>Passkeys Access for Web Browsers</source><translation>وصول مفاتيح المرور لمتصفحات الويب</translation></message>
+    <message><source>Photos</source><translation>الصور</translation></message>
+    <message><source>Camera</source><translation>الكاميرا</translation></message>
+    <message><source>Microphone</source><translation>الميكروفون</translation></message>
+    <message><source>Screen &amp; System Audio Recording</source><translation>تسجيل الشاشة وصوت النظام</translation></message>
+    <message><source>Motion</source><translation>الحركة</translation></message>
+    <message><source>Audio</source><translation>الصوت</translation></message>
+    <message><source>Pointer Control</source><translation>التحكم في المؤشر</translation></message>
+    <message><source>Couldn’t save settings.</source><translation>تعذر حفظ الإعدادات.</translation></message>
+    <message><source>Wi‑Fi Help</source><translation>مساعدة Wi‑Fi</translation></message>
+    <message><source>Connect to wireless networks, inspect IP/DNS details, or join hidden networks.</source><translation>اتصل بالشبكات اللاسلكية أو افحص تفاصيل IP/DNS أو انضم إلى الشبكات المخفية.</translation></message>
+    <message><source>Click Details… beside a connected network to edit DNS, proxy, or manual IP settings.</source><translation>انقر على «التفاصيل…» بجانب شبكة متصلة لتعديل إعدادات DNS أو البروكسي أو عنوان IP اليدوي.</translation></message>
+    <message><source>Toggle Wi‑Fi from Control Center or the Menu Bar for quick access.</source><translation>بدّل تشغيل Wi‑Fi من مركز التحكم أو شريط القوائم للوصول السريع.</translation></message>
+    <message><source>Bluetooth Help</source><translation>مساعدة Bluetooth</translation></message>
+    <message><source>Pair headphones, keyboards, mice, and other nearby Bluetooth accessories.</source><translation>أقرن سماعات الرأس ولوحات المفاتيح وأجهزة الماوس وملحقات Bluetooth القريبة الأخرى.</translation></message>
+    <message><source>Put your accessory in pairing mode to see it under Nearby Devices.</source><translation>ضع الملحق في وضع الإقران ليظهر ضمن «الأجهزة القريبة».</translation></message>
+    <message><source>Click the info button (ⓘ) beside a paired device to forget or manage it.</source><translation>انقر على زر المعلومات (ⓘ) بجانب جهاز مقترن لإلغاء حفظه أو إدارته.</translation></message>
+    <message><source>Network Help</source><translation>مساعدة الشبكة</translation></message>
+    <message><source>View Ethernet, Wi‑Fi, and VPN connections and manage network locations.</source><translation>اعرض اتصالات Ethernet وWi‑Fi وVPN وأدر مواقع الشبكة.</translation></message>
+    <message><source>Select any network service to inspect its IP address, router, DNS servers, and proxies.</source><translation>اختر أي خدمة شبكة لفحص عنوان IP والموجّه وخوادم DNS والبروكسيات.</translation></message>
+    <message><source>Enable Firewall to block unwanted incoming network connections.</source><translation>مكّن جدار الحماية لحظر اتصالات الشبكة الواردة غير المرغوب فيها.</translation></message>
+    <message><source>Network Service Help</source><translation>مساعدة خدمة الشبكة</translation></message>
+    <message><source>Configure TCP/IP, DNS, and HTTP/SOCKS proxy settings for this interface.</source><translation>اضبط إعدادات TCP/IP وDNS وبروكسي HTTP/SOCKS لهذه الواجهة.</translation></message>
+    <message><source>Use DHCP for automatic addresses or switch to Manual to specify a static IP.</source><translation>استخدم DHCP للعناوين التلقائية أو بدّل إلى «يدوي» لتحديد عنوان IP ثابت.</translation></message>
+    <message><source>VPN Help</source><translation>مساعدة VPN</translation></message>
+    <message><source>Connect and manage WireGuard and OpenVPN tunnels.</source><translation>اتصل بأنفاق WireGuard وOpenVPN وأدرها.</translation></message>
+    <message><source>Import an existing VPN configuration file using the Add VPN menu.</source><translation>استورد ملف تكوين VPN موجودًا باستخدام قائمة «إضافة VPN».</translation></message>
+    <message><source>Battery Help</source><translation>مساعدة البطارية</translation></message>
+    <message><source>Energy Help</source><translation>مساعدة الطاقة</translation></message>
+    <message><source>Balance performance and energy use with power profiles and display sleep timers.</source><translation>وازن بين الأداء واستهلاك الطاقة باستخدام ملفات الطاقة ومؤقتات إسبات الشاشة.</translation></message>
+    <message><source>Low Power Mode reduces background energy use and dims performance scaling.</source><translation>يقلل نمط الطاقة المنخفضة استهلاك الطاقة في الخلفية ويخفض تصعيد الأداء.</translation></message>
+    <message><source>Use Lock Screen settings to configure when the display turns off while idle.</source><translation>استخدم إعدادات «قفل الشاشة» لتحديد موعد إيقاف تشغيل الشاشة عند الخمول.</translation></message>
+    <message><source>General Help</source><translation>مساعدة عام</translation></message>
+    <message><source>Access computer info, software updates, storage, date &amp; time, language, login items, and sharing.</source><translation>الوصول إلى معلومات الكمبيوتر وتحديثات البرامج والتخزين والتاريخ والوقت واللغة وعناصر تسجيل الدخول والمشاركة.</translation></message>
+    <message><source>Press ⌘F to jump directly to any setting by keyword.</source><translation>اضغط على ⌘F للانتقال مباشرةً إلى أي إعداد بواسطة الكلمة المفتاحية.</translation></message>
+    <message><source>Use ⌘[ and ⌘] to move back and forward through visited panes.</source><translation>استخدم ⌘[ و⌘] للانتقال للخلف والأمام عبر الأجزاء التي تمت زيارتها.</translation></message>
+    <message><source>About Help</source><translation>مساعدة حول</translation></message>
+    <message><source>Inspect hardware specs, display resolution, storage capacity, and OS version.</source><translation>افحص مواصفات العتاد ودقة الشاشة وسعة التخزين وإصدار نظام التشغيل.</translation></message>
+    <message><source>Rename your computer here to update how it appears on the local network.</source><translation>أعد تسمية الكمبيوتر هنا لتحديث كيفية ظهوره على الشبكة المحلية.</translation></message>
+    <message><source>Software Update Help</source><translation>مساعدة تحديث البرامج</translation></message>
+    <message><source>Check for and install Ambrosia system and package updates.</source><translation>تحقق من تحديثات نظام وحزم Ambrosia وثبّتها.</translation></message>
+    <message><source>Enable automatic updates to keep security patches current.</source><translation>مكّن التحديثات التلقائية للحفاظ على حداثة تصحيحات الأمان.</translation></message>
+    <message><source>Storage Help</source><translation>مساعدة التخزين</translation></message>
+    <message><source>See how disk space is divided across Applications, Documents, Photos, and System Data.</source><translation>اطلع على كيفية توزيع مساحة القرص بين التطبيقات والمستندات والصور وبيانات النظام.</translation></message>
+    <message><source>Open Files from any category to inspect or remove large files.</source><translation>افتح تطبيق «الملفات» من أي فئة لفحص الملفات الكبيرة أو إزالتها.</translation></message>
+    <message><source>Date &amp; Time Help</source><translation>مساعدة التاريخ والوقت</translation></message>
+    <message><source>Synchronize system time automatically over NTP and choose your time zone.</source><translation>زامن وقت النظام تلقائيًا عبر NTP واختر منطقتك الزمنية.</translation></message>
+    <message><source>Turn on 24-hour time to update the menu bar clock, lock screen, and Calendar.</source><translation>شغّل نظام 24 ساعة لتحديث ساعة شريط القوائم وشاشة القفل والتقويم.</translation></message>
+    <message><source>Language &amp; Region Help</source><translation>مساعدة اللغة والمنطقة</translation></message>
+    <message><source>Choose preferred languages, temperature units, measurement system, and first day of week.</source><translation>اختر اللغات المفضلة ووحدات درجة الحرارة ونظام القياس وأول يوم في الأسبوع.</translation></message>
+    <message><source>Temperature and measurement preferences also apply to Spotlight conversions and Notification Center.</source><translation>تنطبق تفضيلات درجة الحرارة والقياس أيضًا على تحويلات Spotlight ومركز الإشعارات.</translation></message>
+    <message><source>Login Items &amp; Extensions Help</source><translation>مساعدة عناصر تسجيل الدخول والملحقات</translation></message>
+    <message><source>Control which apps open automatically when you log in.</source><translation>تحكم في التطبيقات التي تفتح تلقائيًا عند تسجيل الدخول.</translation></message>
+    <message><source>Use + and − to add or remove autostart applications.</source><translation>استخدم + و− لإضافة تطبيقات البدء التلقائي أو إزالتها.</translation></message>
+    <message><source>Sharing Help</source><translation>مساعدة المشاركة</translation></message>
+    <message><source>Configure local hostname, AirDrop visibility, SSH remote login, and file or screen sharing.</source><translation>اضبط اسم المضيف المحلي وإمكانية ظهور AirDrop وتسجيل الدخول عن بُعد عبر SSH ومشاركة الملفات أو الشاشة.</translation></message>
+    <message><source>AirDrop can also be switched quickly from Control Center.</source><translation>يمكن أيضًا تبديل AirDrop بسرعة من مركز التحكم.</translation></message>
+    <message><source>Accessibility Help</source><translation>مساعدة تسهيلات الاستخدام</translation></message>
+    <message><source>Customize Vision, Hearing, and Motor features including Zoom, Contrast, Motion, and Pointer Control.</source><translation>خصّص ميزات الرؤية والسمع والحركة بما في ذلك التكبير والتباين والحركة والتحكم في المؤشر.</translation></message>
+    <message><source>Spotlight Quick Keys ic (Invert Colors), cf (Color Filters), and rm (Reduce Motion) toggle common options instantly.</source><translation>تبدّل مفاتيح Spotlight السريعة ic (عكس الألوان) وcf (فلاتر الألوان) وrm (تقليل الحركة) الخيارات الشائعة فورًا.</translation></message>
+    <message><source>Zoom Help</source><translation>مساعدة التكبير</translation></message>
+    <message><source>Magnify the whole screen or a lens around the pointer with keyboard shortcuts or scroll gestures.</source><translation>كبّر الشاشة بالكامل أو عدسة حول المؤشر باستخدام اختصارات لوحة المفاتيح أو إيماءات التمرير.</translation></message>
+    <message><source>Use ⌥⌘8 to toggle Zoom, ⌥⌘= to zoom in, and ⌥⌘- to zoom out.</source><translation>استخدم ⌥⌘8 لتبديل التكبير، و⌥⌘= للتكبير، و⌥⌘- للتصغير.</translation></message>
+    <message><source>Display Accessibility Help</source><translation>مساعدة تسهيلات استخدام الشاشة</translation></message>
+    <message><source>Improve readability with Invert Colors, Increase Contrast, Reduce Transparency, Show Borders, and Color Filters.</source><translation>حسّن سهولة القراءة باستخدام عكس الألوان وزيادة التباين وتقليل الشفافية وإظهار الحدود وفلاتر الألوان.</translation></message>
+    <message><source>Differentiate Without Color shows persistent symbols on switches and window controls.</source><translation>يعرض خيار «التمييز بدون لون» رموزًا دائمة على المفاتيح وعناصر تحكم النوافذ.</translation></message>
+    <message><source>Motion Help</source><translation>مساعدة الحركة</translation></message>
+    <message><source>Reduce animations across windows, Spaces, and transitions.</source><translation>قلّل الرسوم المتحركة عبر النوافذ والمساحات والانتقالات.</translation></message>
+    <message><source>Turn on Reduce Motion to disable spring and zoom transitions globally.</source><translation>شغّل «تقليل الحركة» لتعطيل انتقالات الارتداد والتكبير على مستوى النظام.</translation></message>
+    <message><source>Audio Accessibility Help</source><translation>مساعدة تسهيلات استخدام الصوت</translation></message>
+    <message><source>Flash the screen when an alert sound occurs or combine stereo channels into mono.</source><translation>اجعل الشاشة تومض عند صدور صوت تنبيه أو ادمج قنوات الستيريو في قناة أحادية.</translation></message>
+    <message><source>Mono Audio routes both left and right channels equally to every speaker or earbud.</source><translation>يوجّه الصوت الأحادي كلتا القناتين اليسرى واليمنى بالتساوي إلى كل سماعة أو سماعة أذن.</translation></message>
+    <message><source>Keyboard Accessibility Help</source><translation>مساعدة تسهيلات استخدام لوحة المفاتيح</translation></message>
+    <message><source>Enable Sticky Keys, Slow Keys, or Full Keyboard Navigation.</source><translation>مكّن المفاتيح الثابتة أو المفاتيح البطيئة أو التنقل الكامل بلوحة المفاتيح.</translation></message>
+    <message><source>Sticky Keys lets you press modifier keys sequentially instead of holding them together.</source><translation>تتيح لك المفاتيح الثابتة الضغط على مفاتيح التعديل بالتتابع بدلًا من الضغط عليها معًا.</translation></message>
+    <message><source>Pointer Control Help</source><translation>مساعدة التحكم في المؤشر</translation></message>
+    <message><source>Adjust double-click interval, spring-loading delay, and Mouse Keys.</source><translation>اضبط فاصل النقر المزدوج وتأخير الفتح التلقائي ومفاتيح الماوس.</translation></message>
+    <message><source>Double-click speed updates Qt and KDE applications immediately.</source><translation>يتم تحديث سرعة النقر المزدوج في تطبيقات Qt وKDE فورًا.</translation></message>
+    <message><source>Appearance Help</source><translation>مساعدة المظهر</translation></message>
+    <message><source>Switch between Light, Dark, and Auto appearance, accent color, highlight color, and Liquid Glass tint.</source><translation>بدّل بين المظهر الفاتح والداكن والتلقائي، ولون التمييز ولون التحديد ودرجة لون Liquid Glass.</translation></message>
+    <message><source>Auto follows sunrise and sunset automatically.</source><translation>يتبع النمط التلقائي الشروق والغروب تلقائيًا.</translation></message>
+    <message><source>Highlight color updates text selection across every native Ambrosia app.</source><translation>يحدّث لون التحديد لون تحديد النص في جميع تطبيقات Ambrosia الأصلية.</translation></message>
+    <message><source>Desktop &amp; Dock Help</source><translation>مساعدة سطح المكتب وشريط الأيقونات</translation></message>
+    <message><source>Customize Dock size, magnification, screen position, auto-hide, minimized window placement, and hot corners.</source><translation>خصّص حجم شريط الأيقونات وتكبيره وموضعه على الشاشة والإخفاء التلقائي وموضع النوافذ المصغرة والزوايا النشطة.</translation></message>
+    <message><source>Right-click the Dock divider for quick toggles including Position, Hiding, and Minimize into App Icon.</source><translation>انقر بزر الماوس الأيمن على فاصل شريط الأيقونات للتبديل السريع بين الموضع والإخفاء والتصغير داخل أيقونة التطبيق.</translation></message>
+    <message><source>Displays Help</source><translation>مساعدة الشاشات</translation></message>
+    <message><source>Adjust resolution scaling, refresh rate, display arrangement, and Night Shift warmth.</source><translation>اضبط مقياس الدقة ومعدل التحديث وترتيب الشاشات ودفء Night Shift.</translation></message>
+    <message><source>Drag displays in Arrangement to match their physical desk layout.</source><translation>اسحب الشاشات في «الترتيب» لتطابق توزيعها الفعلي على مكتبك.</translation></message>
+    <message><source>Menu Bar Help</source><translation>مساعدة شريط القوائم</translation></message>
+    <message><source>Choose which status items appear in the menu bar, clock options, and auto-hide behavior.</source><translation>اختر عناصر الحالة التي تظهر في شريط القوائم وخيارات الساعة وسلوك الإخفاء التلقائي.</translation></message>
+    <message><source>Hold ⌘ and drag status icons directly in the menu bar to reorder them.</source><translation>اضغط مع الاستمرار على ⌘ واسحب أيقونات الحالة مباشرةً في شريط القوائم لإعادة ترتيبها.</translation></message>
+    <message><source>Spotlight Help</source><translation>مساعدة Spotlight</translation></message>
+    <message><source>Control which categories appear in Spotlight (⌘Space), Quick Keys, and search history.</source><translation>تحكم في الفئات التي تظهر في Spotlight (⌘Space) والمفاتيح السريعة وسجل البحث.</translation></message>
+    <message><source>Type unit conversions, math, colors, ports, or 2-letter Quick Keys (dm, nn, nm, lk, sc) directly in Spotlight.</source><translation>اكتب تحويلات الوحدات أو العمليات الحسابية أو الألوان أو المنافذ أو المفاتيح السريعة المكونة من حرفين (dm وnn وnm وlk وsc) مباشرةً في Spotlight.</translation></message>
+    <message><source>Wallpaper Help</source><translation>مساعدة خلفية الشاشة</translation></message>
+    <message><source>Pick a built-in wallpaper, solid color, or custom image and choose how it fills the screen.</source><translation>اختر خلفية شاشة مدمجة أو لونًا ثابتًا أو صورة مخصصة وحدد كيفية ملء الشاشة.</translation></message>
+    <message><source>Show large clock controls whether the giant clock appears on the Lock Screen.</source><translation>يتحكم خيار «إظهار الساعة الكبيرة» في ظهور الساعة الكبيرة على شاشة القفل.</translation></message>
+    <message><source>Notifications Help</source><translation>مساعدة الإشعارات</translation></message>
+    <message><source>Control notification previews, summaries, lock-screen visibility, and per-app alert toggles.</source><translation>تحكم في معاينات الإشعارات والملخصات والظهور على شاشة القفل وتبديل تنبيهات كل تطبيق.</translation></message>
+    <message><source>Middle-click or swipe right on any banner to dismiss it; right-click to silence its app.</source><translation>انقر بزر الماوس الأوسط أو اسحب لليمين على أي شعار لإغلاقه؛ وانقر بزر الماوس الأيمن لكتم تطبيقه.</translation></message>
+    <message><source>Sound Help</source><translation>مساعدة الصوت</translation></message>
+    <message><source>Pick alert sounds, adjust output and input volume, and select active audio devices.</source><translation>اختر أصوات التنبيه واضبط مستوى صوت الإخراج والإدخال وحدد أجهزة الصوت النشطة.</translation></message>
+    <message><source>Hold ⌥ while clicking Sound in the menu bar to switch input and output devices.</source><translation>اضغط مع الاستمرار على ⌥ أثناء النقر على «الصوت» في شريط القوائم لتبديل أجهزة الإدخال والإخراج.</translation></message>
+    <message><source>Focus Help</source><translation>مساعدة التركيز</translation></message>
+    <message><source>Pause notification banners with Do Not Disturb or timed Focus sessions.</source><translation>أوقف شعارات الإشعارات مؤقتًا باستخدام «عدم الإزعاج» أو جلسات التركيز الموقوتة.</translation></message>
+    <message><source>Urgent notifications still break through Do Not Disturb so critical alerts are never missed.</source><translation>تستمر الإشعارات العاجلة في الظهور أثناء «عدم الإزعاج» حتى لا تفوتك التنبيهات المهمة.</translation></message>
+    <message><source>Lock Screen Help</source><translation>مساعدة قفل الشاشة</translation></message>
+    <message><source>Set display idle timeout, password lock delay, custom lock message, and login window controls.</source><translation>اضبط مهلة خمول الشاشة وتأخير قفل كلمة السر ورسالة القفل المخصصة وعناصر تحكم نافذة تسجيل الدخول.</translation></message>
+    <message><source>Press ⌃⌘Q at any time to lock the screen immediately.</source><translation>اضغط على ⌃⌘Q في أي وقت لقفل الشاشة فورًا.</translation></message>
+    <message><source>Privacy &amp; Security Help</source><translation>مساعدة الخصوصية والأمن</translation></message>
+    <message><source>Review which apps may access your camera, microphone, and screen recording.</source><translation>راجع التطبيقات المسموح لها بالوصول إلى الكاميرا والميكروفون وتسجيل الشاشة.</translation></message>
+    <message><source>Select a category to inspect or revoke app permissions.</source><translation>اختر فئة لفحص أذونات التطبيقات أو إبطالها.</translation></message>
+    <message><source>Camera Privacy Help</source><translation>مساعدة خصوصية الكاميرا</translation></message>
+    <message><source>Manage apps permitted to capture video from your camera.</source><translation>أدر التطبيقات المسموح لها بالتقاط الفيديو من الكاميرا.</translation></message>
+    <message><source>Revoke access for any app you no longer want using the camera.</source><translation>أبطل الوصول لأي تطبيق لم تعد ترغب في استخدامه للكاميرا.</translation></message>
+    <message><source>Microphone Privacy Help</source><translation>مساعدة خصوصية الميكروفون</translation></message>
+    <message><source>Manage apps permitted to record audio from your microphone.</source><translation>أدر التطبيقات المسموح لها بتسجيل الصوت من الميكروفون.</translation></message>
+    <message><source>Revoke access for any app you no longer want using the microphone.</source><translation>أبطل الوصول لأي تطبيق لم تعد ترغب في استخدامه للميكروفون.</translation></message>
+    <message><source>Screen Recording Privacy Help</source><translation>مساعدة خصوصية تسجيل الشاشة</translation></message>
+    <message><source>Manage apps allowed to capture your screen or system audio.</source><translation>أدر التطبيقات المسموح لها بالتقاط شاشتك أو صوت النظام.</translation></message>
+    <message><source>Screen recording permissions are enforced by the compositor portal.</source><translation>يتم فرض أذونات تسجيل الشاشة بواسطة بوابة مركّب العرض.</translation></message>
+    <message><source>Login Password Help</source><translation>مساعدة كلمة سر تسجيل الدخول</translation></message>
+    <message><source>Update the password used to log in, unlock your screen, and authorize admin actions.</source><translation>حدّث كلمة السر المستخدمة لتسجيل الدخول وإلغاء قفل الشاشة وتفويض إجراءات المسؤول.</translation></message>
+    <message><source>Choose a strong password that differs from other accounts.</source><translation>اختر كلمة سر قوية تختلف عن الحسابات الأخرى.</translation></message>
+    <message><source>Users &amp; Groups Help</source><translation>مساعدة المستخدمين والمجموعات</translation></message>
+    <message><source>Add or manage user accounts, administrator privileges, and account pictures.</source><translation>أضف حسابات المستخدمين وامتيازات المسؤول وصور الحسابات أو أدرها.</translation></message>
+    <message><source>Unlock with your administrator password to add or delete accounts.</source><translation>افتح القفل بكلمة سر المسؤول لإضافة الحسابات أو حذفها.</translation></message>
+    <message><source>Keyboard Help</source><translation>مساعدة لوحة المفاتيح</translation></message>
+    <message><source>Adjust key repeat rate, input sources, and Command-key keyboard shortcuts.</source><translation>اضبط معدل تكرار المفاتيح ومصادر الإدخال واختصارات لوحة المفاتيح بمفتاح Command.</translation></message>
+    <message><source>Press ⌃Space to switch between configured keyboard layouts.</source><translation>اضغط على ⌃Space للتبديل بين تخطيطات لوحة المفاتيح المكوّنة.</translation></message>
+    <message><source>Mouse Help</source><translation>مساعدة الماوس</translation></message>
+    <message><source>Configure pointer tracking speed, natural scrolling, and secondary click.</source><translation>اضبط سرعة تتبع المؤشر والتمرير الطبيعي والنقر الثانوي.</translation></message>
+    <message><source>Double-click speed can be fine-tuned under Accessibility › Pointer Control.</source><translation>يمكن ضبط سرعة النقر المزدوج بدقة ضمن تسهيلات الاستخدام › التحكم في المؤشر.</translation></message>
+    <message><source>Trackpad Help</source><translation>مساعدة لوحة التعقب</translation></message>
+    <message><source>Configure tap-to-click, natural scrolling, tracking speed, and multi-finger gestures.</source><translation>اضبط النقر بالضغط الخفيف والتمرير الطبيعي وسرعة التتبع وإيماءات الأصابع المتعددة.</translation></message>
+    <message><source>Three-finger swipe up opens Mission Control; left/right switches Spaces.</source><translation>السحب للأعلى بثلاثة أصابع يفتح Mission Control؛ والسحب لليسار أو اليمين يبدّل المساحات.</translation></message>
+    <message><source>Printers &amp; Scanners Help</source><translation>مساعدة الطابعات والماسحات الضوئية</translation></message>
+    <message><source>Add network or USB printers via CUPS and choose default printer and paper size.</source><translation>أضف طابعات الشبكة أو USB عبر CUPS واختر الطابعة الافتراضية وحجم الورق.</translation></message>
+    <message><source>Press ⌘P in native Ambrosia apps to print or save directly as PDF.</source><translation>اضغط على ⌘P في تطبيقات Ambrosia الأصلية للطباعة أو الحفظ مباشرةً كملف PDF.</translation></message>
+    <message><source>Apple Account Help</source><translation>مساعدة حساب Apple</translation></message>
+    <message><source>Manage account sync preferences for Mail, Calendar, Contacts, Notes, and Reminders.</source><translation>أدر تفضيلات مزامنة الحساب لتطبيقات البريد والتقويم وجهات الاتصال والملاحظات والتذكيرات.</translation></message>
+    <message><source>Sign in with an app-specific password for CalDAV, CardDAV, and IMAP sync.</source><translation>سجّل الدخول باستخدام كلمة سر خاصة بالتطبيق لمزامنة CalDAV وCardDAV وIMAP.</translation></message>
+    <message><source>Configure %1 preferences for your Ambrosia desktop.</source><translation>اضبط تفضيلات %1 لسطح مكتب Ambrosia.</translation></message>
+    <message><source>Use ⌘F to search settings across every pane, or ⌘[ and ⌘] to navigate back and forward.</source><translation>استخدم ⌘F للبحث في الإعدادات عبر جميع الأجزاء، أو ⌘[ و⌘] للتنقل للخلف والأمام.</translation></message>
+    <message><source>Blue Violet</source><translation>أزرق بنفسجي</translation></message>
+    <message><source>Dusty Rose</source><translation>وردي داكن</translation></message>
+    <message><source>Electric Blue</source><translation>أزرق ساطع</translation></message>
+    <message><source>Gold</source><translation>ذهبي</translation></message>
+    <message><source>Nectar</source><translation>رحيقي</translation></message>
+    <message><source>Custom Color</source><translation>لون مخصص</translation></message>
+    <message><source>Fill Screen</source><translation>ملء الشاشة</translation></message>
+    <message><source>Fit to Screen</source><translation>ملاءمة الشاشة</translation></message>
+    <message><source>Stretch to Fill Screen</source><translation>تمديد لملء الشاشة</translation></message>
+    <message><source>Center</source><translation>توسيط</translation></message>
+    <message><source>Tile</source><translation>تجانب</translation></message>
+    <message><source>Show on all Spaces: Not available</source><translation>إظهار في جميع المساحات: غير متوفر</translation></message>
+    <message><source>Screen Saver</source><translation>شاشة التوقف</translation></message>
+    <message><source>Show as screen saver</source><translation>إظهار كشاشة توقف</translation></message>
+    <message><source>Show with clock</source><translation>إظهار مع الساعة</translation></message>
+    <message><source>Clock Appearance</source><translation>مظهر الساعة</translation></message>
+    <message><source>Show large clock</source><translation>إظهار الساعة الكبيرة</translation></message>
+    <message><source>On Screen Saver and Lock Screen</source><translation>على شاشة التوقف وشاشة القفل</translation></message>
+    <message><source>On Lock Screen</source><translation>على شاشة القفل</translation></message>
+    <message><source>Never</source><translation>أبدًا</translation></message>
+    <message><source>Clock style</source><translation>نمط الساعة</translation></message>
+    <message><source>Serif</source><translation>مذيّل</translation></message>
+    <message><source>Monospaced</source><translation>أحادي المسافة</translation></message>
+    <message><source>Clock weight</source><translation>وزن خط الساعة</translation></message>
+    <message><source>Regular</source><translation>عادي</translation></message>
+    <message><source>Semibold</source><translation>شبه عريض</translation></message>
+    <message><source>Bold</source><translation>عريض</translation></message>
+    <message><source>Add Display</source><translation>إضافة شاشة</translation></message>
+    <message><source>Detect Displays</source><translation>اكتشاف الشاشات</translation></message>
+    <message><source>Display Mode…</source><translation>نمط العرض…</translation></message>
+    <message><source>Display Arrangement…</source><translation>ترتيب الشاشات…</translation></message>
+    <message><source>Larger Text</source><translation>نص أكبر</translation></message>
+    <message><source>More Space</source><translation>مساحة أكبر</translation></message>
+    <message><source>%1 × %2 (Default)</source><translation>%1 × %2 (افتراضي)</translation></message>
+    <message><source>%1 × %2</source><translation>%1 × %2</translation></message>
+    <message><source>Use as</source><translation>الاستخدام كـ</translation></message>
+    <message><source>Mode…</source><translation>النمط…</translation></message>
+    <message><source>Main Display</source><translation>الشاشة الرئيسية</translation></message>
+    <message><source>Main display</source><translation>الشاشة الرئيسية</translation></message>
+    <message><source>Extended display</source><translation>شاشة ممتدة</translation></message>
+    <message><source>Mirror for %1</source><translation>انعكاس لـ %1</translation></message>
+    <message><source>Color profile</source><translation>ملف الألوان</translation></message>
+    <message><source>Refresh rate</source><translation>معدل التحديث</translation></message>
+    <message><source>High Dynamic Range</source><translation>المدى الديناميكي العالي (HDR)</translation></message>
+    <message><source>Automatically adjust the display to show high dynamic range content.</source><translation>ضبط الشاشة تلقائيًا لعرض محتوى المدى الديناميكي العالي.</translation></message>
+    <message><source>Rotation</source><translation>التدوير</translation></message>
+    <message><source>Standard</source><translation>قياسي</translation></message>
+    <message><source>90°</source><translation>90°</translation></message>
+    <message><source>180°</source><translation>180°</translation></message>
+    <message><source>270°</source><translation>270°</translation></message>
+    <message><source>When connected to TV</source><translation>عند الاتصال بالتلفزيون</translation></message>
+    <message><source>Choose what to show or use the TV as a secondary display.</source><translation>اختر ما تريد عرضه أو استخدم التلفزيون كشاشة ثانوية.</translation></message>
+    <message><source>Advanced…</source><translation>متقدم…</translation></message>
+    <message><source>Night Shift…</source><translation>Night Shift…</translation></message>
+    <message><source>Display Connected:</source><translation>الشاشة المتصلة:</translation></message>
+    <message><source>Mirror Displays</source><translation>عكس الشاشات</translation></message>
+    <message><source>Extend Desktop</source><translation>توسيع سطح المكتب</translation></message>
+    <message><source>Show resolutions as list</source><translation>إظهار الدقات كقائمة</translation></message>
+    <message><source>Night Shift automatically shifts the colors of your display to the warmer end of the color spectrum after dark. This may help you get a better night&apos;s sleep.</source><translation>يقوم Night Shift تلقائيًا بتغيير ألوان الشاشة إلى الطرف الأكثر دفئًا من طيف الألوان بعد حلول الظلام. قد يساعدك ذلك على النوم بشكل أفضل ليلًا.</translation></message>
+    <message><source>Schedule</source><translation>الجدول</translation></message>
+    <message><source>Custom</source><translation>مخصص</translation></message>
+    <message><source>Sunset to Sunrise</source><translation>من الغروب إلى الشروق</translation></message>
+    <message><source>From</source><translation>من</translation></message>
+    <message><source>To</source><translation>إلى</translation></message>
+    <message><source>Turn on until tomorrow</source><translation>التشغيل حتى الغد</translation></message>
+    <message><source>Color temperature</source><translation>درجة حرارة اللون</translation></message>
+    <message><source>Warmer settings may affect the appearance of some onscreen motion.</source><translation>قد تؤثر الإعدادات الأكثر دفئًا على مظهر بعض الحركات على الشاشة.</translation></message>
+    <message><source>Less Warm</source><translation>أقل دفئًا</translation></message>
+    <message><source>More Warm</source><translation>أكثر دفئًا</translation></message>
+    <message><source>Play sound</source><translation>تشغيل الصوت</translation></message>
+    <message><source>Speakers</source><translation>مكبرات الصوت</translation></message>
+    <message><source>Service Recommended</source><translation>يوصى بالصيانة</translation></message>
+    <message><source>Normal</source><translation>عادي</translation></message>
+    <message><source>Charging, %1%</source><translation>قيد الشحن، %1%</translation></message>
+    <message><source>Fully charged</source><translation>مشحونة بالكامل</translation></message>
+    <message><source>Charged to %1% Limit</source><translation>مشحونة حتى حد %1%</translation></message>
+    <message><source>Not charging, %1%</source><translation>لا يتم الشحن، %1%</translation></message>
+    <message><source>%1%</source><translation>%1%</translation></message>
+    <message><source>Low Power Mode</source><translation>نمط الطاقة المنخفضة</translation></message>
+    <message><source>Prevent automatic sleeping when the display is off</source><translation>منع الإسبات التلقائي عند إيقاف تشغيل الشاشة</translation></message>
+    <message><source>Put hard disks to sleep when possible</source><translation>إسبات الأقراص الصلبة عند الإمكان</translation></message>
+    <message><source>Wake for network access</source><translation>التنبيه للوصول إلى الشبكة</translation></message>
+    <message><source>While sleeping, your computer can receive incoming network traffic, such as messages and updates, to keep your applications up to date.</source><translation>أثناء الإسبات، يمكن للكمبيوتر استقبال حركة الشبكة الواردة، مثل الرسائل والتحديثات، للحفاظ على تحديث تطبيقاتك.</translation></message>
+    <message><source>Start up when power is connected</source><translation>بدء التشغيل عند توصيل الطاقة</translation></message>
+    <message><source>Automatically start after a power failure.</source><translation>بدء التشغيل تلقائيًا بعد انقطاع التيار الكهربائي.</translation></message>
+    <message><source>Only on Battery</source><translation>على البطارية فقط</translation></message>
+    <message><source>Only on Power Adapter</source><translation>على محول الطاقة فقط</translation></message>
+    <message><source>Battery Health</source><translation>صحة البطارية</translation></message>
+    <message><source>Charging</source><translation>قيد الشحن</translation></message>
+    <message><source>Battery Level</source><translation>مستوى البطارية</translation></message>
+    <message><source>Options…</source><translation>خيارات…</translation></message>
+    <message><source>Battery Condition</source><translation>حالة البطارية</translation></message>
+    <message><source>Maximum Capacity</source><translation>الحد الأقصى للسعة</translation></message>
+    <message><source>Cycle Count</source><translation>عدد الدورات</translation></message>
+    <message><source>Charging Rate</source><translation>معدل الشحن</translation></message>
+    <message><source>Power Usage</source><translation>استخدام الطاقة</translation></message>
+    <message><source>%1 W</source><translation>%1 واط</translation></message>
+    <message><source>Maximum capacity measures the battery&apos;s charge against when it was new. Lower capacity may mean less time between charges.</source><translation>يقيس الحد الأقصى للسعة شحن البطارية مقارنةً بوقت شرائها جديدة. قد تعني السعة الأقل وقت استخدام أقصر بين مرات الشحن.</translation></message>
+    <message><source>Charge Limit</source><translation>حد الشحن</translation></message>
+    <message><source>Your computer will charge to a %1% limit. Stopping short of full helps the battery last longer.</source><translation>سيشحن الكمبيوتر حتى حد %1%. التوقف قبل الامتلاء الكامل يساعد على إطالة عمر البطارية.</translation></message>
+    <message><source>Slightly dim the display on battery</source><translation>تعتيم الشاشة قليلًا عند استخدام البطارية</translation></message>
+    <message><source>Prevent automatic sleeping on power adapter when the display is off</source><translation>منع الإسبات التلقائي على محول الطاقة عند إيقاف تشغيل الشاشة</translation></message>
+    <message><source>Set time and date automatically</source><translation>تعيين الوقت والتاريخ تلقائيًا</translation></message>
+    <message><source>Source</source><translation>المصدر</translation></message>
+    <message><source>Set…</source><translation>تعيين…</translation></message>
+    <message><source>Date and time</source><translation>التاريخ والوقت</translation></message>
+    <message><source>24-hour time</source><translation>نظام 24 ساعة</translation></message>
+    <message><source>Set time zone automatically using your current location</source><translation>تعيين المنطقة الزمنية تلقائيًا باستخدام موقعك الحالي</translation></message>
+    <message><source>Time zone</source><translation>المنطقة الزمنية</translation></message>
+    <message><source>Time zone city</source><translation>مدينة المنطقة الزمنية</translation></message>
+    <message><source>Select a time zone</source><translation>تحديد منطقة زمنية</translation></message>
+    <message><source>Set</source><translation>تعيين</translation></message>
+    <message><source>Date</source><translation>التاريخ</translation></message>
+    <message><source>Show date</source><translation>إظهار التاريخ</translation></message>
+    <message><source>Show the day of the week</source><translation>إظهار يوم الأسبوع</translation></message>
+    <message><source>Time</source><translation>الوقت</translation></message>
+    <message><source>Style</source><translation>النمط</translation></message>
+    <message><source>Digital</source><translation>رقمي</translation></message>
+    <message><source>Analog</source><translation>تناظري</translation></message>
+    <message><source>Use a 24-hour clock</source><translation>استخدام ساعة بنظام 24 ساعة</translation></message>
+    <message><source>Show AM/PM</source><translation>إظهار ص/م</translation></message>
+    <message><source>Flash the time separators</source><translation>وميض فواصل الوقت</translation></message>
+    <message><source>Display the time with seconds</source><translation>عرض الوقت مع الثواني</translation></message>
+    <message><source>While some applications and web pages can use the selected language, it is not fully
+supported by Ambrosia.</source><translation>رغم أن بعض التطبيقات وصفحات الويب قد تستخدم اللغة المحددة، إلا أنها غير
+مدعومة بالكامل في Ambrosia.</translation></message>
+    <message><source>Calculating…</source><translation>جارٍ الحساب…</translation></message>
+    <message><source>Recommendations</source><translation>التوصيات</translation></message>
+    <message><source>Store in iCloud</source><translation>التخزين في iCloud</translation></message>
+    <message><source>Store all files, photos, and messages in iCloud and save space by keeping only recent files and optimized photos on this computer when storage space is needed.</source><translation>خزّن جميع الملفات والصور والرسائل في iCloud ووفّر المساحة بالاحتفاظ بالملفات الحديثة والصور المحسّنة فقط على هذا الكمبيوتر عند الحاجة إلى مساحة تخزين.</translation></message>
+    <message><source>Store in iCloud…</source><translation>التخزين في iCloud…</translation></message>
+    <message><source>Optimize Storage: Not available</source><translation>تحسين التخزين: غير متوفر</translation></message>
+    <message><source>Optimize Storage</source><translation>تحسين التخزين</translation></message>
+    <message><source>Save space by automatically removing movies and TV shows that you&apos;ve already watched from this computer.</source><translation>وفّر المساحة بإزالة الأفلام وبرامج التلفزيون التي شاهدتها بالفعل تلقائيًا من هذا الكمبيوتر.</translation></message>
+    <message><source>Empty Trash automatically</source><translation>إفراغ سلة المهملات تلقائيًا</translation></message>
+    <message><source>Save space by automatically erasing items that have been in the Trash for more than 30 days.</source><translation>وفّر المساحة بمسح العناصر التي مضى على وجودها في سلة المهملات أكثر من 30 يومًا تلقائيًا.</translation></message>
+    <message><source>Turn Off</source><translation>إيقاف</translation></message>
+    <message><source>Turn On…</source><translation>تشغيل…</translation></message>
+    <message><source>Trash</source><translation>سلة المهملات</translation></message>
+    <message><source>Trash is empty.</source><translation>سلة المهملات فارغة.</translation></message>
+    <message><source>No large items found in this category.</source><translation>لم يتم العثور على عناصر كبيرة في هذه الفئة.</translation></message>
+    <message><source>Empty Trash</source><translation>إفراغ سلة المهملات</translation></message>
+    <message><source>Reading the package lists…</source><translation>جارٍ قراءة قوائم الحزم…</translation></message>
+    <message><source>Checking for updates…</source><translation>جارٍ التحقق من وجود تحديثات…</translation></message>
+    <message><source>Installing updates… %1%</source><translation>جارٍ تثبيت التحديثات… %1%</translation></message>
+    <message><source>Couldn&apos;t check for updates.</source><translation>تعذر التحقق من وجود تحديثات.</translation></message>
+    <message><source>1 update available</source><translation>يتوفر تحديث واحد</translation></message>
+    <message><source>%1 updates available</source><translation>تتوفر %1 تحديثات</translation></message>
+    <message><source>%1 is up to date.</source><translation>%1 محدّث بأحدث إصدار.</translation></message>
+    <message><source>%1 packages ready to install</source><translation>%1 حزم جاهزة للتثبيت</translation></message>
+    <message><source>Check for Updates</source><translation>التحقق من وجود تحديثات</translation></message>
+    <message><source>Update Now</source><translation>التحديث الآن</translation></message>
+    <message><source>This update provides improvements, bug fixes, and security updates for %1. Click the info button to review all %2 waiting packages before installing.</source><translation>يوفر هذا التحديث تحسينات وإصلاحات للأخطاء وتحديثات أمنية لـ %1. انقر على زر المعلومات لمراجعة جميع الحزم الـ %2 المنتظرة قبل التثبيت.</translation></message>
+    <message><source>Installed</source><translation>مثبّت</translation></message>
+    <message><source>Automatic Updates</source><translation>التحديثات التلقائية</translation></message>
+    <message><source>Beta Updates</source><translation>التحديثات التجريبية</translation></message>
+    <message><source>Use of this software is subject to the &lt;u&gt;original license agreement&lt;/u&gt; that accompanied the software being updated.</source><translation>يخضع استخدام هذا البرنامج &lt;u&gt;لاتفاقية الترخيص الأصلية&lt;/u&gt; المصاحبة للبرنامج الذي يتم تحديثه.</translation></message>
+    <message><source>Available Packages (%1)</source><translation>الحزم المتوفرة (%1)</translation></message>
+    <message><source>Install 1 update?</source><translation>هل تريد تثبيت تحديث واحد؟</translation></message>
+    <message><source>Install %1 updates?</source><translation>هل تريد تثبيت %1 تحديثات؟</translation></message>
+    <message><source> and %1 more</source><translation> و%1 أخرى</translation></message>
+    <message><source>Packages to update: %1%2. Some apps may need to restart afterwards.</source><translation>الحزم المطلوب تحديثها: %1%2. قد تحتاج بعض التطبيقات إلى إعادة التشغيل بعد ذلك.</translation></message>
+    <message><source>This updates the whole system. Some apps may need to restart afterwards.</source><translation>يؤدي هذا إلى تحديث النظام بالكامل. قد تحتاج بعض التطبيقات إلى إعادة التشغيل بعد ذلك.</translation></message>
+    <message><source>Not Now</source><translation>ليس الآن</translation></message>
+    <message><source>Install</source><translation>تثبيت</translation></message>
+    <message><source>Updates are installed through PackageKit and your system package manager.</source><translation>يتم تثبيت التحديثات عبر PackageKit ومدير حزم النظام.</translation></message>
+    <message><source>Open at Login</source><translation>الفتح عند تسجيل الدخول</translation></message>
+    <message><source>These items will open automatically when you log in.</source><translation>ستفتح هذه العناصر تلقائيًا عند تسجيل الدخول.</translation></message>
+    <message><source>Item</source><translation>العنصر</translation></message>
+    <message><source>Application</source><translation>تطبيق</translation></message>
+    <message><source>Background App Activity</source><translation>نشاط التطبيقات في الخلفية</translation></message>
+    <message><source>These apps can automatically run in the background to do things like sync data and check for updates.</source><translation>يمكن لهذه التطبيقات العمل تلقائيًا في الخلفية للقيام بمهام مثل مزامنة البيانات والتحقق من وجود تحديثات.</translation></message>
+    <message><source>No background items</source><translation>لا توجد عناصر في الخلفية</translation></message>
+    <message><source>Extensions</source><translation>الملحقات</translation></message>
+    <message><source>Manage Quick Actions shown in Files contextual menus and previews.</source><translation>أدر الإجراءات السريعة التي تظهر في القوائم السياقية والمعاينات في تطبيق الملفات.</translation></message>
+    <message><source>Quick Actions</source><translation>الإجراءات السريعة</translation></message>
+    <message><source>%1 of %2 enabled in Files</source><translation>تم تمكين %1 من %2 في الملفات</translation></message>
+    <message><source>Select an app to open at login</source><translation>اختر تطبيقًا للفتح عند تسجيل الدخول</translation></message>
+    <message><source>Service</source><translation>الخدمة</translation></message>
+    <message><source>Status</source><translation>الحالة</translation></message>
+    <message><source>Show When Active</source><translation>إظهار عند النشاط</translation></message>
+    <message><source>Always Show</source><translation>إظهار دائمًا</translation></message>
+    <message><source>Automatically hide and show the menu bar</source><translation>إخفاء شريط القوائم وإظهاره تلقائيًا</translation></message>
+    <message><source>On Desktop Only</source><translation>على سطح المكتب فقط</translation></message>
+    <message><source>In Full Screen Only</source><translation>في ملء الشاشة فقط</translation></message>
+    <message><source>Show menu bar background</source><translation>إظهار خلفية شريط القوائم</translation></message>
+    <message><source>Recent documents, applications, and servers</source><translation>المستندات والتطبيقات والخوادم الحديثة</translation></message>
+    <message><source>None</source><translation>لا شيء</translation></message>
+    <message><source>Show suggestions in Control Gallery</source><translation>إظهار الاقتراحات في معرض عناصر التحكم</translation></message>
+    <message><source>Menu Bar Options</source><translation>خيارات شريط القوائم</translation></message>
+    <message><source>Clock</source><translation>الساعة</translation></message>
+    <message><source>Clock Options…</source><translation>خيارات الساعة…</translation></message>
+    <message><source>AirDrop</source><translation>AirDrop</translation></message>
+    <message><source>Show Percentage</source><translation>إظهار النسبة المئوية</translation></message>
+    <message><source>Screen Mirroring</source><translation>انعكاس الشاشة</translation></message>
+    <message><source>Fast User Switching</source><translation>التبديل السريع للمستخدمين</translation></message>
+    <message><source>Icon</source><translation>أيقونة</translation></message>
+    <message><source>Full Name</source><translation>الاسم الكامل</translation></message>
+    <message><source>Account Name</source><translation>اسم الحساب</translation></message>
+    <message><source>Time Machine</source><translation>Time Machine</translation></message>
+    <message><source>VPN</source><translation>VPN</translation></message>
+    <message><source>Weather</source><translation>الطقس</translation></message>
+    <message><source>Live Activities</source><translation>الأنشطة المباشرة</translation></message>
+    <message><source>Follow ongoing activity with up-to-date information displayed in the Menu Bar. Live Activities can help you track updates and progress for tasks or events such as sports, timers, deliveries, live workouts, and more.</source><translation>تابع الأنشطة الجارية بمعلومات محدثة تظهر في شريط القوائم. تساعدك الأنشطة المباشرة على تتبع التحديثات والتقدم في المهام والأحداث مثل الرياضة والمؤقتات والتوصيل والتمارين المباشرة والمزيد.</translation></message>
+    <message><source>Now Playing</source><translation>قيد التشغيل الآن</translation></message>
+    <message><source>Screenshot</source><translation>لقطة الشاشة</translation></message>
+    <message><source>Allow in the Menu Bar</source><translation>السماح في شريط القوائم</translation></message>
+    <message><source>Menu Bar Controls…</source><translation>عناصر تحكم شريط القوائم…</translation></message>
+    <message><source>Reset Control Center…</source><translation>إعادة تعيين مركز التحكم…</translation></message>
+    <message><source>About Search &amp; Privacy</source><translation>حول البحث والخصوصية</translation></message>
+    <message><source>Spotlight searches your apps, files, folders, Contacts, Mail, Music, Calendar events, Reminders, Notes, System Settings, calculations, and unit conversions locally on this computer. Optional web searches and live currency lookups only run when you explicitly invoke them.</source><translation>يبحث Spotlight محليًا على هذا الكمبيوتر في تطبيقاتك وملفاتك ومجلداتك وجهات الاتصال والبريد والموسيقى وأحداث التقويم والتذكيرات والملاحظات وإعدادات النظام والعمليات الحسابية وتحويلات الوحدات. ولا تعمل عمليات بحث الويب الاختيارية واستعلامات العملات الحية إلا عند استدعائها صراحةً.</translation></message>
+    <message><source>Spotlight helps you quickly find things on your computer and shows suggestions from the Internet, Music, App Store, movie showtimes, locations nearby, and more.</source><translation>يساعدك Spotlight في العثور على الأشياء بسرعة على جهاز الكمبيوتر ويعرض اقتراحات من الإنترنت والموسيقى وApp Store ومواعيد الأفلام والمواقع القريبة والمزيد.</translation></message>
+    <message><source>Show Related Content</source><translation>إظهار المحتوى ذي الصلة</translation></message>
+    <message><source>Allow content from partners to be shown when searching or when looking up text or objects and photos.</source><translation>السماح بعرض محتوى من الشركاء عند البحث أو عند البحث عن النص أو العناصر والصور.</translation></message>
+    <message><source>About Search &amp; Privacy…</source><translation>حول البحث والخصوصية…</translation></message>
+    <message><source>Reset Quick Keys</source><translation>إعادة تعيين المفاتيح السريعة</translation></message>
+    <message><source>Restore Spotlight Quick Keys to their default settings.</source><translation>استعادة مفاتيح Spotlight السريعة إلى إعداداتها الافتراضية.</translation></message>
+    <message><source>Reset Quick Keys…</source><translation>إعادة تعيين المفاتيح السريعة…</translation></message>
+    <message><source>Reset Spotlight Quick Keys?</source><translation>هل تريد إعادة تعيين مفاتيح Spotlight السريعة؟</translation></message>
+    <message><source>This restores all custom Spotlight Quick Keys to their default settings.</source><translation>يؤدي هذا إلى استعادة جميع مفاتيح Spotlight السريعة المخصصة إلى إعداداتها الافتراضية.</translation></message>
+    <message><source>Reset</source><translation>إعادة تعيين</translation></message>
+    <message><source>Save Recent Searches</source><translation>حفظ عمليات البحث الأخيرة</translation></message>
+    <message><source>Spotlight Search History</source><translation>سجل بحث Spotlight</translation></message>
+    <message><source>Delete Search History…</source><translation>حذف سجل البحث…</translation></message>
+    <message><source>Delete Spotlight Search History?</source><translation>هل تريد حذف سجل بحث Spotlight؟</translation></message>
+    <message><source>All recent Spotlight searches stored on this computer will be permanently cleared.</source><translation>سيتم مسح جميع عمليات بحث Spotlight الأخيرة المحفوظة على هذا الكمبيوتر نهائيًا.</translation></message>
+    <message><source>Delete</source><translation>حذف</translation></message>
+    <message><source>Help Improve Search</source><translation>المساعدة في تحسين البحث</translation></message>
+    <message><source>Help improve Search by allowing local search ranking to learn from your Spotlight and Lookup queries. The information stays private and is used to improve search results.&lt;br&gt;Searches include general knowledge queries and requests to do things like play music and get directions.</source><translation>ساعد في تحسين البحث بالسماح لترتيب البحث المحلي بالتعلم من استعلامات Spotlight والبحث العام. تبقى المعلومات خاصة وتُستخدم لتحسين نتائج البحث.&lt;br&gt;تشمل عمليات البحث استعلامات المعرفة العامة وطلبات مثل تشغيل الموسيقى والحصول على الاتجاهات.</translation></message>
+    <message><source>Results from System</source><translation>نتائج من النظام</translation></message>
+    <message><source>Allows items and their content to appear in Spotlight.</source><translation>يسمح بظهور العناصر ومحتواها في Spotlight.</translation></message>
+    <message><source>Apps</source><translation>التطبيقات</translation></message>
+    <message><source>Files</source><translation>الملفات</translation></message>
+    <message><source>Folders</source><translation>المجلدات</translation></message>
+    <message><source>Phone Apps</source><translation>تطبيقات الهاتف</translation></message>
+    <message><source>Menu Items</source><translation>عناصر القائمة</translation></message>
+    <message><source>Results from Clipboard</source><translation>نتائج من الحافظة</translation></message>
+    <message><source>Allow Spotlight to search and display items you’ve copied to your clipboard. Personal and sensitive information may appear in search results.</source><translation>السماح لـ Spotlight بالبحث عن العناصر التي نسختها إلى الحافظة وعرضها. قد تظهر معلومات شخصية وحساسة في نتائج البحث.</translation></message>
+    <message><source>Clipboard history is available in Spotlight</source><translation>سجل الحافظة متوفر في Spotlight</translation></message>
+    <message><source>30 minutes</source><translation>30 دقيقة</translation></message>
+    <message><source>8 hours</source><translation>8 ساعات</translation></message>
+    <message><source>7 days</source><translation>7 أيام</translation></message>
+    <message><source>Clear Clipboard History</source><translation>مسح سجل الحافظة</translation></message>
+    <message><source>Clear Clipboard History?</source><translation>هل تريد مسح سجل الحافظة؟</translation></message>
+    <message><source>All recent clipboard entries stored for Spotlight search will be cleared.</source><translation>سيتم مسح جميع إدخالات الحافظة الأخيرة المحفوظة لبحث Spotlight.</translation></message>
+    <message><source>Search Privacy…</source><translation>خصوصية البحث…</translation></message>
+    <message><source>Choose an existing folder.</source><translation>اختر مجلدًا موجودًا.</translation></message>
+    <message><source>Search Privacy</source><translation>خصوصية البحث</translation></message>
+    <message><source>Prevent Spotlight from searching these folders:</source><translation>منع Spotlight من البحث في هذه المجلدات:</translation></message>
+    <message><source>~/Private or click + to choose a folder</source><translation>~/Private أو انقر على + لاختيار مجلد</translation></message>
+    <message><source>These kinds of file are shown in Spotlight results when Files is on.</source><translation>تظهر هذه الأنواع من الملفات في نتائج Spotlight عند تشغيل «الملفات».</translation></message>
+    <message><source>Developer</source><translation>المطوّر</translation></message>
+    <message><source>Images</source><translation>الصور</translation></message>
+    <message><source>Movies</source><translation>الأفلام</translation></message>
+    <message><source>Music</source><translation>الموسيقى</translation></message>
+    <message><source>Others</source><translation>أخرى</translation></message>
+    <message><source>PDFs</source><translation>ملفات PDF</translation></message>
+    <message><source>Presentations</source><translation>العروض التقديمية</translation></message>
+    <message><source>Spreadsheets</source><translation>جداول البيانات</translation></message>
+    <message><source>For 1 minute</source><translation>لمدة دقيقة واحدة</translation></message>
+    <message><source>For 2 minutes</source><translation>لمدة دقيقتين</translation></message>
+    <message><source>For 3 minutes</source><translation>لمدة 3 دقائق</translation></message>
+    <message><source>For 5 minutes</source><translation>لمدة 5 دقائق</translation></message>
+    <message><source>For 10 minutes</source><translation>لمدة 10 دقائق</translation></message>
+    <message><source>For 20 minutes</source><translation>لمدة 20 دقيقة</translation></message>
+    <message><source>For 30 minutes</source><translation>لمدة 30 دقيقة</translation></message>
+    <message><source>For 1 hour</source><translation>لمدة ساعة واحدة</translation></message>
+    <message><source>For 1 hour, 30 minutes</source><translation>لمدة ساعة و30 دقيقة</translation></message>
+    <message><source>For 2 hours</source><translation>لمدة ساعتين</translation></message>
+    <message><source>For 2 hours, 30 minutes</source><translation>لمدة ساعتين و30 دقيقة</translation></message>
+    <message><source>For 3 hours</source><translation>لمدة 3 ساعات</translation></message>
+    <message><source>For %1 minutes</source><translation>لمدة %1 دقائق</translation></message>
+    <message><source>For 1 second</source><translation>لمدة ثانية واحدة</translation></message>
+    <message><source>For %1 seconds</source><translation>لمدة %1 ثوانٍ</translation></message>
+    <message><source>Immediately</source><translation>فورًا</translation></message>
+    <message><source>After 5 seconds</source><translation>بعد 5 ثوانٍ</translation></message>
+    <message><source>After 1 minute</source><translation>بعد دقيقة واحدة</translation></message>
+    <message><source>After 5 minutes</source><translation>بعد 5 دقائق</translation></message>
+    <message><source>After 15 minutes</source><translation>بعد 15 دقيقة</translation></message>
+    <message><source>After 1 hour</source><translation>بعد ساعة واحدة</translation></message>
+    <message><source>After 4 hours</source><translation>بعد 4 ساعات</translation></message>
+    <message><source>After 8 hours</source><translation>بعد 8 ساعات</translation></message>
+    <message><source>Never letting your display turn off may shorten its lifespan and increase energy usage.</source><translation>قد يؤدي عدم السماح بإيقاف تشغيل الشاشة أبدًا إلى تقصير عمرها وزيادة استهلاك الطاقة.</translation></message>
+    <message><source>Turn display off on battery when inactive</source><translation>إيقاف تشغيل الشاشة عند الخمول على البطارية</translation></message>
+    <message><source>Turn display off on power adapter when inactive</source><translation>إيقاف تشغيل الشاشة عند الخمول على محول الطاقة</translation></message>
+    <message><source>Turn display off when inactive</source><translation>إيقاف تشغيل الشاشة عند الخمول</translation></message>
+    <message><source>Require password after screen saver begins or display is turned off</source><translation>طلب كلمة السر بعد بدء شاشة التوقف أو إيقاف تشغيل الشاشة</translation></message>
+    <message><source>Show user name and photo</source><translation>إظهار اسم المستخدم وصورته</translation></message>
+    <message><source>Show password hints</source><translation>إظهار تلميحات كلمة السر</translation></message>
+    <message><source>Show message when locked</source><translation>إظهار رسالة عند القفل</translation></message>
+    <message><source>Show Live Activities when locked</source><translation>إظهار الأنشطة المباشرة عند القفل</translation></message>
+    <message><source>When Switching User</source><translation>عند تبديل المستخدم</translation></message>
+    <message><source>Login window shows</source><translation>تُظهر نافذة تسجيل الدخول</translation></message>
+    <message><source>Show the Sleep, Restart, and Shut Down buttons</source><translation>إظهار أزرار الإسبات وإعادة التشغيل وإيقاف التشغيل</translation></message>
+    <message><source>Accessibility Options…</source><translation>خيارات تسهيلات الاستخدام…</translation></message>
+    <message><source>Password hint</source><translation>تلميح كلمة السر</translation></message>
+    <message><source>Enter password hint</source><translation>أدخل تلميح كلمة السر</translation></message>
+    <message><source>Application Windows</source><translation>نوافذ التطبيقات</translation></message>
+    <message><source>Notification Center</source><translation>مركز الإشعارات</translation></message>
+    <message><source>Quick Note</source><translation>ملاحظة سريعة</translation></message>
+    <message><source>Control Center</source><translation>مركز التحكم</translation></message>
+    <message><source>Put Display to Sleep</source><translation>إسبات الشاشة</translation></message>
+    <message><source>Connected</source><translation>متصل</translation></message>
+    <message><source>Connecting…</source><translation>جارٍ الاتصال…</translation></message>
+    <message><source>Inactive</source><translation>غير نشط</translation></message>
+    <message><source>Not configured</source><translation>غير مكوّن</translation></message>
+    <message><source>Not connected</source><translation>غير متصل</translation></message>
+    <message><source>Add</source><translation>إضافة</translation></message>
+    <message><source>Remove</source><translation>إزالة</translation></message>
+    <message><source>Slider</source><translation>شريط التمرير</translation></message>
+    <message><source>Switch</source><translation>مفتاح التبديل</translation></message>
+    <message><source>Show Detail</source><translation>إظهار التفاصيل</translation></message>
+    <message><source>More</source><translation>المزيد</translation></message>
+    <message><source>Not Connected</source><translation>غير متصل</translation></message>
+    <message><source>Disconnect</source><translation>قطع الاتصال</translation></message>
+    <message><source>Connect</source><translation>اتصال</translation></message>
+    <message><source>Devices</source><translation>الأجهزة</translation></message>
 </context>
 </TS>
