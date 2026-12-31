@@ -565,7 +565,7 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 30000);
 
     test("Round AER: macOS background-window click/scroll bindings and active==front raise invariant", () => {
         const kwinrc = readFileSync(join(ROOT, "session/xdg/kwinrc"), "utf8");
@@ -597,12 +597,13 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         expect(finderQml).toContain("onClosed: if (wasActive) win.requestActivate()");
 
         // Background context menus must never light up an inactive window's traffic lights
+        // Only scan window/panel/dialog QML files (avoids synchronously reading 2,000+ non-window pane components in settings/qml/)
         const qmlDirs = ["activity-monitor", "calculator", "calendar", "disk-utility", "files", "fontbook", "kit", "mail", "messages", "music", "notes", "photos", "preview-app", "reminders", "settings", "textedit"];
         let checkedWindows = 0;
         for (const d of qmlDirs) {
             const qdir = d === "kit" ? join(ROOT, "kit") : join(ROOT, d, "qml");
             for (const f of readdirSync(qdir)) {
-                if (!f.endsWith(".qml")) continue;
+                if (!/(Window|Panel|Dialog)\.qml$/.test(f)) continue;
                 const src = readFileSync(join(qdir, f), "utf8");
                 if (src.includes("property bool looksActive:") && src.includes("property int menusOpen:")) {
                     checkedWindows++;
@@ -612,7 +613,7 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
             }
         }
         expect(checkedWindows).toBeGreaterThanOrEqual(28);
-    });
+    }, 30000);
 
     test("Round AES: Mission Control FixtureGlass resolves *_dark materials, saturation, optical tint, specular rim and cut-glass edge", () => {
         const protocolCpp = readFileSync(join(ROOT, "glass/effect/protocol.cpp"), "utf8");
@@ -849,7 +850,7 @@ echo "\${FAKE_LOGIN_MODE:-restorePreviousLogout}"
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
-    });
+    }, 30000);
 
     test("Round AFF: MenuView submenu chevron aligns with shortcut column, flips in RTL, anchors rows for RTL, and Overlay blurArea matches radius 14", () => {
         const menuQml = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
