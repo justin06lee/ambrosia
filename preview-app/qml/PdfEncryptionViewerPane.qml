@@ -36,33 +36,33 @@ Rectangle {
     readonly property color unknownGray: dark ? "#8e8c8a" : "#86868b"
 
     // Encrypted status header
-    Text { x: 20; y: 20.5; width: 71; height: 16; text: "Encrypted"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 20.5; width: 71; height: 16; text: qsTr("Encrypted"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
 
     // Separator 1 (20,66.5 284×1)
     Rectangle { x: 20; y: 66.5; width: 284; height: 1; color: root.sepColor }
 
     // Permissions + Edit button
-    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: "Permissions"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: qsTr("Permissions"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         objectName: "editBtn"
         enabled: root.canEdit
         x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
         color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
-        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "Edit"; color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering }
+        Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Edit"); color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
     }
 
     // 7 Permission rows with live allowed (blue check) / denied (red cross) badges
     Repeater {
         model: [
-            { y: 117, key: "printing", label: "Printing:", ix: 78.5 },
-            { y: 143, key: "copying", label: "Copying Text or Graphics:", ix: 184 },
-            { y: 169, key: "attributes", label: "Changing Document Attributes:", ix: 218.5 },
-            { y: 195, key: "pages", label: "Inserting, Rotating, or Deleting Pages:", ix: 257 },
-            { y: 221, key: "annotating", label: "Adding Annotations or Signatures:", ix: 235 },
-            { y: 247, key: "accessibility", label: "Text Extraction for Accessibility:", ix: 221.5 },
-            { y: 273, key: "forms", label: "Filling in Existing Form Fields:", ix: 206 }
+            { y: 117, key: "printing", label: qsTr("Printing:"), ix: 78.5 },
+            { y: 143, key: "copying", label: qsTr("Copying Text or Graphics:"), ix: 184 },
+            { y: 169, key: "attributes", label: qsTr("Changing Document Attributes:"), ix: 218.5 },
+            { y: 195, key: "pages", label: qsTr("Inserting, Rotating, or Deleting Pages:"), ix: 257 },
+            { y: 221, key: "annotating", label: qsTr("Adding Annotations or Signatures:"), ix: 235 },
+            { y: 247, key: "accessibility", label: qsTr("Text Extraction for Accessibility:"), ix: 221.5 },
+            { y: 273, key: "forms", label: qsTr("Filling in Existing Form Fields:"), ix: 206 }
         ]
         Item {
             required property int index
@@ -107,10 +107,10 @@ Rectangle {
     Rectangle { x: 20; y: 303.5; width: 284; height: 1; color: root.sepColor }
 
     // Unlock as Owner footer
-    Text { x: 20; y: 322.5; width: 130; height: 16; text: "Unlock as Owner"; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { x: 20; y: 322.5; width: 130; height: 16; text: qsTr("Unlock as Owner"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text {
         x: 20; y: 346.5; width: 278; height: 48
-        text: "To enable full permissions for this document, or to edit the permissions, you must enter the owner password"
+        text: qsTr("To enable full permissions for this document, or to edit the permissions, you must enter the owner password")
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
     }
 }

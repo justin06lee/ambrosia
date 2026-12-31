@@ -654,4 +654,16 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const mailSide = readFileSync(join(ROOT, "mail/qml/Sidebar.qml"), "utf8");
         expect(mailSide).toContain('label: qsTr("Unread")');
     });
+
+    test("Round AGF: Preview localizes page count subtitle, SearchBanner, and PdfEncryptionViewerPane", () => {
+        const pv = readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8");
+        expect(pv).toContain('qsTr("1 page")');
+        expect(pv).toContain('qsTr("Page %1 of %2")');
+        const sb = readFileSync(join(ROOT, "preview-app/qml/SearchBanner.qml"), "utf8");
+        expect(sb).toContain('qsTr("Search Rank")');
+        expect(sb).toContain('qsTr("Page Order")');
+        const enc = readFileSync(join(ROOT, "preview-app/qml/PdfEncryptionViewerPane.qml"), "utf8");
+        expect(enc).toContain('qsTr("Encrypted")');
+        expect(enc).toContain('qsTr("Unlock as Owner")');
+    });
 });

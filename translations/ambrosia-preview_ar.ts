@@ -166,5 +166,32 @@
   <message><source>No Keywords</source><translation>لا توجد كلمات مفتاحية</translation></message>
   <message><source>No Annotations</source><translation>لا توجد تعليقات توضيحية</translation></message>
   <message><source>Go to page:</source><translation>الانتقال إلى الصفحة:</translation></message>
+  <message><source>1 page</source><translation>صفحة واحدة</translation></message>
+  <message><source>Page %1 of %2</source><translation>صفحة %1 من %2</translation></message>
+  <message><source>Page %1 (%2 of %3)</source><translation>صفحة %1 (%2 من %3)</translation></message>
+  <message><source>Pages %1–%2 of %3</source><translation>الصفحات %1–%2 من %3</translation></message>
+  <message><source>%1 documents, %2 total pages</source><translation>%1 من المستندات، إجمالي %2 من الصفحات</translation></message>
+  <message><source>Sort By:</source><translation>ترتيب حسب:</translation></message>
+  <message><source>Search Rank</source><translation>ترتيب البحث</translation></message>
+  <message><source>Page Order</source><translation>ترتيب الصفحات</translation></message>
+  <message><source>Done</source><translation>تم</translation></message>
+  <message><source>Encrypted</source><translation>مشفّر</translation></message>
+  <message><source>Permissions</source><translation>الأذونات</translation></message>
+  <message><source>Printing:</source><translation>الطباعة:</translation></message>
+  <message><source>Copying Text or Graphics:</source><translation>نسخ النص أو الرسومات:</translation></message>
+  <message><source>Changing Document Attributes:</source><translation>تغيير سمات المستند:</translation></message>
+  <message><source>Inserting, Rotating, or Deleting Pages:</source><translation>إدراج الصفحات أو تدويرها أو حذفها:</translation></message>
+  <message><source>Adding Annotations or Signatures:</source><translation>إضافة التعليقات التوضيحية أو التوقيعات:</translation></message>
+  <message><source>Text Extraction for Accessibility:</source><translation>استخراج النص لتسهيلات الاستخدام:</translation></message>
+  <message><source>Filling in Existing Form Fields:</source><translation>تعبئة حقول النماذج الموجودة:</translation></message>
+  <message><source>Unlock as Owner</source><translation>فتح القفل كمالك</translation></message>
+  <message><source>To enable full permissions for this document, or to edit the permissions, you must enter the owner password</source><translation>لتمكين الأذونات الكاملة لهذا المستند أو لتحرير الأذونات، يجب إدخال كلمة سر المالك</translation></message>
+  <message><source>Searching…</source><translation>جاري البحث…</translation></message>
+  <message><source>No matches</source><translation>لا توجد نتائج مطابقة</translation></message>
+  <message><source>No matches found</source><translation>لم يتم العثور على نتائج مطابقة</translation></message>
+  <message><source>1 match</source><translation>نتيجة مطابقة واحدة</translation></message>
+  <message><source>%1 matches</source><translation>%1 من النتائج المطابقة</translation></message>
+  <message><source>%1 matches…</source><translation>%1 من النتائج المطابقة…</translation></message>
+  <message><source>Page %1</source><translation>صفحة %1</translation></message>
 </context>
 </TS>
