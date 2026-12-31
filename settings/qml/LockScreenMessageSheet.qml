@@ -95,7 +95,7 @@ Rectangle {
             textFormat: TextEdit.PlainText
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             color: root.labelColor
             wrapMode: TextEdit.Wrap
@@ -117,7 +117,7 @@ Rectangle {
             text: "Cancel"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             renderType: Text.NativeRendering
             color: root.controlTextColor
@@ -138,7 +138,7 @@ Rectangle {
             text: "OK"
             font.family: Theme.uiFont
             font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             renderType: Text.NativeRendering
             color: root.controlTextColor

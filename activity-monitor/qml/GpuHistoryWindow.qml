@@ -142,7 +142,7 @@ Window {
                 textFormat: Text.PlainText
                 font.pixelSize: 12
                 font.weight: 400
-                font.letterSpacing: Theme.trackingFor(12)
+                font.letterSpacing: Theme.trackingFor(12, text)
                 font.variableAxes: Theme.axesFor(12, Look.dark)
                 color: win.looksActive ? (Look.dark ? "#b4b3b3" : "#4d4d4d") : (Look.dark ? "#757473" : "#a8a8a8")
             }
@@ -223,7 +223,7 @@ Window {
                         font.family: Theme.uiFont
                         font.pixelSize: 14
                         font.weight: 400
-                        font.letterSpacing: Theme.trackingFor(14)
+                        font.letterSpacing: Theme.trackingFor(14, text)
                         font.variableAxes: Theme.axesFor(14, true)
                         renderType: Text.NativeRendering
                     }

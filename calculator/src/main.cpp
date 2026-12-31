@@ -2,6 +2,7 @@
 #include "../../kit/i18n.h"
 #include "../../kit/menubar.h"
 #include "../../kit/placing.h"
+#include "../../kit/scrolling.h"
 #include "app.h"
 
 #include <QApplication>
@@ -19,6 +20,7 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     kitInstallTranslator(&app, QStringLiteral("ambrosia-calculator"));
     takeFirstShortcutId(&app);
+    kitScrolling(&app);
     kitPlacing(&app);
     kitAwaitMenuBar();
     QApplication::setApplicationName(QStringLiteral("ambrosia-calculator"));

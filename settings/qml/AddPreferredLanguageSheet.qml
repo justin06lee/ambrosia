@@ -74,7 +74,7 @@ Item {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, root.dark)
         renderType: Text.NativeRendering
     }
@@ -179,7 +179,7 @@ Item {
                     color: parent.selected ? "#ffffff" : root.textColor
                     font.family: Theme.uiFont
                     font.pixelSize: 12
-                    font.letterSpacing: Theme.trackingFor(12)
+                    font.letterSpacing: Theme.trackingFor(12, text)
                     font.variableAxes: Theme.axesFor(12, root.dark)
                     renderType: Text.NativeRendering
                 }

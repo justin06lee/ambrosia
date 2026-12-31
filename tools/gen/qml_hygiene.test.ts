@@ -7086,4 +7086,48 @@ describe("QML runtime hygiene", () => {
         for (const r of roots) walk(join(ROOT, r));
         expect(bad).toEqual([]);
     });
+
+    test("Round AFZ: all 15 native app main.cpp files wire kitScrolling(&app) and zero reachable QML uses unguarded 1-arg Theme.trackingFor", async () => {
+        const appMains = [
+            "files/src/main.cpp",
+            "settings/src/main.cpp",
+            "notes/src/main.cpp",
+            "reminders/src/main.cpp",
+            "calendar/src/main.cpp",
+            "photos/src/main.cpp",
+            "preview-app/src/main.cpp",
+            "messages/src/main.cpp",
+            "textedit/src/main.cpp",
+            "mail/src/main.cpp",
+            "music/src/main.cpp",
+            "calculator/src/main.cpp",
+            "activity-monitor/src/main.cpp",
+            "disk-utility/src/main.cpp",
+            "fontbook/src/main.cpp",
+        ];
+        for (const rel of appMains) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} missing kit/scrolling.h include`).toContain("kit/scrolling.h");
+            expect(src, `${rel} missing kitScrolling(&app)`).toContain("kitScrolling(&app)");
+        }
+
+        const { scanReachability } = await import("../reachability");
+        const report = scanReachability(ROOT);
+        const unguarded: string[] = [];
+        for (const rel of [...report.reachableSet].sort()) {
+            if (!rel.endsWith(".qml") || rel.endsWith("/Label.qml")) continue;
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            lines.forEach((line, idx) => {
+                if (
+                    /Theme\.trackingFor\([^,)]+\)/.test(line)
+                    && !/Tr\.isArabic\s*\?\s*0/.test(line)
+                    && !/Theme\.isRtl\s*\?\s*0/.test(line)
+                    && !/hasArabicScript/.test(line)
+                ) {
+                    unguarded.push(`${rel}:${idx + 1}: ${line.trim()}`);
+                }
+            });
+        }
+        expect(unguarded).toEqual([]);
+    });
 });

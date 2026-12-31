@@ -66,7 +66,7 @@ Item {
                         font.family: Theme.uiFont
                         font.pixelSize: 13
                         font.weight: 400
-                        font.letterSpacing: Theme.trackingFor(13)
+                        font.letterSpacing: Theme.trackingFor(13, text)
                         font.variableAxes: ({ "opsz": 13 })
                         renderType: Text.NativeRendering
                     }
@@ -105,7 +105,7 @@ Item {
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: ({ "opsz": 13 })
             renderType: Text.NativeRendering
         }
@@ -171,7 +171,7 @@ Item {
                 font.family: Theme.uiFont
                 font.pixelSize: 10
                 font.weight: 500
-                font.letterSpacing: Theme.trackingFor(10)
+                font.letterSpacing: Theme.trackingFor(10, text)
                 font.variableAxes: ({ "opsz": 10 })
                 renderType: Text.NativeRendering
             }

@@ -383,7 +383,7 @@ Item {
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
                 font.weight: (sheet.activeControls && !sheet.matchNib) ? 500 : 400

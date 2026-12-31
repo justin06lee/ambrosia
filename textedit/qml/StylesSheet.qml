@@ -207,7 +207,7 @@ Sheet {
             font.family: Theme.uiFont
             font.pixelSize: 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11)
+            font.letterSpacing: Theme.trackingFor(11, text)
             font.variableAxes: ({ "opsz": 11 })
             color: sheet.dark ? "#99ffffff" : "#99000000"
             renderType: Text.NativeRendering

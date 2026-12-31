@@ -39,7 +39,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 13
         font.weight: Font.Normal
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, banner.dark)
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -66,7 +66,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
-            font.letterSpacing: Theme.trackingFor(12)
+            font.letterSpacing: Theme.trackingFor(12, text)
             font.variableAxes: Theme.axesFor(12, banner.dark, 700)
             renderType: Text.NativeRendering
         }
@@ -99,7 +99,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
-            font.letterSpacing: Theme.trackingFor(12)
+            font.letterSpacing: Theme.trackingFor(12, text)
             font.variableAxes: Theme.axesFor(12, banner.dark, 700)
             renderType: Text.NativeRendering
         }
@@ -123,7 +123,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: 11
         font.weight: Font.Normal
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: Theme.axesFor(11, banner.dark)
         renderType: Text.NativeRendering
         horizontalAlignment: Text.AlignRight
@@ -240,7 +240,7 @@ Rectangle {
             font.family: Theme.uiFont
             font.pixelSize: 12
             font.weight: Font.Bold
-            font.letterSpacing: Theme.trackingFor(12)
+            font.letterSpacing: Theme.trackingFor(12, text)
             font.variableAxes: Theme.axesFor(12, banner.dark, 700)
             renderType: Text.NativeRendering
         }

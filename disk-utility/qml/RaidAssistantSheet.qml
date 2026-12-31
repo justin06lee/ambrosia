@@ -222,7 +222,7 @@ Item {
                     color: sheet.labelInk
                     font.family: Theme.uiFont
                     font.pixelSize: 13
-                    font.letterSpacing: Theme.trackingFor(13)
+                    font.letterSpacing: Theme.trackingFor(13, text)
                     font.variableAxes: ({ "opsz": 13 })
                     renderType: Text.NativeRendering
                     lineHeight: 16
@@ -285,7 +285,7 @@ Item {
                             color: sheet.btnInk
                             font.family: Theme.uiFont
                             font.pixelSize: 13
-                            font.letterSpacing: Theme.trackingFor(13)
+                            font.letterSpacing: Theme.trackingFor(13, text)
                             font.variableAxes: ({ "opsz": 13 })
                             renderType: Text.NativeRendering
                             font.weight: Font.Bold
@@ -300,7 +300,7 @@ Item {
                             color: sheet.labelInk
                             font.family: Theme.uiFont
                             font.pixelSize: 11
-                            font.letterSpacing: Theme.trackingFor(11)
+                            font.letterSpacing: Theme.trackingFor(11, text)
                             font.variableAxes: ({ "opsz": 11 })
                             renderType: Text.NativeRendering
                             lineHeight: 14
@@ -755,7 +755,7 @@ Item {
                 color: sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }
@@ -782,7 +782,7 @@ Item {
                 color: (!sheet.matchNib && sheet.step === 0) ? sheet.disabledInk : sheet.btnInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
-                font.letterSpacing: Theme.trackingFor(13)
+                font.letterSpacing: Theme.trackingFor(13, text)
                 font.variableAxes: ({ "opsz": 13 })
                 renderType: Text.NativeRendering
             }

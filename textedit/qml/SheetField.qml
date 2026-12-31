@@ -81,7 +81,7 @@ Rectangle {
         font.family: Theme.uiFont
         font.pixelSize: Theme.text.caption.size
         font.weight: 400
-        font.letterSpacing: Theme.trackingFor(Math.round(Theme.text.caption.size))
+        font.letterSpacing: Theme.trackingFor(Math.round(Theme.text.caption.size, text))
         font.variableAxes: ({ "opsz": Math.round(Theme.text.caption.size) })
         color: Theme.color.label.primary
         opacity: field.enabled ? 1 : 0.45

@@ -64,7 +64,7 @@ Item {
         elide: Text.ElideRight
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
-        font.letterSpacing: Theme.trackingFor(13)
+        font.letterSpacing: Theme.trackingFor(13, text)
         font.variableAxes: Theme.axesFor(13, root.dark, 700)
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
@@ -77,7 +77,7 @@ Item {
         wrapMode: Text.WordWrap
         color: root.inkPrimary
         font.family: Theme.uiFont; font.pixelSize: 11
-        font.letterSpacing: Theme.trackingFor(11)
+        font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: Theme.axesFor(11, root.dark)
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignTop
@@ -90,7 +90,7 @@ Item {
         Text {
             anchors.fill: parent; text: "Cancel"; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
@@ -105,7 +105,7 @@ Item {
         Text {
             anchors.fill: parent; text: root.actionText; color: root.inkPrimary
             font.family: Theme.uiFont; font.pixelSize: 13
-            font.letterSpacing: Theme.trackingFor(13)
+            font.letterSpacing: Theme.trackingFor(13, text)
             font.variableAxes: Theme.axesFor(13, root.dark)
             renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter

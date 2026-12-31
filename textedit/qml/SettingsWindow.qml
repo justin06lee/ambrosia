@@ -322,7 +322,7 @@ Window {
             font.family: Theme.uiFont
             font.pixelSize: push.big ? 13 : 11
             font.weight: 400
-            font.letterSpacing: Theme.trackingFor(push.big ? 13 : 11)
+            font.letterSpacing: Theme.trackingFor(push.big ? 13 : 11, text)
             font.variableAxes: Theme.axesFor(push.big ? 13 : 11, settings.dark)
             renderType: Text.NativeRendering
         }
