@@ -263,7 +263,7 @@ Item {
                 }
 
                 SectionHead { text: qsTr("Smart Mailboxes") }
-                BoxRow { key: "unread";  iconName: "inbox";   label: "Unread";     badgeCount: (sidebar.rev, MailStore.countFor("unread", true)) }
+                BoxRow { key: "unread";  iconName: "inbox";   label: qsTr("Unread"); badgeCount: (sidebar.rev, MailStore.countFor("unread", true)) }
                 Repeater {
                     model: sidebar.smartMailboxes
                     BoxRow {

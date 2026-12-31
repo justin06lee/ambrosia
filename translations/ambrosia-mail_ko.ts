@@ -244,5 +244,13 @@
   <message><source>SMTP Server (e.g. smtp.gmail.com:465)</source><translation>SMTP 서버(예: smtp.gmail.com:465)</translation></message>
   <message><source>App Password</source><translation>앱 암호</translation></message>
   <message><source>Sign In</source><translation>로그인</translation></message>
+  <message><source>Unread</source><translation>읽지 않음</translation></message>
+  <message><source>Attachments</source><translation>첨부 파일</translation></message>
+  <message><source>Clear</source><translation>지우기</translation></message>
+  <message><source>1 message</source><translation>1개의 메시지</translation></message>
+  <message><source>%1 messages</source><translation>%1개의 메시지</translation></message>
+  <message><source>%1 unread</source><translation>%1개 읽지 않음</translation></message>
+  <message><source>Unknown Sender</source><translation>알 수 없는 발신자</translation></message>
+  <message><source>(No Subject)</source><translation>(제목 없음)</translation></message>
 </context>
 </TS>

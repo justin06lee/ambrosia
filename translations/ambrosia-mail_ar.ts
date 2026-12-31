@@ -244,5 +244,13 @@
   <message><source>SMTP Server (e.g. smtp.gmail.com:465)</source><translation>خادم SMTP (مثل smtp.gmail.com:465)</translation></message>
   <message><source>App Password</source><translation>كلمة سر التطبيق</translation></message>
   <message><source>Sign In</source><translation>تسجيل الدخول</translation></message>
+  <message><source>Unread</source><translation>غير مقروءة</translation></message>
+  <message><source>Attachments</source><translation>المرفقات</translation></message>
+  <message><source>Clear</source><translation>مسح</translation></message>
+  <message><source>1 message</source><translation>رسالة واحدة</translation></message>
+  <message><source>%1 messages</source><translation>%1 من الرسائل</translation></message>
+  <message><source>%1 unread</source><translation>%1 غير مقروءة</translation></message>
+  <message><source>Unknown Sender</source><translation>مرسل غير معروف</translation></message>
+  <message><source>(No Subject)</source><translation>(بلا موضوع)</translation></message>
 </context>
 </TS>
