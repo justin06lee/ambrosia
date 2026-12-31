@@ -842,9 +842,8 @@ Item {
                     Accessible.name: row.modelData.folded ? "Show Subtasks" : "Hide Subtasks"
                     Glyph {
                         anchors.centerIn: parent
-                        name: "chevronRight"
+                        name: row.modelData.folded ? "chevronRight" : "chevronDown"
                         size: 14
-                        rotation: row.modelData.folded ? 0 : 90
                         color: Look.second
                     }
                     MouseArea {

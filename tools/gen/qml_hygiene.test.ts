@@ -6683,8 +6683,9 @@ describe("QML runtime hygiene", () => {
             if (!readFileSync(join(ROOT, rel), "utf8").includes("QFileDevice::ReadOwner | QFileDevice::WriteOwner"))
                 missing.push(`${rel} missing 0600 owner-only permissions`);
         }
-        if (!readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8").includes("QDir::NoSymLinks"))
-            missing.push("notes/src/store.cpp missing QDir::NoSymLinks folder guard");
+        const notesStoreCpp = readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8");
+        if (!notesStoreCpp.includes("QDir::NoSymLinks") && !notesStoreCpp.includes("AT_SYMLINK_NOFOLLOW"))
+            missing.push("notes/src/store.cpp missing symlink folder guard");
         if (!readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8").includes("fname.remove(QLatin1Char('\\r')).remove(QLatin1Char('\\n'))"))
             missing.push("messages/src/client.cpp missing multipart filename CR/LF/quote sanitization");
 

@@ -58,7 +58,6 @@ Item {
         name: "chevronRight"
         size: 14.5
         color: Look.dark ? "#686767" : "#bfbfbf"
-        transform: Scale { origin.x: 7.25; xScale: row.LayoutMirroring.enabled ? -1 : 1 }
     }
     MouseArea {
         anchors.fill: parent

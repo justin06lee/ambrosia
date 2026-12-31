@@ -271,6 +271,24 @@ export function shortTime(time, hour24, loc) {
     return h12 + (minute === 0 ? "" : ":" + two(minute)) + (hour < 12 ? "\u202FAM" : "\u202FPM");
 }
 
+// Full localized time with minutes: "9:00 AM", "오전 9:00", "9:00 ص", or "09:00".
+export function localeTime(time, hour24, loc) {
+    if (typeof time !== "string" || !time.includes(":"))
+        return "";
+    if (hour24)
+        return time;
+    const [hour, minute] = time.split(":").map(Number);
+    if (!Number.isFinite(hour) || !Number.isFinite(minute))
+        return "";
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    const code = localeCode(loc);
+    if (code.startsWith("ko"))
+        return (hour < 12 ? "오전 " : "오후 ") + h12 + ":" + two(minute);
+    if (code.startsWith("ar"))
+        return h12 + ":" + two(minute) + (hour < 12 ? "\u202Fص" : "\u202Fم");
+    return h12 + ":" + two(minute) + (hour < 12 ? "\u202FAM" : "\u202FPM");
+}
+
 // "Dec 10, 2026" (localized month in QML).
 export function dayLabel(day, loc) {
     if (typeof day !== "string")

@@ -552,7 +552,10 @@ Item {
                 spacing: 2
 
                 Repeater {
-                    model: [{ dir: -1, label: "‹", name: "Previous Match" }, { dir: 1, label: "›", name: "Next Match" }]
+                    model: [
+                        { dir: -1, label: sidebar.LayoutMirroring.enabled ? "›" : "‹", name: "Previous Match" },
+                        { dir: 1, label: sidebar.LayoutMirroring.enabled ? "‹" : "›", name: "Next Match" }
+                    ]
                     Rectangle {
                         required property var modelData
                         width: 22

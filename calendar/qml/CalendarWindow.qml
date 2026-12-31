@@ -1835,7 +1835,6 @@ Window {
                     name: nav.glyph
                     size: 19
                     color: win.looksActive ? Look.glyph : Look.glyphInactive
-                    transform: Scale { origin.x: width / 2; xScale: frame.LayoutMirroring.enabled ? -1 : 1 }
                 }
                 Label {
                     visible: nav.words !== ""

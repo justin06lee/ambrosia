@@ -303,7 +303,6 @@ Item {
                             name: row.modelData.collapsed ? "chevronRight" : "chevronDown"
                             size: 11
                             color: Look.second
-                            transform: Scale { origin.x: width / 2; xScale: sidebar.LayoutMirroring.enabled && row.modelData.collapsed ? -1 : 1 }
                         }
                         MouseArea {
                             anchors.fill: parent

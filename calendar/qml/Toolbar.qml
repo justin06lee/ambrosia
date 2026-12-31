@@ -144,7 +144,7 @@ Item {
     }
     Platform.FileDialog {
         id: inviteImporter
-        title: "Import Invitation"
+        title: qsTr("Import Invitation")
         fileMode: Platform.FileDialog.OpenFiles
         nameFilters: ["Calendar Invitations (*.ics)", "All files (*)"]
         onAccepted: toolbar.window.takeIn(files.map(file => App.readFile(file)).filter(file => file.text !== undefined))
@@ -152,7 +152,7 @@ Item {
     Rectangle {
         visible: toolbar.inboxOpen
         z: 30
-        x: Math.max(12, listButton.x + listButton.width / 2 - width / 2)
+        x: Math.max(12, Math.min(toolbar.width - width - 12, listButton.x + listButton.width / 2 - width / 2))
         y: Look.toolbar + 4
         width: toolbar.window.invitations.length > 0 ? 316 : 240
         height: toolbar.window.invitations.length > 0 ? Math.min(372, 42 + Math.min(4, toolbar.window.invitations.length) * 86) : 102
@@ -225,23 +225,31 @@ Item {
                             radius: 9
                             color: Look.dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.04)
                             Rectangle {
-                                x: 8; y: 10; width: 3; height: 34; radius: 1.5
+                                anchors.left: parent.left
+                                anchors.leftMargin: 8
+                                y: 10; width: 3; height: 34; radius: 1.5
                                 color: modelData.color
                             }
                             Column {
-                                x: 18; y: 8; width: parent.width - 26; spacing: 1
+                                anchors.left: parent.left
+                                anchors.leftMargin: 18
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
+                                y: 8; spacing: 1
                                 Label {
                                     width: parent.width
+                                    horizontalAlignment: Text.AlignLeft
                                     elide: Text.ElideRight
-                                    text: modelData.title || "New Event"
+                                    text: modelData.title || qsTr("New Event")
                                     font.pixelSize: 12
                                     font.weight: 600
                                     color: Look.text
                                 }
                                 Label {
                                     width: parent.width
+                                    horizontalAlignment: Text.AlignLeft
                                     elide: Text.ElideRight
-                                    text: (modelData.organizer ? ("From " + modelData.organizer + " · ") : "") + (modelData.start && modelData.start.date ? modelData.start.date : "") + (modelData.allDay || !modelData.start || !modelData.start.time ? "" : " " + Logic.timeText(modelData.start.time, App.hour24))
+                                    text: (modelData.organizer ? qsTr("From %1 · ").arg(modelData.organizer) : "") + (modelData.start && modelData.start.date ? modelData.start.date : "") + (modelData.allDay || !modelData.start || !modelData.start.time ? "" : " " + Logic.localeTime(modelData.start.time, App.hour24))
                                     font.pixelSize: 11
                                     color: Look.second
                                 }
@@ -255,7 +263,8 @@ Item {
                                 }
                             }
                             Row {
-                                x: 18
+                                anchors.left: parent.left
+                                anchors.leftMargin: 18
                                 y: 48
                                 spacing: 6
                                 Repeater {

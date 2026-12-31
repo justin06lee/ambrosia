@@ -176,5 +176,7 @@
   <message><source>%1 more…</source><translation>%1개 더 보기…</translation></message>
   <message><source>%1 more</source><translation>%1개 더 보기</translation></message>
   <message><source>all-day</source><translation>하루 종일</translation></message>
+  <message><source>From %1 · </source><translation>%1님이 보냄 · </translation></message>
+  <message><source>Import Invitation</source><translation>초대 가져오기</translation></message>
 </context>
 </TS>
