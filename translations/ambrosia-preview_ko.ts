@@ -166,5 +166,32 @@
   <message><source>No Keywords</source><translation>키워드 없음</translation></message>
   <message><source>No Annotations</source><translation>주석 없음</translation></message>
   <message><source>Go to page:</source><translation>페이지로 이동:</translation></message>
+  <message><source>1 page</source><translation>1페이지</translation></message>
+  <message><source>Page %1 of %2</source><translation>%2페이지 중 %1</translation></message>
+  <message><source>Page %1 (%2 of %3)</source><translation>%1페이지(%3 중 %2)</translation></message>
+  <message><source>Pages %1–%2 of %3</source><translation>%3페이지 중 %1–%2</translation></message>
+  <message><source>%1 documents, %2 total pages</source><translation>%1개 문서, 총 %2페이지</translation></message>
+  <message><source>Sort By:</source><translation>정렬 기준:</translation></message>
+  <message><source>Search Rank</source><translation>검색 순위</translation></message>
+  <message><source>Page Order</source><translation>페이지 순서</translation></message>
+  <message><source>Done</source><translation>완료</translation></message>
+  <message><source>Encrypted</source><translation>암호화됨</translation></message>
+  <message><source>Permissions</source><translation>권한</translation></message>
+  <message><source>Printing:</source><translation>프린트:</translation></message>
+  <message><source>Copying Text or Graphics:</source><translation>텍스트 또는 그래픽 복사:</translation></message>
+  <message><source>Changing Document Attributes:</source><translation>문서 속성 변경:</translation></message>
+  <message><source>Inserting, Rotating, or Deleting Pages:</source><translation>페이지 삽입, 회전 또는 삭제:</translation></message>
+  <message><source>Adding Annotations or Signatures:</source><translation>주석 또는 서명 추가:</translation></message>
+  <message><source>Text Extraction for Accessibility:</source><translation>손쉬운 사용을 위한 텍스트 추출:</translation></message>
+  <message><source>Filling in Existing Form Fields:</source><translation>기존 양식 필드 채우기:</translation></message>
+  <message><source>Unlock as Owner</source><translation>소유자로 잠금 해제</translation></message>
+  <message><source>To enable full permissions for this document, or to edit the permissions, you must enter the owner password</source><translation>이 문서의 모든 권한을 활성화하거나 권한을 편집하려면 소유자 암호를 입력해야 합니다</translation></message>
+  <message><source>Searching…</source><translation>검색 중…</translation></message>
+  <message><source>No matches</source><translation>일치 항목 없음</translation></message>
+  <message><source>No matches found</source><translation>일치 항목 없음</translation></message>
+  <message><source>1 match</source><translation>1개 일치</translation></message>
+  <message><source>%1 matches</source><translation>%1개 일치</translation></message>
+  <message><source>%1 matches…</source><translation>%1개 일치…</translation></message>
+  <message><source>Page %1</source><translation>%1페이지</translation></message>
 </context>
 </TS>

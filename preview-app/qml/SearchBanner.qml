@@ -30,11 +30,12 @@ Rectangle {
 
     // "Sort By:" (x=7+2=9, y=6, w=52.5, h=16, 13pt)
     Text {
+        id: sortByLbl
         x: 9
         y: 6.5
-        width: 52.5
+        width: Math.max(52.5, implicitWidth)
         height: 16
-        text: "Sort By:"
+        text: qsTr("Sort By:")
         color: banner.sortInk
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -47,8 +48,9 @@ Rectangle {
 
     // "Search Rank" recessed scope button (65.5, 5, 98×20, r=5)
     Rectangle {
+        id: rankBtn
         objectName: "rankBtn"
-        x: 65.5
+        x: Math.max(65.5, sortByLbl.x + sortByLbl.width + 6)
         y: 5
         width: 98
         height: 20
@@ -61,7 +63,7 @@ Rectangle {
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: 0.5
             anchors.verticalCenterOffset: 0.5
-            text: "Search Rank"
+            text: qsTr("Search Rank")
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 12
@@ -82,7 +84,7 @@ Rectangle {
     // "Page Order" recessed scope button (171.5, 5, 98×20, r=5)
     Rectangle {
         objectName: "orderBtn"
-        x: 171.5
+        x: rankBtn.x + rankBtn.width + 8
         y: 5
         width: 98
         height: 20
@@ -94,7 +96,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
-            text: "Page Order"
+            text: qsTr("Page Order")
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 12
@@ -235,7 +237,7 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 1
-            text: "Done"
+            text: qsTr("Done")
             color: banner.btnInk
             font.family: Theme.uiFont
             font.pixelSize: 12

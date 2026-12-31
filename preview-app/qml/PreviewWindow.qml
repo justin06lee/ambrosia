@@ -188,22 +188,22 @@ Window {
     readonly property string name: App.name(files[pdf ? 0 : index] ?? "")
     readonly property string subtitle: {
         if (!pdf)
-            return files.length > 1 ? files.length + " documents, " + files.length + " total pages" : "";
+            return files.length > 1 ? qsTr("%1 documents, %2 total pages").arg(files.length).arg(files.length) : "";
         const n = document.pageCount;
         if (n === 1)
-            return "1 page";
+            return qsTr("1 page");
         if (n <= 0)
             return "";
         if ((view?.across ?? 1) > 1 && view.shownPages[1] > view.shownPages[0]) {
             const l0 = pageLabelFor(view.shownPages[0]);
             const l1 = pageLabelFor(view.shownPages[1]);
-            return "Pages " + l0 + "–" + l1 + " of " + n;
+            return qsTr("Pages %1–%2 of %3").arg(l0).arg(l1).arg(n);
         }
         const cur = view?.currentPage ?? 0;
         const lbl = pageLabelFor(cur);
         if (Prefs.logicalPages && lbl !== String(cur + 1))
-            return "Page " + lbl + " (" + (cur + 1) + " of " + n + ")";
-        return "Page " + (cur + 1) + " of " + n;
+            return qsTr("Page %1 (%2 of %3)").arg(lbl).arg(cur + 1).arg(n);
+        return qsTr("Page %1 of %2").arg(cur + 1).arg(n);
     }
 
     // A window keeps its active look while one of its menus is open, as on
@@ -1638,10 +1638,10 @@ Window {
             sortMode: win.searchSortMode
             onSortModeChanged: if (win.searchSortMode !== sortMode) win.searchSortMode = sortMode
             matchSummary: document.searching
-                ? "Searching…"
+                ? qsTr("Searching…")
                 : (document.matchCount === 0
-                    ? "No matches"
-                    : (document.matchCount === 1 ? "1 match" : (document.matchCount + " matches")))
+                    ? qsTr("No matches")
+                    : (document.matchCount === 1 ? qsTr("1 match") : qsTr("%1 matches").arg(document.matchCount)))
             onPrevMatch: win.findNext(-1)
             onNextMatch: win.findNext(1)
             onDoneClicked: {

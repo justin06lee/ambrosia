@@ -528,14 +528,17 @@ Item {
             height: 30
 
             Label {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.right: parent.right
+                anchors.rightMargin: 60
+                horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 66
                 elide: Text.ElideRight
                 text: sidebar.window.doc.searching
-                    ? (sidebar.window.doc.matchCount > 0 ? sidebar.window.doc.matchCount + " matches…" : "Searching…")
-                    : (sidebar.window.doc.matchCount === 0 ? "No matches found"
-                        : sidebar.window.doc.matchCount + (sidebar.window.doc.matchCount === 1 ? " match" : " matches"))
+                    ? (sidebar.window.doc.matchCount > 0 ? qsTr("%1 matches…").arg(sidebar.window.doc.matchCount) : qsTr("Searching…"))
+                    : (sidebar.window.doc.matchCount === 0 ? qsTr("No matches found")
+                        : (sidebar.window.doc.matchCount === 1 ? qsTr("1 match") : qsTr("%1 matches").arg(sidebar.window.doc.matchCount)))
                 style: Theme.text.footnote
                 font.weight: 600
                 color: Theme.color.label.secondary
@@ -629,7 +632,7 @@ Item {
 
                     Label {
                         width: parent.width
-                        text: "Page " + sidebar.window.pageLabelFor(hit.modelData.page)
+                        text: qsTr("Page %1").arg(sidebar.window.pageLabelFor(hit.modelData.page))
                         font.pixelSize: 11
                         font.weight: 600
                         color: hit.lit ? Theme.accent.fg : Theme.color.label.secondary
