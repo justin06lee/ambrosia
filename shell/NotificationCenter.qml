@@ -1413,14 +1413,14 @@ Item {
                             Label {
                                 width: parent.width
                                 elide: Text.ElideRight
-                                text: modelData.title
+                                text: modelData.title === "Untitled Event" ? Tr.t("Untitled Event") : modelData.title
                                 font.pixelSize: 11
                                 font.weight: Font.DemiBold
                             }
                             Label {
                                 width: parent.width
                                 elide: Text.ElideRight
-                                text: modelData.timeLabel
+                                text: modelData.timeLabel === "All day" ? Tr.t("All day") : modelData.timeLabel
                                 font.pixelSize: 10
                                 color: Theme.color.label.secondary
                             }
@@ -1628,7 +1628,7 @@ Item {
                 Label {
                     width: parent.width
                     horizontalAlignment: Text.AlignLeft
-                    text: wWidget.info?.city ?? ""
+                    text: Tr.t(wWidget.info?.city ?? "")
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
                     color: "#ffffff"
@@ -1657,7 +1657,7 @@ Item {
                     anchors.right: parent.right
                     width: parent.width
                     horizontalAlignment: Text.AlignRight
-                    text: wWidget.info?.condition ?? ""
+                    text: Tr.t(wWidget.info?.condition ?? "")
                     font.pixelSize: 12
                     font.weight: Font.Medium
                     color: Qt.rgba(1, 1, 1, 0.92)
@@ -1690,7 +1690,7 @@ Item {
                         spacing: 2
                         Label {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: modelData.label
+                            text: Tr.t(modelData.label)
                             font.pixelSize: 10
                             font.weight: Font.DemiBold
                             color: Qt.rgba(1, 1, 1, 0.80)
@@ -1781,7 +1781,7 @@ Item {
                             anchors { left: parent.left; verticalCenter: parent.verticalCenter }
                             width: 44
                             horizontalAlignment: Text.AlignLeft
-                            text: modelData.label
+                            text: Tr.t(modelData.label)
                             font.pixelSize: 11
                             font.weight: Font.DemiBold
                             color: "#ffffff"
@@ -1955,14 +1955,16 @@ Item {
                         anchors { left: remCheck.right; leftMargin: 6; right: remTime.left; rightMargin: 6; verticalCenter: parent.verticalCenter }
                         horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
-                        text: remRow.modelData.title
+                        text: remRow.modelData.title === "Reminder" ? Tr.t("Reminder") : remRow.modelData.title
                         font.pixelSize: 12
                         font.weight: Font.Medium
                     }
                     Label {
                         id: remTime
                         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                        text: remRow.modelData.timeLabel
+                        text: (remRow.modelData.timeLabel === "Overdue" || remRow.modelData.timeLabel === "Today")
+                            ? Tr.t(remRow.modelData.timeLabel)
+                            : remRow.modelData.timeLabel
                         font.pixelSize: 11
                         color: remRow.modelData.overdue ? Theme.color.palette.red : Theme.color.label.secondary
                     }
@@ -2063,7 +2065,7 @@ Item {
                         elide: Text.ElideRight
                         text: batMouse.containsMouse && ringCol.modelData.timeLeft
                             ? ringCol.modelData.timeLeft
-                            : (ringCol.modelData.charging ? (ringCol.modelData.percent + "%") : ringCol.modelData.name)
+                            : (ringCol.modelData.charging ? (ringCol.modelData.percent + "%") : Tr.t(ringCol.modelData.name))
                         font.pixelSize: 10
                         font.weight: Font.Medium
                         color: Theme.color.label.secondary

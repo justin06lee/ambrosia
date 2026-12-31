@@ -475,80 +475,96 @@ PanelWindow {
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     readonly property var activePlayer: (Mpris.players?.values ?? []).find(p => p && p.isPlaying) ?? (Mpris.players?.values ?? [])[0] ?? null
 
+    function localizeClipDetail(raw) {
+        const parts = String(raw || "").split(" · ");
+        return parts.map(p => {
+            if (p === "Just now") return Tr.t("Just now");
+            let m = p.match(/^(\d+)m ago$/);
+            if (m) return Tr.fmt("%1m ago", m[1]);
+            m = p.match(/^(\d+)h ago$/);
+            if (m) return Tr.fmt("%1h ago", m[1]);
+            m = p.match(/^(\d+) lines$/);
+            if (m) return Tr.fmt("%1 lines", m[1]);
+            m = p.match(/^(\d+) chars?$/);
+            if (m) return Tr.fmt("%1 chars", m[1]);
+            return Tr.t(p);
+        }).join(" · ");
+    }
+
     // macOS 27 Spotlight Quick System Actions & Quick Keys.
     readonly property var actions: [
-        { title: Theme.dark ? "Switch to Light Mode" : "Switch to Dark Mode", detail: "Appearance Action", icon: "org.ambrosia.settings", quickKey: "dm", keywords: ["dark", "light", "mode", "theme", "appearance", "toggle"], run: () => Appearance.setDark(!Theme.dark) },
-        { title: "Lock Screen", detail: "System Action", icon: "system-lock-screen", quickKey: "lk", keywords: ["lock", "screen", "security"], run: () => Session.lock() },
-        { title: "Put Display to Sleep", detail: "Display Action", icon: "video-display", quickKey: "ds", keywords: ["display sleep", "screen off", "sleep display", "monitor off"], run: () => Quickshell.execDetached(["kscreen-doctor", "--dpms", "off"]) },
-        { title: "Sleep", detail: "System Action", icon: "system-suspend", quickKey: "sl", keywords: ["sleep", "suspend", "power"], run: () => Session.sleep() },
-        { title: Settings.clockAnalog ? "Switch to Digital Clock" : "Switch to Analog Clock", detail: "Menu Bar Action", icon: "org.kde.kclock", quickKey: "ac", keywords: ["analog clock", "digital clock", "clock", "menu bar", "time"], run: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
-        { title: Settings.bgSoundsEnabled ? "Turn Off Background Sounds" : ("Play Background Sounds (" + Settings.bgSoundKind + ")"), detail: "Accessibility Action", icon: "audio-speakers", quickKey: "bg", keywords: ["background sounds", "rain", "ocean", "stream", "fire", "night", "white noise", "dark noise", "ambient"], run: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } },
-        { title: "Hearing & Background Sounds", detail: "Control Center Popover", icon: "audio-headphones", quickKey: "hr", keywords: ["hearing", "background sounds", "ambient", "rain", "ocean", "stream", "noise", "equalizer"], run: () => Popups.toggleStatusPopover(search.home, "hearing", (search.home?.width ?? 1440) - 180) },
-        { title: "Speak Clipboard Text", detail: "Accessibility Speech Action", icon: "audio-speakers", quickKey: "spk", keywords: ["speak", "speech", "read aloud", "tts", "clipboard", "voice", "accessibility"], run: () => Session.speakClipboard() },
-        { title: "Stop Speaking", detail: "Accessibility Speech Action", icon: "audio-speakers", quickKey: "stpspk", keywords: ["stop speaking", "silence", "speech", "tts", "accessibility"], run: () => Session.stopSpeaking() },
-        { title: "Take Screenshot", detail: "Screenshot Toolbar", icon: "applets-screenshooter", quickKey: "sc", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
-        { title: "Extract Text from Screen", detail: "Live Text OCR Action", icon: "applets-screenshooter", quickKey: "ocr", keywords: ["ocr", "live text", "extract text", "copy text", "screen text", "scan"], run: () => Session.extractTextFromScreen() },
-        { title: "Pick Screen Color", detail: "Digital Color Meter Action", icon: "kcolorchooser", quickKey: "pick", keywords: ["color picker", "eyedropper", "digital color meter", "hex", "sample color", "pick color"], run: () => Session.pickScreenColor() },
-        { title: "Force Quit Applications", detail: "System Action", icon: "utilities-system-monitor", quickKey: "fq", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
-        { title: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", detail: "Focus Action", icon: "notifications-disabled", quickKey: "dnd", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { const next = !Settings.doNotDisturb; Settings.doNotDisturb = next; if (!next) Settings.dndUntil = 0; } },
-        { title: Appearance.nightLight ? "Turn Off Night Shift" : "Turn On Night Shift", detail: "Display Action", icon: "org.ambrosia.settings", quickKey: "ns", keywords: ["night shift", "night light", "warm", "blue light", "display"], run: () => Appearance.setNightLight(!Appearance.nightLight) },
-        { title: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", detail: "Desktop Action", icon: "org.ambrosia.settings", quickKey: "stm", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
-        { title: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", detail: "Dock Action", icon: "org.ambrosia.settings", quickKey: "dh", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
-        { title: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "st", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
-        { title: "Desktop View Options", detail: "Desktop Action", icon: "org.ambrosia.files", quickKey: "dvo", keywords: ["desktop view options", "icon size", "grid spacing", "show item info", "desktop"], run: () => Popups.openDesktopViewOptions(search.home) },
-        { title: "Screen Mirroring", detail: "Display Action", icon: "org.ambrosia.settings", quickKey: "smr", keywords: ["screen mirroring", "displays", "mirror", "extend", "monitor"], run: () => Popups.toggleStatusPopover(search.home, "displays", (search.home?.width ?? 1440) - 160) },
-        { title: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "rt", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
-        { title: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "hc", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
-        { title: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "sb", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
-        { title: Settings.differentiateWithoutColor ? "Turn Off Differentiate Without Color" : "Turn On Differentiate Without Color", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "dwc", keywords: ["color", "accessibility", "differentiate", "colorblind", "labels"], run: () => { Settings.differentiateWithoutColor = !Settings.differentiateWithoutColor; } },
-        { title: "Toggle Invert Colors", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "ic", keywords: ["invert", "colors", "accessibility", "negative", "display"], run: () => Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded invert 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect invert; kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect invert; qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Invert; fi"]) },
-        { title: "Toggle Color Filters", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "cf", keywords: ["color filters", "colorblind", "accessibility", "display"], run: () => Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded colorblindnesscorrection 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect colorblindnesscorrection; kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect colorblindnesscorrection; fi"]) },
-        { title: "Toggle Reduce Motion", detail: "Accessibility Action", icon: "org.ambrosia.settings", quickKey: "rm", keywords: ["reduce motion", "animations", "accessibility", "motion"], run: () => {
+        { enTitle: Theme.dark ? "Switch to Light Mode" : "Switch to Dark Mode", title: Theme.dark ? Tr.t("Switch to Light Mode") : Tr.t("Switch to Dark Mode"), detail: Tr.t("Appearance Action"), icon: "org.ambrosia.settings", quickKey: "dm", keywords: ["dark", "light", "mode", "theme", "appearance", "toggle"], run: () => Appearance.setDark(!Theme.dark) },
+        { enTitle: "Lock Screen", title: Tr.t("Lock Screen"), detail: Tr.t("System Action"), icon: "system-lock-screen", quickKey: "lk", keywords: ["lock", "screen", "security"], run: () => Session.lock() },
+        { enTitle: "Put Display to Sleep", title: Tr.t("Put Display to Sleep"), detail: Tr.t("Display Action"), icon: "video-display", quickKey: "ds", keywords: ["display sleep", "screen off", "sleep display", "monitor off"], run: () => Quickshell.execDetached(["kscreen-doctor", "--dpms", "off"]) },
+        { enTitle: "Sleep", title: Tr.t("Sleep"), detail: Tr.t("System Action"), icon: "system-suspend", quickKey: "sl", keywords: ["sleep", "suspend", "power"], run: () => Session.sleep() },
+        { enTitle: Settings.clockAnalog ? "Switch to Digital Clock" : "Switch to Analog Clock", title: Settings.clockAnalog ? Tr.t("Switch to Digital Clock") : Tr.t("Switch to Analog Clock"), detail: Tr.t("Menu Bar Action"), icon: "org.kde.kclock", quickKey: "ac", keywords: ["analog clock", "digital clock", "clock", "menu bar", "time"], run: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
+        { enTitle: Settings.bgSoundsEnabled ? "Turn Off Background Sounds" : ("Play Background Sounds (" + Settings.bgSoundKind + ")"), title: Settings.bgSoundsEnabled ? Tr.t("Turn Off Background Sounds") : Tr.fmt("Play Background Sounds (%1)", Tr.t(Settings.bgSoundKind)), detail: Tr.t("Accessibility Action"), icon: "audio-speakers", quickKey: "bg", keywords: ["background sounds", "rain", "ocean", "stream", "fire", "night", "white noise", "dark noise", "ambient"], run: () => { Settings.bgSoundsEnabled = !Settings.bgSoundsEnabled; } },
+        { enTitle: "Hearing & Background Sounds", title: Tr.t("Hearing & Background Sounds"), detail: Tr.t("Control Center Popover"), icon: "audio-headphones", quickKey: "hr", keywords: ["hearing", "background sounds", "ambient", "rain", "ocean", "stream", "noise", "equalizer"], run: () => Popups.toggleStatusPopover(search.home, "hearing", (search.home?.width ?? 1440) - 180) },
+        { enTitle: "Speak Clipboard Text", title: Tr.t("Speak Clipboard Text"), detail: Tr.t("Accessibility Speech Action"), icon: "audio-speakers", quickKey: "spk", keywords: ["speak", "speech", "read aloud", "tts", "clipboard", "voice", "accessibility"], run: () => Session.speakClipboard() },
+        { enTitle: "Stop Speaking", title: Tr.t("Stop Speaking"), detail: Tr.t("Accessibility Speech Action"), icon: "audio-speakers", quickKey: "stpspk", keywords: ["stop speaking", "silence", "speech", "tts", "accessibility"], run: () => Session.stopSpeaking() },
+        { enTitle: "Take Screenshot", title: Tr.t("Take Screenshot"), detail: Tr.t("Screenshot Toolbar"), icon: "applets-screenshooter", quickKey: "sc", keywords: ["screenshot", "capture", "screen", "record"], run: () => Session.run(["ambrosia", "screenshot", "bar"]) },
+        { enTitle: "Extract Text from Screen", title: Tr.t("Extract Text from Screen"), detail: Tr.t("Live Text OCR Action"), icon: "applets-screenshooter", quickKey: "ocr", keywords: ["ocr", "live text", "extract text", "copy text", "screen text", "scan"], run: () => Session.extractTextFromScreen() },
+        { enTitle: "Pick Screen Color", title: Tr.t("Pick Screen Color"), detail: Tr.t("Digital Color Meter Action"), icon: "kcolorchooser", quickKey: "pick", keywords: ["color picker", "eyedropper", "digital color meter", "hex", "sample color", "pick color"], run: () => Session.pickScreenColor() },
+        { enTitle: "Force Quit Applications", title: Tr.t("Force Quit Applications"), detail: Tr.t("System Action"), icon: "utilities-system-monitor", quickKey: "fq", keywords: ["force", "quit", "kill", "freeze"], run: () => { Popups.forceQuitOpen = true; } },
+        { enTitle: Settings.doNotDisturb ? "Turn Off Do Not Disturb" : "Turn On Do Not Disturb", title: Settings.doNotDisturb ? Tr.t("Turn Off Do Not Disturb") : Tr.t("Turn On Do Not Disturb"), detail: Tr.t("Focus Action"), icon: "notifications-disabled", quickKey: "dnd", keywords: ["dnd", "do not disturb", "focus", "mute", "notifications"], run: () => { const next = !Settings.doNotDisturb; Settings.doNotDisturb = next; if (!next) Settings.dndUntil = 0; } },
+        { enTitle: Appearance.nightLight ? "Turn Off Night Shift" : "Turn On Night Shift", title: Appearance.nightLight ? Tr.t("Turn Off Night Shift") : Tr.t("Turn On Night Shift"), detail: Tr.t("Display Action"), icon: "org.ambrosia.settings", quickKey: "ns", keywords: ["night shift", "night light", "warm", "blue light", "display"], run: () => Appearance.setNightLight(!Appearance.nightLight) },
+        { enTitle: Settings.stageManager ? "Turn Off Stage Manager" : "Turn On Stage Manager", title: Settings.stageManager ? Tr.t("Turn Off Stage Manager") : Tr.t("Turn On Stage Manager"), detail: Tr.t("Desktop Action"), icon: "org.ambrosia.settings", quickKey: "stm", keywords: ["stage manager", "windows", "desktop", "workspace"], run: () => { Settings.stageManager = !Settings.stageManager; } },
+        { enTitle: Settings.dockAutohide ? "Turn Dock Hiding Off" : "Turn Dock Hiding On", title: Settings.dockAutohide ? Tr.t("Turn Dock Hiding Off") : Tr.t("Turn Dock Hiding On"), detail: Tr.t("Dock Action"), icon: "org.ambrosia.settings", quickKey: "dh", keywords: ["dock", "autohide", "hide dock", "show dock"], run: () => { Settings.dockAutohide = !Settings.dockAutohide; } },
+        { enTitle: Settings.desktopStacks ? "Turn Off Desktop Stacks" : "Turn On Desktop Stacks", title: Settings.desktopStacks ? Tr.t("Turn Off Desktop Stacks") : Tr.t("Turn On Desktop Stacks"), detail: Tr.t("Desktop Action"), icon: "org.ambrosia.files", quickKey: "st", keywords: ["stacks", "desktop", "group", "organize"], run: () => { Settings.desktopStacks = !Settings.desktopStacks; } },
+        { enTitle: "Desktop View Options", title: Tr.t("Desktop View Options"), detail: Tr.t("Desktop Action"), icon: "org.ambrosia.files", quickKey: "dvo", keywords: ["desktop view options", "icon size", "grid spacing", "show item info", "desktop"], run: () => Popups.openDesktopViewOptions(search.home) },
+        { enTitle: "Screen Mirroring", title: Tr.t("Screen Mirroring"), detail: Tr.t("Display Action"), icon: "org.ambrosia.settings", quickKey: "smr", keywords: ["screen mirroring", "displays", "mirror", "extend", "monitor"], run: () => Popups.toggleStatusPopover(search.home, "displays", (search.home?.width ?? 1440) - 160) },
+        { enTitle: Settings.reduceTransparency ? "Turn Off Reduce Transparency" : "Turn On Reduce Transparency", title: Settings.reduceTransparency ? Tr.t("Turn Off Reduce Transparency") : Tr.t("Turn On Reduce Transparency"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "rt", keywords: ["transparency", "accessibility", "glass", "opaque", "contrast"], run: () => { Settings.reduceTransparency = !Settings.reduceTransparency; } },
+        { enTitle: Settings.increaseContrast ? "Turn Off Increase Contrast" : "Turn On Increase Contrast", title: Settings.increaseContrast ? Tr.t("Turn Off Increase Contrast") : Tr.t("Turn On Increase Contrast"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "hc", keywords: ["contrast", "accessibility", "borders", "high contrast"], run: () => { Settings.increaseContrast = !Settings.increaseContrast; } },
+        { enTitle: Settings.showBorders ? "Turn Off Show Borders" : "Turn On Show Borders", title: Settings.showBorders ? Tr.t("Turn Off Show Borders") : Tr.t("Turn On Show Borders"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "sb", keywords: ["borders", "accessibility", "outline", "show borders"], run: () => { Settings.showBorders = !Settings.showBorders; } },
+        { enTitle: Settings.differentiateWithoutColor ? "Turn Off Differentiate Without Color" : "Turn On Differentiate Without Color", title: Settings.differentiateWithoutColor ? Tr.t("Turn Off Differentiate Without Color") : Tr.t("Turn On Differentiate Without Color"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "dwc", keywords: ["color", "accessibility", "differentiate", "colorblind", "labels"], run: () => { Settings.differentiateWithoutColor = !Settings.differentiateWithoutColor; } },
+        { enTitle: "Toggle Invert Colors", title: Tr.t("Toggle Invert Colors"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "ic", keywords: ["invert", "colors", "accessibility", "negative", "display"], run: () => Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded invert 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect invert; kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key invertEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect invert; qdbus6 org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component.invokeShortcut Invert; fi"]) },
+        { enTitle: "Toggle Color Filters", title: Tr.t("Toggle Color Filters"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "cf", keywords: ["color filters", "colorblind", "accessibility", "display"], run: () => Quickshell.execDetached(["sh", "-c", "if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded colorblindnesscorrection 2>/dev/null | grep -qx true; then qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect colorblindnesscorrection; kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled false --notify; else kwriteconfig6 --file kwinrc --group Plugins --key colorblindnesscorrectionEnabled true --notify; qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect colorblindnesscorrection; fi"]) },
+        { enTitle: "Toggle Reduce Motion", title: Tr.t("Toggle Reduce Motion"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", quickKey: "rm", keywords: ["reduce motion", "animations", "accessibility", "motion"], run: () => {
             const next = !Settings.reduceMotion;
             Settings.reduceMotion = next;
             Quickshell.execDetached(["sh", "-c", next
                 ? "kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 0 --notify"
                 : "kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor --delete --notify"]);
         } },
-        { title: Settings.menuBarSize === "large" ? "Use Default Menu Bar Size" : "Use Large Menu Bar Size", detail: "Accessibility Action", icon: "org.ambrosia.settings", keywords: ["menu bar", "large", "size", "accessibility", "font"], run: () => { Settings.menuBarSize = Settings.menuBarSize === "large" ? "default" : "large"; } },
-        { title: "Emoji & Symbols", detail: "Character Viewer", icon: "accessories-character-map", quickKey: "em", keywords: ["emoji", "symbols", "characters", "unicode", "smiley"], run: () => Popups.toggleEmoji(search.home) },
-        { title: "Switch Input Source", detail: "Keyboard Action (" + InputSources.active.longName + ")", icon: "preferences-desktop-keyboard", quickKey: "is", keywords: ["input source", "keyboard layout", "language", "globe", "switch"], run: () => InputSources.next() },
-        { title: "Open Control Center", detail: "System Action", icon: "org.ambrosia.settings", quickKey: "cc", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
-        { title: "Open Notification Center", detail: "System Action", icon: "preferences-desktop-notifications", quickKey: "nc", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
-        { title: "Clear All Notifications", detail: "Notification Center Action", icon: "preferences-desktop-notifications", quickKey: "cn", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
-        { title: "Clear Clipboard History", detail: "Spotlight Action", icon: "edit-paste", quickKey: "ccb", keywords: ["clear clipboard", "clipboard", "history", "pasteboard"], run: () => ClipboardHistory.clear() },
-        { title: "Compose New Mail", detail: "Mail Action", icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "--", "mailto:"]) },
-        { title: "Send Message", detail: "Messages Action", icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages", "--new"]) },
-        { title: "New Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes", "--new"]) },
-        { title: "New Quick Note", detail: "Notes Action", icon: "org.ambrosia.notes", quickKey: "qn", keywords: ["quick note", "notes", "jot", "scratchpad"], run: () => Session.run(["ambrosia-notes", "--quicknote"]) },
-        { title: "New Terminal Window", detail: "Terminal Action", icon: "utilities-terminal", quickKey: "term", keywords: ["terminal", "shell", "console", "command line", "ghostty", "bash", "zsh"], run: () => Session.openTerminal(Quickshell.env("HOME") || "") },
-        { title: Pipewire.defaultAudioSink?.audio?.muted ? "Unmute Audio" : "Mute Audio", detail: "Sound Action", icon: "audio-speakers", quickKey: "mt", keywords: ["mute", "unmute", "volume", "sound", "audio", "silence"], run: () => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } },
-        { title: search.activePlayer?.isPlaying ? "Pause Media" : "Play Media", detail: search.activePlayer?.trackTitle ? ("Now Playing · " + search.activePlayer.trackTitle) : "Media Action", icon: "org.ambrosia.music", quickKey: "pp", keywords: ["play", "pause", "music", "media", "playback", "toggle"], run: () => { if (search.activePlayer) search.activePlayer.togglePlaying(); else Session.run(["ambrosia-music"]); } },
-        { title: "Next Track", detail: "Media Action", icon: "org.ambrosia.music", quickKey: "nxt", keywords: ["next", "skip", "track", "song", "music", "forward"], run: () => { if (search.activePlayer?.canGoNext) search.activePlayer.next(); } },
-        { title: "Previous Track", detail: "Media Action", icon: "org.ambrosia.music", quickKey: "prv", keywords: ["previous", "back", "track", "song", "music", "rewind"], run: () => { if (search.activePlayer?.canGoPrevious) search.activePlayer.previous(); } },
-        { title: "Start Screen Saver", detail: "Display Action", icon: "preferences-desktop-screensaver", quickKey: "sv", keywords: ["screen saver", "screensaver", "lock", "idle"], run: () => Session.lock() },
-        { title: "New TextEdit Document", detail: "TextEdit Action", icon: "org.ambrosia.textedit", quickKey: "nt", keywords: ["new document", "textedit", "write", "rtf"], run: () => Session.run(["ambrosia-textedit", "--new"]) },
-        { title: "New Reminder", detail: "Reminders Action", icon: "org.ambrosia.reminders", quickKey: "nr", keywords: ["new reminder", "reminders", "todo", "task"], run: () => Session.run(["ambrosia-reminders", "--new"]) },
-        { title: "New Calendar Event", detail: "Calendar Action", icon: "org.ambrosia.calendar", quickKey: "ne", keywords: ["new event", "calendar", "schedule", "appointment"], run: () => Session.run(["ambrosia-calendar", "--new"]) },
-        { title: "New Files Window", detail: "Files Action", icon: "org.ambrosia.files", quickKey: "nf", keywords: ["new finder", "new files", "browse files"], run: () => Session.run(["ambrosia-files", "--new-window"]) },
-        { title: "Mission Control", detail: "Window Action", icon: "org.ambrosia.settings", quickKey: "mc", keywords: ["mission control", "spaces", "expose", "overview", "windows"], run: () => Apps.missionControl() },
-        { title: "Application Windows", detail: "Window Action", icon: "org.ambrosia.settings", quickKey: "ae", keywords: ["app expose", "application windows", "expose", "spread"], run: () => Apps.kwin("Ambrosia App Windows") },
-        { title: "Tile Window to Left of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tl", keywords: ["tile left", "snap left", "left half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Left") },
-        { title: "Tile Window to Right of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tr", keywords: ["tile right", "snap right", "right half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Right") },
-        { title: "Tile Window to Top of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tt", keywords: ["tile top", "top half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Top") },
-        { title: "Tile Window to Bottom of Screen", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "tb", keywords: ["tile bottom", "bottom half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Bottom") },
-        { title: "Fill Window", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "fw", keywords: ["fill", "maximize", "expand", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Fill") },
-        { title: "Center Window", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "cw", keywords: ["center", "middle", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Center") },
-        { title: "Return Window to Previous Size", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "rw", keywords: ["return previous size", "untile", "restore", "window"], run: () => Apps.kwin("Ambrosia Return Previous Size") },
-        { title: "Arrange Windows Left & Right", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "ar", keywords: ["arrange", "split", "side by side", "left right", "window"], run: () => Apps.kwin("Ambrosia Arrange Left Right") },
-        { title: "Move Window to Next Display", detail: "Window Tiling Action", icon: "org.ambrosia.settings", quickKey: "md", keywords: ["move display", "next monitor", "other screen", "window"], run: () => Apps.kwin("Ambrosia Move Next Screen") },
-        { title: "Edit Widgets…", detail: "Notification Center Action", icon: "preferences-desktop-notifications", quickKey: "ew", keywords: ["edit widgets", "widgets", "today", "add widget"], run: () => Popups.openEditWidgets(search.home) },
-        { title: "Open System Settings", detail: "System Action", icon: "org.ambrosia.settings", quickKey: "ss", keywords: ["system settings", "preferences"], run: () => Session.settings("") },
-        { title: "Show Desktop", detail: "Mission Control Action", icon: "org.ambrosia.files", quickKey: "sd", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
-        { title: "Empty Trash…", detail: "Files Action", icon: "user-trash", quickKey: "et", keywords: ["trash", "empty", "bin", "delete"], run: () => Session.askEmptyTrash(search.home, true, false) },
-        { title: "Log Out…", detail: "System Action", icon: "system-log-out", keywords: ["logout", "log out", "sign out"], run: () => Session.askLogOut(search.home) },
-        { title: "Restart…", detail: "System Action", icon: "system-reboot", keywords: ["restart", "reboot"], run: () => Session.askRestart(search.home) },
-        { title: "Shut Down…", detail: "System Action", icon: "system-shutdown", keywords: ["shutdown", "shut down", "power off"], run: () => Session.askShutDown(search.home) },
+        { enTitle: Settings.menuBarSize === "large" ? "Use Default Menu Bar Size" : "Use Large Menu Bar Size", title: Settings.menuBarSize === "large" ? Tr.t("Use Default Menu Bar Size") : Tr.t("Use Large Menu Bar Size"), detail: Tr.t("Accessibility Action"), icon: "org.ambrosia.settings", keywords: ["menu bar", "large", "size", "accessibility", "font"], run: () => { Settings.menuBarSize = Settings.menuBarSize === "large" ? "default" : "large"; } },
+        { enTitle: "Emoji & Symbols", title: Tr.t("Emoji & Symbols"), detail: Tr.t("Character Viewer"), icon: "accessories-character-map", quickKey: "em", keywords: ["emoji", "symbols", "characters", "unicode", "smiley"], run: () => Popups.toggleEmoji(search.home) },
+        { enTitle: "Switch Input Source", title: Tr.t("Switch Input Source"), detail: Tr.fmt("Keyboard Action (%1)", InputSources.active.longName), icon: "preferences-desktop-keyboard", quickKey: "is", keywords: ["input source", "keyboard layout", "language", "globe", "switch"], run: () => InputSources.next() },
+        { enTitle: "Open Control Center", title: Tr.t("Open Control Center"), detail: Tr.t("System Action"), icon: "org.ambrosia.settings", quickKey: "cc", keywords: ["control center", "wifi", "bluetooth", "brightness", "sound"], run: () => Popups.toggleControlCenter(search.home) },
+        { enTitle: "Open Notification Center", title: Tr.t("Open Notification Center"), detail: Tr.t("System Action"), icon: "preferences-desktop-notifications", quickKey: "nc", keywords: ["notification center", "notifications", "widgets", "today"], run: () => Popups.toggleNotificationCenter(search.home) },
+        { enTitle: "Clear All Notifications", title: Tr.t("Clear All Notifications"), detail: Tr.t("Notification Center Action"), icon: "preferences-desktop-notifications", quickKey: "cn", keywords: ["clear", "dismiss", "notifications"], run: () => NotificationStore.clearAll() },
+        { enTitle: "Clear Clipboard History", title: Tr.t("Clear Clipboard History"), detail: Tr.t("Spotlight Action"), icon: "edit-paste", quickKey: "ccb", keywords: ["clear clipboard", "clipboard", "history", "pasteboard"], run: () => ClipboardHistory.clear() },
+        { enTitle: "Compose New Mail", title: Tr.t("Compose New Mail"), detail: Tr.t("Mail Action"), icon: "org.ambrosia.mail", quickKey: "nm", keywords: ["compose", "new email", "new mail", "send mail"], run: () => Session.run(["ambrosia-mail", "--", "mailto:"]) },
+        { enTitle: "Send Message", title: Tr.t("Send Message"), detail: Tr.t("Messages Action"), icon: "org.ambrosia.messages", quickKey: "sm", keywords: ["send message", "new message", "messages", "chat"], run: () => Session.run(["ambrosia-messages", "--new"]) },
+        { enTitle: "New Note", title: Tr.t("New Note"), detail: Tr.t("Notes Action"), icon: "org.ambrosia.notes", quickKey: "nn", keywords: ["new note", "notes", "jot", "memo"], run: () => Session.run(["ambrosia-notes", "--new"]) },
+        { enTitle: "New Quick Note", title: Tr.t("New Quick Note"), detail: Tr.t("Notes Action"), icon: "org.ambrosia.notes", quickKey: "qn", keywords: ["quick note", "notes", "jot", "scratchpad"], run: () => Session.run(["ambrosia-notes", "--quicknote"]) },
+        { enTitle: "New Terminal Window", title: Tr.t("New Terminal Window"), detail: Tr.t("Terminal Action"), icon: "utilities-terminal", quickKey: "term", keywords: ["terminal", "shell", "console", "command line", "ghostty", "bash", "zsh"], run: () => Session.openTerminal(Quickshell.env("HOME") || "") },
+        { enTitle: Pipewire.defaultAudioSink?.audio?.muted ? "Unmute Audio" : "Mute Audio", title: Pipewire.defaultAudioSink?.audio?.muted ? Tr.t("Unmute Audio") : Tr.t("Mute Audio"), detail: Tr.t("Sound Action"), icon: "audio-speakers", quickKey: "mt", keywords: ["mute", "unmute", "volume", "sound", "audio", "silence"], run: () => { if (Pipewire.defaultAudioSink?.audio) Pipewire.defaultAudioSink.audio.muted = !Pipewire.defaultAudioSink.audio.muted; } },
+        { enTitle: search.activePlayer?.isPlaying ? "Pause Media" : "Play Media", title: search.activePlayer?.isPlaying ? Tr.t("Pause Media") : Tr.t("Play Media"), detail: search.activePlayer?.trackTitle ? Tr.fmt("Now Playing · %1", search.activePlayer.trackTitle) : Tr.t("Media Action"), icon: "org.ambrosia.music", quickKey: "pp", keywords: ["play", "pause", "music", "media", "playback", "toggle"], run: () => { if (search.activePlayer) search.activePlayer.togglePlaying(); else Session.run(["ambrosia-music"]); } },
+        { enTitle: "Next Track", title: Tr.t("Next Track"), detail: Tr.t("Media Action"), icon: "org.ambrosia.music", quickKey: "nxt", keywords: ["next", "skip", "track", "song", "music", "forward"], run: () => { if (search.activePlayer?.canGoNext) search.activePlayer.next(); } },
+        { enTitle: "Previous Track", title: Tr.t("Previous Track"), detail: Tr.t("Media Action"), icon: "org.ambrosia.music", quickKey: "prv", keywords: ["previous", "back", "track", "song", "music", "rewind"], run: () => { if (search.activePlayer?.canGoPrevious) search.activePlayer.previous(); } },
+        { enTitle: "Start Screen Saver", title: Tr.t("Start Screen Saver"), detail: Tr.t("Display Action"), icon: "preferences-desktop-screensaver", quickKey: "sv", keywords: ["screen saver", "screensaver", "lock", "idle"], run: () => Session.lock() },
+        { enTitle: "New TextEdit Document", title: Tr.t("New TextEdit Document"), detail: Tr.t("TextEdit Action"), icon: "org.ambrosia.textedit", quickKey: "nt", keywords: ["new document", "textedit", "write", "rtf"], run: () => Session.run(["ambrosia-textedit", "--new"]) },
+        { enTitle: "New Reminder", title: Tr.t("New Reminder"), detail: Tr.t("Reminders Action"), icon: "org.ambrosia.reminders", quickKey: "nr", keywords: ["new reminder", "reminders", "todo", "task"], run: () => Session.run(["ambrosia-reminders", "--new"]) },
+        { enTitle: "New Calendar Event", title: Tr.t("New Calendar Event"), detail: Tr.t("Calendar Action"), icon: "org.ambrosia.calendar", quickKey: "ne", keywords: ["new event", "calendar", "schedule", "appointment"], run: () => Session.run(["ambrosia-calendar", "--new"]) },
+        { enTitle: "New Files Window", title: Tr.t("New Files Window"), detail: Tr.t("Files Action"), icon: "org.ambrosia.files", quickKey: "nf", keywords: ["new finder", "new files", "browse files"], run: () => Session.run(["ambrosia-files", "--new-window"]) },
+        { enTitle: "Mission Control", title: Tr.t("Mission Control"), detail: Tr.t("Window Action"), icon: "org.ambrosia.settings", quickKey: "mc", keywords: ["mission control", "spaces", "expose", "overview", "windows"], run: () => Apps.missionControl() },
+        { enTitle: "Application Windows", title: Tr.t("Application Windows"), detail: Tr.t("Window Action"), icon: "org.ambrosia.settings", quickKey: "ae", keywords: ["app expose", "application windows", "expose", "spread"], run: () => Apps.kwin("Ambrosia App Windows") },
+        { enTitle: "Tile Window to Left of Screen", title: Tr.t("Tile Window to Left of Screen"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "tl", keywords: ["tile left", "snap left", "left half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Left") },
+        { enTitle: "Tile Window to Right of Screen", title: Tr.t("Tile Window to Right of Screen"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "tr", keywords: ["tile right", "snap right", "right half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Right") },
+        { enTitle: "Tile Window to Top of Screen", title: Tr.t("Tile Window to Top of Screen"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "tt", keywords: ["tile top", "top half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Top") },
+        { enTitle: "Tile Window to Bottom of Screen", title: Tr.t("Tile Window to Bottom of Screen"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "tb", keywords: ["tile bottom", "bottom half", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Bottom") },
+        { enTitle: "Fill Window", title: Tr.t("Fill Window"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "fw", keywords: ["fill", "maximize", "expand", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Fill") },
+        { enTitle: "Center Window", title: Tr.t("Center Window"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "cw", keywords: ["center", "middle", "move resize", "window"], run: () => Apps.kwin("Ambrosia Tile Center") },
+        { enTitle: "Return Window to Previous Size", title: Tr.t("Return Window to Previous Size"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "rw", keywords: ["return previous size", "untile", "restore", "window"], run: () => Apps.kwin("Ambrosia Return Previous Size") },
+        { enTitle: "Arrange Windows Left & Right", title: Tr.t("Arrange Windows Left & Right"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "ar", keywords: ["arrange", "split", "side by side", "left right", "window"], run: () => Apps.kwin("Ambrosia Arrange Left Right") },
+        { enTitle: "Move Window to Next Display", title: Tr.t("Move Window to Next Display"), detail: Tr.t("Window Tiling Action"), icon: "org.ambrosia.settings", quickKey: "md", keywords: ["move display", "next monitor", "other screen", "window"], run: () => Apps.kwin("Ambrosia Move Next Screen") },
+        { enTitle: "Edit Widgets…", title: Tr.t("Edit Widgets…"), detail: Tr.t("Notification Center Action"), icon: "preferences-desktop-notifications", quickKey: "ew", keywords: ["edit widgets", "widgets", "today", "add widget"], run: () => Popups.openEditWidgets(search.home) },
+        { enTitle: "Open System Settings", title: Tr.t("Open System Settings"), detail: Tr.t("System Action"), icon: "org.ambrosia.settings", quickKey: "ss", keywords: ["system settings", "preferences"], run: () => Session.settings("") },
+        { enTitle: "Show Desktop", title: Tr.t("Show Desktop"), detail: Tr.t("Mission Control Action"), icon: "org.ambrosia.files", quickKey: "sd", keywords: ["desktop", "reveal", "windows", "hide all"], run: () => Session.showDesktop() },
+        { enTitle: "Empty Trash…", title: Tr.t("Empty Trash…"), detail: Tr.t("Files Action"), icon: "user-trash", quickKey: "et", keywords: ["trash", "empty", "bin", "delete"], run: () => Session.askEmptyTrash(search.home, true, false) },
+        { enTitle: "Log Out…", title: Tr.t("Log Out…"), detail: Tr.t("System Action"), icon: "system-log-out", keywords: ["logout", "log out", "sign out"], run: () => Session.askLogOut(search.home) },
+        { enTitle: "Restart…", title: Tr.t("Restart…"), detail: Tr.t("System Action"), icon: "system-reboot", keywords: ["restart", "reboot"], run: () => Session.askRestart(search.home) },
+        { enTitle: "Shut Down…", title: Tr.t("Shut Down…"), detail: Tr.t("System Action"), icon: "system-shutdown", keywords: ["shutdown", "shut down", "power off"], run: () => Session.askShutDown(search.home) },
     ]
 
     // What the query finds, best first: a sum's answer, then apps,
@@ -570,7 +586,7 @@ PanelWindow {
                     found.push({
                         name: c.preview,
                         copyValue: c.kind === "Image" ? "" : c.text,
-                        detail: c.detail,
+                        detail: search.localizeClipDetail(c.detail),
                         picture: c.imagePath || "",
                         icon: c.kind === "Files" ? "document-open" : (c.kind === "Image" ? "image-x-generic" : "edit-paste"),
                         category: "Clipboard",
@@ -584,7 +600,8 @@ PanelWindow {
         if (scope === "actions") {
             for (const act of actions) {
                 const name = act.title.toLowerCase();
-                const rank = q === "" ? 2 : score(q, name, [name].concat(act.keywords));
+                const enName = (act.enTitle || act.title).toLowerCase();
+                const rank = q === "" ? 2 : score(q, name, [name, enName].concat(act.keywords));
                 if (q === "" || rank > 0)
                     found.push({ name: act.title, detail: act.detail, quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: rank + (act.quickKey ? 0.1 : 0), open: act.run });
             }
@@ -645,39 +662,41 @@ PanelWindow {
         // Spotlight Live Countdown Timer (`timer 5m`, `timer 25m focus`, or active timer controls).
         const timerReq = Convert.parseTimerQuery(query.trim());
         if (timerReq !== null) {
-            const title = "Start " + timerReq.display + " Timer" + (timerReq.label ? (" — “" + timerReq.label + "”") : "");
+            const title = timerReq.label
+                ? Tr.fmt("Start %1 Timer — “%2”", timerReq.display, timerReq.label)
+                : Tr.fmt("Start %1 Timer", timerReq.display);
             found.push({
                 name: title,
                 copyValue: timerReq.display,
-                detail: "Countdown shown live in Menu Bar",
+                detail: Tr.t("Countdown shown live in Menu Bar"),
                 icon: "org.kde.kclock",
                 category: "Timer",
                 calc: true,
-                expr: timerReq.label || "Countdown Timer",
+                expr: timerReq.label || Tr.t("Countdown Timer"),
                 rank: 9.7,
                 open: () => Timers.start(timerReq.seconds, timerReq.label)
             });
         } else if (Timers.active && (q === "timer" || q === "countdown" || q === "stop timer" || q === "cancel timer" || q === "pause timer")) {
             const lbl = Timers.label ? (Timers.label + " · " + Timers.formatted) : Timers.formatted;
             found.push({
-                name: (Timers.paused ? "Resume Timer (" : "Pause Timer (") + lbl + ")",
-                detail: "Menu Bar Timer",
+                name: Timers.paused ? Tr.fmt("Resume Timer (%1)", lbl) : Tr.fmt("Pause Timer (%1)", lbl),
+                detail: Tr.t("Menu Bar Timer"),
                 icon: "org.kde.kclock",
                 category: "Timer",
                 rank: 9.65,
                 open: () => Timers.togglePause()
             });
             found.push({
-                name: "Add 1 Minute to Timer",
-                detail: "Current: " + lbl,
+                name: Tr.t("Add 1 Minute to Timer"),
+                detail: Tr.fmt("Current: %1", lbl),
                 icon: "org.kde.kclock",
                 category: "Timer",
                 rank: 9.55,
                 open: () => Timers.addMinute()
             });
             found.push({
-                name: "Cancel Timer",
-                detail: "Stop " + lbl,
+                name: Tr.t("Cancel Timer"),
+                detail: Tr.fmt("Stop %1", lbl),
                 icon: "org.kde.kclock",
                 category: "Timer",
                 rank: 9.5,
@@ -690,14 +709,16 @@ PanelWindow {
         if ((q === "weather" || q === "forecast" || q === "temp" || q === "temperature") && !off.includes("calculator")) {
             const w = NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24);
             if (w) {
+                const wCityLbl = Tr.t(w.city);
+                const wCondLbl = Tr.t(w.condition);
                 found.push({
-                    name: `${w.glyph} ${w.temp} · ${w.condition}`,
-                    copyValue: `${w.city}: ${w.temp} ${w.condition} (${w.high} ${w.low})`,
-                    detail: `${w.city} · ${w.high} ${w.low}` + (w.feelsLike ? ` · Feels ${w.feelsLike}` : ""),
+                    name: `${w.glyph} ${w.temp} · ${wCondLbl}`,
+                    copyValue: `${wCityLbl}: ${w.temp} ${wCondLbl} (${w.high} ${w.low})`,
+                    detail: `${wCityLbl} · ${w.high} ${w.low}` + (w.feelsLike ? ` · ${Tr.fmt("Feels %1", w.feelsLike)}` : ""),
                     icon: "org.kde.kweather",
                     category: "Weather",
                     calc: true,
-                    expr: `${w.city} Weather`,
+                    expr: Tr.fmt("%1 Weather", wCityLbl),
                     rank: 9.4,
                     open: () => { Popups.toggleNotificationCenter(search.home); }
                 });
@@ -710,37 +731,39 @@ PanelWindow {
             if (search.hasOwn(weatherCityCache, wKey)) {
                 const w = NcWeather.parseWttrJson(weatherCityCache[wKey], Settings.regionTemperature === "fahrenheit", Settings.clock24);
                 if (w) {
+                    const wCityLbl = Tr.t(w.city);
+                    const wCondLbl = Tr.t(w.condition);
                     const extra = [];
-                    if (w.feelsLike) extra.push(`Feels ${w.feelsLike}`);
-                    if (w.humidity) extra.push(`Humidity ${w.humidity}`);
-                    const summary = `${w.city}: ${w.temp} ${w.condition} (${w.high} ${w.low})`;
+                    if (w.feelsLike) extra.push(Tr.fmt("Feels %1", w.feelsLike));
+                    if (w.humidity) extra.push(Tr.fmt("Humidity %1", w.humidity));
+                    const summary = `${wCityLbl}: ${w.temp} ${wCondLbl} (${w.high} ${w.low})`;
                     found.push({
-                        name: `${w.glyph} ${w.temp} · ${w.condition}`,
+                        name: `${w.glyph} ${w.temp} · ${wCondLbl}`,
                         copyValue: summary,
-                        detail: `${w.city} · ${w.high} ${w.low}` + (extra.length ? ` · ${extra.join(" · ")}` : ""),
+                        detail: `${wCityLbl} · ${w.high} ${w.low}` + (extra.length ? ` · ${extra.join(" · ")}` : ""),
                         icon: "org.kde.kweather",
                         category: "Weather",
                         calc: true,
-                        expr: `${w.city} Weather`,
+                        expr: Tr.fmt("%1 Weather", wCityLbl),
                         rank: 9.55,
                         open: () => { Session.copyText(summary); }
                     });
                     if (w.daily && w.daily.length > 0) {
-                        const outlook = w.daily.map(d => `${d.label} ${d.glyph} ${d.high}/${d.low}`).join("   ·   ");
+                        const outlook = w.daily.map(d => `${Tr.t(d.label)} ${d.glyph} ${d.high}/${d.low}`).join("   ·   ");
                         found.push({
                             name: outlook,
-                            copyValue: `${w.city} Forecast: ${outlook}`,
-                            detail: `3-Day Forecast · ${w.city}`,
+                            copyValue: `${Tr.fmt("%1 Forecast", wCityLbl)}: ${outlook}`,
+                            detail: Tr.fmt("3-Day Forecast · %1", wCityLbl),
                             icon: "org.kde.kweather",
                             category: "Weather",
                             rank: 9.25,
-                            open: () => { Session.copyText(`${w.city} Forecast: ${outlook}`); }
+                            open: () => { Session.copyText(`${Tr.fmt("%1 Forecast", wCityLbl)}: ${outlook}`); }
                         });
                     }
                 } else {
                     found.push({
-                        name: `Weather unavailable for “${wCity}”`,
-                        detail: "Search the Web",
+                        name: Tr.fmt("Weather unavailable for “%1”", wCity),
+                        detail: Tr.t("Search the Web"),
                         icon: "org.kde.kweather",
                         category: "Weather",
                         rank: 9.1,
@@ -749,8 +772,8 @@ PanelWindow {
                 }
             } else {
                 found.push({
-                    name: `Checking weather in ${wCity}…`,
-                    detail: "Weather",
+                    name: Tr.fmt("Checking weather in %1…", wCity),
+                    detail: Tr.t("Weather"),
                     icon: "org.kde.kweather",
                     category: "Weather",
                     rank: 9.55,
@@ -789,9 +812,9 @@ PanelWindow {
         if (speakMatch && speakMatch[1].trim() !== "") {
             const phrase = speakMatch[1].trim();
             found.push({
-                name: "Speak “" + (phrase.length > 60 ? phrase.slice(0, 59) + "…" : phrase) + "”",
+                name: Tr.fmt("Speak “%1”", phrase.length > 60 ? phrase.slice(0, 59) + "…" : phrase),
                 copyValue: phrase,
-                detail: "Read Aloud · Accessibility Speech",
+                detail: Tr.t("Read Aloud · Accessibility Speech"),
                 icon: "audio-speakers",
                 category: "Actions",
                 rank: 9.42,
@@ -814,7 +837,7 @@ PanelWindow {
                         icon: "accessories-dictionary",
                         category: "Definition",
                         calc: true,
-                        expr: entry.synonyms && entry.synonyms.length > 0 ? ("Synonyms: " + entry.synonyms.join(", ")) : "Dictionary",
+                        expr: entry.synonyms && entry.synonyms.length > 0 ? Tr.fmt("Synonyms: %1", entry.synonyms.join(", ")) : Tr.t("Dictionary"),
                         rank: 9.6,
                         open: () => { Session.copyText(entry.word + ": " + summary); }
                     });
@@ -824,7 +847,7 @@ PanelWindow {
                         found.push({
                             name: mPos + more.definition,
                             copyValue: more.definition,
-                            detail: more.example ? ("“" + more.example + "”") : ("Definition · " + entry.word),
+                            detail: more.example ? ("“" + more.example + "”") : Tr.fmt("Definition · %1", entry.word),
                             icon: "accessories-dictionary",
                             category: "Definition",
                             rank: 9.2 - ei * 0.05,
@@ -833,8 +856,8 @@ PanelWindow {
                     }
                 } else {
                     found.push({
-                        name: "No definition found for “" + defWord + "”",
-                        detail: "Search the Web",
+                        name: Tr.fmt("No definition found for “%1”", defWord),
+                        detail: Tr.t("Search the Web"),
                         icon: "accessories-dictionary",
                         category: "Definition",
                         rank: 9.1,
@@ -843,8 +866,8 @@ PanelWindow {
                 }
             } else {
                 found.push({
-                    name: "Looking up “" + defWord + "”…",
-                    detail: "Dictionary",
+                    name: Tr.fmt("Looking up “%1”…", defWord),
+                    detail: Tr.t("Dictionary"),
                     icon: "accessories-dictionary",
                     category: "Definition",
                     rank: 9.6,
@@ -857,7 +880,7 @@ PanelWindow {
             found.push({ name: answer, copyValue: answer, detail: query.trim() + " =", icon: "accessories-calculator", category: "Calculator", calc: true, expr: query.trim(), rank: 9, open: () => { Session.copyText(answer); } });
         const webTarget = (off.includes("web") || !Settings.searchRelatedContent) ? null : Convert.parseWebTarget(query.trim());
         if (webTarget !== null)
-            found.push({ name: webTarget.display, copyValue: webTarget.url, detail: "Open Website", icon: "web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
+            found.push({ name: webTarget.display, copyValue: webTarget.url, detail: Tr.t("Open Website"), icon: "web-browser", category: "Websites", rank: 8.5, open: () => Session.open(webTarget.url) });
         const directPath = (off.includes("files") && off.includes("folders")) ? null : Convert.parseFilePath(query.trim(), homeDir);
         if (directPath !== null) {
             const looksFile = directPath.name.includes(".") && !directPath.name.startsWith(".");
@@ -881,12 +904,13 @@ PanelWindow {
         }
         for (const act of actions) {
             const mapped = customKeys[q];
-            if ((mapped && act.title.toLowerCase() === mapped) || (!mapped && act.quickKey && q === act.quickKey)) {
-                found.push({ name: act.title, detail: `Quick Key · ${act.detail}`, quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: 9.1, open: act.run });
+            const enName = (act.enTitle || act.title).toLowerCase();
+            if ((mapped && (enName === mapped || act.title.toLowerCase() === mapped)) || (!mapped && act.quickKey && q === act.quickKey)) {
+                found.push({ name: act.title, detail: Tr.fmt("Quick Key · %1", act.detail), quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: 9.1, open: act.run });
                 continue;
             }
             const name = act.title.toLowerCase();
-            const rank = score(q, name, [name].concat(act.keywords));
+            const rank = score(q, name, [name, enName].concat(act.keywords));
             if (rank >= 2)
                 found.push({ name: act.title, detail: act.detail, quickKey: act.quickKey || "", icon: act.icon, category: "Actions", rank: rank + 0.2, open: act.run });
         }
@@ -898,10 +922,12 @@ PanelWindow {
                 found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank: rank + 0.5, open: () => Apps.activateEntry(entry.id) });
         }
         for (const [id, title, keywords] of off.includes("settings") ? [] : panes) {
+            const trTitle = Tr.t(title);
             const name = title.toLowerCase().replace("‑", "-");
-            const rank = score(q, name, [name].concat(keywords.split(" ")));
+            const trName = trTitle.toLowerCase().replace("‑", "-");
+            const rank = score(q, trName, [trName, name].concat(keywords.split(" ")));
             if (rank > 0)
-                found.push({ name: title, detail: "System Settings", icon: "org.ambrosia.settings", category: "System Settings", rank, open: () => Session.settings(id) });
+                found.push({ name: trTitle, detail: Tr.t("System Settings"), icon: "org.ambrosia.settings", category: "System Settings", rank, open: () => Session.settings(id) });
         }
         // The last answer's files that still match what's typed now, so they
         // narrow with each letter until the next answer comes.
@@ -946,18 +972,18 @@ PanelWindow {
                 const item = scoredLocal[li].item;
                 const rank = scoredLocal[li].rank;
                 if (item.kind === "note") {
-                    found.push({ name: item.title, detail: "Notes · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", "--", item.extra]) : Apps.activateEntry("org.ambrosia.notes") });
+                    found.push({ name: item.title, detail: Tr.t("Notes") + " · " + item.detail, icon: "org.ambrosia.notes", category: "Notes", rank: rank - 0.1, open: () => item.extra ? Session.run(["ambrosia-notes", "--", item.extra]) : Apps.activateEntry("org.ambrosia.notes") });
                 } else if (item.kind === "event") {
                     found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.calendar", category: "Events", rank: rank - 0.1, open: () => Apps.activateEntry("org.ambrosia.calendar") });
                 } else if (item.kind === "reminder") {
                     found.push({ name: item.title, detail: item.detail, icon: "org.ambrosia.reminders", category: "Reminders", rank: rank - 0.1, open: () => Apps.activateEntry("org.ambrosia.reminders") });
                 } else if (item.kind === "mail") {
-                    found.push({ name: item.title, detail: "Mail · " + item.detail, icon: "org.ambrosia.mail", category: "Mail", rank: rank - 0.12, open: () => Apps.activateEntry("org.ambrosia.mail") });
+                    found.push({ name: item.title, detail: Tr.t("Mail") + " · " + item.detail, icon: "org.ambrosia.mail", category: "Mail", rank: rank - 0.12, open: () => Apps.activateEntry("org.ambrosia.mail") });
                 } else if (item.kind === "contact") {
                     const safeAddr = String(item.extra || "").trim().replace(/[?#&\s]/g, encodeURIComponent);
                     found.push({ name: item.title, detail: item.detail, copyValue: item.extra, icon: "org.ambrosia.mail", category: "Contacts", rank: rank - 0.08, open: () => Session.run(["ambrosia-mail", "--", "mailto:" + safeAddr]) });
                 } else if (item.kind === "music") {
-                    found.push({ name: item.title, detail: "Music · " + item.detail, path: item.extra, icon: "org.ambrosia.music", category: "Music", rank: rank - 0.12, open: () => Session.run(["ambrosia-music", "--", item.extra]) });
+                    found.push({ name: item.title, detail: Tr.t("Music") + " · " + item.detail, path: item.extra, icon: "org.ambrosia.music", category: "Music", rank: rank - 0.12, open: () => Session.run(["ambrosia-music", "--", item.extra]) });
                 }
             }
         }
@@ -968,7 +994,7 @@ PanelWindow {
                 found.push({
                     name: c.preview,
                     copyValue: c.kind === "Image" ? "" : c.text,
-                    detail: c.detail,
+                    detail: search.localizeClipDetail(c.detail),
                     picture: c.imagePath || "",
                     icon: c.kind === "Files" ? "document-open" : (c.kind === "Image" ? "image-x-generic" : "edit-paste"),
                     category: "Clipboard",

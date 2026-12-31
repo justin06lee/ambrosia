@@ -1706,7 +1706,7 @@ Item {
                             anchors.verticalCenter: parent.verticalCenter
                             horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
-                            text: eRow.modelData.name || "Unknown Process"
+                            text: Tr.t(eRow.modelData.name || "Unknown Process")
                             font.pixelSize: 12
                             font.weight: Font.Medium
                             color: pop.ink

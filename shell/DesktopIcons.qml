@@ -1229,7 +1229,7 @@ Item {
                 elide: Text.ElideRight
                 lineHeight: Math.round(desk.textSize * 1.33)
                 lineHeightMode: Text.FixedHeight
-                text: desk.middleLabel(thing.modelData.name, width)
+                text: desk.middleLabel((thing.modelData.isStack || thing.modelData.isDrive) ? Tr.t(thing.modelData.name) : thing.modelData.name, width)
                 style: Theme.text.callout
                 font.pixelSize: desk.textSize
                 font.weight: Font.DemiBold

@@ -1365,4 +1365,36 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AHN: Shell Spotlight actions, Help topics, Emoji categories & shell .mjs display strings are localized in KO & AR while keeping English keywords", async () => {
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        expect(searchQml).toContain('title: Tr.t("Lock Screen"), detail: Tr.t("System Action")');
+        expect(searchQml).toContain('Tr.t("Switch to Light Mode")');
+        expect(searchQml).toContain('Tr.t("Desktop View Options")');
+        expect(searchQml).toContain("localizeClipDetail(");
+        expect(searchQml).toContain("enName");
+
+        const menuQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(menuQml).toContain('title: Tr.t("Tile Windows Side-by-Side")');
+        expect(menuQml).toContain('title: Tr.t("Use Split View in Mission Control")');
+        expect(menuQml).toContain('title: Tr.t("Take a Screenshot or Screen Recording")');
+        expect(menuQml).toContain('Tr.t("Ambrosia Keyboard Shortcuts")');
+
+        const emojiQml = readFileSync(join(ROOT, "shell/EmojiPicker.qml"), "utf8");
+        for (const cat of ["Technical", "Arrows", "Math Symbols", "Punctuation & Currency", "Bullets & Stars", "Greek", "Frequently Used", "Favorites"]) {
+            expect(emojiQml).toContain(`Tr.t("${cat}")`);
+        }
+
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        for (const key of [
+            "Lock Screen", "System Action", "Switch to Dark Mode", "Turn On Do Not Disturb",
+            "Tile Windows Side-by-Side", "Technical", "Math Symbols", "Smileys & People",
+            "Screenshots", "Previous 7 Days", "All day", "Overdue", "Just now",
+            "This Computer", "Local Weather", "Settings Restored",
+        ]) {
+            expect(ko[key], `shell KO missing ${key}`).toBeTruthy();
+            expect(ar[key], `shell AR missing ${key}`).toBeTruthy();
+        }
+    });
 });

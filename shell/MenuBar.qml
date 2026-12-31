@@ -480,35 +480,35 @@ PanelWindow {
     // Built-in Ambrosia Help Topics: searchable from every app's Help menu
     // alongside Menu Items, matching macOS's Help Topics section.
     readonly property var helpTopics: [
-        { title: "Tile Windows Side-by-Side", keywords: ["tile", "split", "window", "resize", "arrange", "half", "quarter", "green"],
-          body: "Hover the green window button to open Move & Resize, drag a window to a screen edge, or press ⌃⌥←/→/↑/↓ (halves), ⌃⌥↩ (Fill), ⌃⌥C (Center), and ⌃⌥⌫ (Previous Size)." },
-        { title: "Use Split View in Mission Control", keywords: ["split view", "mission control", "spaces", "desktop", "drag"],
-          body: "Open Mission Control (⌃↑ or 3-finger swipe up), then drag any window directly onto another window until the Split View badge appears to tile both side-by-side on a new Space." },
-        { title: "Take a Screenshot or Screen Recording", keywords: ["screenshot", "capture", "record", "video", "screen", "markup"],
-          body: "Press ⇧⌘3 for the full screen, ⇧⌘4 for a selection, or ⇧⌘5 for the Screenshot & Recording toolbar. Click the floating thumbnail to open Markup in Preview." },
-        { title: "Spotlight Search & Quick Keys", keywords: ["spotlight", "search", "convert", "math", "currency", "weather", "timezone", "quick key"],
-          body: "Press ⌘Space to open Spotlight. Type math, currency or unit conversions, weather, timezone conversions (e.g. 3pm pst in kst), or Quick Keys like dm (Dark Mode), lk (Lock), sc (Screenshot), and fq (Force Quit)." },
-        { title: "Pin Folders & Stacks to the Dock", keywords: ["dock", "stack", "folder", "downloads", "pin", "fan", "grid", "list"],
-          body: "Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, List, and Automatic views." },
-        { title: "Customize Appearance, Accent & Liquid Glass", keywords: ["dark", "light", "appearance", "accent", "glass", "tinted", "clear", "wallpaper"],
-          body: "Open System Settings ▸ Appearance to choose Light, Dark, or Auto, Accent Color, and Clear or Tinted Liquid Glass. Right-click any image on the Desktop, Dock Stack, or Files to Set Desktop Picture.",
+        { enTitle: "Tile Windows Side-by-Side", title: Tr.t("Tile Windows Side-by-Side"), keywords: ["tile", "split", "window", "resize", "arrange", "half", "quarter", "green"],
+          body: Tr.t("Hover the green window button to open Move & Resize, drag a window to a screen edge, or press ⌃⌥←/→/↑/↓ (halves), ⌃⌥↩ (Fill), ⌃⌥C (Center), and ⌃⌥⌫ (Previous Size).") },
+        { enTitle: "Use Split View in Mission Control", title: Tr.t("Use Split View in Mission Control"), keywords: ["split view", "mission control", "spaces", "desktop", "drag"],
+          body: Tr.t("Open Mission Control (⌃↑ or 3-finger swipe up), then drag any window directly onto another window until the Split View badge appears to tile both side-by-side on a new Space.") },
+        { enTitle: "Take a Screenshot or Screen Recording", title: Tr.t("Take a Screenshot or Screen Recording"), keywords: ["screenshot", "capture", "record", "video", "screen", "markup"],
+          body: Tr.t("Press ⇧⌘3 for the full screen, ⇧⌘4 for a selection, or ⇧⌘5 for the Screenshot & Recording toolbar. Click the floating thumbnail to open Markup in Preview.") },
+        { enTitle: "Spotlight Search & Quick Keys", title: Tr.t("Spotlight Search & Quick Keys"), keywords: ["spotlight", "search", "convert", "math", "currency", "weather", "timezone", "quick key"],
+          body: Tr.t("Press ⌘Space to open Spotlight. Type math, currency or unit conversions, weather, timezone conversions (e.g. 3pm pst in kst), or Quick Keys like dm (Dark Mode), lk (Lock), sc (Screenshot), and fq (Force Quit).") },
+        { enTitle: "Pin Folders & Stacks to the Dock", title: Tr.t("Pin Folders & Stacks to the Dock"), keywords: ["dock", "stack", "folder", "downloads", "pin", "fan", "grid", "list"],
+          body: Tr.t("Right-click any Desktop folder and choose Add to Dock, or right-click the Dock divider ▸ Pinned Folders. Right-click any stack to switch between Fan, Grid, List, and Automatic views.") },
+        { enTitle: "Customize Appearance, Accent & Liquid Glass", title: Tr.t("Customize Appearance, Accent & Liquid Glass"), keywords: ["dark", "light", "appearance", "accent", "glass", "tinted", "clear", "wallpaper"],
+          body: Tr.t("Open System Settings ▸ Appearance to choose Light, Dark, or Auto, Accent Color, and Clear or Tinted Liquid Glass. Right-click any image on the Desktop, Dock Stack, or Files to Set Desktop Picture."),
           settingsPane: "appearance" },
-        { title: "Manage Control Center & Menu Bar Icons", keywords: ["control center", "menu bar", "wifi", "bluetooth", "sound", "battery", "clock", "status"],
-          body: "Hold ⌘ and drag status icons to reorder the Menu Bar (or drag off to hide). Hold ⌥ while clicking Wi‑Fi, Battery, or Bluetooth for live diagnostics, or right-click any Control Center module to pin it.",
+        { enTitle: "Manage Control Center & Menu Bar Icons", title: Tr.t("Manage Control Center & Menu Bar Icons"), keywords: ["control center", "menu bar", "wifi", "bluetooth", "sound", "battery", "clock", "status"],
+          body: Tr.t("Hold ⌘ and drag status icons to reorder the Menu Bar (or drag off to hide). Hold ⌥ while clicking Wi‑Fi, Battery, or Bluetooth for live diagnostics, or right-click any Control Center module to pin it."),
           settingsPane: "menubar" },
-        { title: "Force Quit an Unresponsive App", keywords: ["force quit", "kill", "frozen", "hang", "relaunch", "escape"],
-          body: "Press ⌥⌘Esc or choose Ambrosia ▸ Force Quit… to inspect running apps, Relaunch Files, or force quit an unresponsive app." },
-        { title: "Emoji, Symbols & Globe Key", keywords: ["emoji", "symbols", "unicode", "character", "globe", "input", "keyboard"],
-          body: "Press ⌃⌘Space to open Emoji & Symbols (long-press or right-click for skin tones; click › for Unicode Symbols). Configure the Globe key in System Settings ▸ Keyboard.",
+        { enTitle: "Force Quit an Unresponsive App", title: Tr.t("Force Quit an Unresponsive App"), keywords: ["force quit", "kill", "frozen", "hang", "relaunch", "escape"],
+          body: Tr.t("Press ⌥⌘Esc or choose Ambrosia ▸ Force Quit… to inspect running apps, Relaunch Files, or force quit an unresponsive app.") },
+        { enTitle: "Emoji, Symbols & Globe Key", title: Tr.t("Emoji, Symbols & Globe Key"), keywords: ["emoji", "symbols", "unicode", "character", "globe", "input", "keyboard"],
+          body: Tr.t("Press ⌃⌘Space to open Emoji & Symbols (long-press or right-click for skin tones; click › for Unicode Symbols). Configure the Globe key in System Settings ▸ Keyboard."),
           settingsPane: "keyboard" },
-        { title: "Accessibility, Zoom & Reduce Motion", keywords: ["accessibility", "zoom", "invert", "contrast", "motion", "transparency", "mono", "audio"],
-          body: "Open System Settings ▸ Accessibility to enable Reduce Transparency, Increase Contrast, Reduce Motion, Invert Colors, Color Filters, Mono Audio, or Differentiate Without Color.",
+        { enTitle: "Accessibility, Zoom & Reduce Motion", title: Tr.t("Accessibility, Zoom & Reduce Motion"), keywords: ["accessibility", "zoom", "invert", "contrast", "motion", "transparency", "mono", "audio"],
+          body: Tr.t("Open System Settings ▸ Accessibility to enable Reduce Transparency, Increase Contrast, Reduce Motion, Invert Colors, Color Filters, Mono Audio, or Differentiate Without Color."),
           settingsPane: "accessibility" },
-        { title: "Stage Manager, Hot Corners & Desktop View Options", keywords: ["stage manager", "hot corners", "desktop", "view options", "stacks", "quick note"],
-          body: "Enable Stage Manager in Control Center or System Settings ▸ Desktop & Dock to keep recent apps in a floating glass side strip. Right-click the Desktop or press ⌘J for Desktop View Options, and configure Hot Corners for Mission Control, Quick Note, Notification Center, or Sleep Display.",
+        { enTitle: "Stage Manager, Hot Corners & Desktop View Options", title: Tr.t("Stage Manager, Hot Corners & Desktop View Options"), keywords: ["stage manager", "hot corners", "desktop", "view options", "stacks", "quick note"],
+          body: Tr.t("Enable Stage Manager in Control Center or System Settings ▸ Desktop & Dock to keep recent apps in a floating glass side strip. Right-click the Desktop or press ⌘J for Desktop View Options, and configure Hot Corners for Mission Control, Quick Note, Notification Center, or Sleep Display."),
           settingsPane: "dock" },
-        { title: "Customize Keyboard Shortcuts & Full Keyboard Access", keywords: ["keyboard", "shortcuts", "tab", "focus", "full keyboard access", "custom"],
-          body: "Open System Settings ▸ Keyboard ▸ Keyboard Shortcuts to record custom shortcuts or reset defaults. Use Tab, Shift-Tab, Space, and ⌘. to navigate buttons, alerts, and pop-up menus from the keyboard.",
+        { enTitle: "Customize Keyboard Shortcuts & Full Keyboard Access", title: Tr.t("Customize Keyboard Shortcuts & Full Keyboard Access"), keywords: ["keyboard", "shortcuts", "tab", "focus", "full keyboard access", "custom"],
+          body: Tr.t("Open System Settings ▸ Keyboard ▸ Keyboard Shortcuts to record custom shortcuts or reset defaults. Use Tab, Shift-Tab, Space, and ⌘. to navigate buttons, alerts, and pop-up menus from the keyboard."),
           settingsPane: "keyboard" },
     ]
 
@@ -518,7 +518,7 @@ PanelWindow {
             glyph: "scoop",
             title: topic.title,
             text: topic.body,
-            accept: topic.settingsPane ? "Open Settings…" : "Done",
+            accept: topic.settingsPane ? Tr.t("Open Settings…") : Tr.t("Done"),
             alone: !topic.settingsPane,
             action: () => { if (topic.settingsPane) Session.settings(topic.settingsPane); },
         };
@@ -528,29 +528,29 @@ PanelWindow {
     function showAppHelp(appName) {
         const who = appName || "Ambrosia";
         const tips = {
-            "Files": "⌘N New Window · ⌘T New Tab · ⌥⌘N Smart Folder · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname.",
-            "System Settings": "⌘F Search Settings · ⌘[ / ⌘] Back & Forward · ⌘? Contextual Help for the current pane.",
-            "Notes": "⌘N New Note · ⌘F Find · ⌘3 Attachments · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF.",
-            "TextEdit": "⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud.",
-            "Preview": "⇧⌘A Markup Toolbar · ⇧⌘F Slideshow · ` Loupe · ⌃⌘H Highlight · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit.",
-            "Photos": "Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture.",
-            "Calendar": "⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print.",
-            "Reminders": "⌘N New Reminder · ⌘I Show Info / Edit Smart List · ⌘F Search · ⌘P Print.",
-            "Mail": "⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⇧⌘S Save As · ⌘P Print.",
-            "Messages": "⌘N New Message · ⌘1–4 Filter Senders · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print.",
-            "Music": "Space Play/Pause · ⌘←/→ Previous/Next · ⌘T Visualizer · ⇧⌘F Full-Screen Player · ⌥⌘N Smart Playlist · ⌘I Get Info.",
-            "Calculator": "⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌘4 Math Notes · ⌥⌘C Convert · ⌃⌘S History · ⇧⌘S Save History.",
-            "Activity Monitor": "⌘1–4 Monitor Windows · ⌘I Inspect Process · ⌘R Refresh · ⌥⌘Q Quit Process · ⌘S Export Process List.",
-            "Disk Utility": "⌘1 Volumes / ⌘2 All Devices · ⇧⌘S Snapshots · ⇧⌘F First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject.",
-            "Font Book": "⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print.",
+            "Files": Tr.t("⌘N New Window · ⌘T New Tab · ⌥⌘N Smart Folder · Space Quick Look · ⌘I Get Info · ⇧⌘G Go to Folder · ⌘⌫ Move to Trash · ⌥⌘C Copy as Pathname."),
+            "System Settings": Tr.t("⌘F Search Settings · ⌘[ / ⌘] Back & Forward · ⌘? Contextual Help for the current pane."),
+            "Notes": Tr.t("⌘N New Note · ⌘F Find · ⌘3 Attachments · ⇧⌘L Checklist · ⌘K Add Link · ⌘P Print · ⇧⌘E Export PDF."),
+            "TextEdit": Tr.t("⌘T Show Fonts · ⇧⌘C Show Colors · ⇧⌘T Plain/Rich Text · ⌘L Select Line · ⌘P Print · Edit ▸ Speech to read aloud."),
+            "Preview": Tr.t("⇧⌘A Markup Toolbar · ⇧⌘F Slideshow · ` Loupe · ⌃⌘H Highlight · ⌘L/⌘R Rotate · ⌘0 Actual Size · ⌘9 Zoom to Fit."),
+            "Photos": Tr.t("Space Open Viewer · ⌘E Auto Enhance · ⌘R Rotate Left · ⌘I Info · File ▸ Set Desktop Picture."),
+            "Calendar": Tr.t("⌘N New Event · ⌘T Today · ⌘1/2/3/4 Day/Week/Month/Year · ⌘P Print."),
+            "Reminders": Tr.t("⌘N New Reminder · ⌘I Show Info / Edit Smart List · ⌘F Search · ⌘P Print."),
+            "Mail": Tr.t("⌘N New Message · ⌘R Reply · ⇧⌘R Reply All · ⇧⌘F Forward · ⇧⌘S Save As · ⌘P Print."),
+            "Messages": Tr.t("⌘N New Message · ⌘1–4 Filter Senders · ⌘F Search Conversations · ⇧⌘S Export Transcript · ⌘P Print."),
+            "Music": Tr.t("Space Play/Pause · ⌘←/→ Previous/Next · ⌘T Visualizer · ⇧⌘F Full-Screen Player · ⌥⌘N Smart Playlist · ⌘I Get Info."),
+            "Calculator": Tr.t("⌘1 Basic · ⌘2 Scientific · ⌘3 Programmer · ⌘4 Math Notes · ⌥⌘C Convert · ⌃⌘S History · ⇧⌘S Save History."),
+            "Activity Monitor": Tr.t("⌘1–4 Monitor Windows · ⌘I Inspect Process · ⌘R Refresh · ⌥⌘Q Quit Process · ⌘S Export Process List."),
+            "Disk Utility": Tr.t("⌘1 Volumes / ⌘2 All Devices · ⇧⌘S Snapshots · ⇧⌘F First Aid · ⌘I Get Info · ⌘N Blank Image · ⌘E Eject."),
+            "Font Book": Tr.t("⌘1 Grid · ⌘2 Samples · ⌘3 List · ⌘O Add Fonts · ⇧⌘E Export Fonts · ⌘I Info Pane · ⌘P Print."),
         };
         Popups.confirm(bar.screen, {
             glyph: "scoop",
-            title: who + " Help",
+            title: Tr.fmt("%1 Help", Tr.t(who)),
             text: Object.prototype.hasOwnProperty.call(tips, who)
                 ? tips[who]
-                : "Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control.",
-            accept: "Done",
+                : Tr.t("Type in the Help search field to find any menu command or Ambrosia Help Topic. Press ⌘Space for Spotlight or ⌃↑ for Mission Control."),
+            accept: Tr.t("Done"),
             alone: true,
             action: () => {},
         });
@@ -559,7 +559,7 @@ PanelWindow {
     function findHelpTopics(words) {
         const hits = [];
         for (const t of bar.helpTopics) {
-            const hay = (t.title + " " + (t.keywords || []).join(" ") + " " + t.body).toLowerCase();
+            const hay = (t.title + " " + (t.enTitle || "") + " " + (t.keywords || []).join(" ") + " " + t.body).toLowerCase();
             if (words.every(w => hay.includes(w)))
                 hits.push(t);
         }
@@ -580,8 +580,8 @@ PanelWindow {
             if (hasOwnHelp) return base;
             const appName = Apps.activeName || "Files";
             const extra = [
-                { text: appName + " Help", icon: "lightbulb", action: () => bar.showAppHelp(appName) },
-                { text: "Ambrosia Keyboard Shortcuts", icon: "lightbulb", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
+                { text: Tr.fmt("%1 Help", Tr.t(appName)), icon: "lightbulb", action: () => bar.showAppHelp(appName) },
+                { text: Tr.t("Ambrosia Keyboard Shortcuts"), icon: "lightbulb", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
             ];
             return base.length > 0 ? base.concat([{ separator: true }], extra) : extra;
         }

@@ -72,7 +72,7 @@ Item {
 
     // Unicode Symbols / Character Viewer catalog (macOS Character Viewer categories).
     readonly property var symbolGroups: [
-        { title: "Technical", glyph: "gear", items: [
+        { enTitle: "Technical", title: Tr.t("Technical"), glyph: "gear", items: [
             ["⌘", "place of interest sign command"], ["⌥", "option key alt"], ["⌃", "up arrowhead control"],
             ["⇧", "upwards white arrow shift"], ["⎋", "broken circle escape"], ["⌫", "erase to the left delete backspace"],
             ["⌦", "erase to the right forward delete"], ["⏎", "return symbol enter"], ["⇥", "rightwards arrow to bar tab"],
@@ -80,14 +80,14 @@ Item {
             ["⌤", "up arrowhead between two horizontal bars enter"], ["⇞", "upwards arrow with double stroke page up"], ["⇟", "downwards arrow with double stroke page down"],
             ["↖", "north west arrow home"], ["↘", "south east arrow end"], ["␣", "open box space"],
         ] },
-        { title: "Arrows", glyph: "car", items: [
+        { enTitle: "Arrows", title: Tr.t("Arrows"), glyph: "car", items: [
             ["←", "leftwards arrow"], ["→", "rightwards arrow"], ["↑", "upwards arrow"], ["↓", "downwards arrow"],
             ["↔", "left right arrow"], ["↕", "up down arrow"], ["↗", "north east arrow"], ["↙", "south west arrow"],
             ["⇐", "leftwards double arrow"], ["⇒", "rightwards double arrow"], ["⇑", "upwards double arrow"], ["⇓", "downwards double arrow"],
             ["⇔", "left right double arrow"], ["↺", "anticlockwise open circle arrow"], ["↻", "clockwise open circle arrow"],
             ["↩", "leftwards arrow with hook"], ["↪", "rightwards arrow with hook"], ["➜", "heavy round-tipped rightwards arrow"],
         ] },
-        { title: "Math Symbols", glyph: "bulb", items: [
+        { enTitle: "Math Symbols", title: Tr.t("Math Symbols"), glyph: "bulb", items: [
             ["±", "plus-minus sign"], ["×", "multiplication sign"], ["÷", "division sign"], ["≠", "not equal to"],
             ["≈", "almost equal to"], ["≤", "less-than or equal to"], ["≥", "greater-than or equal to"], ["∞", "infinity"],
             ["√", "square root"], ["∑", "n-ary summation sigma"], ["∏", "n-ary product"], ["∫", "integral"],
@@ -96,7 +96,7 @@ Item {
             ["∧", "logical and"], ["∨", "logical or"], ["¬", "not sign"], ["∀", "for all"],
             ["∃", "there exists"], ["°", "degree sign"], ["′", "prime"], ["″", "double prime"],
         ] },
-        { title: "Punctuation & Currency", glyph: "cup", items: [
+        { enTitle: "Punctuation & Currency", title: Tr.t("Punctuation & Currency"), glyph: "cup", items: [
             ["—", "em dash"], ["–", "en dash"], ["…", "horizontal ellipsis"], ["•", "bullet"],
             ["·", "middle dot"], ["“", "left double quotation mark"], ["”", "right double quotation mark"], ["‘", "left single quotation mark"],
             ["’", "right single quotation mark"], ["«", "left-pointing double angle quotation"], ["»", "right-pointing double angle quotation"], ["§", "section sign"],
@@ -104,14 +104,14 @@ Item {
             ["®", "registered sign"], ["™", "trade mark sign"], ["€", "euro sign"], ["£", "pound sign"],
             ["¥", "yen sign"], ["₩", "won sign"], ["¢", "cent sign"], ["₹", "indian rupee sign"],
         ] },
-        { title: "Bullets & Stars", glyph: "heart", items: [
+        { enTitle: "Bullets & Stars", title: Tr.t("Bullets & Stars"), glyph: "heart", items: [
             ["★", "black star"], ["☆", "white star"], ["✦", "black four pointed star"], ["✧", "white four pointed star"],
             ["●", "black circle"], ["○", "white circle"], ["◆", "black diamond"], ["◇", "white diamond"],
             ["■", "black square"], ["□", "white square"], ["▲", "black up-pointing triangle"], ["△", "white up-pointing triangle"],
             ["▸", "black right-pointing small triangle"], ["▾", "black down-pointing small triangle"], ["✓", "check mark"], ["✔", "heavy check mark"],
             ["✕", "multiplication x"], ["✗", "ballot x"],
         ] },
-        { title: "Greek", glyph: "flag", items: [
+        { enTitle: "Greek", title: Tr.t("Greek"), glyph: "flag", items: [
             ["α", "greek small letter alpha"], ["β", "greek small letter beta"], ["γ", "greek small letter gamma"], ["δ", "greek small letter delta"],
             ["ε", "greek small letter epsilon"], ["ζ", "greek small letter zeta"], ["η", "greek small letter eta"], ["θ", "greek small letter theta"],
             ["λ", "greek small letter lambda"], ["μ", "greek small letter mu"], ["π", "greek small letter pi"], ["ρ", "greek small letter rho"],
@@ -148,14 +148,14 @@ Item {
                 }
                 items = lead.concat(items.filter(item => !seen[item.emoji]));
             }
-            return { title: group[0], glyph: glyphs[at] ?? "face", items: items };
+            return { title: Tr.t(group[0]), glyph: glyphs[at] ?? "face", items: items };
         });
     }
 
     readonly property var mappedSymbolGroups: symbolGroups.map(g => ({
         title: g.title,
         glyph: g.glyph,
-        items: g.items.map(pair => ({ emoji: pair[0], name: pair[1], key: pair[1].toLowerCase(), words: g.title.toLowerCase(), isSymbol: true })),
+        items: g.items.map(pair => ({ emoji: pair[0], name: pair[1], key: pair[1].toLowerCase(), words: (g.enTitle || g.title).toLowerCase(), isSymbol: true })),
     }))
 
     // The ones chosen lately, newest first, kept between logins (30 = 5 rows × 6 cols, matching macOS 27).
@@ -238,13 +238,13 @@ Item {
             .map(e => lookup[e] ?? (lookup[stripTone(e)] ? Object.assign({}, lookup[stripTone(e)], { emoji: e }) : null))
             .filter(item => item && (symbolsMode ? item.isSymbol : !item.isSymbol));
         if (symbolsMode)
-            return (favItems.length > 0 ? [{ title: "Favorites", glyph: "heart", items: favItems }] : []).concat(mappedSymbolGroups);
+            return (favItems.length > 0 ? [{ title: Tr.t("Favorites"), glyph: "heart", items: favItems }] : []).concat(mappedSymbolGroups);
         const lately = kept.recent.concat(starters.filter(e => !kept.recent.includes(e)))
             .slice(0, 5 * size.columns).map(e => lookup[stripTone(e)] ? Object.assign({}, lookup[stripTone(e)], { emoji: e }) : null)
             .filter(item => item);
-        const head = [{ title: "Frequently Used", glyph: "clock", items: lately }];
+        const head = [{ title: Tr.t("Frequently Used"), glyph: "clock", items: lately }];
         if (favItems.length > 0)
-            head.push({ title: "Favorites", glyph: "heart", items: favItems });
+            head.push({ title: Tr.t("Favorites"), glyph: "heart", items: favItems });
         return head.concat(groups);
     }
     property var rows: []
