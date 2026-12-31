@@ -266,4 +266,24 @@ Item {
         const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
         expect(nc).toContain("Settings.reduceMotion ? panel.opacity > 0 : (slide.running || panel.x < width)");
     });
+
+    test("Round AFQ: Welcome.qml acquires Exclusive focus cleanly on open, leaves Tab/Backtab unswallowed, and exposes Tab focus rings & Accessible.RadioButton on all Page 1/2 controls", () => {
+        const w = readFileSync(join(ROOT, "shell/Welcome.qml"), "utf8");
+        // Map-time Exclusive focus (matching Force Quit, never gated on `open &&` which races map)
+        expect(w).toContain("WlrLayershell.keyboardFocus: asking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None");
+        expect(w).not.toContain("WlrLayershell.keyboardFocus: open && asking");
+        expect(w).toContain("property bool asking: true");
+        // Must NOT swallow Tab / Backtab in keys handler
+        expect(w).not.toContain("case Qt.Key_Tab:");
+        expect(w).not.toContain("case Qt.Key_Backtab:");
+        // Page 1 look cards & accent swatches + Page 2 glass cards & dock pills expose Tab focus & a11y
+        expect(w).toContain("activeFocusOnTab: welcome.page === 1");
+        expect(w).toContain("activeFocusOnTab: welcome.page === 2");
+        expect(w).toContain('Accessible.name: glassCard.modelData.label + ", " + glassCard.modelData.detail');
+        expect(w).toContain('Accessible.name: Tr.t("Dock Position") + ": " + dockPill.modelData.name');
+        expect(w).toContain("visible: glassCard.activeFocus");
+        expect(w).toContain("visible: dockPill.activeFocus");
+        // Frosted regular glass readability over open windows
+        expect(w).toContain('material: "regular"');
+    });
 });

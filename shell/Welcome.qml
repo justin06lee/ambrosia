@@ -82,11 +82,28 @@ PanelWindow {
         function onLoadedChanged() { welcome.greet(); }
     }
     onOpenChanged: {
-        if (!open) return;
+        if (!open) {
+            ensureFocus.stop();
+            askAgain.stop();
+            asking = true;
+            return;
+        }
+        asking = true;
         page = 0;
         greetingIndex = 0;
         Session.sound("service-login");
-        keys.forceActiveFocus();
+        ensureFocus.restart();
+        Qt.callLater(() => { if (welcome.open) keys.forceActiveFocus(); });
+    }
+    onVisibleChanged: {
+        if (visible && open) {
+            ensureFocus.restart();
+            Qt.callLater(() => { if (welcome.open) keys.forceActiveFocus(); });
+        }
+    }
+    onPageChanged: {
+        if (open)
+            Qt.callLater(() => { if (welcome.open) keys.forceActiveFocus(); });
     }
     Timer {
         running: welcome.open && welcome.page === 0
@@ -96,46 +113,47 @@ PanelWindow {
     }
 
     screen: home
-    visible: (open || veil.opacity > 0) && shown
+    visible: open || veil.opacity > 0
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "ambrosia-welcome"
-    WlrLayershell.keyboardFocus: open && asking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: asking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     BackgroundEffect.blurRegion: Region { item: veil }
 
-    // KWin hands a layer surface the keyboard when it starts to ask for it,
-    // not for as long as it asks: a window that opens while this is up
-    // takes the keyboard away. So when it goes, this stops asking for a
-    // moment and asks again. Quickshell sends what a window asks for with
-    // the window's next frame, so each change has to draw one (`redrawn`).
-    // Should that not bring it back (no frame went out: seen with the
-    // screen dimmed), the window is put up afresh, which always does.
+    // Reclaim Exclusive keyboard focus if a background/restored window steals
+    // it while Welcome is up, without ever unmapping the PanelWindow (matching
+    // Search.qml and Force Quit). Start with `asking: true` so the very first
+    // Wayland map commit already requests WlrKeyboardFocus.Exclusive.
     property bool asking: true
-    property bool shown: true
     readonly property bool hasKeyboard: veil.Window.active
     onHasKeyboardChanged: {
-        if (open && asking && shown && !hasKeyboard) {
-            asking = false;
-            askAgain.start();
+        if (open && hasKeyboard) {
+            ensureFocus.stop();
+            if (!keys.activeFocus)
+                keys.forceActiveFocus();
+        } else if (open && asking && !hasKeyboard) {
+            ensureFocus.restart();
+        }
+    }
+    Timer {
+        id: ensureFocus
+        interval: 120
+        onTriggered: {
+            if (welcome.open && welcome.asking && !welcome.hasKeyboard) {
+                welcome.asking = false;
+                askAgain.restart();
+            }
         }
     }
     Timer {
         id: askAgain
-        interval: 80
+        interval: 45
         onTriggered: {
+            if (!welcome.open) return;
             welcome.asking = true;
-            afresh.start();
-        }
-    }
-    Timer {
-        id: afresh
-        interval: 300
-        onTriggered: {
-            if (!welcome.open || welcome.hasKeyboard) return;
-            welcome.shown = false;
-            Qt.callLater(() => welcome.shown = true);
+            keys.forceActiveFocus();
         }
     }
 
@@ -177,68 +195,82 @@ PanelWindow {
                 case Qt.Key_Enter:
                 case Qt.Key_Space:
                     welcome.next();
+                    event.accepted = true;
                     break;
                 case Qt.Key_Left:
-                case Qt.Key_Backtab:
                     if (welcome.page === 1) welcome.step(-1);
                     else if (welcome.page === 2) {
                         const i = welcome.dockPositions.findIndex(p => p.key === Settings.dockPosition);
                         Settings.dockPosition = welcome.dockPositions[Math.max(0, (i < 0 ? 1 : i) - 1)].key;
                     }
+                    event.accepted = true;
                     break;
                 case Qt.Key_Right:
-                case Qt.Key_Tab:
                     if (welcome.page === 1) welcome.step(1);
                     else if (welcome.page === 2) {
                         const i = welcome.dockPositions.findIndex(p => p.key === Settings.dockPosition);
                         Settings.dockPosition = welcome.dockPositions[Math.min(welcome.dockPositions.length - 1, (i < 0 ? 1 : i) + 1)].key;
                     }
+                    event.accepted = true;
                     break;
                 case Qt.Key_Home:
                 case Qt.Key_1:
                     if (welcome.page === 1) welcome.choose("light");
                     else if (welcome.page === 2) Settings.glassTint = 0.0;
+                    event.accepted = true;
                     break;
                 case Qt.Key_2:
                     if (welcome.page === 1) welcome.choose("dark");
                     else if (welcome.page === 2) Settings.glassTint = 1.0;
+                    event.accepted = true;
                     break;
                 case Qt.Key_End:
                 case Qt.Key_3:
                     if (welcome.page === 1) welcome.choose("auto");
+                    event.accepted = true;
                     break;
                 case Qt.Key_Escape:
                     welcome.back();
+                    event.accepted = true;
                     break;
                 case Qt.Key_Period:
-                    if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier))
+                    if (event.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
                         welcome.back();
+                        event.accepted = true;
+                    }
+                    break;
+                default:
+                    // Leave Tab / Backtab unhandled so Qt walks activeFocusOnTab controls.
                     break;
                 }
-                event.accepted = true;
             }
-        }
 
-        Item {
-            id: panel
-            LayoutMirroring.enabled: Tr.isRtl
-            LayoutMirroring.childrenInherit: true
-            anchors.centerIn: parent
-            width: welcome.size.width
-            height: welcome.size.height
-            scale: (welcome.open || Settings.reduceMotion) ? 1 : 0.96
-            Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic } }
+            Item {
+                id: panel
+                LayoutMirroring.enabled: Tr.isRtl
+                LayoutMirroring.childrenInherit: true
+                anchors.centerIn: parent
+                width: welcome.size.width
+                height: welcome.size.height
+                scale: (welcome.open || Settings.reduceMotion) ? 1 : 0.96
+                Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic } }
 
-            Glass {
-                anchors.fill: parent
-                material: "clear"
-                radius: 26
-                tint: Theme.dark ? Qt.rgba(0.11, 0.11, 0.12, 0.72) : Qt.rgba(1, 1, 1, 0.80)
-                rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.88)
-                edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
-                shadow: Theme.color.shadow.window
-                ring: true
-            }
+                Glass {
+                    anchors.fill: parent
+                    material: "regular"
+                    radius: 26
+                    tint: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.88) : Qt.rgba(0.96, 0.96, 0.97, 0.94)
+                    rimColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(1, 1, 1, 0.88)
+                    edgeColor: Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.14)
+                    shadow: Theme.color.shadow.window
+                    ring: true
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 26
+                    visible: !Theme.reduceTransparency
+                    color: Theme.dark ? Qt.rgba(0.14, 0.14, 0.15, 0.48) : Qt.rgba(0.96, 0.96, 0.97, 0.68)
+                }
 
             // The welcome.
             Column {
@@ -315,11 +347,15 @@ PanelWindow {
 
                             width: welcome.size.lookWidth + 2 * room
                             height: picture.height + 2 * room + Theme.space.s2 + name.height
+                            activeFocusOnTab: welcome.page === 1
                             Accessible.role: Accessible.RadioButton
                             Accessible.name: look.modelData.name
                             Accessible.checked: look.chosen
+                            Keys.onSpacePressed: event => { welcome.choose(look.modelData.key); event.accepted = true; }
+                            Keys.onReturnPressed: event => { welcome.choose(look.modelData.key); welcome.next(); event.accepted = true; }
+                            Keys.onEnterPressed: event => { welcome.choose(look.modelData.key); welcome.next(); event.accepted = true; }
 
-                            // The ring round the chosen one.
+                            // The ring round the chosen or focused one.
                             Rectangle {
                                 width: parent.width
                                 height: picture.height + 2 * look.room
@@ -327,7 +363,17 @@ PanelWindow {
                                 color: "transparent"
                                 border.width: welcome.size.ring
                                 border.color: Theme.accent.bg
-                                visible: look.chosen
+                                visible: look.chosen || look.activeFocus
+                            }
+                            Rectangle {
+                                visible: look.activeFocus
+                                x: -3; y: -3
+                                width: parent.width + 6
+                                height: picture.height + 2 * look.room + 6
+                                radius: Theme.radius.card + look.room + 3
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Qt.alpha(Theme.accent.bg, 0.85)
                             }
                             ClippingRectangle {
                                 id: picture
@@ -385,9 +431,21 @@ PanelWindow {
                             readonly property bool chosen: Settings.accent === modelData.key
                             readonly property color swatchColor: (Theme.dark ? Theme.darkColors : Theme.lightColors).accents[modelData.key]?.bg ?? Theme.accent.bg
                             width: 26; height: 26
+                            activeFocusOnTab: welcome.page === 1
                             Accessible.role: Accessible.RadioButton
                             Accessible.name: modelData.name
                             Accessible.checked: chosen
+                            Keys.onSpacePressed: event => { Settings.accent = sw.modelData.key; event.accepted = true; }
+                            Keys.onReturnPressed: event => { Settings.accent = sw.modelData.key; welcome.next(); event.accepted = true; }
+                            Keys.onEnterPressed: event => { Settings.accent = sw.modelData.key; welcome.next(); event.accepted = true; }
+                            Rectangle {
+                                visible: sw.activeFocus
+                                anchors.centerIn: parent
+                                width: 30; height: 30; radius: 15
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Theme.accent.bg
+                            }
                             Rectangle {
                                 visible: sw.chosen
                                 anchors.centerIn: parent
@@ -456,25 +514,42 @@ PanelWindow {
                             { label: Tr.t("Tinted"), detail: Tr.t("Increased contrast"), value: 1.0 },
                         ]
                         Rectangle {
+                            id: glassCard
                             required property var modelData
                             readonly property bool chosen: (modelData.value < 0.5) ? (Settings.glassTint < 0.5) : (Settings.glassTint >= 0.5)
                             width: 170; height: 64; radius: 14
+                            activeFocusOnTab: welcome.page === 2
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: glassCard.modelData.label + ", " + glassCard.modelData.detail
+                            Accessible.checked: glassCard.chosen
+                            Keys.onSpacePressed: event => { Settings.glassTint = glassCard.modelData.value; event.accepted = true; }
+                            Keys.onReturnPressed: event => { Settings.glassTint = glassCard.modelData.value; welcome.next(); event.accepted = true; }
+                            Keys.onEnterPressed: event => { Settings.glassTint = glassCard.modelData.value; welcome.next(); event.accepted = true; }
                             color: Theme.dark
                                 ? Qt.rgba(1, 1, 1, modelData.value < 0.5 ? 0.08 : 0.18)
                                 : Qt.rgba(1, 1, 1, modelData.value < 0.5 ? 0.42 : 0.84)
-                            border.width: chosen ? 2.5 : 1
-                            border.color: chosen ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.12))
+                            border.width: (chosen || activeFocus) ? 2.5 : 1
+                            border.color: (chosen || activeFocus) ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.12))
+                            Rectangle {
+                                visible: glassCard.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: 17
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Qt.alpha(Theme.accent.bg, 0.85)
+                            }
                             Column {
                                 anchors.centerIn: parent
                                 spacing: 2
                                 Label {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: parent.parent.modelData.label
-                                    font.weight: parent.parent.chosen ? Font.DemiBold : Font.Medium
+                                    text: glassCard.modelData.label
+                                    font.weight: glassCard.chosen ? Font.DemiBold : Font.Medium
                                 }
                                 Label {
                                     anchors.horizontalCenter: parent.horizontalCenter
-                                    text: parent.parent.modelData.detail
+                                    text: glassCard.modelData.detail
                                     style: Theme.text.caption
                                     color: Theme.color.label.secondary
                                 }
@@ -482,7 +557,7 @@ PanelWindow {
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Settings.glassTint = parent.modelData.value
+                                onClicked: Settings.glassTint = glassCard.modelData.value
                             }
                         }
                     }
@@ -500,20 +575,37 @@ PanelWindow {
                     Repeater {
                         model: welcome.dockPositions
                         Rectangle {
+                            id: dockPill
                             required property var modelData
                             readonly property bool chosen: Settings.dockPosition === modelData.key
                             width: 108; height: 36; radius: 18
+                            activeFocusOnTab: welcome.page === 2
+                            Accessible.role: Accessible.RadioButton
+                            Accessible.name: Tr.t("Dock Position") + ": " + dockPill.modelData.name
+                            Accessible.checked: dockPill.chosen
+                            Keys.onSpacePressed: event => { Settings.dockPosition = dockPill.modelData.key; event.accepted = true; }
+                            Keys.onReturnPressed: event => { Settings.dockPosition = dockPill.modelData.key; welcome.next(); event.accepted = true; }
+                            Keys.onEnterPressed: event => { Settings.dockPosition = dockPill.modelData.key; welcome.next(); event.accepted = true; }
                             color: chosen ? Theme.accent.bg : (Theme.dark ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(0, 0, 0, 0.06))
+                            Rectangle {
+                                visible: dockPill.activeFocus
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                radius: 21
+                                color: "transparent"
+                                border.width: 2
+                                border.color: Theme.accent.bg
+                            }
                             Label {
                                 anchors.centerIn: parent
-                                text: parent.modelData.name
-                                color: parent.chosen ? Theme.accent.fg : Theme.color.label.primary
-                                font.weight: parent.chosen ? Font.DemiBold : Font.Normal
+                                text: dockPill.modelData.name
+                                color: dockPill.chosen ? Theme.accent.fg : Theme.color.label.primary
+                                font.weight: dockPill.chosen ? Font.DemiBold : Font.Normal
                             }
                             MouseArea {
                                 anchors.fill: parent
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: Settings.dockPosition = parent.modelData.key
+                                onClicked: Settings.dockPosition = dockPill.modelData.key
                             }
                         }
                     }
@@ -546,6 +638,7 @@ PanelWindow {
                 text: welcome.page === 2 ? Tr.t("Get Started") : Tr.t("Continue")
                 primary: true
                 onClicked: welcome.next()
+            }
             }
         }
     }

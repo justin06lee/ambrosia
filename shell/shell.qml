@@ -153,7 +153,7 @@ ShellRoot {
             // EmojiPicker, ControlCenter, Menu) or Spotlight opens so modal dialogs
             // sit cleanly above Force Quit and own keyboard focus.
             readonly property bool wantsFocus: Popups.kind === "" && !Popups.searchOpen && !Popups.welcomeOpen && !Popups.installerOpen
-            property bool asking: false
+            property bool asking: true
             readonly property bool hasKeyboard: fqKeys.Window.active
 
             screen: modelData
@@ -206,7 +206,7 @@ ShellRoot {
             }
 
             onShownChanged: {
-                asking = shown;
+                asking = true;
                 if (shown) {
                     offsetX = 0;
                     offsetY = 0;
