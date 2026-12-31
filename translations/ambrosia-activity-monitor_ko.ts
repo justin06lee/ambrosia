@@ -546,5 +546,20 @@
   <message><source>Sample of %1</source><translation>%1 샘플</translation></message>
   <message><source>Statistics</source><translation>통계</translation></message>
   <message><source>Open Files and Ports</source><translation>열려 있는 파일 및 포트</translation></message>
+  <message><source>Are you sure you want to quit this process?</source><translation>이 프로세스를 종료하겠습니까?</translation></message>
+  <message><source>The process “%1” is owned by %2.
+
+</source><translation>“%1” 프로세스의 소유자는 %2입니다.
+
+</translation></message>
+  <message><source>Do you really want to quit “%1”?</source><translation>정말로 “%1”을(를) 종료하겠습니까?</translation></message>
+  <message><source>Force Quit</source><translation>강제 종료</translation></message>
+  <message><source>Send %1?</source><translation>%1 시그널을 보내겠습니까?</translation></message>
+  <message><source>Do you want to send %1 to “%2” (PID %3)?</source><translation>“%2”(PID %3)에 %1 시그널을 보내겠습니까?</translation></message>
+  <message><source>Send</source><translation>보내기</translation></message>
+  <message><source>Are you sure you want to quit %1 processes?</source><translation>프로세스 %1개를 종료하겠습니까?</translation></message>
+  <message><source>Do you really want to quit the %1 selected processes?</source><translation>선택한 프로세스 %1개를 정말로 종료하겠습니까?</translation></message>
+  <message><source>Send %1 to %2 processes?</source><translation>프로세스 %2개에 %1 시그널을 보내겠습니까?</translation></message>
+  <message><source>Do you want to send %1 to the %2 selected processes?</source><translation>선택한 프로세스 %2개에 %1 시그널을 보내겠습니까?</translation></message>
 </context>
 </TS>

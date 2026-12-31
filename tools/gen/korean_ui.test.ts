@@ -1140,4 +1140,36 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src, `${rel} wraps alert role in qsTr()`).not.toMatch(/\brole\s*:\s*qsTr\(/);
         }
     });
+
+    test("Round AHF: Shell Window/Tiling, DesktopViewOptions sliders, FileKinds/StageStrip/StatusPopover, Preview headings/context menu, and FontBook/Notes/ActivityMonitor alerts are localized", () => {
+        const apps = readFileSync(join(ROOT, "shell/Apps.qml"), "utf8");
+        for (const s of ['Tr.t("Halves")', 'Tr.t("Quarters")', 'Tr.t("Arrange")', 'Tr.t("Left & Right")', 'Tr.t("Return to Previous Size")', 'Tr.t("Bring All to Front")']) {
+            expect(apps).toContain(s);
+        }
+        const dvo = readFileSync(join(ROOT, "shell/DesktopViewOptions.qml"), "utf8");
+        expect(dvo).toContain('label: Tr.t("Icon size")');
+        expect(dvo).toContain('label: Tr.t("Grid spacing")');
+        const fk = readFileSync(join(ROOT, "shell/FileKinds.qml"), "utf8");
+        expect(fk).toContain('Tr.t("Remove Background")');
+        expect(fk).toContain('Tr.t("Copy Pathname")');
+        const ss = readFileSync(join(ROOT, "shell/StageStrip.qml"), "utf8");
+        expect(ss).toContain('Tr.t("Turn Off Stage Manager")');
+        const sp = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        expect(sp).toContain('label: Tr.t("Do Not Disturb")');
+        expect(sp).toContain('label: Tr.t("Receiving Off")');
+        const prev = readFileSync(join(ROOT, "preview-app/qml/PreviewWindow.qml"), "utf8");
+        expect(prev).toContain('qsTr("The document %1 was moved or deleted and cannot be saved again.")');
+        expect(prev).toContain('qsTr("The document %1 could not be reverted.")');
+        expect(prev).toContain('qsTr("Copy Subject")');
+        expect(prev).toContain('qsTr("Set Desktop Picture")');
+        const fb = readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8");
+        expect(fb).toContain('qsTr("Are you sure you want to remove the “%1” family?")');
+        expect(fb).toContain('qsTr("Reset Key")');
+        expect(readFileSync(join(ROOT, "notes/qml/Editing.qml"), "utf8")).toContain('qsTr("Your Attachment Wasn’t Added")');
+        expect(readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8")).toContain('qsTr("Discard unfinished sketch?")');
+        expect(readFileSync(join(ROOT, "notes/qml/NoteWindow.qml"), "utf8")).toContain('qsTr("Discard Changes")');
+        const amAlert = readFileSync(join(ROOT, "activity-monitor/qml/Alert.qml"), "utf8");
+        expect(amAlert).toContain('qsTr("Force Quit")');
+        expect(amAlert).toContain('qsTr("Send")');
+    });
 });

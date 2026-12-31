@@ -546,5 +546,20 @@
   <message><source>Sample of %1</source><translation>عينة من %1</translation></message>
   <message><source>Statistics</source><translation>الإحصائيات</translation></message>
   <message><source>Open Files and Ports</source><translation>الملفات والمنافذ المفتوحة</translation></message>
+  <message><source>Are you sure you want to quit this process?</source><translation>هل تريد بالتأكيد إنهاء هذه العملية؟</translation></message>
+  <message><source>The process “%1” is owned by %2.
+
+</source><translation>العملية “%1” مملوكة لـ %2.
+
+</translation></message>
+  <message><source>Do you really want to quit “%1”?</source><translation>هل تريد حقًا إنهاء “%1”؟</translation></message>
+  <message><source>Force Quit</source><translation>إنهاء إجباري</translation></message>
+  <message><source>Send %1?</source><translation>هل تريد إرسال %1؟</translation></message>
+  <message><source>Do you want to send %1 to “%2” (PID %3)?</source><translation>هل تريد إرسال %1 إلى “%2” (PID %3)؟</translation></message>
+  <message><source>Send</source><translation>إرسال</translation></message>
+  <message><source>Are you sure you want to quit %1 processes?</source><translation>هل تريد بالتأكيد إنهاء %1 عمليات؟</translation></message>
+  <message><source>Do you really want to quit the %1 selected processes?</source><translation>هل تريد حقًا إنهاء العمليات الـ %1 المحددة؟</translation></message>
+  <message><source>Send %1 to %2 processes?</source><translation>هل تريد إرسال %1 إلى %2 عمليات؟</translation></message>
+  <message><source>Do you want to send %1 to the %2 selected processes?</source><translation>هل تريد إرسال %1 إلى العمليات الـ %2 المحددة؟</translation></message>
 </context>
 </TS>

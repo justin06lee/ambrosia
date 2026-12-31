@@ -558,5 +558,42 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
   <message><source>Pick Screen Color</source><translation>التقاط لون من الشاشة</translation></message>
   <message><source>Search with Spotlight</source><translation>البحث باستخدام Spotlight</translation></message>
   <message><source>Services Settings…</source><translation>إعدادات الخدمات…</translation></message>
+  <message><source>Switch to %1</source><translation>التبديل إلى %1</translation></message>
+  <message><source>Add to Current Stage</source><translation>إضافة إلى الواجهة الحالية</translation></message>
+  <message><source>Turn Off Stage Manager</source><translation>إيقاف منظم الواجهة</translation></message>
+  <message><source>Halves</source><translation>أنصاف</translation></message>
+  <message><source>Arrange</source><translation>ترتيب</translation></message>
+  <message><source>Top &amp; Bottom</source><translation>أعلى وأسفل</translation></message>
+  <message><source>Bottom &amp; Top</source><translation>أسفل وأعلى</translation></message>
+  <message><source>Return to Previous Size</source><translation>العودة إلى الحجم السابق</translation></message>
+  <message><source>Move to Next Display</source><translation>نقل إلى الشاشة التالية</translation></message>
+  <message><source>Terminal</source><translation>الوحدة الطرفية</translation></message>
+  <message><source>Font Book</source><translation>دفتر الخطوط</translation></message>
+  <message><source>TextEdit</source><translation>محرر النصوص</translation></message>
+  <message><source>Rotate Left</source><translation>تدوير لليسار</translation></message>
+  <message><source>Markup</source><translation>توصيف</translation></message>
+  <message><source>Create PDF</source><translation>إنشاء PDF</translation></message>
+  <message><source>Copy Live Text</source><translation>نسخ النص الحي</translation></message>
+  <message><source>Convert to PNG</source><translation>تحويل إلى PNG</translation></message>
+  <message><source>Convert to JPEG</source><translation>تحويل إلى JPEG</translation></message>
+  <message><source>Open in Terminal</source><translation>فتح في الوحدة الطرفية</translation></message>
+  <message><source>Reduce Interruptions</source><translation>تقليل المقاطعات</translation></message>
+  <message><source>For 1 Hour</source><translation>لمدة ساعة واحدة</translation></message>
+  <message><source>Receiving Off</source><translation>الاستقبال متوقف</translation></message>
+  <message><source>Display %1</source><translation>الشاشة %1</translation></message>
+  <message><source>Mirror Displays</source><translation>عكس الشاشات</translation></message>
+  <message><source>Extend Displays</source><translation>توسيع الشاشات</translation></message>
+  <message><source>Interface</source><translation>الواجهة</translation></message>
+  <message><source>IP Address</source><translation>عنوان IP</translation></message>
+  <message><source>Signal</source><translation>الإشارة</translation></message>
+  <message><source>Condition</source><translation>الحالة</translation></message>
+  <message><source>Normal</source><translation>عادي</translation></message>
+  <message><source>Service Recommended</source><translation>يوصى بالصيانة</translation></message>
+  <message><source>Maximum Capacity</source><translation>الحد الأقصى للسعة</translation></message>
+  <message><source>Power Draw</source><translation>سحب الطاقة</translation></message>
+  <message><source>Address</source><translation>العنوان</translation></message>
+  <message><source>Discoverable</source><translation>قابل للاكتشاف</translation></message>
+  <message><source>Icon size</source><translation>حجم الأيقونة</translation></message>
+  <message><source>Grid spacing</source><translation>تباعد الشبكة</translation></message>
 </context>
 </TS>

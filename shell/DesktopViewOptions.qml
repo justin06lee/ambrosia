@@ -711,7 +711,7 @@ Item {
 
         OptionSlider {
             x: 44; y: 90
-            label: "Icon size"
+            label: Tr.t("Icon size")
             minVal: 16
             maxVal: 128
             defaultVal: Theme.size.desktop.icon
@@ -837,7 +837,7 @@ Item {
 
         OptionSlider {
             x: 44; y: 135
-            label: "Grid spacing"
+            label: Tr.t("Grid spacing")
             minVal: -16
             maxVal: 14
             defaultVal: 0

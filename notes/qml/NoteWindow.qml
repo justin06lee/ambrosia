@@ -196,8 +196,8 @@ Window {
             main.drop(which, false);
             return;
         }
-        alert.ask("Are you sure you want to delete this note permanently?", "You can’t undo this action.",
-            [{ text: "Delete", role: "delete", primary: true }, { text: "Cancel", role: "cancel", cancel: true }],
+        alert.ask(qsTr("Are you sure you want to delete this note permanently?"), qsTr("You can’t undo this action."),
+            [{ text: qsTr("Delete"), role: "delete", primary: true }, { text: qsTr("Cancel"), role: "cancel", cancel: true }],
             (role) => {
                 if (role === "delete")
                     main.drop(which, true);
@@ -374,12 +374,12 @@ Window {
                 close.accepted = false;
                 const title = main.rowOf(was)?.title || "Untitled";
                 alert.ask(
-                    "The note “" + title + "” could not be saved.",
-                    "Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes.",
+                    qsTr("The note “%1” could not be saved.").arg(title),
+                    qsTr("Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes."),
                     [
-                        { text: "Stay", role: "cancel", primary: true, cancel: true },
-                        { text: "Export Copy…", role: "export" },
-                        { text: "Discard Changes", role: "discard", discard: true }
+                        { text: qsTr("Stay"), role: "cancel", primary: true, cancel: true },
+                        { text: qsTr("Export Copy…"), role: "export" },
+                        { text: qsTr("Discard Changes"), role: "discard", discard: true }
                     ],
                     (role) => {
                         if (role === "export") {

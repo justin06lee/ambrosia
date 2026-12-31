@@ -262,7 +262,7 @@ QtObject {
             Qt.callLater(pane.reveal, true);
             return;
         }
-        alert.ask("Your Attachment Wasn’t Added", "This file couldn’t be attached. Folders and files larger than 64 MB aren’t supported.", [{ text: "OK", role: "ok", primary: true, cancel: true }], null);
+        alert.ask(qsTr("Your Attachment Wasn’t Added"), qsTr("This file couldn’t be attached. Folders and files larger than 64 MB aren’t supported."), [{ text: qsTr("OK"), role: "ok", primary: true, cancel: true }], null);
     }
     property Connections chooser: Connections {
         target: App

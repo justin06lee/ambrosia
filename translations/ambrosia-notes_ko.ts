@@ -211,5 +211,11 @@
   <message><source>Choose a different name.</source><translation>다른 이름을 선택하십시오.</translation></message>
   <message><source>Are you sure you want to delete “%1”?</source><translation>“%1” 폴더를 삭제하겠습니까?</translation></message>
   <message><source>Its notes and subfolders will be moved to Recently Deleted.</source><translation>포함된 메모와 하위 폴더가 최근 삭제된 항목으로 이동됩니다.</translation></message>
+  <message><source>Your Attachment Wasn’t Added</source><translation>첨부 파일이 추가되지 않음</translation></message>
+  <message><source>This file couldn’t be attached. Folders and files larger than 64 MB aren’t supported.</source><translation>이 파일을 첨부할 수 없습니다. 폴더 및 64 MB보다 큰 파일은 지원되지 않습니다.</translation></message>
+  <message><source>Discard unfinished sketch?</source><translation>완료되지 않은 스케치를 폐기하겠습니까?</translation></message>
+  <message><source>Your drawing has not been inserted into the note yet.</source><translation>그림이 아직 메모에 삽입되지 않았습니다.</translation></message>
+  <message><source>Keep Drawing</source><translation>계속 그리기</translation></message>
+  <message><source>Discard</source><translation>폐기</translation></message>
 </context>
 </TS>

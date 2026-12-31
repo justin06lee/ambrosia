@@ -558,5 +558,42 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
   <message><source>Pick Screen Color</source><translation>화면 색상 선택</translation></message>
   <message><source>Search with Spotlight</source><translation>Spotlight로 검색</translation></message>
   <message><source>Services Settings…</source><translation>서비스 설정…</translation></message>
+  <message><source>Switch to %1</source><translation>%1(으)로 전환</translation></message>
+  <message><source>Add to Current Stage</source><translation>현재 스테이지에 추가</translation></message>
+  <message><source>Turn Off Stage Manager</source><translation>스테이지 매니저 끄기</translation></message>
+  <message><source>Halves</source><translation>반분할</translation></message>
+  <message><source>Arrange</source><translation>정렬</translation></message>
+  <message><source>Top &amp; Bottom</source><translation>상단 및 하단</translation></message>
+  <message><source>Bottom &amp; Top</source><translation>하단 및 상단</translation></message>
+  <message><source>Return to Previous Size</source><translation>이전 크기로 되돌리기</translation></message>
+  <message><source>Move to Next Display</source><translation>다음 디스플레이로 이동</translation></message>
+  <message><source>Terminal</source><translation>터미널</translation></message>
+  <message><source>Font Book</source><translation>서체 관리자</translation></message>
+  <message><source>TextEdit</source><translation>텍스트 편집기</translation></message>
+  <message><source>Rotate Left</source><translation>왼쪽으로 회전</translation></message>
+  <message><source>Markup</source><translation>마크업</translation></message>
+  <message><source>Create PDF</source><translation>PDF 생성</translation></message>
+  <message><source>Copy Live Text</source><translation>라이브 텍스트 복사</translation></message>
+  <message><source>Convert to PNG</source><translation>PNG로 변환</translation></message>
+  <message><source>Convert to JPEG</source><translation>JPEG로 변환</translation></message>
+  <message><source>Open in Terminal</source><translation>터미널에서 열기</translation></message>
+  <message><source>Reduce Interruptions</source><translation>방해 줄이기</translation></message>
+  <message><source>For 1 Hour</source><translation>1시간 동안</translation></message>
+  <message><source>Receiving Off</source><translation>수신 끔</translation></message>
+  <message><source>Display %1</source><translation>디스플레이 %1</translation></message>
+  <message><source>Mirror Displays</source><translation>디스플레이 미러링</translation></message>
+  <message><source>Extend Displays</source><translation>디스플레이 확장</translation></message>
+  <message><source>Interface</source><translation>인터페이스</translation></message>
+  <message><source>IP Address</source><translation>IP 주소</translation></message>
+  <message><source>Signal</source><translation>신호</translation></message>
+  <message><source>Condition</source><translation>상태</translation></message>
+  <message><source>Normal</source><translation>정상</translation></message>
+  <message><source>Service Recommended</source><translation>서비스 권장</translation></message>
+  <message><source>Maximum Capacity</source><translation>성능 최대치</translation></message>
+  <message><source>Power Draw</source><translation>전력 소비</translation></message>
+  <message><source>Address</source><translation>주소</translation></message>
+  <message><source>Discoverable</source><translation>검색 가능</translation></message>
+  <message><source>Icon size</source><translation>아이콘 크기</translation></message>
+  <message><source>Grid spacing</source><translation>격자 간격</translation></message>
 </context>
 </TS>

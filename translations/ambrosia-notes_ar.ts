@@ -211,5 +211,11 @@
   <message><source>Choose a different name.</source><translation>اختر اسمًا مختلفًا.</translation></message>
   <message><source>Are you sure you want to delete “%1”?</source><translation>هل تريد بالتأكيد حذف “%1”؟</translation></message>
   <message><source>Its notes and subfolders will be moved to Recently Deleted.</source><translation>سيتم نقل ملاحظاته ومجلداته الفرعية إلى المحذوفة مؤخرًا.</translation></message>
+  <message><source>Your Attachment Wasn’t Added</source><translation>لم تتم إضافة المرفق</translation></message>
+  <message><source>This file couldn’t be attached. Folders and files larger than 64 MB aren’t supported.</source><translation>تعذر إرفاق هذا الملف. المجلدات والملفات الأكبر من 64 ميغابايت غير مدعومة.</translation></message>
+  <message><source>Discard unfinished sketch?</source><translation>هل تريد تجاهل الرسم غير المكتمل؟</translation></message>
+  <message><source>Your drawing has not been inserted into the note yet.</source><translation>لم يتم إدراج رسمك في الملاحظة بعد.</translation></message>
+  <message><source>Keep Drawing</source><translation>متابعة الرسم</translation></message>
+  <message><source>Discard</source><translation>تجاهل</translation></message>
 </context>
 </TS>
