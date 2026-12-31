@@ -43,7 +43,8 @@ Item {
     }
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
@@ -55,7 +56,9 @@ Item {
     Capsule {
         id: listButton
         readonly property real halfWidth: width / 2
-        x: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.listCapsule - Look.listButtonX) * toolbar.out
+        readonly property real logicalX: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.listCapsule - Look.listButtonX) * toolbar.out
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.circleY
         width: Look.listCapsule
         height: Look.circle
@@ -64,7 +67,8 @@ Item {
             height: listButton.height
             // Lit pill behind Calendar List when sidebar is open.
             Rectangle {
-                x: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 2
                 y: 2
                 width: listButton.halfWidth - 3
                 height: listButton.height - 4
@@ -74,7 +78,7 @@ Item {
             }
             // Crisp 20 pt vertical divider between Calendar List and Inbox.
             Rectangle {
-                x: Math.round(listButton.halfWidth)
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: (listButton.height - 20) / 2
                 width: 1
                 height: 20
@@ -83,7 +87,8 @@ Item {
             }
             // Lit pill behind Inbox when invitations popover is open.
             Rectangle {
-                x: listButton.halfWidth + 1
+                anchors.right: parent.right
+                anchors.rightMargin: 2
                 y: 2
                 width: listButton.halfWidth - 3
                 height: listButton.height - 4
@@ -92,7 +97,8 @@ Item {
                 opacity: toolbar.inboxOpen ? 1 : 0
             }
             ToolButton {
-                x: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 2
                 y: 0
                 width: listButton.halfWidth - 2
                 window: toolbar.window
@@ -103,7 +109,8 @@ Item {
                 onClicked: toolbar.window.toggleSidebar()
             }
             ToolButton {
-                x: listButton.halfWidth
+                anchors.right: parent.right
+                anchors.rightMargin: 2
                 y: 0
                 width: listButton.halfWidth - 2
                 window: toolbar.window
@@ -292,7 +299,9 @@ Item {
     }
     Capsule {
         id: add
-        x: listButton.x + Look.listCapsule + 8 + (Look.listButtonEnd + Look.addGap - 8) * toolbar.out
+        readonly property real logicalX: listButton.logicalX + Look.listCapsule + 8 + (Look.listButtonEnd + Look.addGap - 8) * toolbar.out
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.controlY
         width: Look.control
         Accessible.role: Accessible.Button
@@ -310,7 +319,9 @@ Item {
         id: switcher
         readonly property var views: [{ key: "day", name: qsTr("Day") }, { key: "week", name: qsTr("Week") }, { key: "month", name: qsTr("Month") }, { key: "year", name: qsTr("Year") }]
         readonly property int at: Math.max(0, views.findIndex(each => each.key === toolbar.window.view))
-        x: Math.max(add.x + Look.control + 12, Math.round((toolbar.width - width) / 2 * 2) / 2)
+        readonly property real logicalX: Math.max(add.logicalX + Look.control + 12, Math.round((toolbar.width - width) / 2 * 2) / 2)
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.circleY
         width: Look.switcher
         height: Look.circle
@@ -320,13 +331,14 @@ Item {
             width: switcher.width
             height: switcher.height
             Rectangle {
-                x: 3 + switcher.at * Look.segment
+                anchors.left: parent.left
+                anchors.leftMargin: 3 + switcher.at * Look.segment
                 y: 3
                 width: Look.segment - 6
                 height: parent.height - 6
                 radius: height / 2
                 color: Look.pill
-                Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
+                Behavior on anchors.leftMargin { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
             }
             Repeater {
                 model: switcher.views
@@ -335,7 +347,8 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool chosen: switcher.at === index
-                    x: index * Look.segment
+                    anchors.left: parent.left
+                    anchors.leftMargin: index * Look.segment
                     width: Look.segment
                     height: switcher.height
                     activeFocusOnTab: true
@@ -385,9 +398,10 @@ Item {
     Capsule {
         id: finder
         readonly property bool wide: toolbar.searchOpen
-        x: toolbar.width - Look.searchEnd - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.searchEnd
         y: Look.circleY
-        width: wide ? Math.max(Look.circle, Math.min(Look.searchWidth, toolbar.width - (switcher.x + switcher.width) - 20)) : Look.circle
+        width: wide ? Math.max(Look.circle, Math.min(Look.searchWidth, toolbar.width - (switcher.logicalX + switcher.width) - 20)) : Look.circle
         height: Look.circle
         Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
         Item {
@@ -395,7 +409,8 @@ Item {
             height: finder.height
             clip: true
             Glyph {
-                x: finder.wide ? 11 : (finder.width - width) / 2
+                anchors.left: parent.left
+                anchors.leftMargin: finder.wide ? 11 : (finder.width - width) / 2
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
                 size: finder.wide ? 16 : 20
@@ -411,9 +426,12 @@ Item {
             TextInput {
                 id: field
                 visible: finder.wide
-                x: 35
-                width: Math.max(0, parent.width - x - 30)
+                anchors.left: parent.left
+                anchors.leftMargin: 35
+                anchors.right: parent.right
+                anchors.rightMargin: 30
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: TextInput.AlignLeft
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -443,6 +461,8 @@ Item {
                 }
                 Label {
                     visible: field.text === ""
+                    anchors.left: parent.left
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Search")
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
@@ -464,7 +484,8 @@ Item {
                 }
             }
             Glyph {
-                x: parent.width - 27
+                anchors.right: parent.right
+                anchors.rightMargin: 11
                 anchors.verticalCenter: parent.verticalCenter
                 visible: finder.wide && field.text !== ""
                 name: "clear"

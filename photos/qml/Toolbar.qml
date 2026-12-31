@@ -49,7 +49,8 @@ Item {
     }
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
@@ -57,7 +58,9 @@ Item {
     // The sidebar's button: lit while the sidebar is out.
     Capsule {
         id: listButton
-        x: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.circle - Look.listButtonX) * toolbar.out
+        readonly property real logicalX: Look.listButtonX + (Look.sidebarWidth - Look.listButtonEnd - Look.circle - Look.listButtonX) * toolbar.out
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.circleY
         width: Look.circle
         height: Look.circle
@@ -79,7 +82,9 @@ Item {
     // Back to the grid.
     Capsule {
         id: back
-        x: listButton.x + Look.circle + Look.barGap + Look.listButtonEnd * toolbar.out
+        readonly property real logicalX: listButton.logicalX + Look.circle + Look.barGap + Look.listButtonEnd * toolbar.out
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.circleY
         width: Look.circle
         height: Look.circle
@@ -98,6 +103,7 @@ Item {
                 glyph: "chevronLeft"
                 glyphSize: 18
                 onClicked: toolbar.window.closeViewer()
+                transform: Scale { origin.x: width / 2; xScale: toolbar.LayoutMirroring.enabled ? -1 : 1 }
             }
         }
     }
@@ -108,6 +114,7 @@ Item {
         readonly property bool usable: !toolbar.window.cards
         readonly property real place: toolbar.window.viewing ? toolbar.viewer.place : toolbar.window.zoom / (Logic.zooms.length - 1)
         readonly property real trackX: (width - Look.sliderTrack) / 2
+        readonly property real logicalX: back.logicalX + (Look.circle + Look.barGap) * toolbar.backOut
         function set(place) {
             const at = Math.max(0, Math.min(1, place));
             if (toolbar.window.viewing)
@@ -115,7 +122,8 @@ Item {
             else
                 toolbar.window.zoom = Math.round(at * (Logic.zooms.length - 1));
         }
-        x: back.x + (Look.circle + Look.barGap) * toolbar.backOut
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.controlY
         width: Look.slider
         activeFocusOnTab: sizer.usable
@@ -222,13 +230,16 @@ Item {
     // The library's views.
     Capsule {
         id: switcher
-        readonly property var views: [{ key: qsTr("years"), name: qsTr("Years") }, { key: qsTr("months"), name: qsTr("Months") }, { key: qsTr("all"), name: qsTr("All Photos") }]
+        readonly property var views: [{ key: "years", name: qsTr("Years") }, { key: "months", name: qsTr("Months") }, { key: "all", name: qsTr("All Photos") }]
         readonly property int at: Math.max(0, views.findIndex(each => each.key === toolbar.window.view))
+        readonly property real logicalX: Math.max(sizer.logicalX + sizer.width + 12, Math.round((toolbar.width - width) / 2))
+        readonly property real actionsLogicalX: toolbar.width - Look.searchEnd - finder.width - Look.barGap - actions.width
         // (Not while a search is on, nor where the field or actions would lie over it.)
         readonly property bool shown: toolbar.window.source === "library" && !toolbar.window.viewing && !toolbar.window.searching
-            && (x + width + 8 <= actions.x)
-            && (!toolbar.searchOpen || toolbar.width - (x + width) >= Look.searchEnd + Look.searchWidth + Look.barGap + actions.width + 12)
-        x: Math.max(sizer.x + sizer.width + 12, Math.round((toolbar.width - width) / 2))
+            && (logicalX + width + 8 <= actionsLogicalX)
+            && (!toolbar.searchOpen || toolbar.width - (logicalX + width) >= Look.searchEnd + Look.searchWidth + Look.barGap + actions.width + 12)
+        anchors.left: parent.left
+        anchors.leftMargin: logicalX
         y: Look.circleY
         width: 3 * Look.segment
         height: Look.circle
@@ -241,13 +252,14 @@ Item {
             width: switcher.width
             height: switcher.height
             Rectangle {
-                x: 2 + switcher.at * Look.segment
+                anchors.left: parent.left
+                anchors.leftMargin: 2 + switcher.at * Look.segment
                 y: 2
                 width: Look.segment - 4
                 height: parent.height - 4
                 radius: height / 2
                 color: Look.pill
-                Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
+                Behavior on anchors.leftMargin { NumberAnimation { duration: Theme.reduceMotion ? 0 : 200; easing.type: Easing.OutCubic } }
             }
             Repeater {
                 model: switcher.views
@@ -256,7 +268,8 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool chosen: switcher.at === index
-                    x: index * Look.segment
+                    anchors.left: parent.left
+                    anchors.leftMargin: index * Look.segment
                     width: Look.segment
                     height: switcher.height
                     activeFocusOnTab: switcher.shown
@@ -304,8 +317,11 @@ Item {
     // The open picture's day, and its time under it.
     Column {
         readonly property var photo: toolbar.viewer.photo
-        readonly property real room: Math.max(0, actions.x - 12 - (sizer.x + sizer.width + 12))
-        x: sizer.x + sizer.width + 12 + Math.max(0, (room - width) / 2)
+        readonly property real leftBound: sizer.logicalX + sizer.width + 12
+        readonly property real rightBound: toolbar.width - Look.searchEnd - finder.width - Look.barGap - actions.width - 12
+        readonly property real room: Math.max(0, rightBound - leftBound)
+        anchors.left: parent.left
+        anchors.leftMargin: leftBound + Math.max(0, (room - width) / 2)
         y: 10
         width: Math.min(room, Math.max(day.implicitWidth, time.implicitWidth))
         visible: opacity > 0 && room >= 48
@@ -333,7 +349,8 @@ Item {
     Capsule {
         id: actions
         readonly property bool some: toolbar.window.targetCount > 0
-        x: finder.x - Look.barGap - width
+        anchors.right: finder.left
+        anchors.rightMargin: Look.barGap
         y: Look.controlY
         width: 3 * Look.control
         ToolButton {
@@ -366,7 +383,8 @@ Item {
     Capsule {
         id: finder
         readonly property bool wide: toolbar.searchOpen
-        x: toolbar.width - Look.searchEnd - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.searchEnd
         y: Look.circleY
         width: wide ? Look.searchWidth : Look.circle
         height: Look.circle
@@ -376,9 +394,10 @@ Item {
             height: finder.height
             clip: true
             Glyph {
-                x: 10
+                anchors.left: parent.left
+                anchors.leftMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
-                name: qsTr("search")
+                name: "search"
                 size: 16
                 color: toolbar.front ? (finder.wide ? Look.second : Look.glyph) : Look.glyphInactive
             }
@@ -392,9 +411,12 @@ Item {
             TextInput {
                 id: field
                 visible: finder.wide
-                x: 35
-                width: parent.width - x - 30
+                anchors.left: parent.left
+                anchors.leftMargin: 35
+                anchors.right: parent.right
+                anchors.rightMargin: 30
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: TextInput.AlignLeft
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -441,6 +463,8 @@ Item {
                 }
                 Label {
                     visible: field.text === ""
+                    anchors.left: parent.left
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Search")
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
@@ -462,7 +486,8 @@ Item {
                 }
             }
             Glyph {
-                x: parent.width - 27
+                anchors.right: parent.right
+                anchors.rightMargin: 11
                 anchors.verticalCenter: parent.verticalCenter
                 visible: finder.wide && field.text !== ""
                 name: "clear"

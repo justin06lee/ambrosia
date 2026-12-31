@@ -70,8 +70,10 @@ Rectangle {
     }
 
     color: Look.sidebarFill
-    topLeftRadius: window.corner
-    bottomLeftRadius: window.corner
+    topLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : window.corner
+    bottomLeftRadius: sidebar.LayoutMirroring.enabled ? 0 : window.corner
+    topRightRadius: sidebar.LayoutMirroring.enabled ? window.corner : 0
+    bottomRightRadius: sidebar.LayoutMirroring.enabled ? window.corner : 0
 
     // Crisp macOS 27.3 0.5 pt vertical hairline separating sidebar from canvas
     Rectangle {
@@ -126,7 +128,8 @@ Rectangle {
 
                     Label {
                         visible: row.head
-                        x: Look.listHeadX
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listHeadX
                         y: parent.height - height - 5
                         text: qsTr(row.modelData.head ?? "")
                         style: Theme.text.footnote
@@ -197,7 +200,8 @@ Rectangle {
                     }
                     Glyph {
                         visible: !row.head
-                        x: Look.listGlyphX + row.inset
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listGlyphX + row.inset
                         anchors.verticalCenter: parent.verticalCenter
                         name: row.modelData.glyph ?? ""
                         size: Look.listGlyph
@@ -205,9 +209,12 @@ Rectangle {
                     }
                     Label {
                         visible: !row.head && !row.renaming
-                        x: Look.listTextX + row.inset
-                        width: parent.width - x - Look.listInset - 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listTextX + row.inset
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.listInset + 6
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: (row.modelData.album === undefined && row.modelData.folder === undefined && row.modelData.smart === undefined && row.modelData.albumFolder === undefined)
                             ? qsTr(row.modelData.name ?? "")
@@ -218,8 +225,10 @@ Rectangle {
                     // The name, being changed.
                     Loader {
                         active: row.renaming
-                        x: Look.listTextX - 5
-                        width: parent.width - x - Look.listInset - 4
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.listTextX - 5
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.listInset + 4
                         height: 22
                         anchors.verticalCenter: parent.verticalCenter
                         sourceComponent: Rectangle {

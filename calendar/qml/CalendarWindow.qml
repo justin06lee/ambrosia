@@ -1728,7 +1728,7 @@ Window {
         Sidebar {
             id: sidebar
             visible: win.sidebarOut > 0
-            x: win.paneX - width
+            x: frame.LayoutMirroring.enabled ? (frame.width - win.paneX) : (win.paneX - width)
             width: Look.sidebarWidth
             height: parent.height
             window: win
@@ -1739,8 +1739,8 @@ Window {
         // nothing: a grab's are square).
         Item {
             id: body
-            x: win.paneX
-            width: parent.width - x
+            x: frame.LayoutMirroring.enabled ? 0 : win.paneX
+            width: parent.width - win.paneX
             height: parent.height
             layer.enabled: !win.maximized && !App.offscreen
             layer.effect: MultiEffect {
@@ -1790,7 +1790,8 @@ Window {
 
             // The title: what is bold and what is regular, side by side.
             Row {
-                x: Look.titleX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.titleX
                 y: Look.titleY
                 height: Look.titleHeight
                 spacing: 6
@@ -1834,6 +1835,7 @@ Window {
                     name: nav.glyph
                     size: 19
                     color: win.looksActive ? Look.glyph : Look.glyphInactive
+                    transform: Scale { origin.x: width / 2; xScale: frame.LayoutMirroring.enabled ? -1 : 1 }
                 }
                 Label {
                     visible: nav.words !== ""
@@ -1846,21 +1848,24 @@ Window {
             }
             Nav {
                 id: onward
-                x: parent.width - Look.navEnd - width
+                anchors.right: parent.right
+                anchors.rightMargin: Look.navEnd
                 glyph: "chevronRight"
                 name: "Next"
                 onClicked: win.go(1)
             }
             Nav {
                 id: todayButton
-                x: onward.x - Look.navGap - width
+                anchors.right: onward.left
+                anchors.rightMargin: Look.navGap
                 width: Look.navToday
                 words: qsTr("Today")
                 name: qsTr("Today")
                 onClicked: win.goToday()
             }
             Nav {
-                x: todayButton.x - Look.navGap - width
+                anchors.right: todayButton.left
+                anchors.rightMargin: Look.navGap
                 glyph: "chevronLeft"
                 name: "Previous"
                 onClicked: win.go(-1)
@@ -1870,18 +1875,18 @@ Window {
             // event in its day.
             Rectangle {
                 visible: win.searching
-                x: parent.width - width
+                anchors.right: parent.right
                 y: Look.toolbar
                 width: 260
                 height: parent.height - y
                 color: Look.panel
-                Rectangle { width: 0.5; height: parent.height; color: Look.sidebarEdge }
+                Rectangle { anchors.left: parent.left; width: 0.5; height: parent.height; color: Look.sidebarEdge }
                 MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: (wheel) => wheel.accepted = true }
                 Label {
                     visible: win.results.length === 0
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: 60
-                    text: "No Results"
+                    text: qsTr("No Results")
                     font.pixelSize: 15
                     color: Look.second
                 }
@@ -1909,7 +1914,8 @@ Window {
                             visible: win.chosen === hit.modelData.key
                         }
                         Rectangle {
-                            x: 18
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
                             y: 10
                             width: 4
                             height: parent.height - 20
@@ -1917,18 +1923,24 @@ Window {
                             color: hit.modelData.color
                         }
                         Label {
-                            x: 30
+                            anchors.left: parent.left
+                            anchors.leftMargin: 30
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
                             y: 7
-                            width: parent.width - x - 14
+                            horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
                             text: hit.modelData.title
                             font.weight: 600
                             color: Look.text
                         }
                         Label {
-                            x: 30
+                            anchors.left: parent.left
+                            anchors.leftMargin: 30
+                            anchors.right: parent.right
+                            anchors.rightMargin: 14
                             y: 24
-                            width: parent.width - x - 14
+                            horizontalAlignment: Text.AlignLeft
                             elide: Text.ElideRight
                             text: Logic.dayLabel(hit.modelData.start.date) + (hit.modelData.allDay ? "" : ", " + Logic.timeText(hit.modelData.start.time, App.hour24))
                             font.pixelSize: 11
@@ -1947,10 +1959,10 @@ Window {
             layer.enabled: true
             Rectangle {
                 anchors.fill: parent
-                topLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
-                bottomLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
-                topRightRadius: Look.windowRadius
-                bottomRightRadius: Look.windowRadius
+                topLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.paneX > 0 ? 0 : Look.windowRadius)
+                bottomLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.paneX > 0 ? 0 : Look.windowRadius)
+                topRightRadius: frame.LayoutMirroring.enabled ? (win.paneX > 0 ? 0 : Look.windowRadius) : Look.windowRadius
+                bottomRightRadius: frame.LayoutMirroring.enabled ? (win.paneX > 0 ? 0 : Look.windowRadius) : Look.windowRadius
                 color: "black"
             }
         }

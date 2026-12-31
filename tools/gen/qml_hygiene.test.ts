@@ -7059,4 +7059,31 @@ describe("QML runtime hygiene", () => {
 
         expect(missing).toEqual([]);
     });
+
+    test("Round AFW: zero Glyph name, iconName, glyph, or model key properties are wrapped in qsTr() across QML", () => {
+        const bad: string[] = [];
+        const roots = [
+            "shell", "kit", "files/qml", "settings/qml", "notes/qml", "reminders/qml",
+            "calendar/qml", "photos/qml", "preview-app/qml", "messages/qml", "textedit/qml",
+            "mail/qml", "music/qml", "calculator/qml", "activity-monitor/qml",
+            "disk-utility/qml", "fontbook/qml",
+        ];
+        const walk = (dir: string) => {
+            if (!existsSync(dir)) return;
+            for (const ent of readdirSync(dir, { withFileTypes: true })) {
+                const full = join(dir, ent.name);
+                if (ent.isDirectory()) walk(full);
+                else if (ent.name.endsWith(".qml")) {
+                    const src = readFileSync(full, "utf8");
+                    const rel = relative(ROOT, full);
+                    if (/Glyph\s*\{[^}]*?(?<![A-Za-z0-9_.])name:\s*[^;\n]*qsTr\(/.test(src))
+                        bad.push(`${rel}: Glyph name wrapped in qsTr()`);
+                    if (/\b(?:iconName|glyph|key):\s*qsTr\(/.test(src))
+                        bad.push(`${rel}: iconName/glyph/key wrapped in qsTr()`);
+                }
+            }
+        };
+        for (const r of roots) walk(join(ROOT, r));
+        expect(bad).toEqual([]);
+    });
 });

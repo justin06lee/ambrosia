@@ -31,14 +31,16 @@ Item {
     height: Look.toolbar
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
 
     Capsule {
         id: sidebarButton
-        x: toolbar.window.sidebarShown ? Look.sidebarWidth - 8 - width : Look.sidebarButtonX
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.window.sidebarShown ? Look.sidebarWidth - 8 - width : Look.sidebarButtonX
         y: (Look.toolbar - Look.control) / 2
         width: Look.sidebarButtonWidth
 
@@ -131,7 +133,8 @@ Item {
     Item {
         id: titleProxyIcon
         visible: toolbar.window.showsDocument && ((typeof App !== "undefined" && App.showWindowTitleIcons) || toolbar.titleHoverRevealed)
-        x: toolbar.titleLeft
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.titleLeft
         y: Math.round((Look.toolbar - height) / 2)
         width: 14
         height: 16
@@ -175,9 +178,12 @@ Item {
 
     Label {
         id: title
-        x: toolbar.titleLeft + (titleProxyIcon.visible ? 20 : 0)
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.titleLeft + (titleProxyIcon.visible ? 20 : 0)
+        anchors.right: mainTools.left
+        anchors.rightMargin: toolbar.overflowing ? 29 : 14
         y: subtitle.visible ? 13 : Math.round((Look.toolbar - height) / 2)
-        width: Math.max(0, mainTools.x - x - (toolbar.overflowing ? 29 : 14))
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: toolbar.window.name + (toolbar.window.edited ? " — Edited" : "")
         font.pixelSize: 15
@@ -225,9 +231,10 @@ Item {
     Label {
         id: subtitle
         visible: text !== ""
-        x: title.x
+        anchors.left: title.left
+        anchors.right: title.right
         y: 30
-        width: title.width
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: toolbar.window.subtitle
         style: Theme.text.footnote
@@ -238,9 +245,8 @@ Item {
     // positioned after the title reserve when overflowed into >>.
     Row {
         id: mainTools
-        x: toolbar.overflowing
-            ? Math.min(rightTools.x - Look.gap - width, toolbar.titleLeft + 147.5)
-            : rightTools.x - Look.gap - width
+        anchors.right: rightTools.left
+        anchors.rightMargin: Look.gap
         y: (Look.toolbar - Look.control) / 2
         spacing: Look.gap
 

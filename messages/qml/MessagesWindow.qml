@@ -662,7 +662,7 @@ Window {
 
             // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
             Rectangle {
-                x: 0
+                x: frame.LayoutMirroring.enabled ? -Look.windowRadius : 0
                 y: 0
                 width: parent.width + Look.windowRadius
                 height: parent.height
@@ -690,7 +690,7 @@ Window {
                     DragHandler { onActiveChanged: if (active) win.startSystemMove() }
                     TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
-                    TrafficLights { x: 19; y: 19; window: win }
+                    TrafficLights { anchors.left: parent.left; anchors.leftMargin: 19; y: 19; window: win }
 
                     Rectangle {
                         id: filterBtn
@@ -766,11 +766,13 @@ Window {
                         Row {
                             anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
                             spacing: 6
-                            Glyph { name: qsTr("search"); width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
+                            Glyph { name: "search"; width: 14; height: 14; color: Look.tertiary; anchors.verticalCenter: parent.verticalCenter }
                             TextInput {
                                 id: searchInput
                                 width: parent.width - 20
-                                anchors.verticalCenter: parent.verticalCenter
+                                height: parent.height
+                                verticalAlignment: TextInput.AlignVCenter
+                                horizontalAlignment: TextInput.AlignLeft
                                 font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; clip: true
                                 selectByMouse: true
                                 selectionColor: Theme.textHighlight
@@ -803,6 +805,9 @@ Window {
                                 }
                                 Text {
                                     visible: searchInput.text === ""
+                                    anchors.left: parent.left
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    horizontalAlignment: Text.AlignLeft
                                     text: qsTr("Search")
                                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                                 }
@@ -1214,7 +1219,7 @@ Window {
             readonly property string bgKey: (Prefs.conversationBackgrounds && Prefs.chatBackgroundsJson !== "")
                 ? Prefs.backgroundFor(MessagesClient.activeChatGuid) : "none"
             readonly property var bgPresets: [
-                { key: qsTr("none"), label: qsTr("None"), topDark: "transparent", botDark: "transparent", topLight: "transparent", botLight: "transparent", swatch: Look.dark ? "#3a3938" : "#e5e5ea" },
+                { key: "none", label: qsTr("None"), topDark: "transparent", botDark: "transparent", topLight: "transparent", botLight: "transparent", swatch: Look.dark ? "#3a3938" : "#e5e5ea" },
                 { key: "sky", label: qsTr("Sky"), topDark: "#14263f", botDark: "#1b1d2a", topLight: "#d8ecff", botLight: "#eef6ff", swatch: "#5ac8fa" },
                 { key: "aurora", label: "Aurora", topDark: "#1b1a3a", botDark: "#13292d", topLight: "#e4dcff", botLight: "#d8f5ec", swatch: "#bf5af2" },
                 { key: "sunset", label: "Sunset", topDark: "#381c22", botDark: "#271b2e", topLight: "#ffe3d6", botLight: "#f5dcff", swatch: "#ff9f0a" },
@@ -1308,7 +1313,8 @@ Window {
                 // macOS 27.3 36x36 circular Compose button at top-left of conversation pane (x=8 after sidebar divider)
                 Rectangle {
                     id: newChatBtn
-                    x: win.sidebarShown ? 8 : 90
+                    anchors.left: parent.left
+                    anchors.leftMargin: win.sidebarShown ? 8 : 90
                     y: 8
                     width: 36; height: 36; radius: 18
                     color: newMouse.pressed ? (Look.dark ? "#545454" : "#e2e2e2")
@@ -1323,7 +1329,7 @@ Window {
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.openNewChat(); event.accepted = true; }
                     Glyph {
                         anchors.centerIn: parent
-                        name: qsTr("compose")
+                        name: "compose"
                         width: 19; height: 19
                         color: win.looksActive ? Look.pillGlyph : Look.pillGlyphInactive
                     }
@@ -1442,7 +1448,7 @@ Window {
                         width: 32; height: 32; radius: 16
                         color: refMouse.containsMouse ? Look.pillFill : Look.glassPillFill
                         border.width: 0.5; border.color: Look.pillRim
-                        Glyph { anchors.centerIn: parent; name: qsTr("refresh"); width: 15; height: 15; color: Look.ink }
+                        Glyph { anchors.centerIn: parent; name: "refresh"; width: 15; height: 15; color: Look.ink }
                         MouseArea { id: refMouse; anchors.fill: parent; hoverEnabled: true; onClicked: MessagesClient.refreshChats() }
                     }
                 }

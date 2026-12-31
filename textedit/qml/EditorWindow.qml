@@ -2659,7 +2659,8 @@ Window {
             }
         }
         TrafficLights {
-            x: Look.lightsX
+            anchors.left: parent.left
+            anchors.leftMargin: Look.lightsX
             y: Look.lightsY
             window: win
         }
@@ -2668,7 +2669,8 @@ Window {
         Item {
             id: icon
             visible: win.file !== "" || App.showWindowTitleIcons
-            x: Look.titleIconX
+            anchors.left: parent.left
+            anchors.leftMargin: Look.titleIconX
             y: 8
             width: 14
             height: 16
@@ -2744,7 +2746,9 @@ Window {
         }
         Row {
             id: titleRow
-            x: icon.visible ? Look.titleX : Look.titleIconX
+            readonly property real logicalX: icon.visible ? Look.titleX : Look.titleIconX
+            anchors.left: parent.left
+            anchors.leftMargin: logicalX
             height: 32
             spacing: 4
             function openPathPopup() {
@@ -2767,7 +2771,7 @@ Window {
                 text: win.name
                 font.weight: 700
                 elide: Text.ElideMiddle
-                width: Math.min(implicitWidth, Math.max(0, win.width - parent.x - (win.edited ? 120 : 60)))
+                width: Math.min(implicitWidth, Math.max(0, win.width - titleRow.logicalX - (win.edited ? 120 : 60)))
                 color: win.looksActive ? Look.title : Look.titleInactive
                 MouseArea {
                     anchors.fill: parent

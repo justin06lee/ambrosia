@@ -65,7 +65,7 @@ Window {
     // in the window, and the folder under it that would take the note.
     property string dragged: ""
     property point dragAt: Qt.point(0, 0)
-    readonly property string dropFolder: dragged !== "" && sidebarShown ? sidebar.folderAt(dragAt.x, dragAt.y, rowOf(dragged)?.folder ?? "") : ""
+    readonly property string dropFolder: dragged !== "" && sidebarShown ? sidebar.folderAt(dragAt.x - sidebar.x, dragAt.y, rowOf(dragged)?.folder ?? "") : ""
     // The folder whose name is being changed in the sidebar.
     property string renaming: ""
     // Now, for the list's dates: looked at again each half minute.
@@ -2069,7 +2069,9 @@ Window {
         Sidebar {
             id: sidebar
             visible: win.sidebarShown
-            height: parent.height
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
             window: win
         }
 
@@ -2078,9 +2080,9 @@ Window {
         // mask draws nothing: a grab's are square).
         Item {
             id: body
-            x: win.listX
+            anchors.left: win.sidebarShown ? sidebar.right : parent.left
+            anchors.right: parent.right
             y: Look.toolbar
-            width: parent.width - x
             height: parent.height - Look.toolbar
             layer.enabled: !win.maximized && !App.offscreen
             layer.effect: MultiEffect {
@@ -2093,13 +2095,14 @@ Window {
             NoteList {
                 id: list
                 visible: win.viewMode === "list"
+                anchors.left: parent.left
                 width: win.listWidth
                 height: parent.height
                 window: win
             }
             Rectangle {
                 visible: win.viewMode === "list"
-                x: win.listWidth
+                anchors.left: list.right
                 width: 1
                 height: parent.height
                 color: Look.divider
@@ -2107,8 +2110,9 @@ Window {
             NotePane {
                 id: pane
                 visible: win.viewMode === "list" && !win.isLockedCover
-                x: win.listWidth + 1
-                width: parent.width - x
+                anchors.left: list.right
+                anchors.leftMargin: 1
+                anchors.right: parent.right
                 height: parent.height
                 window: win
                 hands: hands
@@ -2117,8 +2121,9 @@ Window {
             LockedNoteView {
                 id: lockedView
                 visible: win.viewMode === "list" && win.isLockedCover
-                x: win.listWidth + 1
-                width: parent.width - x
+                anchors.left: list.right
+                anchors.leftMargin: 1
+                anchors.right: parent.right
                 height: parent.height
                 onUnlockRequested: (pw) => win.unlockChosen(pw)
             }
@@ -2143,8 +2148,8 @@ Window {
             layer.enabled: true
             Rectangle {
                 anchors.fill: parent
-                bottomLeftRadius: win.sidebarShown ? 0 : Look.windowRadius
-                bottomRightRadius: Look.windowRadius
+                bottomLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.sidebarShown ? 0 : Look.windowRadius)
+                bottomRightRadius: frame.LayoutMirroring.enabled ? (win.sidebarShown ? 0 : Look.windowRadius) : Look.windowRadius
                 color: "black"
             }
         }
@@ -2152,10 +2157,12 @@ Window {
         // The bar's ground over the list and over the note; the window
         // moves by it, and two clicks zoom it.
         Rectangle {
-            x: win.listX
+            id: listBarBg
+            anchors.left: win.sidebarShown ? sidebar.right : parent.left
             width: win.listWidth + 1
             height: Look.toolbar
-            topLeftRadius: win.sidebarShown ? 0 : win.corner
+            topLeftRadius: !frame.LayoutMirroring.enabled && !win.sidebarShown ? win.corner : 0
+            topRightRadius: frame.LayoutMirroring.enabled && !win.sidebarShown ? win.corner : 0
             color: Look.listBar
             DragHandler {
                 target: null
@@ -2164,10 +2171,11 @@ Window {
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
         }
         Rectangle {
-            x: win.noteX
-            width: parent.width - x
+            anchors.left: listBarBg.right
+            anchors.right: parent.right
             height: Look.toolbar
-            topRightRadius: win.corner
+            topLeftRadius: frame.LayoutMirroring.enabled ? win.corner : 0
+            topRightRadius: frame.LayoutMirroring.enabled ? 0 : win.corner
             color: Look.noteBar
             DragHandler {
                 target: null
@@ -2177,7 +2185,8 @@ Window {
         }
         Rectangle {
             visible: win.viewMode === "list"
-            x: win.listX + win.listWidth
+            anchors.left: listBarBg.right
+            anchors.leftMargin: -1
             y: 0
             width: 1
             height: Look.toolbar

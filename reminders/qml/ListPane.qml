@@ -165,11 +165,12 @@ Item {
     }
     function dropAt(x, y) {
         const window = pane.window;
-        if (x < 0) {
-            const smart = window.smartUnder(x + window.paneX, y);
+        if (x < 0 || x >= pane.width) {
+            const winX = (pane.parent ? pane.parent.x : window.paneX) + x;
+            const smart = window.smartUnder(winX, y);
             if (smart !== "")
                 return { kind: "smart", smart: smart };
-            const id = window.listUnder(x + window.paneX, y);
+            const id = window.listUnder(winX, y);
             return id !== "" && dragKeys.some(key => !key.startsWith(id + "/")) ? { kind: "list", list: id, parent: "", before: "" } : null;
         }
         const flat = window.flat;
@@ -229,10 +230,13 @@ Item {
     }
 
     Label {
-        x: Look.titleX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.titleX
+        anchors.right: tagMatchToggle.visible ? tagMatchToggle.left : viewModeToggle.left
+        anchors.rightMargin: 12
         y: Look.toolbar
-        width: parent.width - 2 * Look.titleX - (tagMatchToggle.visible ? tagMatchToggle.width + 12 : 0) - viewModeToggle.width - 12
         height: Look.titleHeight
+        horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
         text: qsTr(pane.window.viewTitle)

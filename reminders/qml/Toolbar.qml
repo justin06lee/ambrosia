@@ -21,8 +21,9 @@ Item {
     }
 
     Item {
-        x: toolbar.window.paneX
-        width: parent.width - x
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.window.paneX
+        anchors.right: parent.right
         height: Look.toolbar
         DragHandler {
             target: null
@@ -32,7 +33,8 @@ Item {
     }
 
     TrafficLights {
-        x: Look.lightsX
+        anchors.left: parent.left
+        anchors.leftMargin: Look.lightsX
         y: Look.lightsY
         window: toolbar.window
     }
@@ -58,14 +60,16 @@ Item {
 
     Round {
         visible: toolbar.window.sidebarShown
-        x: toolbar.window.sidebarWidth - Look.sideCellEnd - 2 * Look.sideCell + (Look.sideCell - Look.control) / 2
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.window.sidebarWidth - Look.sideCellEnd - 2 * Look.sideCell + (Look.sideCell - Look.control) / 2
         glyph: "listPlus"
         glyphSize: 19
         name: "Add List"
         onClicked: toolbar.window.newList()
     }
     Round {
-        x: toolbar.window.sidebarShown ? toolbar.window.sidebarWidth - Look.sideCellEnd - Look.sideCell + (Look.sideCell - Look.control) / 2
+        anchors.left: parent.left
+        anchors.leftMargin: toolbar.window.sidebarShown ? toolbar.window.sidebarWidth - Look.sideCellEnd - Look.sideCell + (Look.sideCell - Look.control) / 2
                                        : Look.lightsX + 3 * Look.lightPitch + 6
         glyph: "sidebar"
         glyphSize: 19
@@ -74,7 +78,8 @@ Item {
     }
 
     Round {
-        x: finder.x - Look.addCell + (Look.addCell - Look.control) / 2
+        anchors.right: finder.left
+        anchors.rightMargin: Look.addCell - Look.control - (Look.addCell - Look.control) / 2
         glyph: "plus"
         glyphSize: 18
         name: "Add Reminder"
@@ -84,7 +89,8 @@ Item {
 
     Capsule {
         id: finder
-        x: toolbar.width - Look.searchEnd - width
+        anchors.right: parent.right
+        anchors.rightMargin: Look.searchEnd
         y: Look.searchY
         width: Math.max(120, Math.min(Look.searchWidth, toolbar.width - toolbar.window.paneX - 150))
         height: Look.searchHeight
@@ -92,7 +98,8 @@ Item {
             width: finder.width
             height: finder.height
             Glyph {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 name: "search"
                 size: 16
@@ -100,9 +107,14 @@ Item {
             }
             TextInput {
                 id: field
-                x: 35
-                width: Math.max(0, parent.width - x - 30)
-                anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 35
+                anchors.right: parent.right
+                anchors.rightMargin: 30
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
+                horizontalAlignment: TextInput.AlignLeft
+                verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -131,6 +143,9 @@ Item {
                 Keys.onDownPressed: toolbar.window.takeKeys()
                 Label {
                     visible: field.text === ""
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Search")
                     color: toolbar.front ? Look.second : Look.glyphInactive
                 }
@@ -152,7 +167,8 @@ Item {
                 }
             }
             Glyph {
-                x: parent.width - 27
+                anchors.right: parent.right
+                anchors.rightMargin: 11
                 anchors.verticalCenter: parent.verticalCenter
                 visible: field.text !== ""
                 name: "clear"

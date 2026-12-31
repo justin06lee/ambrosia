@@ -1734,12 +1734,16 @@ Window {
 
                 TrafficLights {
                     visible: !win.sidebarShown
-                    x: 20; y: 19
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
+                    y: 19
                     window: win
                 }
                 Capsule {
                     visible: !win.sidebarShown
-                    x: 92; y: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 92
+                    y: 10
                     width: 36; height: 36
                     Item {
                         anchors.fill: parent
@@ -1751,11 +1755,15 @@ Window {
                 }
 
                 Column {
-                    x: win.sidebarShown ? 12 : 138; y: 12
-                    width: Math.max(40, parent.width - x - 92)
+                    anchors.left: parent.left
+                    anchors.leftMargin: win.sidebarShown ? 12 : 138
+                    anchors.right: parent.right
+                    anchors.rightMargin: 92
+                    y: 12
                     spacing: 1
                     Text {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: qsTr(win.mailboxTitle())
                         textFormat: Text.PlainText
@@ -1765,6 +1773,7 @@ Window {
                     }
                     Text {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: (win.mailbox === "inbox" ? (win.categoryTitle() + " · ") : "")
                             + win.listed.length + (win.listed.length === 1 ? " message" : " messages")

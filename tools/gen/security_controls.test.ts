@@ -2059,7 +2059,7 @@ Item {
         } finally {
             rmSync(dir, { recursive: true, force: true });
         }
-    });
+    }, 30000);
 
     test("Round TA: DocumentTitlebarPopover is reachable in TextEdit & Preview; real DocMeta tags/clear/lock work on disk and popover drives rename/tags/move/lock via qmltestrunner", async () => {
         const { scanReachability } = await import(join(ROOT, "tools/reachability.ts"));

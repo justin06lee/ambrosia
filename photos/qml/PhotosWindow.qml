@@ -1591,7 +1591,7 @@ Window {
         Sidebar {
             id: sidebar
             visible: win.sidebarOut > 0
-            x: win.paneX - width
+            x: frame.LayoutMirroring.enabled ? (frame.width - win.paneX) : (win.paneX - width)
             width: Look.sidebarWidth
             height: parent.height
             window: win
@@ -1602,8 +1602,8 @@ Window {
         // are square).
         Item {
             id: body
-            x: win.paneX
-            width: parent.width - x
+            x: frame.LayoutMirroring.enabled ? 0 : win.paneX
+            width: parent.width - win.paneX
             height: parent.height
             layer.enabled: !win.maximized && !App.offscreen
             layer.effect: MultiEffect {
@@ -1737,9 +1737,12 @@ Window {
                 }
             }
             Label {
-                x: Look.titleX
+                anchors.left: parent.left
+                anchors.leftMargin: Look.titleX
+                anchors.right: parent.right
+                anchors.rightMargin: Look.titleX
                 y: Look.titleY
-                width: parent.width - 2 * Look.titleX
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: win.heading
                 font.pixelSize: Look.titleSize
@@ -1767,10 +1770,10 @@ Window {
             layer.enabled: true
             Rectangle {
                 anchors.fill: parent
-                topLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
-                bottomLeftRadius: win.paneX > 0 ? 0 : Look.windowRadius
-                topRightRadius: Look.windowRadius
-                bottomRightRadius: Look.windowRadius
+                topLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.paneX > 0 ? 0 : Look.windowRadius)
+                bottomLeftRadius: frame.LayoutMirroring.enabled ? Look.windowRadius : (win.paneX > 0 ? 0 : Look.windowRadius)
+                topRightRadius: frame.LayoutMirroring.enabled ? (win.paneX > 0 ? 0 : Look.windowRadius) : Look.windowRadius
+                bottomRightRadius: frame.LayoutMirroring.enabled ? (win.paneX > 0 ? 0 : Look.windowRadius) : Look.windowRadius
                 color: "black"
             }
         }
