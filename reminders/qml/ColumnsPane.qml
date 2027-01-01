@@ -51,7 +51,7 @@ Item {
 
     required property var window
     Accessible.role: Accessible.Pane
-    Accessible.name: (window.viewTitle || "Reminders") + " columns"
+    Accessible.name: qsTr("%1 columns").arg(window.viewTitle ? qsTr(window.viewTitle) : qsTr("Reminders"))
     readonly property bool front: window.looksActive
     readonly property bool dragging: false
     readonly property real rowsTop: Look.toolbar + Look.rowsTop
@@ -145,7 +145,7 @@ Item {
                     color: active ? (Look.dark ? "#545352" : "#ffffff") : "transparent"
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton
-                    Accessible.name: modelData.label + " view"
+                    Accessible.name: qsTr("%1 view").arg(modelData.label)
                     Accessible.checked: active
                     Keys.onPressed: (event) => {
                         if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {

@@ -27,7 +27,7 @@ Item {
 
     height: Finder.tabStrip
     Accessible.role: Accessible.PageTabList
-    Accessible.name: "Tab bar, " + count + (count === 1 ? " tab" : " tabs")
+    Accessible.name: count === 1 ? qsTr("Tab bar, 1 tab") : qsTr("Tab bar, %1 tabs").arg(count)
 
     // The strip's ground, and the piece above it under the toolbar: the
     // view starts lower, and what scrolls under its top must not show here.
@@ -336,7 +336,7 @@ Item {
                 : Finder.tabPlusRim
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: "New Tab"
+        Accessible.name: qsTr("New Tab")
         Keys.onSpacePressed: (event) => { bar.finder.newTab(); event.accepted = true; }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } bar.finder.newTab(); event.accepted = true; }
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } bar.finder.newTab(); event.accepted = true; }

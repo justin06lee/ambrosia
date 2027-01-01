@@ -11,7 +11,7 @@ Item {
     id: fan
 
     Accessible.role: Accessible.PopupMenu
-    Accessible.name: fan.folderName + " Stack"
+    Accessible.name: Tr.fmt("%1 Stack", fan.folderName)
 
     // Rows of { name, path, url, icon, spare }.
     property var items: []

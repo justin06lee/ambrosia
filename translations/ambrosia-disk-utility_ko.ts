@@ -951,5 +951,53 @@
       <source>sparse bundle disk image</source>
       <translation>스파스 번들 디스크 이미지</translation>
     </message>
+      <message>
+      <source>Add Volume</source>
+      <translation>볼륨 추가</translation>
+    </message>
+    <message>
+      <source>Choose another folder</source>
+      <translation>다른 폴더 선택</translation>
+    </message>
+    <message>
+      <source>Delete Volume</source>
+      <translation>볼륨 삭제</translation>
+    </message>
+    <message>
+      <source>Disk details</source>
+      <translation>디스크 세부사항</translation>
+    </message>
+    <message>
+      <source>Encryption</source>
+      <translation>암호화</translation>
+    </message>
+    <message>
+      <source>Image Format</source>
+      <translation>이미지 포맷</translation>
+    </message>
+    <message>
+      <source>Partitions</source>
+      <translation>파티션</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>암호</translation>
+    </message>
+    <message>
+      <source>Quota size unit</source>
+      <translation>할당량 크기 단위</translation>
+    </message>
+    <message>
+      <source>Reserve size unit</source>
+      <translation>예약 크기 단위</translation>
+    </message>
+    <message>
+      <source>Scheme</source>
+      <translation>설계</translation>
+    </message>
+    <message>
+      <source>Text field</source>
+      <translation>텍스트 필드</translation>
+    </message>
   </context>
 </TS>

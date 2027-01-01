@@ -232,7 +232,7 @@ Window {
                         selectByMouse: true
                         renderType: Text.NativeRendering
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "Password"
+                        Accessible.name: qsTr("Password")
                         Accessible.passwordEdit: !alert.showSecret
                         Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } alert.accept(); }
                         Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } alert.accept(); }
@@ -266,7 +266,7 @@ Window {
                         height: 16
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: alert.showSecret ? "Hide password" : "Show password"
+                        Accessible.name: alert.showSecret ? qsTr("Hide password") : qsTr("Show password")
                         Keys.onSpacePressed: (e) => { alert.showSecret = !alert.showSecret; e.accepted = true; }
                         Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } alert.showSecret = !alert.showSecret; e.accepted = true; }
                         Keys.onEnterPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } alert.showSecret = !alert.showSecret; e.accepted = true; }

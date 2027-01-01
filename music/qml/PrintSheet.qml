@@ -138,7 +138,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Theme"
+            accessibleLabel: qsTr("Theme")
             items: sheet.themeOptions
             current: sheet.matchNib ? "" : sheet.selectedTheme
             onChosen: (v) => sheet.selectedTheme = String(v || sheet.selectedTheme)

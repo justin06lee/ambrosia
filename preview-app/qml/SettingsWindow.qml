@@ -58,7 +58,7 @@ PreferencesWindow {
                 radius: 13
                 color: settings.dark ? "#393838" : "#e6e6e6"
                 Accessible.role: Accessible.Button
-                Accessible.name: "Window background"
+                Accessible.name: qsTr("Window background")
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: 3
@@ -81,7 +81,7 @@ PreferencesWindow {
                 radius: 7
                 color: reset.pressed ? (settings.dark ? "#444343" : "#dcdcdc") : settings.dark ? "#383737" : "#ebebeb"
                 Accessible.role: Accessible.Button
-                Accessible.name: "Reset"
+                Accessible.name: qsTr("Reset")
                 Text {
                     anchors.centerIn: parent
                     anchors.verticalCenterOffset: 0.5

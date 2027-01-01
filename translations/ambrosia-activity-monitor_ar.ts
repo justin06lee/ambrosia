@@ -721,5 +721,29 @@
       <source>Symbols resolved for %1</source>
       <translation>تم حل الرموز لـ %1</translation>
     </message>
+      <message>
+      <source>%1 summary</source>
+      <translation>ملخص %1</translation>
+    </message>
+    <message>
+      <source>%1 table</source>
+      <translation>جدول %1</translation>
+    </message>
+    <message>
+      <source>%1, sorted ascending</source>
+      <translation>%1، مرتبة تصاعديًا</translation>
+    </message>
+    <message>
+      <source>%1, sorted descending</source>
+      <translation>%1، مرتبة تنازليًا</translation>
+    </message>
+    <message>
+      <source>Activity Monitor Tabs</source>
+      <translation>علامات تبويب مراقب النشاط</translation>
+    </message>
+    <message>
+      <source>View Options</source>
+      <translation>خيارات العرض</translation>
+    </message>
   </context>
 </TS>

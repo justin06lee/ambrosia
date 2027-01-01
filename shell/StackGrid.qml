@@ -8,7 +8,7 @@ Item {
     id: grid
 
     Accessible.role: Accessible.PopupMenu
-    Accessible.name: grid.folderName + " Stack"
+    Accessible.name: Tr.fmt("%1 Stack", grid.folderName)
 
     // Rows of { name, path, url, icon, spare }.
     property var items: []
@@ -114,7 +114,7 @@ Item {
             height: 24
             radius: 7
             Accessible.role: Accessible.Button
-            Accessible.name: "Back"
+            Accessible.name: Tr.t("Back")
             color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)

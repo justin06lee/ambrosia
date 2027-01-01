@@ -218,7 +218,7 @@ Rectangle {
             radius: 5.5
             color: bar.dark ? "#8d8d8d" : "#7f7f7f"
             Accessible.role: Accessible.Button
-            Accessible.name: "Clear " + field.hint
+            Accessible.name: qsTr("Clear %1").arg(field.hint)
             Item {
                 anchors.centerIn: parent
                 width: 6
@@ -286,7 +286,7 @@ Rectangle {
             color: backArea.pressed ? bar.btnPress : "transparent"
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Previous match"
+            Accessible.name: qsTr("Previous match")
             Keys.onPressed: (event) => {
                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     bar.next(-1);
@@ -329,7 +329,7 @@ Rectangle {
             color: fwdArea.pressed ? bar.btnPress : "transparent"
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Next match"
+            Accessible.name: qsTr("Next match")
             Keys.onPressed: (event) => {
                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     bar.next(1);
@@ -370,7 +370,7 @@ Rectangle {
         border.color: bar.dark ? "#9a9a9a" : "#444444"
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: "Done"
+        Accessible.name: qsTr("Done")
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 bar.done();
@@ -406,7 +406,7 @@ Rectangle {
         height: 20
         activeFocusOnTab: true
         Accessible.role: Accessible.CheckBox
-        Accessible.name: "Replace"
+        Accessible.name: qsTr("Replace")
         Accessible.checked: bar.replacing
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
@@ -494,7 +494,7 @@ Rectangle {
             color: repOneArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
             activeFocusOnTab: replaceGroup.canReplace
             Accessible.role: Accessible.Button
-            Accessible.name: "Replace"
+            Accessible.name: qsTr("Replace")
             Keys.onPressed: (event) => {
                 if (replaceGroup.canReplace && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                     bar.replaceOne();
@@ -538,7 +538,7 @@ Rectangle {
             color: repAllArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
             activeFocusOnTab: replaceGroup.canReplace
             Accessible.role: Accessible.Button
-            Accessible.name: "Replace All"
+            Accessible.name: qsTr("Replace All")
             Keys.onPressed: (event) => {
                 if (replaceGroup.canReplace && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                     bar.replaceEvery();

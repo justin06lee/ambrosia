@@ -13,7 +13,7 @@ Capsule {
     width: Monitor.tabs.length * Look.tabWidth
     height: Look.control
     Accessible.role: Accessible.PageTabList
-    Accessible.name: "Activity Monitor Tabs"
+    Accessible.name: qsTr("Activity Monitor Tabs")
 
     Item {
         width: tabs.width

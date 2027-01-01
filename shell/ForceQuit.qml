@@ -241,7 +241,7 @@ Item {
     width: 370
     height: zoomed ? Math.max(310, Math.min(540, 152 + Math.max(7, running.length) * 22 + 8)) : 310
     Accessible.role: Accessible.Dialog
-    Accessible.name: "Force Quit Applications"
+    Accessible.name: Tr.t("Force Quit Applications")
 
     // Soft macOS 26 floating utility window shadow.
     Rectangle {
@@ -304,7 +304,7 @@ Item {
                 radius: 7
                 color: "transparent"
                 Accessible.role: Accessible.Button
-                Accessible.name: "Close"
+                Accessible.name: Tr.t("Close")
                 Rectangle {
                     visible: Theme.dark
                     anchors.fill: parent
@@ -403,7 +403,7 @@ Item {
                 radius: 7
                 color: "transparent"
                 Accessible.role: Accessible.Button
-                Accessible.name: "Zoom"
+                Accessible.name: Tr.t("Zoom")
                 Rectangle {
                     visible: Theme.dark
                     anchors.fill: parent

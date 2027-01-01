@@ -258,7 +258,7 @@ Item {
                                 selectByMouse: true
                                 renderType: Text.NativeRendering
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: "Folder name"
+                                Accessible.name: qsTr("Folder name")
                                 property bool done: false
                                 function finish(keep) {
                                     if (done)

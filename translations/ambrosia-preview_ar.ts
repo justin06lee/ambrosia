@@ -580,5 +580,57 @@
       <source>lines of note content</source>
       <translation>أسطر من محتوى الملاحظة</translation>
     </message>
+      <message>
+      <source>%1, page %2 of %3</source>
+      <translation>%1، صفحة %2 من %3</translation>
+    </message>
+    <message>
+      <source>Allowed</source>
+      <translation>مسموح به</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Contact sheet</source>
+      <translation>ورقة الفهرس</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>صورة</translation>
+    </message>
+    <message>
+      <source>Item %1</source>
+      <translation>العنصر %1</translation>
+    </message>
+    <message>
+      <source>Not allowed</source>
+      <translation>غير مسموح به</translation>
+    </message>
+    <message>
+      <source>PDF Document</source>
+      <translation>مستند PDF</translation>
+    </message>
+    <message>
+      <source>Page</source>
+      <translation>صفحة</translation>
+    </message>
+    <message>
+      <source>Sidebar</source>
+      <translation>الشريط الجانبي</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>غير معروف</translation>
+    </message>
+    <message>
+      <source>White balance eyedropper (not available)</source>
+      <translation>قطارة توازن اللون الأبيض (غير متوفرة)</translation>
+    </message>
+    <message>
+      <source>Window background</source>
+      <translation>خلفية النافذة</translation>
+    </message>
   </context>
 </TS>

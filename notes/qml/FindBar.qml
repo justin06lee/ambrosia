@@ -268,7 +268,7 @@ Rectangle {
             color: backArea.pressed && bar.matches > 0 ? bar.btnPress : "transparent"
             activeFocusOnTab: bar.matches > 0
             Accessible.role: Accessible.Button
-            Accessible.name: "Previous"
+            Accessible.name: qsTr("Previous")
             Keys.onPressed: (event) => {
                 if (bar.matches > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                     bar.next(-1);
@@ -310,7 +310,7 @@ Rectangle {
             color: fwdArea.pressed && bar.matches > 0 ? bar.btnPress : "transparent"
             activeFocusOnTab: bar.matches > 0
             Accessible.role: Accessible.Button
-            Accessible.name: "Next"
+            Accessible.name: qsTr("Next")
             Keys.onPressed: (event) => {
                 if (bar.matches > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                     bar.next(1);
@@ -349,7 +349,7 @@ Rectangle {
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: bar.dark ? "#9a9a9a" : "#444444"
         Accessible.role: Accessible.Button
-        Accessible.name: "Done"
+        Accessible.name: qsTr("Done")
         Label {
             anchors.centerIn: parent
             text: qsTr("Done")
@@ -373,7 +373,7 @@ Rectangle {
         width: box.width + 5 + replaceLabel.implicitWidth
         height: 20
         Accessible.role: Accessible.CheckBox
-        Accessible.name: "Replace"
+        Accessible.name: qsTr("Replace")
         Rectangle {
             id: box
             anchors.left: parent.left
@@ -437,7 +437,7 @@ Rectangle {
             topLeftRadius: 5; bottomLeftRadius: 5
             color: repOneArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
             Accessible.role: Accessible.Button
-            Accessible.name: "Replace"
+            Accessible.name: qsTr("Replace")
             Label {
                 anchors.centerIn: parent
                 text: qsTr("Replace")
@@ -467,7 +467,7 @@ Rectangle {
             topRightRadius: 5; bottomRightRadius: 5
             color: repAllArea.pressed && replaceGroup.canReplace ? bar.btnPress : "transparent"
             Accessible.role: Accessible.Button
-            Accessible.name: "All"
+            Accessible.name: qsTr("All")
             Label {
                 anchors.centerIn: parent
                 text: qsTr("All")

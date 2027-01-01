@@ -22,7 +22,7 @@ Item {
     height: Look.control
     activeFocusOnTab: true
     Accessible.role: Accessible.Slider
-    Accessible.name: "Font Size"
+    Accessible.name: qsTr("Font Size")
 
     function set(to) {
         slider.moved(Math.max(0, Math.min(1, to)));

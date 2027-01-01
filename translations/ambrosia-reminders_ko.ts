@@ -614,5 +614,77 @@ You can make regular lists into Smart Lists. Select the list, then choose File &
       <source>Others</source>
       <translation>기타</translation>
     </message>
+      <message>
+      <source>%1 columns</source>
+      <translation>%1 열</translation>
+    </message>
+    <message>
+      <source>%1 view</source>
+      <translation>%1 보기</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>날짜</translation>
+    </message>
+    <message>
+      <source>Date filter</source>
+      <translation>날짜 필터</translation>
+    </message>
+    <message>
+      <source>Group name</source>
+      <translation>그룹 이름</translation>
+    </message>
+    <message>
+      <source>Hide Subtasks</source>
+      <translation>하위 작업 가리기</translation>
+    </message>
+    <message>
+      <source>Icon</source>
+      <translation>아이콘</translation>
+    </message>
+    <message>
+      <source>Icon: %1</source>
+      <translation>아이콘: %1</translation>
+    </message>
+    <message>
+      <source>Info</source>
+      <translation>정보</translation>
+    </message>
+    <message>
+      <source>List name</source>
+      <translation>목록 이름</translation>
+    </message>
+    <message>
+      <source>Match mode</source>
+      <translation>일치 모드</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>이름</translation>
+    </message>
+    <message>
+      <source>Not completed</source>
+      <translation>완료되지 않음</translation>
+    </message>
+    <message>
+      <source>Priority filter</source>
+      <translation>우선 순위 필터</translation>
+    </message>
+    <message>
+      <source>Reminders</source>
+      <translation>미리 알림</translation>
+    </message>
+    <message>
+      <source>Show Subtasks</source>
+      <translation>하위 작업 보기</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>시간</translation>
+    </message>
+    <message>
+      <source>URL</source>
+      <translation>URL</translation>
+    </message>
   </context>
 </TS>

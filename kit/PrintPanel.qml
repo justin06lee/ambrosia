@@ -1501,7 +1501,7 @@ Window {
                 color: panel.push
                 border.width: 0
                 Accessible.role: Accessible.ButtonMenu
-                Accessible.name: "PDF"
+                Accessible.name: qsTr("PDF")
                 Words { x: (45 - width) / 2; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "PDF"; font.weight: 500 }
                 Rectangle { x: 45; y: 3; width: 0.5; height: 18; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {

@@ -73,10 +73,10 @@ Item {
         // B I U S.
         Repeater {
             model: [
-                { what: "bold", text: "B", on: menu.hands.bold },
-                { what: "italic", text: "I", on: menu.hands.italic },
-                { what: "underline", text: "U", on: menu.hands.underline },
-                { what: "strike", text: "S", on: menu.hands.strike },
+                { what: "bold", label: qsTr("Bold"), text: "B", on: menu.hands.bold },
+                { what: "italic", label: qsTr("Italic"), text: "I", on: menu.hands.italic },
+                { what: "underline", label: qsTr("Underline"), text: "U", on: menu.hands.underline },
+                { what: "strike", label: qsTr("Strikethrough"), text: "S", on: menu.hands.strike },
             ]
             Item {
                 id: letter
@@ -87,7 +87,7 @@ Item {
                 width: 26
                 height: 26
                 Accessible.role: Accessible.Button
-                Accessible.name: modelData.what
+                Accessible.name: modelData.label
                 Rectangle {
                     anchors.fill: parent
                     radius: 6
@@ -133,7 +133,7 @@ Item {
                     width: 20
                     height: 20
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Highlight " + modelData.label
+                    Accessible.name: qsTr("Highlight %1").arg(modelData.label)
                     Rectangle {
                         anchors.centerIn: parent
                         width: 18
@@ -227,7 +227,7 @@ Item {
             width: card.width - 10
             height: 28
             Accessible.role: Accessible.MenuItem
-            Accessible.name: "Block Quote"
+            Accessible.name: qsTr("Block Quote")
             Rectangle {
                 anchors.fill: parent
                 radius: 8

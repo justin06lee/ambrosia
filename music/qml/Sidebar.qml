@@ -191,7 +191,7 @@ Item {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             Accessible.role: Accessible.List
-            Accessible.name: "Music library"
+            Accessible.name: qsTr("Music library")
 
             Column {
                 id: navCol

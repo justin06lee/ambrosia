@@ -466,7 +466,7 @@ Window {
                     renderType: Text.NativeRendering
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Save As"
+                    Accessible.name: qsTr("Save As")
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     Keys.onPressed: (event) => panel.typed(event)
                     MouseArea {
@@ -514,7 +514,7 @@ Window {
                     renderType: Text.NativeRendering
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Tags"
+                    Accessible.name: qsTr("Tags")
                     onTextEdited: tagSuggestions.highlight = 0
                     MouseArea {
                         anchors.fill: parent
@@ -672,7 +672,7 @@ Window {
                 radius: 7
                 color: panel.push
                 Accessible.role: Accessible.Button
-                Accessible.name: "Show more options"
+                Accessible.name: qsTr("Show more options")
                 Rectangle {
                     anchors.fill: parent
                     radius: parent.radius

@@ -195,7 +195,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Burn Speed"
+            accessibleLabel: qsTr("Burn Speed")
             items: sheet.speedOptions
             current: sheet.burnSpeed
             onChosen: (v) => sheet.burnSpeed = String(v || sheet.burnSpeed)

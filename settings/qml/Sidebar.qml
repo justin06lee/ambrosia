@@ -193,7 +193,7 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Accessible.role: Accessible.List
-        Accessible.name: "Settings categories"
+        Accessible.name: qsTr("Settings categories")
 
         Column {
             id: groups

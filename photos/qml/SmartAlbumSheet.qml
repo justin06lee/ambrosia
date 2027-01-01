@@ -314,7 +314,7 @@ Item {
                 fillColor: sheet.ctrlFill
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.labelInk
-                accessibleLabel: "Match mode"
+                accessibleLabel: qsTr("Match mode")
                 items: [
                     { text: qsTr("all"), value: "all" },
                     { text: qsTr("any"), value: "any" }
@@ -363,7 +363,7 @@ Item {
                             fillColor: sheet.ctrlFill
                             pressedColor: sheet.ctrlPressed
                             inkColor: sheet.labelInk
-                            accessibleLabel: "Condition field"
+                            accessibleLabel: qsTr("Condition field")
                             items: sheet.fieldChoices
                             current: ruleRow.field
                             onChosen: (v) => sheet.setRuleField(ruleRow.index, v)
@@ -379,7 +379,7 @@ Item {
                             fillColor: sheet.ctrlFill
                             pressedColor: sheet.ctrlPressed
                             inkColor: sheet.labelInk
-                            accessibleLabel: "Condition operator"
+                            accessibleLabel: qsTr("Condition operator")
                             items: sheet.opChoices
                             current: ruleRow.op
                             onChosen: (v) => sheet.setRuleOp(ruleRow.index, v)
@@ -476,7 +476,7 @@ Item {
             border.color: sheet.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             Keys.onSpacePressed: (event) => { sheet.dismiss(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.dismiss(); event.accepted = true; }
             Rectangle {
@@ -509,7 +509,7 @@ Item {
             border.color: sheet.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
             Rectangle {

@@ -516,5 +516,41 @@
       <source>Unknown</source>
       <translation>غير معروف</translation>
     </message>
+      <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Filter Messages</source>
+      <translation>تصفية الرسائل</translation>
+    </message>
+    <message>
+      <source>Filter Unread Messages</source>
+      <translation>تصفية الرسائل غير المقروءة</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>كلمة السر</translation>
+    </message>
+    <message>
+      <source>Search Messages</source>
+      <translation>بحث في الرسائل</translation>
+    </message>
+    <message>
+      <source>Send File</source>
+      <translation>إرسال ملف</translation>
+    </message>
+    <message>
+      <source>Testing connection</source>
+      <translation>جارٍ اختبار الاتصال</translation>
+    </message>
+    <message>
+      <source>Text Field</source>
+      <translation>حقل نص</translation>
+    </message>
+    <message>
+      <source>Text Size</source>
+      <translation>حجم النص</translation>
+    </message>
   </context>
 </TS>

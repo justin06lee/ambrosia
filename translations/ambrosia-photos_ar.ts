@@ -942,5 +942,41 @@
       <source>Showing Original</source>
       <translation>عرض الأصل</translation>
     </message>
+      <message>
+      <source>Add to Favorites</source>
+      <translation>إضافة إلى المفضلة</translation>
+    </message>
+    <message>
+      <source>Album name</source>
+      <translation>اسم الألبوم</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>رجوع</translation>
+    </message>
+    <message>
+      <source>Condition field</source>
+      <translation>حقل الشرط</translation>
+    </message>
+    <message>
+      <source>Condition operator</source>
+      <translation>عامل الشرط</translation>
+    </message>
+    <message>
+      <source>Duplicate photos</source>
+      <translation>الصور المكررة</translation>
+    </message>
+    <message>
+      <source>Match mode</source>
+      <translation>وضع المطابقة</translation>
+    </message>
+    <message>
+      <source>Remove from Favorites</source>
+      <translation>إزالة من المفضلة</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>تدوير</translation>
+    </message>
   </context>
 </TS>

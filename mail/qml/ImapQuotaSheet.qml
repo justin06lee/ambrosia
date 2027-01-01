@@ -126,7 +126,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Quota root"
+            accessibleLabel: qsTr("Quota root")
             items: sheet.quotaOptions
             current: sheet.selectedQuota
             onChosen: (v) => sheet.selectedQuota = String(v || sheet.selectedQuota)

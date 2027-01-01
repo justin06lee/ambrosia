@@ -55,7 +55,7 @@ Rectangle {
         horizontalAlignment: field.alignment
         clip: true
         Accessible.role: Accessible.EditableText
-        Accessible.name: "Rename"
+        Accessible.name: qsTr("Rename")
         text: field.name
         font.family: Theme.uiFont
         font.pixelSize: field.style.size

@@ -1323,7 +1323,7 @@ Item {
                     clip: true
                     focus: thing.editing
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Rename " + thing.modelData.name
+                    Accessible.name: Tr.fmt("Rename %1", thing.modelData.name)
 
                     onVisibleChanged: {
                         if (!visible) return;

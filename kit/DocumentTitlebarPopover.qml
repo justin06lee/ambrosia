@@ -154,7 +154,7 @@ Rectangle {
             selectByMouse: true
             clip: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Name"
+            Accessible.name: qsTr("Name")
             KeyNavigation.tab: tagsInput
             onAccepted: root.committed()
             Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.cancelled(); }
@@ -220,7 +220,7 @@ Rectangle {
             selectByMouse: true
             clip: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Tags"
+            Accessible.name: qsTr("Tags")
             KeyNavigation.backtab: nameInput
             KeyNavigation.tab: whereBtn.enabled ? whereBtn : lockBtn
             onAccepted: root.committed()
@@ -265,7 +265,7 @@ Rectangle {
         KeyNavigation.backtab: tagsInput
         KeyNavigation.tab: lockBtn
         Accessible.role: Accessible.ComboBox
-        Accessible.name: "Where: " + root.locationLabel
+        Accessible.name: qsTr("Where: %1").arg(root.locationLabel)
         Keys.onSpacePressed: event => { if (root.canMove) { root.locationClicked(); event.accepted = true; } }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (root.canMove) { root.locationClicked(); event.accepted = true; } }
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (root.canMove) { root.locationClicked(); event.accepted = true; } }
@@ -385,7 +385,7 @@ Rectangle {
         KeyNavigation.backtab: whereBtn.enabled ? whereBtn : tagsInput
         KeyNavigation.tab: nameInput
         Accessible.role: Accessible.CheckBox
-        Accessible.name: "Locked"
+        Accessible.name: qsTr("Locked")
         Accessible.checked: root.locked
         Keys.onSpacePressed: event => { root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.locked = !root.locked; root.lockToggled(root.locked); event.accepted = true; }

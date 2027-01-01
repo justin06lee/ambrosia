@@ -64,7 +64,7 @@ Item {
         width: 32
         height: 32
         Accessible.role: Accessible.Button
-        Accessible.name: "Close Screenshot"
+        Accessible.name: Tr.t("Close Screenshot")
 
         Rectangle {
             anchors.centerIn: parent

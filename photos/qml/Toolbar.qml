@@ -65,7 +65,7 @@ Item {
         width: Look.circle
         height: Look.circle
         Accessible.role: Accessible.Button
-        Accessible.name: toolbar.window.sidebarShown ? "Hide Sidebar" : "Show Sidebar"
+        Accessible.name: toolbar.window.sidebarShown ? qsTr("Hide Sidebar") : qsTr("Show Sidebar")
         Item {
             width: Look.circle
             height: Look.circle
@@ -92,7 +92,7 @@ Item {
         opacity: toolbar.backOut
         scale: 0.8 + 0.2 * toolbar.backOut
         Accessible.role: Accessible.Button
-        Accessible.name: "Back"
+        Accessible.name: qsTr("Back")
         Item {
             width: Look.circle
             height: Look.circle
@@ -127,7 +127,7 @@ Item {
         width: Look.slider
         activeFocusOnTab: sizer.usable
         Accessible.role: Accessible.Slider
-        Accessible.name: "Zoom"
+        Accessible.name: qsTr("Zoom")
         Keys.onLeftPressed: (event) => { if (sizer.usable) { toolbar.window.zoomOut(); event.accepted = true; } }
         Keys.onRightPressed: (event) => { if (sizer.usable) { toolbar.window.zoomIn(); event.accepted = true; } }
         Keys.onPressed: (event) => {
@@ -247,7 +247,7 @@ Item {
         opacity: shown ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160 } }
         Accessible.role: Accessible.PageTabList
-        Accessible.name: "View"
+        Accessible.name: qsTr("View")
         Item {
             width: switcher.width
             height: switcher.height
@@ -358,7 +358,7 @@ Item {
             glyph: "info"
             usable: actions.some
             Accessible.role: Accessible.Button
-            Accessible.name: "Info"
+            Accessible.name: qsTr("Info")
             onClicked: toolbar.window.showInfo()
         }
         ToolButton {
@@ -366,7 +366,7 @@ Item {
             glyph: toolbar.window.targetFavorite ? "heartFill" : "heart"
             usable: actions.some
             Accessible.role: Accessible.Button
-            Accessible.name: toolbar.window.targetFavorite ? "Unfavorite" : "Favorite"
+            Accessible.name: toolbar.window.targetFavorite ? qsTr("Unfavorite") : qsTr("Favorite")
             onClicked: toolbar.window.toggleFavorite()
         }
         ToolButton {
@@ -374,7 +374,7 @@ Item {
             glyph: "rotate"
             usable: actions.some
             Accessible.role: Accessible.Button
-            Accessible.name: "Rotate"
+            Accessible.name: qsTr("Rotate")
             onClicked: toolbar.window.rotate(true)
         }
     }
@@ -405,7 +405,7 @@ Item {
                 anchors.fill: parent
                 enabled: !finder.wide
                 Accessible.role: Accessible.Button
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 onClicked: toolbar.focusSearch()
             }
             TextInput {
@@ -426,7 +426,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 Timer {
                     id: photosSearchDebounce
                     interval: 80

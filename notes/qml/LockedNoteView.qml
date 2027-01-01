@@ -125,7 +125,7 @@ Item {
                 selectByMouse: true
                 clip: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Note password"
+                Accessible.name: qsTr("Note password")
                 Accessible.passwordEdit: true
                 onTextEdited: view.errorText = ""
                 Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } view.tryUnlock(); }
@@ -188,7 +188,7 @@ Item {
                 : unlockMa.pressed ? "#0066d6" : "#017aff"
             activeFocusOnTab: pw.text.length > 0
             Accessible.role: Accessible.Button
-            Accessible.name: "Unlock note"
+            Accessible.name: qsTr("Unlock note")
             Keys.onPressed: (event) => {
                 if (pw.text.length > 0 && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                     view.tryUnlock();

@@ -176,7 +176,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Password"
+                Accessible.name: qsTr("Password")
                 Accessible.passwordEdit: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -244,7 +244,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Verify Password"
+                Accessible.name: qsTr("Verify Password")
                 Accessible.passwordEdit: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13

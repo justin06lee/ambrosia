@@ -614,5 +614,77 @@ You can make regular lists into Smart Lists. Select the list, then choose File &
       <source>Others</source>
       <translation>أخرى</translation>
     </message>
+      <message>
+      <source>%1 columns</source>
+      <translation>أعمدة %1</translation>
+    </message>
+    <message>
+      <source>%1 view</source>
+      <translation>عرض %1</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>التاريخ</translation>
+    </message>
+    <message>
+      <source>Date filter</source>
+      <translation>فلتر التاريخ</translation>
+    </message>
+    <message>
+      <source>Group name</source>
+      <translation>اسم المجموعة</translation>
+    </message>
+    <message>
+      <source>Hide Subtasks</source>
+      <translation>إخفاء المهام الفرعية</translation>
+    </message>
+    <message>
+      <source>Icon</source>
+      <translation>الأيقونة</translation>
+    </message>
+    <message>
+      <source>Icon: %1</source>
+      <translation>الأيقونة: %1</translation>
+    </message>
+    <message>
+      <source>Info</source>
+      <translation>معلومات</translation>
+    </message>
+    <message>
+      <source>List name</source>
+      <translation>اسم القائمة</translation>
+    </message>
+    <message>
+      <source>Match mode</source>
+      <translation>وضع المطابقة</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>الاسم</translation>
+    </message>
+    <message>
+      <source>Not completed</source>
+      <translation>غير مكتمل</translation>
+    </message>
+    <message>
+      <source>Priority filter</source>
+      <translation>فلتر الأولوية</translation>
+    </message>
+    <message>
+      <source>Reminders</source>
+      <translation>التذكيرات</translation>
+    </message>
+    <message>
+      <source>Show Subtasks</source>
+      <translation>إظهار المهام الفرعية</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>الوقت</translation>
+    </message>
+    <message>
+      <source>URL</source>
+      <translation>الرابط</translation>
+    </message>
   </context>
 </TS>

@@ -112,7 +112,7 @@ Item {
     width: 260
     height: content.y + content.implicitHeight + 16
     Accessible.role: Accessible.Dialog
-    Accessible.name: dialog.confirmation?.title ?? "Confirmation"
+    Accessible.name: dialog.confirmation?.title ?? Tr.t("Confirmation")
     Keys.onEscapePressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } Popups.close(); event.accepted = true; }
     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.accept(); event.accepted = true; }
     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.accept(); event.accepted = true; }
@@ -379,7 +379,7 @@ Item {
                 rimColor: (Theme.increaseContrast || Theme.showBorders)
                     ? (Theme.dark ? "#888787" : "#8c8c8c")
                     : (Theme.dark ? "#353434" : "#e5e5e5")
-                accessibleLabel: "Account"
+                accessibleLabel: Tr.t("Account")
                 items: accountBox.accountList
                 current: accountBox.shownAccount
                 onChosenIndex: (idx) => {
@@ -399,7 +399,7 @@ Item {
                     ? (Theme.dark ? "#888787" : "#8c8c8c")
                     : (Theme.dark ? "#353434" : "#e5e5e5")
                 Accessible.role: Accessible.StaticText
-                Accessible.name: "Account: " + accountBox.shownAccount
+                Accessible.name: Tr.fmt("Account: %1", accountBox.shownAccount)
 
                 Label {
                     anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
@@ -459,7 +459,7 @@ Item {
                 echoMode: (dialog.confirmation?.shown || dialog.revealPassword) ? TextInput.Normal : TextInput.Password
                 enabled: !dialog.waiting
                 Accessible.role: Accessible.EditableText
-                Accessible.name: dialog.confirmation?.placeholder ?? "Password"
+                Accessible.name: dialog.confirmation?.placeholder ?? Tr.t("Password")
                 Accessible.passwordEdit: !(dialog.confirmation?.shown || dialog.revealPassword)
                 font.family: Theme.uiFont
                 font.pixelSize: Theme.text.body.size
@@ -493,7 +493,7 @@ Item {
                 height: 20
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: dialog.revealPassword ? "Hide Password" : "Show Password"
+                Accessible.name: dialog.revealPassword ? Tr.t("Hide Password") : Tr.t("Show Password")
                 Keys.onSpacePressed: (event) => { dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dialog.revealPassword = !dialog.revealPassword; event.accepted = true; }

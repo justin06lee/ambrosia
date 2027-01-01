@@ -1855,10 +1855,9 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "yyyy-MM-dd", "MMM d", "MMMM", "MMM yyyy", "MMMM yyyy", "MMMM d일 dddd", "dddd, MMMM d",
             "MMM d, yyyy 'at' HH:mm:ss", "MMM d, yyyy 'at' h:mm:ss\\u202FAP", "h:mm a", "HH:mm", "ddd", "dddd",
             "long", "short", "narrow",
-            // App root menu bar titles & TrafficLights labels (TrafficLights a11y localized in Round AHZ)
+            // App root menu bar titles
             "Files", "Settings", "Notes", "Preview", "Reminders", "Calendar", "Mail", "Messages",
             "Photos", "Music", "Calculator", "Activity Monitor", "Disk Utility", "Font Book", "TextEdit",
-            "Close", "Minimize", "Zoom",
         ]);
 
         const stripCall = (src: string, fnPattern: RegExp): string => {
@@ -1935,5 +1934,101 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
         expect(violations, `Bare English visible UI literals found:\n${violations.join("\n")}`).toEqual([]);
+    });
+
+    test("Round AHZ: 100% reachable Accessible.name/accessibleLabel/accessibleName & TrafficLights localized across shell, kit, SDDM/lockscreen, session & all 15 native apps + permanent guard", () => {
+        const sddm = readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8");
+        expect(sddm).toContain('Accessible.name: root.t("Password")');
+        expect(sddm).toContain('Accessible.name: root.t("Submit Password")');
+        expect(sddm).toContain('Accessible.name: root.t("Show Password Hint")');
+
+        const spaces = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/SpacesBar.qml"), "utf8");
+        expect(spaces).toContain("bar.closeSpaceName(");
+        expect(spaces).toContain('bar.trText("Add Desktop")');
+
+        const switcher = readFileSync(join(ROOT, "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/SwitcherStrip.qml"), "utf8");
+        expect(switcher).toContain('isKorean ? "앱 전환기" : (isArabic ? "مبدّل التطبيقات" : "Application Switcher")');
+
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        expect(nc).toContain('Tr.t("charging")');
+        expect(nc).not.toContain('", charging"');
+
+        const fmt = readFileSync(join(ROOT, "notes/qml/FormatMenu.qml"), "utf8");
+        expect(fmt).toContain('label: qsTr("Bold")');
+        expect(fmt).toContain('Accessible.name: modelData.label');
+
+        const sampleCard = readFileSync(join(ROOT, "fontbook/qml/SampleCard.qml"), "utf8");
+        expect(sampleCard).toContain("anchors.left: parent.left");
+
+        // Permanent OS-wide guard: zero bare English Accessible.name / accessibleLabel / accessibleName literals across ALL reachable QML files.
+        const { reachableSet } = scanReachability(ROOT);
+        const stripCall = (src: string, fnPattern: RegExp): string => {
+            let out = src;
+            let guard = 0;
+            while (guard++ < 32) {
+                fnPattern.lastIndex = 0;
+                const m = fnPattern.exec(out);
+                if (!m) break;
+                const start = m.index;
+                let i = m.index + m[0].length;
+                let depth = 1, inStr = false, quote = "", esc = false;
+                while (i < out.length && depth > 0) {
+                    const ch = out[i]!;
+                    if (esc) { esc = false; i++; continue; }
+                    if (inStr) {
+                        if (ch === "\\") esc = true;
+                        else if (ch === quote) inStr = false;
+                    } else {
+                        if (ch === '"' || ch === "'") { inStr = true; quote = ch; }
+                        else if (ch === "(") depth++;
+                        else if (ch === ")") depth--;
+                    }
+                    i++;
+                }
+                out = out.slice(0, start) + out.slice(i);
+            }
+            return out;
+        };
+
+        const a11yRe = /\b(Accessible\.name|accessibleLabel|accessibleName)\s*:\s*/g;
+        const violations: string[] = [];
+        for (const file of [...reachableSet].sort()) {
+            const lines = readFileSync(join(ROOT, file), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i]!;
+                if (/^\s*\/\//.test(line)) continue;
+                if (file === "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/SwitcherStrip.qml" && line.includes("isKorean ?")) continue;
+                a11yRe.lastIndex = 0;
+                let m: RegExpExecArray | null;
+                while ((m = a11yRe.exec(line)) !== null) {
+                    const rest = line.slice(m.index + m[0].length);
+                    let depth = 0, inStr = false, esc = false, end = rest.length;
+                    for (let k = 0; k < rest.length; k++) {
+                        const ch = rest[k]!;
+                        if (esc) { esc = false; continue; }
+                        if (ch === "\\" && inStr) { esc = true; continue; }
+                        if (ch === '"') { inStr = !inStr; continue; }
+                        if (inStr) continue;
+                        if (ch === "(" || ch === "[" || ch === "{") depth++;
+                        else if (ch === ")" || ch === "]" || ch === "}") {
+                            if (depth === 0) { end = k; break; }
+                            depth--;
+                        } else if ((ch === "," || ch === ";") && depth === 0) {
+                            end = k; break;
+                        }
+                    }
+                    let rhs = rest.slice(0, end);
+                    rhs = stripCall(rhs, /\b(?:qsTr|Tr\.t|Tr\.fmt|root\.t|lock\.t|bar\.trText|Qt\.locale)\s*\(/g);
+                    rhs = rhs.replace(/[!=]==?\s*"(?:\\.|[^"\\])*"/g, "");
+                    rhs = rhs.replace(/"(?:\\.|[^"\\])*"\s*[!=]==?/g, "");
+                    for (const sm of rhs.matchAll(/"((?:\\.|[^"\\])*)"/g)) {
+                        const lit = sm[1]!;
+                        if (!/[A-Za-z]{2,}/.test(lit)) continue;
+                        violations.push(`${file}:${i + 1} [${m[1]}] "${lit}"`);
+                    }
+                }
+            }
+        }
+        expect(violations, `Bare English a11y names found:\n${violations.join("\n")}`).toEqual([]);
     });
 });

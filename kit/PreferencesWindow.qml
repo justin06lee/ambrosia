@@ -132,7 +132,7 @@ Window {
                     height: 14
                     radius: 7
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Close"
+                    Accessible.name: qsTr("Close")
                     readonly property bool lit: prefs.looksActive || lightHover.hovered
                     color: closeLight.lit ? (prefs.dark ? "#d8483e" : "#de5248") : (prefs.dark ? "#575655" : "#e7e7ea")
                     Rectangle {
@@ -425,7 +425,7 @@ Window {
                             color: prefs.accent
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Done"
+                            Accessible.name: qsTr("Done")
                             Keys.onSpacePressed: prefs.dismissHelp()
                             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.dismissHelp(); }
                             Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } prefs.dismissHelp(); }

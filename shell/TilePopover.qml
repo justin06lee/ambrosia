@@ -134,7 +134,7 @@ Item {
     width: bodyW
     height: caretH + bodyH
     Accessible.role: Accessible.Dialog
-    Accessible.name: "Window Tiling Options"
+    Accessible.name: Tr.t("Window Tiling Options")
 
     // Soft elevation shadow behind the popover body.
     RectangularShadow {

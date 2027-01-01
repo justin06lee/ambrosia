@@ -105,7 +105,7 @@ Item {
         height: 44
         activeFocusOnTab: true
         Accessible.role: Accessible.Button
-        Accessible.name: (heading.open ? "Collapse " : "Expand ") + heading.text
+        Accessible.name: heading.open ? qsTr("Collapse %1").arg(heading.text) : qsTr("Expand %1").arg(heading.text)
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 heading.toggled();
@@ -208,7 +208,7 @@ Item {
                 selectedTextColor: page.ink
                 selectByMouse: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Font preview"
+                Accessible.name: qsTr("Font preview")
                 onTextChanged: {
                     if (activeFocus && page.family) {
                         const nativeText = Book.specimen(page.family);

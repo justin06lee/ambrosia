@@ -43,7 +43,8 @@ Rectangle {
 
     Glyph {
         visible: card.multiStyle
-        x: 11
+        anchors.left: parent.left
+        anchors.leftMargin: 11
         y: 16
         name: "chevronRight"
         size: 10
@@ -51,9 +52,11 @@ Rectangle {
     }
     Label {
         visible: !card.styleCard && card.title !== ""
-        x: 25
+        anchors.left: parent.left
+        anchors.leftMargin: 25
         y: 13
         width: parent.width - 70
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: card.disabled ? qsTr("%1 · Off").arg(card.title) : card.title
         font.weight: 700
@@ -61,7 +64,8 @@ Rectangle {
         opacity: card.disabled ? 0.5 : 1.0
     }
     Label {
-        x: 25
+        anchors.left: parent.left
+        anchors.leftMargin: 25
         y: 31
         visible: !card.styleCard && card.subtitle !== ""
         text: card.subtitle

@@ -692,5 +692,69 @@
       <source>Updated just now</source>
       <translation>تم التحديث للتو</translation>
     </message>
+      <message>
+      <source>%1, %2 unread</source>
+      <translation>%1، %2 غير مقروءة</translation>
+    </message>
+    <message>
+      <source>Attach Files</source>
+      <translation>إرفاق ملفات</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Condition field</source>
+      <translation>حقل الشرط</translation>
+    </message>
+    <message>
+      <source>Condition operator</source>
+      <translation>عامل الشرط</translation>
+    </message>
+    <message>
+      <source>Fixed-width font</source>
+      <translation>خط ثابت العرض</translation>
+    </message>
+    <message>
+      <source>Help</source>
+      <translation>مساعدة</translation>
+    </message>
+    <message>
+      <source>Mailboxes</source>
+      <translation>صناديق البريد</translation>
+    </message>
+    <message>
+      <source>Match mode</source>
+      <translation>وضع المطابقة</translation>
+    </message>
+    <message>
+      <source>Message font</source>
+      <translation>خط الرسالة</translation>
+    </message>
+    <message>
+      <source>Message list font</source>
+      <translation>خط قائمة الرسائل</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>كلمة السر</translation>
+    </message>
+    <message>
+      <source>Quota root</source>
+      <translation>جذر الحصة</translation>
+    </message>
+    <message>
+      <source>Save All Attachments</source>
+      <translation>حفظ جميع المرفقات</translation>
+    </message>
+    <message>
+      <source>Search Mail</source>
+      <translation>بحث في البريد</translation>
+    </message>
+    <message>
+      <source>Text Field</source>
+      <translation>حقل نص</translation>
+    </message>
   </context>
 </TS>

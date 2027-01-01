@@ -16,7 +16,7 @@ Item {
     width: 12
     height: 12
     Accessible.role: Accessible.CheckBox
-    Accessible.name: "Completed"
+    Accessible.name: qsTr("Completed")
     Accessible.checked: done
 
     Rectangle {

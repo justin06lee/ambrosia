@@ -165,7 +165,7 @@ Item {
             x: 104; y: 62; width: 200; height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
-            Accessible.name: "Ignore alerts"
+            Accessible.name: qsTr("Ignore alerts")
             Accessible.checked: sheet.ignoreAlerts
             Keys.onSpacePressed: (e) => { sheet.ignoreAlerts = !sheet.ignoreAlerts; e.accepted = true; }
             Rectangle {

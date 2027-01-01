@@ -28,7 +28,7 @@ Rectangle {
             : (Look.dark ? "#404040" : "#e8e8e8")
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: well.marker ? "Highlight Color" : "Text Color"
+    Accessible.name: well.marker ? qsTr("Highlight Color") : qsTr("Text Color")
     Keys.onSpacePressed: (event) => { popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }
     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } popup.visible ? popup.close() : popup.openUnder(well); event.accepted = true; }

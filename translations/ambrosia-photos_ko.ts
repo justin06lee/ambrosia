@@ -942,5 +942,41 @@
       <source>Showing Original</source>
       <translation>원본 보는 중</translation>
     </message>
+      <message>
+      <source>Add to Favorites</source>
+      <translation>즐겨찾기에 추가</translation>
+    </message>
+    <message>
+      <source>Album name</source>
+      <translation>앨범 이름</translation>
+    </message>
+    <message>
+      <source>Back</source>
+      <translation>뒤로</translation>
+    </message>
+    <message>
+      <source>Condition field</source>
+      <translation>조건 필드</translation>
+    </message>
+    <message>
+      <source>Condition operator</source>
+      <translation>조건 연산자</translation>
+    </message>
+    <message>
+      <source>Duplicate photos</source>
+      <translation>중복된 항목</translation>
+    </message>
+    <message>
+      <source>Match mode</source>
+      <translation>일치 모드</translation>
+    </message>
+    <message>
+      <source>Remove from Favorites</source>
+      <translation>즐겨찾기에서 제거</translation>
+    </message>
+    <message>
+      <source>Rotate</source>
+      <translation>회전</translation>
+    </message>
   </context>
 </TS>

@@ -102,7 +102,7 @@ Rectangle {
             clip: true
             activeFocusOnTab: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: field.placeholder || "Link"
+            Accessible.name: field.placeholder || qsTr("Link")
             Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done({ link: sheet.address, name: named.text.trim() }); }
             Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done({ link: sheet.address, name: named.text.trim() }); }
             Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.done(null); }

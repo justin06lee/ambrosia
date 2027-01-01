@@ -550,7 +550,7 @@ Rectangle {
             border.color: sheet.fieldRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             Keys.onSpacePressed: (event) => { sheet.done(false); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.done(false); event.accepted = true; }
             Rectangle {
@@ -587,7 +587,7 @@ Rectangle {
             border.color: sheet.fieldRim
             activeFocusOnTab: sheet.fine
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             Keys.onSpacePressed: (event) => { sheet.done(true); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.done(true); event.accepted = true; }
             Rectangle {

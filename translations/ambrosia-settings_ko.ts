@@ -1819,5 +1819,21 @@ located in the Utilities folder.</source>
       <source>Try Again</source>
       <translation>다시 시도</translation>
     </message>
+      <message>
+      <source>Clear search</source>
+      <translation>검색 지우기</translation>
+    </message>
+    <message>
+      <source>Menu</source>
+      <translation>메뉴</translation>
+    </message>
+    <message>
+      <source>Search Settings</source>
+      <translation>설정 검색</translation>
+    </message>
+    <message>
+      <source>Settings categories</source>
+      <translation>설정 카테고리</translation>
+    </message>
   </context>
 </TS>

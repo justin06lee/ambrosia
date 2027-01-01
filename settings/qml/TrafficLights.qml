@@ -22,10 +22,10 @@ Row {
 
     Repeater {
         model: [
-            { label: "Close", color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, off: !lights.closable,
+            { label: qsTr("Close"), color: Theme.windowControls.close, rim: Theme.windowControls.closeRim, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, off: !lights.closable,
               act: () => lights.window.close() },
-            { label: "Minimize", color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
-            { label: "Zoom", color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable, isZoom: true,
+            { label: qsTr("Minimize"), color: Theme.windowControls.minimize, rim: Theme.windowControls.minimizeRim, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, act: () => lights.window.showMinimized() },
+            { label: qsTr("Zoom"), color: Theme.windowControls.zoom, rim: Theme.windowControls.zoomRim, glyphColor: Theme.windowControls.zoomGlyph, glyph: Theme.windowGlyphs.plus, off: !lights.zoomable, isZoom: true,
               act: () => App.zoom(lights.window) },
         ]
 

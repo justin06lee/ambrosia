@@ -330,7 +330,7 @@ Window {
             width: 24
             height: 24
             Accessible.role: Accessible.Button
-            Accessible.name: "Share"
+            Accessible.name: qsTr("Share")
             Glyph {
                 anchors.centerIn: parent
                 name: "share"

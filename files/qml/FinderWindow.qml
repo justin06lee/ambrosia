@@ -2105,7 +2105,7 @@ Window {
         // What Finder's status bar says, for screen readers, and for
         // files/bench/probe.py, which times every app by when it says it.
         Accessible.role: Accessible.Pane
-        Accessible.name: folder.loading ? "" : folder.count.toLocaleString(Qt.locale("en_US"), "f", 0) + " items"
+        Accessible.name: folder.loading ? "" : qsTr("%1 items").arg(folder.count.toLocaleString(Qt.locale("en_US"), "f", 0))
 
         // The window moves by its toolbar's empty space.
         DragHandler {
@@ -2508,7 +2508,7 @@ Window {
                                 verticalAlignment: TextInput.AlignVCenter
                                 clip: true
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: "Save Smart Folder Name"
+                                Accessible.name: qsTr("Save Smart Folder Name")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
                                 color: Theme.color.label.primary

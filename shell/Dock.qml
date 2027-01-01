@@ -1151,7 +1151,7 @@ PanelWindow {
 
         property string name
         Accessible.role: Accessible.Button
-        Accessible.name: item.name + (item.running ? ", running" : "")
+        Accessible.name: item.running ? Tr.fmt("%1, running", item.name) : item.name
         property string iconSource
         property string glyph
         property color glyphColor: Theme.color.label.secondary

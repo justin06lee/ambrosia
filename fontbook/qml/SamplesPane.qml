@@ -33,7 +33,7 @@ Item {
         cacheBuffer: 400
         Controls.ScrollBar.vertical: ScrollThumb {}
         Accessible.role: Accessible.List
-        Accessible.name: "Font samples"
+        Accessible.name: qsTr("Font samples")
 
         Platform.Menu {
             id: customSampleMenu
@@ -98,7 +98,7 @@ Item {
                     selectByMouse: true
                     onTextEdited: pane.window.customSample = text
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Custom sample text"
+                    Accessible.name: qsTr("Custom sample text")
                     Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         if (text !== "")
                             pane.window.customSample = "";
@@ -142,7 +142,7 @@ Item {
                     font.weight: 500
                     color: Theme.accent.bg
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Reset sample text"
+                    Accessible.name: qsTr("Reset sample text")
                     MouseArea {
                         anchors.fill: parent
                         anchors.margins: -4

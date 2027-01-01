@@ -272,7 +272,7 @@ Rectangle {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Name"
+                Accessible.name: qsTr("Name")
                 Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.finish(true); }
                 Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.finish(true); }
                 MouseArea {
@@ -390,7 +390,7 @@ Rectangle {
             color: Look.shown(sheet.tint)
             activeFocusOnTab: !sheet.smartMode
             Accessible.role: Accessible.ComboBox
-            Accessible.name: "Icon: " + sheet.labelOf(sheet.iconChoices, sheet.iconName)
+            Accessible.name: qsTr("Icon: %1").arg(sheet.labelOf(sheet.iconChoices, sheet.iconName))
             Keys.onSpacePressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
             Keys.onDownPressed: (event) => { if (!sheet.smartMode) { iconPopup.open(); event.accepted = true; } }
@@ -403,7 +403,7 @@ Rectangle {
                 activeFocusOnTab: false
                 enabled: !sheet.smartMode
                 dark: sheet.dark
-                accessibleLabel: "Icon"
+                accessibleLabel: qsTr("Icon")
                 items: sheet.iconChoices
                 current: sheet.iconName
                 onChosen: (v) => sheet.iconName = String(v || "list")
@@ -465,7 +465,7 @@ Rectangle {
             fillColor: sheet.popFill
             pressedColor: sheet.popPress
             inkColor: sheet.inkPrimary
-            accessibleLabel: "List Type"
+            accessibleLabel: qsTr("List Type")
             items: sheet.listTypeChoices
             current: sheet.smartMode ? "smart" : "standard"
             onChosen: (v) => sheet.smartMode = (v === "smart")
@@ -558,7 +558,7 @@ Rectangle {
                     fillColor: sheet.popFill
                     pressedColor: sheet.popPress
                     inkColor: sheet.inkPrimary
-                    accessibleLabel: "Date filter"
+                    accessibleLabel: qsTr("Date filter")
                     items: sheet.dateChoices
                     current: sheet.dateFilter
                     onChosen: (v) => sheet.dateFilter = String(v || "any")
@@ -572,7 +572,7 @@ Rectangle {
                     fillColor: sheet.popFill
                     pressedColor: sheet.popPress
                     inkColor: sheet.inkPrimary
-                    accessibleLabel: "Priority filter"
+                    accessibleLabel: qsTr("Priority filter")
                     items: sheet.priorityChoices
                     current: sheet.priorityFilter
                     onChosen: (v) => sheet.priorityFilter = String(v || "any")
@@ -625,7 +625,7 @@ Rectangle {
                     height: 24
                     activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: "Flagged"
+                    Accessible.name: qsTr("Flagged")
                     Accessible.checked: sheet.flaggedOnly
                     Keys.onSpacePressed: (event) => { sheet.flaggedOnly = !sheet.flaggedOnly; event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.finish(true); event.accepted = true; }

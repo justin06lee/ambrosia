@@ -25,7 +25,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
     Accessible.role: Accessible.Button
-    Accessible.name: "Screenshot Preview"
+    Accessible.name: Tr.t("Screenshot Preview")
     scale: (!Settings.reduceMotion && hovered) ? 1.02 : 1.0
     Behavior on scale {
         NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic }

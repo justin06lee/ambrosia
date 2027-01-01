@@ -83,7 +83,7 @@ Rectangle {
                 property bool isAllowed: parent.allowed
                 property color ink: !isKnown ? root.unknownGray : (isAllowed ? root.checkBlue : root.deniedRed)
                 Accessible.role: Accessible.StaticText
-                Accessible.name: modelData.label + (!isKnown ? " Unknown" : (isAllowed ? " Allowed" : " Not allowed"))
+                Accessible.name: modelData.label + " " + (!isKnown ? qsTr("Unknown") : (isAllowed ? qsTr("Allowed") : qsTr("Not allowed")))
                 onIsKnownChanged: requestPaint()
                 onIsAllowedChanged: requestPaint()
                 onInkChanged: requestPaint()

@@ -385,7 +385,7 @@ Window {
                 bottomLeftRadius: 15.5
                 color: panel.well
                 Accessible.role: Accessible.Graphic
-                Accessible.name: panel.sheetName + ", " + (panel.landscape ? "landscape" : "portrait") + ", " + panel.scaling + " percent"
+                Accessible.name: qsTr("%1, %2, %3 percent").arg(panel.sheetName).arg(panel.landscape ? qsTr("landscape") : qsTr("portrait")).arg(panel.scaling)
 
                 Rectangle {
                     id: leaf
@@ -540,7 +540,7 @@ Window {
                         border.color: panel.focusRing
                     }
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Scaling"
+                    Accessible.name: qsTr("Scaling")
 
                     function take() {
                         const typed = parseInt(input.text, 10);
@@ -581,7 +581,7 @@ Window {
                         validator: IntValidator { bottom: 1; top: 9999 }
                         activeFocusOnTab: true
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "Scale"
+                        Accessible.name: qsTr("Scale")
                         onActiveFocusChanged: {
                             if (activeFocus)
                                 selectAll();
@@ -631,7 +631,7 @@ Window {
                     border.width: panel.dark ? 0 : 0.5
                     border.color: panel.fieldRim
                     Accessible.role: Accessible.SpinBox
-                    Accessible.name: "Scaling"
+                    Accessible.name: qsTr("Scaling")
                     Rectangle {
                         x: 2; y: 11.5; width: parent.width - 4; height: 1
                         color: panel.dark ? "#545251" : "#cccccc"
@@ -666,7 +666,7 @@ Window {
                 radius: 12
                 color: helpArea.pressed ? (panel.dark ? "#4a4643" : "#dfdfdf") : panel.push
                 Accessible.role: Accessible.Button
-                Accessible.name: "Help"
+                Accessible.name: qsTr("Help")
                 Words {
                     anchors.centerIn: parent
                     text: "?"

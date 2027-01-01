@@ -51,7 +51,7 @@ Rectangle {
             fillColor: root.ctrlFill
             pressedColor: root.ctrlPressed
             inkColor: root.ctrlInk
-            accessibleLabel: "Match mode"
+            accessibleLabel: qsTr("Match mode")
             items: root.matchModes
             current: root.matchModes[root.matchIndex] ? root.matchModes[root.matchIndex].value : "all"
             onChosenIndex: (idx, val) => {

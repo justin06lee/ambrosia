@@ -91,7 +91,7 @@ Rectangle {
         selectByMouse: true
         activeFocusOnTab: true
         Accessible.role: Accessible.EditableText
-        Accessible.name: field.objectName || "Field"
+        Accessible.name: field.objectName || qsTr("Field")
         onActiveFocusChanged: if (!activeFocus) field.commit()
         MouseArea {
             anchors.fill: parent

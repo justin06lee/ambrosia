@@ -703,7 +703,7 @@ Window {
                         border.color: filterBtn.activeFocus ? Theme.accent.bg : Look.pillRim
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Filter Messages"
+                        Accessible.name: qsTr("Filter Messages")
                         Keys.onSpacePressed: (event) => { filterMenu.open(); event.accepted = true; }
                         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } filterMenu.open(); event.accepted = true; }
                         Glyph {
@@ -777,7 +777,7 @@ Window {
                                 selectByMouse: true
                                 selectionColor: Theme.textHighlight
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: "Search Messages"
+                                Accessible.name: qsTr("Search Messages")
                                 onTextChanged: win.searchQuery = text
                                 Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                                 Keys.onPressed: (event) => {
@@ -828,7 +828,7 @@ Window {
                                     : Look.hairline))
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Filter Unread Messages"
+                        Accessible.name: qsTr("Filter Unread Messages")
                         Accessible.checked: win.unreadOnly
                         Keys.onSpacePressed: (event) => { win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
                         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.chatFilter = (win.chatFilter === "unread" ? "all" : "unread"); event.accepted = true; }
@@ -1324,7 +1324,7 @@ Window {
                     border.color: newChatBtn.activeFocus ? Theme.accent.bg : Look.pillRim
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: "New Message"
+                    Accessible.name: qsTr("New Message")
                     Keys.onSpacePressed: (event) => { win.openNewChat(); event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } win.openNewChat(); event.accepted = true; }
                     Glyph {
@@ -2196,7 +2196,7 @@ Window {
                         radius: 12
                         color: attBtnMa.containsMouse ? Look.imessageBlue : Look.pillFill
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Send File"
+                        Accessible.name: qsTr("Send File")
                         Text {
                             id: attBtnLbl
                             anchors.centerIn: parent

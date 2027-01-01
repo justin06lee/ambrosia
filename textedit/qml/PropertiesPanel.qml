@@ -144,7 +144,7 @@ Window {
             clip: true
             activeFocusOnTab: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: line.key ? (line.key.charAt(0).toUpperCase() + line.key.slice(1)) : "Property"
+            Accessible.name: line.key ? (line.key.charAt(0).toUpperCase() + line.key.slice(1)) : qsTr("Property")
             focus: line.first
             text: panel.doc.info[line.key] ?? ""
             font.family: Theme.uiFont
@@ -257,7 +257,7 @@ Window {
                     width: Math.max(30, contentWidth + 8)
                     activeFocusOnTab: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Keywords"
+                    Accessible.name: qsTr("Keywords")
                     font.family: Theme.uiFont
                     font.pixelSize: 11
                     color: panel.ink
@@ -313,7 +313,7 @@ Window {
                 wrapMode: TextEdit.Wrap
                 activeFocusOnTab: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Comment"
+                Accessible.name: qsTr("Comment")
                 text: panel.doc.info.comment ?? ""
                 font.family: Theme.uiFont
                 font.pixelSize: 11

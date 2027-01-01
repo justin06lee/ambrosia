@@ -2146,7 +2146,7 @@ describe("QML runtime hygiene", () => {
         if (!confirm.includes("Accessible.passwordEdit") || !confirm.includes("Keys.onEscapePressed"))
             missing.push("shell/ConfirmDialog.qml missing passwordEdit or Escape dismiss");
         const menuView = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
-        if (!menuView.includes('Accessible.name: "Search Help"'))
+        if (!menuView.includes('Accessible.name: Tr.t("Search Help")'))
             missing.push("shell/MenuView.qml missing Search Help AT-SPI");
 
         // R2233: Finder Deselect All (⌥⌘A), Home/End, ⌘M/⌘. & RenameField a11y/menu

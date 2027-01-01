@@ -119,7 +119,7 @@ Rectangle {
     }
     activeFocusOnTab: true
     Accessible.role: Accessible.EditableText
-    Accessible.name: kind === "date" ? "Date" : "Time"
+    Accessible.name: kind === "date" ? qsTr("Date") : qsTr("Time")
     Accessible.description: value
     onActiveFocusChanged: typed = ""
 

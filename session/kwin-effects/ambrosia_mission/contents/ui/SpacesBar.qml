@@ -50,6 +50,25 @@ Item {
     // Highlighted while a window is dragged over the + button to make a new Space.
     property bool plusDropHighlight: false
 
+    readonly property bool isKorean: Qt.locale().name.startsWith("ko")
+    readonly property bool isArabic: Qt.locale().name.startsWith("ar")
+    function trText(s) {
+        if (isKorean) {
+            if (s === "Desktop") return "데스크탑";
+            if (s === "Add Desktop") return "데스크탑 추가";
+        } else if (isArabic) {
+            if (s === "Desktop") return "سطح المكتب";
+            if (s === "Add Desktop") return "إضافة سطح مكتب";
+        }
+        return s;
+    }
+    function closeSpaceName(label) {
+        const d = label || trText("Desktop");
+        if (isKorean) return d + " 닫기";
+        if (isArabic) return "إغلاق " + d;
+        return "Close " + d;
+    }
+
     // The row a point of the bar is on, or -1: where a dragged window lands.
     function indexAt(x, y) {
         if (y < 0 || y > height) return -1;
@@ -196,7 +215,7 @@ Item {
                         border.width: 1
                         border.color: Theme.color.glass.edge
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Close " + String((space.modelData && space.modelData.name) ?? "Desktop")
+                        Accessible.name: bar.closeSpaceName(String((space.modelData && space.modelData.name) ?? ""))
 
                         Repeater {
                             model: [45, -45]
@@ -291,7 +310,7 @@ Item {
         width: 36
         height: bar.height
         Accessible.role: Accessible.Button
-        Accessible.name: "Add Desktop"
+        Accessible.name: bar.trText("Add Desktop")
 
         Rectangle {
             anchors.centerIn: parent

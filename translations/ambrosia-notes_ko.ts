@@ -740,5 +740,53 @@
       <source>␣ / ⇥ Insert</source>
       <translation>␣ / ⇥ 삽입</translation>
     </message>
+      <message>
+      <source>Default text size</source>
+      <translation>기본 텍스트 크기</translation>
+    </message>
+    <message>
+      <source>Filter kind</source>
+      <translation>필터 종류</translation>
+    </message>
+    <message>
+      <source>Folder name</source>
+      <translation>폴더 이름</translation>
+    </message>
+    <message>
+      <source>Highlight %1</source>
+      <translation>하이라이트 %1</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>링크</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>다음</translation>
+    </message>
+    <message>
+      <source>Note password</source>
+      <translation>메모 암호</translation>
+    </message>
+    <message>
+      <source>Notes gallery</source>
+      <translation>메모 갤러리</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>암호</translation>
+    </message>
+    <message>
+      <source>Previous</source>
+      <translation>이전</translation>
+    </message>
+    <message>
+      <source>Unlock note</source>
+      <translation>메모 잠금 해제</translation>
+    </message>
+    <message>
+      <source>Verify Password</source>
+      <translation>암호 확인</translation>
+    </message>
   </context>
 </TS>

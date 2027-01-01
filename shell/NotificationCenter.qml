@@ -780,7 +780,7 @@ Item {
                             width: 30; height: 30; radius: 15
                             color: Theme.dark ? Qt.rgba(1, 0.62, 0.04, 0.24) : Qt.rgba(1, 0.62, 0.04, 0.18)
                             Accessible.role: Accessible.Button
-                            Accessible.name: Timers.paused ? "Resume timer" : "Pause timer"
+                            Accessible.name: Timers.paused ? Tr.t("Resume timer") : Tr.t("Pause timer")
                             Icon {
                                 anchors.centerIn: parent
                                 name: Timers.paused ? "play" : "pause"
@@ -797,7 +797,7 @@ Item {
                             width: 32; height: 30; radius: 15
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Add one minute to timer"
+                            Accessible.name: Tr.t("Add one minute to timer")
                             Label {
                                 anchors.centerIn: parent
                                 text: "+1m"
@@ -815,7 +815,7 @@ Item {
                             width: 30; height: 30; radius: 15
                             color: Theme.dark ? Qt.rgba(1, 1, 1, 0.12) : Qt.rgba(0, 0, 0, 0.08)
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Cancel timer"
+                            Accessible.name: Tr.t("Cancel timer")
                             Label {
                                 anchors.centerIn: parent
                                 text: "×"
@@ -1126,7 +1126,7 @@ Item {
                                         width: 20; height: 20; radius: 6
                                         opacity: catRow.index > 0 ? 1 : 0.3
                                         Accessible.role: Accessible.Button
-                                        Accessible.name: "Move " + catRow.modelData.name + " up"
+                                        Accessible.name: Tr.fmt("Move %1 up", catRow.modelData.name)
                                         color: upArea.containsMouse && catRow.index > 0
                                             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
                                             : "transparent"
@@ -1144,7 +1144,7 @@ Item {
                                         width: 20; height: 20; radius: 6
                                         opacity: catRow.index < nc.orderedCatalog.length - 1 ? 1 : 0.3
                                         Accessible.role: Accessible.Button
-                                        Accessible.name: "Move " + catRow.modelData.name + " down"
+                                        Accessible.name: Tr.fmt("Move %1 down", catRow.modelData.name)
                                         color: downArea.containsMouse && catRow.index < nc.orderedCatalog.length - 1
                                             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.18) : Qt.rgba(0, 0, 0, 0.10))
                                             : "transparent"
@@ -1197,7 +1197,7 @@ Item {
                             height: 28
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: nc.editingWidgets ? "Done editing widgets" : "Edit Widgets"
+                            Accessible.name: nc.editingWidgets ? Tr.t("Done editing widgets") : Tr.t("Edit Widgets")
                             Keys.onPressed: (event) => {
                                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                                     nc.editingWidgets = !nc.editingWidgets;
@@ -1237,7 +1237,7 @@ Item {
                             height: 28
                             activeFocusOnTab: true
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Clear All Notifications"
+                            Accessible.name: Tr.t("Clear All Notifications")
                             Keys.onPressed: (event) => {
                                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                                     NotificationStore.clearAll();
@@ -2008,7 +2008,7 @@ Item {
             anchors.fill: parent
             hoverEnabled: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Batteries"
+            Accessible.name: Tr.t("Batteries")
             onClicked: { Popups.close(); Session.settings("battery"); }
         }
         Row {
@@ -2023,7 +2023,7 @@ Item {
                     width: 64
                     spacing: 5
                     Accessible.role: Accessible.StaticText
-                    Accessible.name: `${ringCol.modelData.name}: ${ringCol.modelData.percent}%${ringCol.modelData.charging ? ", charging" : ""}${ringCol.modelData.timeLeft ? (", " + ringCol.modelData.timeLeft) : ""}`
+                    Accessible.name: `${ringCol.modelData.name}: ${ringCol.modelData.percent}%${ringCol.modelData.charging ? (", " + Tr.t("charging")) : ""}${ringCol.modelData.timeLeft ? (", " + ringCol.modelData.timeLeft) : ""}`
 
                     Item {
                         anchors.horizontalCenter: parent.horizontalCenter

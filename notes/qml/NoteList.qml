@@ -270,7 +270,7 @@ Item {
         onHeightChanged: Qt.callLater(list.reveal)
         Controls.ScrollBar.vertical: ScrollThumb {}
         Accessible.role: Accessible.List
-        Accessible.name: "Notes"
+        Accessible.name: qsTr("Notes")
         activeFocusOnTab: true
 
         Keys.onPressed: (event) => {

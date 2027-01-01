@@ -90,7 +90,7 @@ Item {
                 height: Look.control
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "View Options"
+                Accessible.name: qsTr("View Options")
                 Keys.onSpacePressed: (event) => { viewsMenu.openUnder(views); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewsMenu.openUnder(views); event.accepted = true; }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewsMenu.openUnder(views); event.accepted = true; }

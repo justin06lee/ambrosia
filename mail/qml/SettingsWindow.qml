@@ -419,7 +419,7 @@ PreferencesWindow {
                     opacity: 0
                     activeFocusOnTab: false
                     dark: settings.dark
-                    accessibleLabel: "Message list font"
+                    accessibleLabel: qsTr("Message list font")
                     items: fontsColorsPage.fontItemsWithCurrent(fontsColorsPage.listFontPresets, Prefs.listFont)
                     current: Prefs.listFont
                     onChosen: (v) => Prefs.listFont = String(v || Prefs.listFont)
@@ -444,7 +444,7 @@ PreferencesWindow {
                     opacity: 0
                     activeFocusOnTab: false
                     dark: settings.dark
-                    accessibleLabel: "Message font"
+                    accessibleLabel: qsTr("Message font")
                     items: fontsColorsPage.fontItemsWithCurrent(fontsColorsPage.msgFontPresets, Prefs.messageFont)
                     current: Prefs.messageFont
                     onChosen: (v) => Prefs.messageFont = String(v || Prefs.messageFont)
@@ -469,7 +469,7 @@ PreferencesWindow {
                     opacity: 0
                     activeFocusOnTab: false
                     dark: settings.dark
-                    accessibleLabel: "Fixed-width font"
+                    accessibleLabel: qsTr("Fixed-width font")
                     items: fontsColorsPage.fontItemsWithCurrent(fontsColorsPage.fixedFontPresets, Prefs.fixedFont)
                     current: Prefs.fixedFont
                     onChosen: (v) => Prefs.fixedFont = String(v || Prefs.fixedFont)

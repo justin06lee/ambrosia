@@ -324,7 +324,7 @@ Item {
                 fillColor: sheet.ctrlFill
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
-                accessibleLabel: "Format"
+                accessibleLabel: qsTr("Format")
                 items: sheet.formatOptions
                 current: sheet.selectedFormat
                 onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
@@ -371,7 +371,7 @@ Item {
                 fillColor: sheet.ctrlFill
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
-                accessibleLabel: "Encryption"
+                accessibleLabel: qsTr("Encryption")
                 items: sheet.encryptionChoices
                 current: sheet.selectedEncryption
                 onChosen: (v) => sheet.selectedEncryption = String(v || sheet.selectedEncryption)
@@ -408,7 +408,7 @@ Item {
                 fillColor: sheet.ctrlFill
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
-                accessibleLabel: "Partitions"
+                accessibleLabel: qsTr("Partitions")
                 items: sheet.partitionChoices
                 current: sheet.selectedPartitions
                 onChosen: (v) => sheet.selectedPartitions = String(v || sheet.selectedPartitions)
@@ -445,7 +445,7 @@ Item {
                 fillColor: sheet.ctrlFill
                 pressedColor: sheet.ctrlPressed
                 inkColor: sheet.btnInk
-                accessibleLabel: "Image Format"
+                accessibleLabel: qsTr("Image Format")
                 items: sheet.imageFormatChoices
                 current: sheet.selectedImageFormat
                 onChosen: (v) => sheet.selectedImageFormat = String(v || sheet.selectedImageFormat)

@@ -69,7 +69,7 @@ Rectangle {
         selectByMouse: true
         clip: true
         Accessible.role: Accessible.EditableText
-        Accessible.name: "Font Size"
+        Accessible.name: qsTr("Font Size")
         validator: DoubleValidator { bottom: 1; top: 999; decimals: 1; notation: DoubleValidator.StandardNotation }
         onActiveFocusChanged: activeFocus ? selectAll() : text = field.show(field.size)
         onAccepted: {

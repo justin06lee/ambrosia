@@ -66,7 +66,7 @@ Item {
 
     visible: told !== null
     Accessible.role: Accessible.Pane
-    Accessible.name: page.told?.title ?? "Disk details"
+    Accessible.name: page.told?.title ?? qsTr("Disk details")
 
     DiskIcon {
         anchors.left: parent.left

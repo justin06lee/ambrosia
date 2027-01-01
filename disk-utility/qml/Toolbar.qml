@@ -112,7 +112,7 @@ Item {
                 height: Look.control
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "View"
+                Accessible.name: qsTr("View")
                 Keys.onSpacePressed: (event) => { viewMenu.open(underView); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewMenu.open(underView); event.accepted = true; }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } viewMenu.open(underView); event.accepted = true; }
@@ -212,7 +212,7 @@ Item {
                     height: Look.control
                     activeFocusOnTab: volumeTool.canAdd
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Add Volume"
+                    Accessible.name: qsTr("Add Volume")
                     Keys.onSpacePressed: (event) => { if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
                     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canAdd && toolbar.window.addVolume) { toolbar.window.addVolume(); event.accepted = true; } }
@@ -265,7 +265,7 @@ Item {
                     height: Look.control
                     activeFocusOnTab: volumeTool.canRemove
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Delete Volume"
+                    Accessible.name: qsTr("Delete Volume")
                     Keys.onSpacePressed: (event) => { if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }
                     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (volumeTool.canRemove && toolbar.window.removeVolume) { toolbar.window.removeVolume(); event.accepted = true; } }

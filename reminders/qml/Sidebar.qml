@@ -383,7 +383,7 @@ Item {
                                 selectByMouse: true
                                 renderType: Text.NativeRendering
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: row.isGroup ? "Group name" : "List name"
+                                Accessible.name: row.isGroup ? qsTr("Group name") : qsTr("List name")
                                 property bool done: false
                                 function finish(keep) {
                                     if (done)

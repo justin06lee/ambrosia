@@ -206,7 +206,7 @@ Item {
                 id: helpArea
                 anchors.fill: parent
                 Accessible.role: Accessible.Button
-                Accessible.name: "Help"
+                Accessible.name: qsTr("Help")
                 onClicked: {
                     if (sheet.onHelp)
                         sheet.onHelp();

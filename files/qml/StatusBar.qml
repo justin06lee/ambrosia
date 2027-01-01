@@ -66,7 +66,7 @@ Rectangle {
         height: 24
         activeFocusOnTab: visible
         Accessible.role: Accessible.Slider
-        Accessible.name: "Icon Size"
+        Accessible.name: qsTr("Icon Size")
         Accessible.description: (bar.finder.iconSize ?? 64) + " pt"
 
         readonly property int minSize: 20

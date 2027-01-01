@@ -890,5 +890,77 @@ For help creating a good password, click the key.</source>
     <message><source>User</source><translation>مستخدم</translation></message>
     <message><source>Zip archive</source><translation>أرشيف Zip</translation></message>
     <message><source>Zstandard archive (.tar.zst)</source><translation>أرشيف Zstandard (.tar.zst)</translation></message>
-</context>
+    <message>
+      <source>%1 list</source>
+      <translation>قائمة %1</translation>
+    </message>
+    <message>
+      <source>%1, sorted ascending</source>
+      <translation>%1، مرتبة تصاعديًا</translation>
+    </message>
+    <message>
+      <source>%1, sorted descending</source>
+      <translation>%1، مرتبة تنازليًا</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>إضافة</translation>
+    </message>
+    <message>
+      <source>Add Search Criterion</source>
+      <translation>إضافة معيار بحث</translation>
+    </message>
+    <message>
+      <source>Burn Speed</source>
+      <translation>سرعة النسخ</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Hide Search Criterion</source>
+      <translation>إخفاء معيار البحث</translation>
+    </message>
+    <message>
+      <source>Icon Size</source>
+      <translation>حجم الأيقونات</translation>
+    </message>
+    <message>
+      <source>No Color</source>
+      <translation>بلا لون</translation>
+    </message>
+    <message>
+      <source>Pause preview</source>
+      <translation>إيقاف المعاينة مؤقتًا</translation>
+    </message>
+    <message>
+      <source>Play preview</source>
+      <translation>تشغيل المعاينة</translation>
+    </message>
+    <message>
+      <source>Preview pane</source>
+      <translation>جزء المعاينة</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>إزالة</translation>
+    </message>
+    <message>
+      <source>Save Search</source>
+      <translation>حفظ البحث</translation>
+    </message>
+    <message>
+      <source>Save Smart Folder Name</source>
+      <translation>حفظ اسم المجلد الذكي</translation>
+    </message>
+    <message>
+      <source>Tab bar, %1 tabs</source>
+      <translation>شريط علامات التبويب، %1 من علامات التبويب</translation>
+    </message>
+    <message>
+      <source>Tab bar, 1 tab</source>
+      <translation>شريط علامات التبويب، علامة تبويب واحدة</translation>
+    </message>
+  </context>
 </TS>

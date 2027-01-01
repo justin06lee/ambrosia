@@ -338,7 +338,7 @@ Item {
                         fillColor: root.btnBg
                         pressedColor: root.btnPressed
                         inkColor: root.ink
-                        accessibleLabel: "Filter kind"
+                        accessibleLabel: qsTr("Filter kind")
                         items: root.ruleKindItems
                         current: ruleRow.kind
                         onChosen: (v) => root.setRuleKind(ruleRow.index, v)

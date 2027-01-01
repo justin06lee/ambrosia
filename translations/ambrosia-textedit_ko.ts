@@ -464,5 +464,61 @@
       <source>␣ / ⇥ Insert</source>
       <translation>␣ / ⇥ 삽입</translation>
     </message>
+      <message>
+      <source>Clear %1</source>
+      <translation>%1 지우기</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>설명</translation>
+    </message>
+    <message>
+      <source>Document property</source>
+      <translation>문서 속성</translation>
+    </message>
+    <message>
+      <source>Field</source>
+      <translation>필드</translation>
+    </message>
+    <message>
+      <source>Font Size</source>
+      <translation>서체 크기</translation>
+    </message>
+    <message>
+      <source>Highlight Color</source>
+      <translation>하이라이트 색상</translation>
+    </message>
+    <message>
+      <source>Keywords</source>
+      <translation>키워드</translation>
+    </message>
+    <message>
+      <source>Line</source>
+      <translation>줄</translation>
+    </message>
+    <message>
+      <source>Next match</source>
+      <translation>다음 일치 항목</translation>
+    </message>
+    <message>
+      <source>Number value</source>
+      <translation>숫자 값</translation>
+    </message>
+    <message>
+      <source>Previous match</source>
+      <translation>이전 일치 항목</translation>
+    </message>
+    <message>
+      <source>Property</source>
+      <translation>속성</translation>
+    </message>
+    <message>
+      <source>Replace All</source>
+      <translation>모두 대치</translation>
+    </message>
+    <message>
+      <source>Text Color</source>
+      <translation>텍스트 색상</translation>
+    </message>
   </context>
 </TS>

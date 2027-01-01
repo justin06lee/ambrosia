@@ -125,7 +125,7 @@ Rectangle {
             clip: true
             selectByMouse: true
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Search History"
+            Accessible.name: qsTr("Search History")
             onTextEdited: sidebar.window.historyQuery = text
             Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                 sidebar.window.closeHistorySearch();

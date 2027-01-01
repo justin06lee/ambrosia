@@ -93,7 +93,7 @@ Rectangle {
             border.width: 1
             border.color: focused ? "transparent" : ((Theme.increaseContrast || Theme.showBorders) ? (Theme.dark ? "#888685" : "#8c8c8c") : (Theme.dark ? "#353332" : "#dcdcdc"))
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Page"
+            Accessible.name: qsTr("Page")
             Rectangle {
                 visible: pageBox.focused
                 anchors.fill: parent

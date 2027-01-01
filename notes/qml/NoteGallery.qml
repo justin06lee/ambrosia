@@ -128,7 +128,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
         Accessible.role: Accessible.List
-        Accessible.name: "Notes gallery"
+        Accessible.name: qsTr("Notes gallery")
 
         readonly property real usableWidth: Math.max(gallery.cardWidth, flick.width - 48)
         readonly property int cols: Math.max(1, Math.floor((usableWidth + gallery.cardGap) / (gallery.cardWidth + gallery.cardGap)))
@@ -218,7 +218,7 @@ Item {
                                 width: gallery.cardWidth
                                 height: gallery.cardPreviewH + 46
                                 Accessible.role: Accessible.ListItem
-                                Accessible.name: modelData.title || "Note"
+                                Accessible.name: modelData.title || qsTr("Note")
 
                                 // Preview sheet
                                 Rectangle {

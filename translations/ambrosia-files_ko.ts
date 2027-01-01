@@ -890,5 +890,77 @@ For help creating a good password, click the key.</source>
     <message><source>User</source><translation>사용자</translation></message>
     <message><source>Zip archive</source><translation>Zip 압축 파일</translation></message>
     <message><source>Zstandard archive (.tar.zst)</source><translation>Zstandard 압축 파일(.tar.zst)</translation></message>
-</context>
+    <message>
+      <source>%1 list</source>
+      <translation>%1 목록</translation>
+    </message>
+    <message>
+      <source>%1, sorted ascending</source>
+      <translation>%1, 오름차순 정렬</translation>
+    </message>
+    <message>
+      <source>%1, sorted descending</source>
+      <translation>%1, 내림차순 정렬</translation>
+    </message>
+    <message>
+      <source>Add</source>
+      <translation>추가</translation>
+    </message>
+    <message>
+      <source>Add Search Criterion</source>
+      <translation>검색 기준 추가</translation>
+    </message>
+    <message>
+      <source>Burn Speed</source>
+      <translation>굽기 속도</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Hide Search Criterion</source>
+      <translation>검색 기준 가리기</translation>
+    </message>
+    <message>
+      <source>Icon Size</source>
+      <translation>아이콘 크기</translation>
+    </message>
+    <message>
+      <source>No Color</source>
+      <translation>색상 없음</translation>
+    </message>
+    <message>
+      <source>Pause preview</source>
+      <translation>미리보기 일시 정지</translation>
+    </message>
+    <message>
+      <source>Play preview</source>
+      <translation>미리보기 재생</translation>
+    </message>
+    <message>
+      <source>Preview pane</source>
+      <translation>미리보기 패널</translation>
+    </message>
+    <message>
+      <source>Remove</source>
+      <translation>제거</translation>
+    </message>
+    <message>
+      <source>Save Search</source>
+      <translation>검색 저장</translation>
+    </message>
+    <message>
+      <source>Save Smart Folder Name</source>
+      <translation>스마트 폴더 이름 저장</translation>
+    </message>
+    <message>
+      <source>Tab bar, %1 tabs</source>
+      <translation>탭 막대, 탭 %1개</translation>
+    </message>
+    <message>
+      <source>Tab bar, 1 tab</source>
+      <translation>탭 막대, 탭 1개</translation>
+    </message>
+  </context>
 </TS>

@@ -721,5 +721,29 @@
       <source>Symbols resolved for %1</source>
       <translation>%1의 기호 확인됨</translation>
     </message>
+      <message>
+      <source>%1 summary</source>
+      <translation>%1 요약</translation>
+    </message>
+    <message>
+      <source>%1 table</source>
+      <translation>%1 표</translation>
+    </message>
+    <message>
+      <source>%1, sorted ascending</source>
+      <translation>%1, 오름차순 정렬</translation>
+    </message>
+    <message>
+      <source>%1, sorted descending</source>
+      <translation>%1, 내림차순 정렬</translation>
+    </message>
+    <message>
+      <source>Activity Monitor Tabs</source>
+      <translation>활성 상태 보기 탭</translation>
+    </message>
+    <message>
+      <source>View Options</source>
+      <translation>보기 옵션</translation>
+    </message>
   </context>
 </TS>

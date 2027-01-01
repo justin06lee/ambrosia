@@ -75,7 +75,7 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Accessible.role: Accessible.List
-        Accessible.name: "Duplicate photos"
+        Accessible.name: qsTr("Duplicate photos")
         Controls.ScrollBar.vertical: Controls.ScrollBar { policy: Controls.ScrollBar.AsNeeded }
 
         Column {

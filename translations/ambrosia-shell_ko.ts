@@ -1879,5 +1879,137 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>Player %1</source>
       <translation>플레이어 %1</translation>
     </message>
+      <message>
+      <source>%1 Popover</source>
+      <translation>%1 팝오버</translation>
+    </message>
+    <message>
+      <source>%1 Stack</source>
+      <translation>%1 스택</translation>
+    </message>
+    <message>
+      <source>%1, %2 windows</source>
+      <translation>%1, 윈도우 %2개</translation>
+    </message>
+    <message>
+      <source>%1, running</source>
+      <translation>%1, 실행 중</translation>
+    </message>
+    <message>
+      <source>Account</source>
+      <translation>계정</translation>
+    </message>
+    <message>
+      <source>Account: %1</source>
+      <translation>계정: %1</translation>
+    </message>
+    <message>
+      <source>Add one minute to timer</source>
+      <translation>타이머에 1분 추가</translation>
+    </message>
+    <message>
+      <source>Application menu bar</source>
+      <translation>앱 메뉴 막대</translation>
+    </message>
+    <message>
+      <source>Background Sounds Volume</source>
+      <translation>배경 사운드 음량</translation>
+    </message>
+    <message>
+      <source>Cancel timer</source>
+      <translation>타이머 취소</translation>
+    </message>
+    <message>
+      <source>Clear search</source>
+      <translation>검색 지우기</translation>
+    </message>
+    <message>
+      <source>Close Screenshot</source>
+      <translation>스크린샷 닫기</translation>
+    </message>
+    <message>
+      <source>Confirmation</source>
+      <translation>확인</translation>
+    </message>
+    <message>
+      <source>Display Brightness</source>
+      <translation>디스플레이 밝기</translation>
+    </message>
+    <message>
+      <source>Done editing widgets</source>
+      <translation>위젯 편집 완료</translation>
+    </message>
+    <message>
+      <source>Hide Password</source>
+      <translation>암호 가리기</translation>
+    </message>
+    <message>
+      <source>Menu</source>
+      <translation>메뉴</translation>
+    </message>
+    <message>
+      <source>Move %1 down</source>
+      <translation>%1 아래로 이동</translation>
+    </message>
+    <message>
+      <source>Move %1 up</source>
+      <translation>%1 위로 이동</translation>
+    </message>
+    <message>
+      <source>Pause timer</source>
+      <translation>타이머 일시 정지</translation>
+    </message>
+    <message>
+      <source>Rename %1</source>
+      <translation>%1 이름 변경</translation>
+    </message>
+    <message>
+      <source>Resume timer</source>
+      <translation>타이머 재개</translation>
+    </message>
+    <message>
+      <source>Screenshot Preview</source>
+      <translation>스크린샷 미리보기</translation>
+    </message>
+    <message>
+      <source>Search Emoji</source>
+      <translation>이모티콘 검색</translation>
+    </message>
+    <message>
+      <source>Search Help</source>
+      <translation>도움말 검색</translation>
+    </message>
+    <message>
+      <source>Search Results</source>
+      <translation>검색 결과</translation>
+    </message>
+    <message>
+      <source>Show Emoji</source>
+      <translation>이모티콘 보기</translation>
+    </message>
+    <message>
+      <source>Show Password</source>
+      <translation>암호 보기</translation>
+    </message>
+    <message>
+      <source>Show Symbols</source>
+      <translation>기호 보기</translation>
+    </message>
+    <message>
+      <source>Sound Volume</source>
+      <translation>사운드 음량</translation>
+    </message>
+    <message>
+      <source>System status bar</source>
+      <translation>시스템 상태 막대</translation>
+    </message>
+    <message>
+      <source>Window Tiling Options</source>
+      <translation>윈도우 타일링 옵션</translation>
+    </message>
+    <message>
+      <source>charging</source>
+      <translation>충전 중</translation>
+    </message>
   </context>
 </TS>

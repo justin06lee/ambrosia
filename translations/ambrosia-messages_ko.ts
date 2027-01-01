@@ -516,5 +516,41 @@
       <source>Unknown</source>
       <translation>알 수 없음</translation>
     </message>
+      <message>
+      <source>Close</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Filter Messages</source>
+      <translation>메시지 필터</translation>
+    </message>
+    <message>
+      <source>Filter Unread Messages</source>
+      <translation>읽지 않은 메시지 필터</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>암호</translation>
+    </message>
+    <message>
+      <source>Search Messages</source>
+      <translation>메시지 검색</translation>
+    </message>
+    <message>
+      <source>Send File</source>
+      <translation>파일 보내기</translation>
+    </message>
+    <message>
+      <source>Testing connection</source>
+      <translation>연결 테스트 중</translation>
+    </message>
+    <message>
+      <source>Text Field</source>
+      <translation>텍스트 필드</translation>
+    </message>
+    <message>
+      <source>Text Size</source>
+      <translation>텍스트 크기</translation>
+    </message>
   </context>
 </TS>

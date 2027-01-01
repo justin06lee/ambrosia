@@ -231,5 +231,93 @@
         <source>Print Help</source>
         <translation>프린트 도움말</translation>
     </message>
-</context>
+    <message>
+      <source>%1, %2, %3 percent</source>
+      <translation>%1, %2, %3퍼센트</translation>
+    </message>
+    <message>
+      <source>Color wheel</source>
+      <translation>색상환</translation>
+    </message>
+    <message>
+      <source>Current color (drag to a swatch to save)</source>
+      <translation>현재 색상(저장하려면 견본으로 드래그)</translation>
+    </message>
+    <message>
+      <source>Double Quote Style</source>
+      <translation>큰따옴표 스타일</translation>
+    </message>
+    <message>
+      <source>Empty swatch</source>
+      <translation>빈 견본</translation>
+    </message>
+    <message>
+      <source>Hide password</source>
+      <translation>암호 가리기</translation>
+    </message>
+    <message>
+      <source>Misspelled word</source>
+      <translation>철자가 틀린 단어</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>이름</translation>
+    </message>
+    <message>
+      <source>PDF</source>
+      <translation>PDF</translation>
+    </message>
+    <message>
+      <source>Pick a color from the screen</source>
+      <translation>화면에서 색상 선택</translation>
+    </message>
+    <message>
+      <source>Quote Style</source>
+      <translation>따옴표 스타일</translation>
+    </message>
+    <message>
+      <source>Save As</source>
+      <translation>별도 저장</translation>
+    </message>
+    <message>
+      <source>Show more options</source>
+      <translation>더 많은 옵션 보기</translation>
+    </message>
+    <message>
+      <source>Show password</source>
+      <translation>암호 보기</translation>
+    </message>
+    <message>
+      <source>Single Quote Style</source>
+      <translation>작은따옴표 스타일</translation>
+    </message>
+    <message>
+      <source>Spelling Language</source>
+      <translation>맞춤법 언어</translation>
+    </message>
+    <message>
+      <source>Spelling Suggestions</source>
+      <translation>맞춤법 제안</translation>
+    </message>
+    <message>
+      <source>Swatch %1</source>
+      <translation>견본 %1</translation>
+    </message>
+    <message>
+      <source>Tags</source>
+      <translation>태그</translation>
+    </message>
+    <message>
+      <source>Where: %1</source>
+      <translation>위치: %1</translation>
+    </message>
+    <message>
+      <source>landscape</source>
+      <translation>가로</translation>
+    </message>
+    <message>
+      <source>portrait</source>
+      <translation>세로</translation>
+    </message>
+  </context>
 </TS>

@@ -52,7 +52,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         Controls.ScrollBar.vertical: ScrollThumb {}
         Accessible.role: Accessible.List
-        Accessible.name: "Fonts"
+        Accessible.name: qsTr("Fonts")
 
         delegate: Item {
             id: line
@@ -86,7 +86,7 @@ Item {
                 size: 11
                 color: line.ink
                 Accessible.role: Accessible.Button
-                Accessible.name: (line.modelData.open ? "Collapse " : "Expand ") + line.modelData.family
+                Accessible.name: line.modelData.open ? qsTr("Collapse %1").arg(line.modelData.family) : qsTr("Expand %1").arg(line.modelData.family)
                 MouseArea {
                     anchors.fill: parent
                     anchors.margins: -7

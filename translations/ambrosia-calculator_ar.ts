@@ -129,5 +129,45 @@
       <source>Copied</source>
       <translation>تم النسخ</translation>
     </message>
+      <message>
+      <source>Base</source>
+      <translation>الأساس</translation>
+    </message>
+    <message>
+      <source>Bit %1</source>
+      <translation>البت %1</translation>
+    </message>
+    <message>
+      <source>Character</source>
+      <translation>حرف</translation>
+    </message>
+    <message>
+      <source>Hide Sidebar</source>
+      <translation>إخفاء الشريط الجانبي</translation>
+    </message>
+    <message>
+      <source>Input Unit: %1</source>
+      <translation>وحدة الإدخال: %1</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>النمط</translation>
+    </message>
+    <message>
+      <source>Result Unit: %1</source>
+      <translation>وحدة النتيجة: %1</translation>
+    </message>
+    <message>
+      <source>Save Math Notes</source>
+      <translation>حفظ ملاحظات الرياضيات</translation>
+    </message>
+    <message>
+      <source>Show Sidebar</source>
+      <translation>إظهار الشريط الجانبي</translation>
+    </message>
+    <message>
+      <source>Swap Units</source>
+      <translation>تبديل الوحدات</translation>
+    </message>
   </context>
 </TS>

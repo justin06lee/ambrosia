@@ -39,7 +39,7 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 400
         Accessible.role: Accessible.List
-        Accessible.name: "Fonts"
+        Accessible.name: qsTr("Fonts")
         Controls.ScrollBar.vertical: ScrollThumb {
             parent: pane
             anchors.top: parent.top

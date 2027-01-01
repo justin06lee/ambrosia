@@ -682,7 +682,7 @@ Item {
                 color: sheet.btnDisabled
                 opacity: 0.55
                 Accessible.role: Accessible.Button
-                Accessible.name: "White balance eyedropper (not available)"
+                Accessible.name: qsTr("White balance eyedropper (not available)")
                 Canvas {
                     anchors.centerIn: parent
                     width: 24; height: 24

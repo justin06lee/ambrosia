@@ -88,7 +88,7 @@ Item {
             width: sign.implicitWidth + 5.5 + 11.5
             height: 13
             Accessible.role: Accessible.Button
-            Accessible.name: (line.typedInto ? "Input Unit" : "Result Unit") + ": " + (Units.unitOf(line.unit)?.name ?? "")
+            Accessible.name: (line.typedInto ? qsTr("Input Unit: %1") : qsTr("Result Unit: %1")).arg(Units.unitOf(line.unit)?.name ?? "")
 
             Text {
                 id: sign
@@ -149,7 +149,7 @@ Item {
         width: 34
         height: 30
         Accessible.role: Accessible.Button
-        Accessible.name: "Swap Units"
+        Accessible.name: qsTr("Swap Units")
 
         Shape {
             x: 9.5
