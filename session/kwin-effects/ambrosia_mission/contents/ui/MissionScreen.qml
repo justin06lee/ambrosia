@@ -152,10 +152,10 @@ Item {
             if (peekedIndex >= 0) peekedIndex = -1;
             else leave();
         }
-        else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Left) stepDesktop(-1);
-        else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Right) stepDesktop(1);
-        else if (event.key === Qt.Key_BracketLeft) stepDesktop(-1);
-        else if (event.key === Qt.Key_BracketRight) stepDesktop(1);
+        else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Left) stepDesktop(bar.isArabic ? 1 : -1);
+        else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_Right) stepDesktop(bar.isArabic ? -1 : 1);
+        else if (event.key === Qt.Key_BracketLeft) stepDesktop(bar.isArabic ? 1 : -1);
+        else if (event.key === Qt.Key_BracketRight) stepDesktop(bar.isArabic ? -1 : 1);
         else if (event.key === Qt.Key_Left) step(-1, 0);
         else if (event.key === Qt.Key_Right) step(1, 0);
         else if (event.key === Qt.Key_Up) step(0, -1);

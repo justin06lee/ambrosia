@@ -285,8 +285,9 @@ KWin.TabBoxSwitcher {
                 }
 
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Left || event.key === Qt.Key_QuoteLeft || event.key === Qt.Key_AsciiTilde) step(-1);
-                    else if (event.key === Qt.Key_Right) step(1);
+                    if (event.key === Qt.Key_QuoteLeft || event.key === Qt.Key_AsciiTilde) step(-1);
+                    else if (event.key === Qt.Key_Left) step(strip.isArabic ? 1 : -1);
+                    else if (event.key === Qt.Key_Right) step(strip.isArabic ? -1 : 1);
                     else if (event.key === Qt.Key_Home && count > 0) tabBox.currentIndex = 0;
                     else if (event.key === Qt.Key_End && count > 0) tabBox.currentIndex = count - 1;
                     else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) {

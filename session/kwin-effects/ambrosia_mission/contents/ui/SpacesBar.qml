@@ -11,6 +11,8 @@ import Ambrosia
 // (tools/qmlshot/sheets/mission-control.qml).
 Item {
     id: bar
+    LayoutMirroring.enabled: isArabic
+    LayoutMirroring.childrenInherit: true
 
     // Rows of { name, current }, in order.
     property var spaces: []
@@ -62,8 +64,15 @@ Item {
         }
         return s;
     }
+    function localizeSpaceName(raw) {
+        const s = String(raw ?? "");
+        if (s === "Desktop") return trText("Desktop");
+        const m = /^Desktop\s+(\d+)$/.exec(s);
+        if (m) return trText("Desktop") + " " + m[1];
+        return s;
+    }
     function closeSpaceName(label) {
-        const d = label || trText("Desktop");
+        const d = localizeSpaceName(label) || trText("Desktop");
         if (isKorean) return d + " 닫기";
         if (isArabic) return "إغلاق " + d;
         return "Close " + d;
@@ -81,9 +90,12 @@ Item {
         return -1;
     }
 
-    // Whether a dragged window is over the right-end + button.
+    // Whether a dragged window is over the trailing + button (right in LTR, left in RTL).
     function isOverPlus(x, y) {
-        return y >= 0 && y <= height && x >= plus.x - 16 && x <= width;
+        if (y < 0 || y > height) return false;
+        return isArabic
+            ? (x >= 0 && x <= plus.x + plus.width + 16)
+            : (x >= plus.x - 16 && x <= width);
     }
 
     implicitHeight: closedHeight + (openHeight - closedHeight) * reveal
@@ -142,13 +154,15 @@ Item {
                 height: bar.height
                 opacity: bar.dragFrom === space.index ? 0.55 : 1.0
                 Accessible.role: Accessible.PageTab
-                Accessible.name: String((space.modelData && space.modelData.name) ?? "")
+                Accessible.name: bar.localizeSpaceName((space.modelData && space.modelData.name) ?? "")
                 Accessible.selected: space.current
 
                 // Drop-target indicator when dragging another Space onto this slot.
                 Rectangle {
                     visible: bar.dragFrom >= 0 && bar.dragTarget === space.index && bar.dragFrom !== space.index
-                    x: bar.dragFrom < space.index ? parent.width + 6 : -9
+                    x: bar.isArabic
+                        ? (bar.dragFrom < space.index ? -9 : parent.width + 6)
+                        : (bar.dragFrom < space.index ? parent.width + 6 : -9)
                     y: bar.pad
                     width: 3
                     height: bar.shotHeight
@@ -205,7 +219,8 @@ Item {
 
                     // Removes the desktop; its windows go to the one beside it.
                     Rectangle {
-                        x: -width / 3
+                        anchors.left: parent.left
+                        anchors.leftMargin: -width / 3
                         y: -height / 3
                         width: Theme.space.s5
                         height: width
@@ -245,7 +260,7 @@ Item {
                     y: (bar.closedHeight - height) / 2 * (1 - bar.reveal)
                         + (bar.pad + bar.shotHeight) * bar.reveal
                     height: bar.nameRow
-                    text: String((space.modelData && space.modelData.name) ?? "")
+                    text: bar.localizeSpaceName((space.modelData && space.modelData.name) ?? "")
                     style: Theme.text.callout
                     font.weight: Font.Normal
                     color: Theme.dark

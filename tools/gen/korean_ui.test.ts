@@ -3389,4 +3389,31 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(decCpp).toContain("if (QGuiApplication::isRightToLeft())");
         expect(decCpp).toContain("for (int i = types.size() - 1; i >= 0; --i)");
     });
+
+    test("Round AJK: KWin Mission Control (SpacesBar/MissionScreen/WindowLabel) & SwitcherStrip/WindowSwitcher wire Arabic RTL LayoutMirroring and hit-test/keyboard parity", () => {
+        const spaces = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/SpacesBar.qml"), "utf8");
+        expect(spaces).toContain("LayoutMirroring.enabled: isArabic");
+        expect(spaces).toContain("LayoutMirroring.childrenInherit: true");
+        expect(spaces).toContain("x >= 0 && x <= plus.x + plus.width + 16");
+        expect(spaces).toContain("bar.isArabic\n                        ? (bar.dragFrom < space.index ? -9 : parent.width + 6)");
+        expect(spaces).toContain("anchors.leftMargin: -width / 3");
+        expect(spaces).toContain("function localizeSpaceName(");
+
+        const mission = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/MissionScreen.qml"), "utf8");
+        expect(mission).toContain("stepDesktop(bar.isArabic ? 1 : -1)");
+        expect(mission).toContain("stepDesktop(bar.isArabic ? -1 : 1)");
+
+        const winLbl = readFileSync(join(ROOT, "session/kwin-effects/ambrosia_mission/contents/ui/WindowLabel.qml"), "utf8");
+        expect(winLbl).toContain('LayoutMirroring.enabled: Qt.locale().name.startsWith("ar")');
+
+        const strip = readFileSync(join(ROOT, "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/SwitcherStrip.qml"), "utf8");
+        expect(strip).toContain("LayoutMirroring.enabled: isArabic");
+        expect(strip).toContain("LayoutMirroring.childrenInherit: true");
+        expect(strip).toContain("layoutDirection: strip.isArabic ? Qt.RightToLeft : Qt.LeftToRight");
+        expect(strip).toContain("strip.isArabic ? event.angleDelta.x : -event.angleDelta.x");
+
+        const sw = readFileSync(join(ROOT, "session/look-and-feel/org.ambrosia.desktop/contents/windowswitcher/WindowSwitcher.qml"), "utf8");
+        expect(sw).toContain("else if (event.key === Qt.Key_Left) step(strip.isArabic ? 1 : -1);");
+        expect(sw).toContain("else if (event.key === Qt.Key_Right) step(strip.isArabic ? -1 : 1);");
+    });
 });
