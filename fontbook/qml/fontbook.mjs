@@ -345,7 +345,7 @@ export function listed(families, options) {
             if (filter.mono && !family.mono)
                 return false;
             if (filter.format && filter.format !== "all") {
-                const fmt = String(family.format || "").toLowerCase();
+                const fmt = String(family.formatRaw || family.format || "").toLowerCase();
                 if (filter.format === "otf" && !fmt.includes("opentype") && !fmt.includes("postscript"))
                     return false;
                 if (filter.format === "ttf" && !fmt.includes("truetype"))
@@ -357,8 +357,8 @@ export function listed(families, options) {
         if (words.length === 0)
             return true;
         const scriptNames = (family.scripts || []).map(k => (scripts[k] ? scripts[k].name : k)).join(" ");
-        const fmtLower = String(family.format || "").toLowerCase();
-        const text = (family.family + " " + (family.format || "") + " " + scriptNames + " " + (family.styles || []).map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
+        const fmtLower = String((family.formatRaw || "") + " " + (family.format || "")).toLowerCase();
+        const text = (family.family + " " + (family.formatRaw || "") + " " + (family.format || "") + " " + scriptNames + " " + (family.styles || []).map(style => style.name + " " + (style.postscript || "")).join(" ")).toLowerCase();
         return words.every(rawWord => {
             let neg = false;
             let word = rawWord;

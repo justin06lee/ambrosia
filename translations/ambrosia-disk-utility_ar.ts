@@ -1011,5 +1011,621 @@
       <source>Would you like to restore to “%1”?</source>
       <translation>هل تريد الاستعادة إلى «%1»؟</translation>
     </message>
-  </context>
+      <message>
+        <source>All Files (*)</source>
+        <translation>جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>An encrypted volume and new passphrase are required.</source>
+        <translation>يلزم وجود وحدة تخزين مشفرة وعبارة مرور جديدة.</translation>
+    </message>
+    <message>
+        <source>Apple Disk Image (UDIF DMG)</source>
+        <translation>صورة قرص Apple (UDIF DMG)</translation>
+    </message>
+    <message>
+        <source>Authentication cancelled.</source>
+        <translation>تم إلغاء المصادقة.</translation>
+    </message>
+    <message>
+        <source>Both source and target must be specified.</source>
+        <translation>يجب تحديد كل من المصدر والوجهة.</translation>
+    </message>
+    <message>
+        <source>Btrfs Filesystem Image</source>
+        <translation>صورة نظام ملفات Btrfs</translation>
+    </message>
+    <message>
+        <source>Btrfs Snapshot</source>
+        <translation>لقطة Btrfs</translation>
+    </message>
+    <message>
+        <source>Cannot restore a disk image onto itself.</source>
+        <translation>لا يمكن استعادة صورة قرص على نفسها.</translation>
+    </message>
+    <message>
+        <source>Cannot verify whether restore image resides on target disk.</source>
+        <translation>لا يمكن التحقق مما إذا كانت صورة الاستعادة موجودة على القرص الهدف.</translation>
+    </message>
+    <message>
+        <source>Cannot verify whether source device overlaps target.</source>
+        <translation>لا يمكن التحقق مما إذا كان الجهاز المصدر يتداخل مع الهدف.</translation>
+    </message>
+    <message>
+        <source>Checking ext filesystem on %1 with e2fsck…</source>
+        <translation>جاري فحص نظام ملفات ext على %1 باستخدام e2fsck…</translation>
+    </message>
+    <message>
+        <source>Checksum verified successfully (%1 bytes read with 0 errors).</source>
+        <translation>تم التحقق من المجموع الاختباري بنجاح (تمت قراءة %1 بايت دون أخطاء).</translation>
+    </message>
+    <message>
+        <source>Choose a Folder</source>
+        <translation>اختيار مجلد</translation>
+    </message>
+    <message>
+        <source>Completed transfer of %1 bytes.</source>
+        <translation>اكتمل نقل %1 بايت.</translation>
+    </message>
+    <message>
+        <source>Compressing %1 → %2 with zstd…</source>
+        <translation>جاري ضغط %1 ← %2 باستخدام zstd…</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>الكمبيوتر</translation>
+    </message>
+    <message>
+        <source>Conversion failed (exit code %1).</source>
+        <translation>فشل التحويل (رمز الخروج %1).</translation>
+    </message>
+    <message>
+        <source>Converting %1 → %2 (%3)…</source>
+        <translation>جاري تحويل %1 ← %2 (%3)…</translation>
+    </message>
+    <message>
+        <source>Converting Disk Image</source>
+        <translation>جاري تحويل صورة القرص</translation>
+    </message>
+    <message>
+        <source>Copied %1 MB of %2 MB…</source>
+        <translation>تم نسخ %1 ميجابايت من %2 ميجابايت…</translation>
+    </message>
+    <message>
+        <source>Copied %1 MB…</source>
+        <translation>تم نسخ %1 ميجابايت…</translation>
+    </message>
+    <message>
+        <source>Could not determine source volume size.</source>
+        <translation>تعذر تحديد حجم وحدة التخزين المصدر.</translation>
+    </message>
+    <message>
+        <source>Could not determine target volume size.</source>
+        <translation>تعذر تحديد حجم وحدة التخزين الهدف.</translation>
+    </message>
+    <message>
+        <source>Could not finalize converted disk image at %1.</source>
+        <translation>تعذر إتمام صورة القرص المحولة في %1.</translation>
+    </message>
+    <message>
+        <source>Could not finalize image at %1: %2</source>
+        <translation>تعذر إتمام الصورة في %1: %2</translation>
+    </message>
+    <message>
+        <source>Could not inspect restore image: %1</source>
+        <translation>تعذر فحص صورة الاستعادة: %1</translation>
+    </message>
+    <message>
+        <source>Could not open restore image: %1</source>
+        <translation>تعذر فتح صورة الاستعادة: %1</translation>
+    </message>
+    <message>
+        <source>Could not write converted disk image to %1.</source>
+        <translation>تعذرت كتابة صورة القرص المحولة إلى %1.</translation>
+    </message>
+    <message>
+        <source>Creating Disk Image from “%1”</source>
+        <translation>جاري إنشاء صورة قرص من «%1»</translation>
+    </message>
+    <message>
+        <source>Creating ISO 9660 image at %1…</source>
+        <translation>جاري إنشاء صورة ISO 9660 في %1…</translation>
+    </message>
+    <message>
+        <source>Creating compressed SquashFS image at %1…</source>
+        <translation>جاري إنشاء صورة SquashFS مضغوطة في %1…</translation>
+    </message>
+    <message>
+        <source>Creating partition %1 of %2: “%3” (%4)…</source>
+        <translation>جاري إنشاء القسم %1 من %2: «%3» (%4)…</translation>
+    </message>
+    <message>
+        <source>Creating the partition map.</source>
+        <translation>جاري إنشاء خريطة الأقسام.</translation>
+    </message>
+    <message>
+        <source>Decompressing %1 → %2…</source>
+        <translation>جاري فك ضغط %1 ← %2…</translation>
+    </message>
+    <message>
+        <source>Destination image cannot be saved inside the source folder.</source>
+        <translation>لا يمكن حفظ الصورة الوجهة داخل المجلد المصدر.</translation>
+    </message>
+    <message>
+        <source>Destination must be a different file.</source>
+        <translation>يجب أن تكون الوجهة ملفاً مختلفاً.</translation>
+    </message>
+    <message>
+        <source>Destination must be a regular file path.</source>
+        <translation>يجب أن تكون الوجهة مسار ملف عادي.</translation>
+    </message>
+    <message>
+        <source>Destination: %1</source>
+        <translation>الوجهة: %1</translation>
+    </message>
+    <message>
+        <source>Destination: %1 (%2)</source>
+        <translation>الوجهة: %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Disk Images (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)</source>
+        <translation>صور الأقراص (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)</translation>
+    </message>
+    <message>
+        <source>Disk Utility Info</source>
+        <translation>معلومات أداة القرص</translation>
+    </message>
+    <message>
+        <source>Disk image converted.</source>
+        <translation>تم تحويل صورة القرص.</translation>
+    </message>
+    <message>
+        <source>Disk image created.</source>
+        <translation>تم إنشاء صورة القرص.</translation>
+    </message>
+    <message>
+        <source>Disk image must be a regular file.</source>
+        <translation>يجب أن تكون صورة القرص ملفاً عادياً.</translation>
+    </message>
+    <message>
+        <source>Disk image not found: %1</source>
+        <translation>لم يتم العثور على صورة القرص: %1</translation>
+    </message>
+    <message>
+        <source>Disk image size must be between 1 MB and 1 PB.</source>
+        <translation>يجب أن يكون حجم صورة القرص بين 1 ميجابايت و1 بيتابايت.</translation>
+    </message>
+    <message>
+        <source>Eject the disk image before resizing it.</source>
+        <translation>أخرج صورة القرص قبل تغيير حجمها.</translation>
+    </message>
+    <message>
+        <source>Encryption: LUKS2.</source>
+        <translation>التشفير: LUKS2.</translation>
+    </message>
+    <message>
+        <source>Erase process has failed.</source>
+        <translation>فشلت عملية المسح.</translation>
+    </message>
+    <message>
+        <source>Erase process is complete.</source>
+        <translation>اكتملت عملية المسح.</translation>
+    </message>
+    <message>
+        <source>Erasing “%1” (%2) and creating “%3”</source>
+        <translation>جاري مسح «%1» (%2) وإنشاء «%3»</translation>
+    </message>
+    <message>
+        <source>Erasing “%1” and creating “%2”</source>
+        <translation>جاري مسح «%1» وإنشاء «%2»</translation>
+    </message>
+    <message>
+        <source>FAT Filesystem Image</source>
+        <translation>صورة نظام ملفات FAT</translation>
+    </message>
+    <message>
+        <source>FAT32 Filesystem Image</source>
+        <translation>صورة نظام ملفات FAT32</translation>
+    </message>
+    <message>
+        <source>Failed to duplicate file descriptors for block copy.</source>
+        <translation>فشل تكرار واصفات الملفات لنسخ الكتل.</translation>
+    </message>
+    <message>
+        <source>Filesystem check failed to start (image was not modified): %1</source>
+        <translation>فشل بدء فحص نظام الملفات (لم يتم تعديل الصورة): %1</translation>
+    </message>
+    <message>
+        <source>First Aid needs an administrator’s leave to check this volume.</source>
+        <translation>تحتاج الإسعافات الأولية إلى إذن المسؤول لفحص وحدة التخزين هذه.</translation>
+    </message>
+    <message>
+        <source>First Aid process has failed.</source>
+        <translation>فشلت عملية الإسعافات الأولية.</translation>
+    </message>
+    <message>
+        <source>First Aid process is complete.</source>
+        <translation>اكتملت عملية الإسعافات الأولية.</translation>
+    </message>
+    <message>
+        <source>Format: %1 (%2 bytes)</source>
+        <translation>التنسيق: %1 (%2 بايت)</translation>
+    </message>
+    <message>
+        <source>Formatting as %1.</source>
+        <translation>جاري التهيئة بتنسيق %1.</translation>
+    </message>
+    <message>
+        <source>GUID Partition Table (GPT)</source>
+        <translation>جدول أقسام GUID ‏(GPT)</translation>
+    </message>
+    <message>
+        <source>Growing %1 from %2 to %3 bytes…</source>
+        <translation>جاري توسيع %1 من %2 إلى %3 بايت…</translation>
+    </message>
+    <message>
+        <source>Gzip Compressed Image</source>
+        <translation>صورة مضغوطة بـ Gzip</translation>
+    </message>
+    <message>
+        <source>ISO 9660 Optical Image</source>
+        <translation>صورة ضوئية ISO 9660</translation>
+    </message>
+    <message>
+        <source>If possible back up the data on this volume. Click Done to continue.</source>
+        <translation>إن أمكن، انسخ البيانات الموجودة على وحدة التخزين هذه احتياطياً. انقر على تم للمتابعة.</translation>
+    </message>
+    <message>
+        <source>Image scanned (%1, %2 bytes) and ready for block restore.</source>
+        <translation>تم فحص الصورة (%1، %2 بايت) وهي جاهزة لاستعادة الكتل.</translation>
+    </message>
+    <message>
+        <source>Image verified.</source>
+        <translation>تم التحقق من الصورة.</translation>
+    </message>
+    <message>
+        <source>Image: %1</source>
+        <translation>الصورة: %1</translation>
+    </message>
+    <message>
+        <source>Invalid partition offset or size.</source>
+        <translation>إزاحة أو حجم قسم غير صالح.</translation>
+    </message>
+    <message>
+        <source>LUKS Encrypted Disk Image</source>
+        <translation>صورة قرص مشفرة بـ LUKS</translation>
+    </message>
+    <message>
+        <source>Linux ext2/ext3/ext4 Filesystem Image</source>
+        <translation>صورة نظام ملفات Linux ext2/ext3/ext4</translation>
+    </message>
+    <message>
+        <source>Master Boot Record (MBR)</source>
+        <translation>سجل الإقلاع الرئيسي (MBR)</translation>
+    </message>
+    <message>
+        <source>NTFS Filesystem Image</source>
+        <translation>صورة نظام ملفات NTFS</translation>
+    </message>
+    <message>
+        <source>No destination path specified.</source>
+        <translation>لم يتم تحديد مسار الوجهة.</translation>
+    </message>
+    <message>
+        <source>No disk image creation tool (mke2fs, xorriso, mksquashfs) found.</source>
+        <translation>لم يتم العثور على أداة إنشاء صور الأقراص (mke2fs أو xorriso أو mksquashfs).</translation>
+    </message>
+    <message>
+        <source>No disk image was selected.</source>
+        <translation>لم يتم تحديد أي صورة قرص.</translation>
+    </message>
+    <message>
+        <source>No partitions specified.</source>
+        <translation>لم يتم تحديد أي أقسام.</translation>
+    </message>
+    <message>
+        <source>Only unpartitioned ext2/ext3/ext4 disk images can be resized.</source>
+        <translation>يمكن تغيير حجم صور أقراص ext2/ext3/ext4 غير المقسمة فقط.</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>فتح</translation>
+    </message>
+    <message>
+        <source>Open Disk Image</source>
+        <translation>فتح صورة قرص</translation>
+    </message>
+    <message>
+        <source>Opening %1 for backup…</source>
+        <translation>جاري فتح %1 للنسخ الاحتياطي…</translation>
+    </message>
+    <message>
+        <source>Opening a disk image needs an administrator’s leave.</source>
+        <translation>يتطلب فتح صورة قرص إذن المسؤول.</translation>
+    </message>
+    <message>
+        <source>Operation failed.</source>
+        <translation>فشلت العملية.</translation>
+    </message>
+    <message>
+        <source>Operation successful.</source>
+        <translation>نجحت العملية.</translation>
+    </message>
+    <message>
+        <source>Partitioned disk images (GPT) cannot be resized automatically.</source>
+        <translation>لا يمكن تغيير حجم صور الأقراص المقسمة (GPT) تلقائياً.</translation>
+    </message>
+    <message>
+        <source>Partitioned disk images (MBR) cannot be resized automatically.</source>
+        <translation>لا يمكن تغيير حجم صور الأقراص المقسمة (MBR) تلقائياً.</translation>
+    </message>
+    <message>
+        <source>Passphrase changed successfully.</source>
+        <translation>تم تغيير عبارة المرور بنجاح.</translation>
+    </message>
+    <message>
+        <source>Populating ext4 disk image (%1 bytes) at %2…</source>
+        <translation>جاري تعبئة صورة قرص ext4 (%1 بايت) في %2…</translation>
+    </message>
+    <message>
+        <source>Preparing target volume for restore…</source>
+        <translation>جاري تجهيز وحدة التخزين الهدف للاستعادة…</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>انتهت العملية بالرمز %1.</translation>
+    </message>
+    <message>
+        <source>QEMU Copy-On-Write (QCOW2) Image</source>
+        <translation>صورة QEMU Copy-On-Write ‏(QCOW2)</translation>
+    </message>
+    <message>
+        <source>Raw Disk Image</source>
+        <translation>صورة قرص خام</translation>
+    </message>
+    <message>
+        <source>Read error: %1</source>
+        <translation>خطأ في القراءة: %1</translation>
+    </message>
+    <message>
+        <source>Repairing file system.</source>
+        <translation>جاري إصلاح نظام الملفات.</translation>
+    </message>
+    <message>
+        <source>Resizing requires e2fsck and resize2fs (e2fsprogs), which are not installed.</source>
+        <translation>يتطلب تغيير الحجم وجود e2fsck وresize2fs ‏(e2fsprogs)، وهما غير مثبتين.</translation>
+    </message>
+    <message>
+        <source>Restore image (%1 bytes) is larger than target volume (%2 bytes).</source>
+        <translation>صورة الاستعادة (%1 بايت) أكبر من وحدة التخزين الهدف (%2 بايت).</translation>
+    </message>
+    <message>
+        <source>Restore image is empty.</source>
+        <translation>صورة الاستعادة فارغة.</translation>
+    </message>
+    <message>
+        <source>Restore image is located on the target volume.</source>
+        <translation>تقع صورة الاستعادة على وحدة التخزين الهدف.</translation>
+    </message>
+    <message>
+        <source>Restore image must be a regular file.</source>
+        <translation>يجب أن تكون صورة الاستعادة ملفاً عادياً.</translation>
+    </message>
+    <message>
+        <source>Restoring image %1 (%2 bytes)…</source>
+        <translation>جاري استعادة الصورة %1 (%2 بايت)…</translation>
+    </message>
+    <message>
+        <source>Restoring the original state found as mounted.</source>
+        <translation>جاري استعادة الحالة الأصلية كوحدة محملة.</translation>
+    </message>
+    <message>
+        <source>Save Disk Info</source>
+        <translation>حفظ معلومات القرص</translation>
+    </message>
+    <message>
+        <source>Scan complete.</source>
+        <translation>اكتمل الفحص.</translation>
+    </message>
+    <message>
+        <source>Scanning “%1” for Restore</source>
+        <translation>جاري فحص «%1» للاستعادة</translation>
+    </message>
+    <message>
+        <source>Security level: zero-overwrite (pass %1).</source>
+        <translation>مستوى الأمان: الكتابة بالأصفار (المرة %1).</translation>
+    </message>
+    <message>
+        <source>Selected item is not backed by a writable disk image file.</source>
+        <translation>العنصر المحدد غير مدعوم بملف صورة قرص قابل للكتابة.</translation>
+    </message>
+    <message>
+        <source>Shrinking disk images is not supported because truncating the file would corrupt the filesystem inside it.</source>
+        <translation>تقليص صور الأقراص غير مدعوم لأن اقتطاع الملف سيتلف نظام الملفات بداخله.</translation>
+    </message>
+    <message>
+        <source>Source and target overlap on the same disk.</source>
+        <translation>يتداخل المصدر والوجهة على نفس القرص.</translation>
+    </message>
+    <message>
+        <source>Source and target volumes cannot be the same.</source>
+        <translation>لا يمكن أن تكون وحدة التخزين المصدر والهدف متطابقتين.</translation>
+    </message>
+    <message>
+        <source>Source device and destination path must be specified.</source>
+        <translation>يجب تحديد الجهاز المصدر ومسار الوجهة.</translation>
+    </message>
+    <message>
+        <source>Source disk image file does not exist.</source>
+        <translation>ملف صورة القرص المصدر غير موجود.</translation>
+    </message>
+    <message>
+        <source>Source folder does not exist.</source>
+        <translation>المجلد المصدر غير موجود.</translation>
+    </message>
+    <message>
+        <source>Source folder exceeds maximum disk image size.</source>
+        <translation>يتجاوز المجلد المصدر الحد الأقصى لحجم صورة القرص.</translation>
+    </message>
+    <message>
+        <source>Source folder has too many files for a single ext4 disk image.</source>
+        <translation>يحتوي المجلد المصدر على ملفات كثيرة جداً لصورة قرص ext4 واحدة.</translation>
+    </message>
+    <message>
+        <source>Source volume (%1 bytes) is larger than target volume (%2 bytes).</source>
+        <translation>وحدة التخزين المصدر (%1 بايت) أكبر من وحدة التخزين الهدف (%2 بايت).</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>المصدر: %1</translation>
+    </message>
+    <message>
+        <source>SquashFS Compressed Image</source>
+        <translation>صورة مضغوطة بـ SquashFS</translation>
+    </message>
+    <message>
+        <source>Streaming block data from source volume…</source>
+        <translation>جاري دفق بيانات الكتل من وحدة التخزين المصدر…</translation>
+    </message>
+    <message>
+        <source>Sync error: %1</source>
+        <translation>خطأ في المزامنة: %1</translation>
+    </message>
+    <message>
+        <source>Text Files (*.txt)</source>
+        <translation>ملفات نصية (*.txt)</translation>
+    </message>
+    <message>
+        <source>The disk couldn’t be unmounted because it is in use. Quit the apps using it and try again.</source>
+        <translation>تعذر إلغاء تحميل القرص لأنه قيد الاستخدام. أنهِ التطبيقات التي تستخدمه وحاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>The disk image is already that size.</source>
+        <translation>صورة القرص بهذا الحجم بالفعل.</translation>
+    </message>
+    <message>
+        <source>The disk image’s file couldn’t be made there.</source>
+        <translation>تعذر إنشاء ملف صورة القرص في هذا الموقع.</translation>
+    </message>
+    <message>
+        <source>The file system could not be verified.</source>
+        <translation>تعذر التحقق من نظام الملفات.</translation>
+    </message>
+    <message>
+        <source>The image file was grown from %1 to %2 bytes, but resize2fs failed (exit code %3). The file was left at %2 bytes to avoid corrupting the filesystem.</source>
+        <translation>تم توسيع ملف الصورة من %1 إلى %2 بايت، لكن resize2fs فشل (رمز الخروج %3). تُرك الملف عند %2 بايت لتجنب إتلاف نظام الملفات.</translation>
+    </message>
+    <message>
+        <source>The volume appears to be OK.</source>
+        <translation>تبدو وحدة التخزين سليمة.</translation>
+    </message>
+    <message>
+        <source>The volume could not be repaired.</source>
+        <translation>تعذر إصلاح وحدة التخزين.</translation>
+    </message>
+    <message>
+        <source>The volume couldn’t be unmounted because it is in use. Quit the apps using it and try again.</source>
+        <translation>تعذر إلغاء تحميل وحدة التخزين لأنها قيد الاستخدام. أنهِ التطبيقات التي تستخدمها وحاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>The volume was found corrupt and needs to be repaired.</source>
+        <translation>وُجدت وحدة التخزين تالفة وتحتاج إلى إصلاح.</translation>
+    </message>
+    <message>
+        <source>The volume was repaired successfully.</source>
+        <translation>تم إصلاح وحدة التخزين بنجاح.</translation>
+    </message>
+    <message>
+        <source>UDisks2 did not return a readable source descriptor.</source>
+        <translation>لم يُرجع UDisks2 واصف مصدر قابل للقراءة.</translation>
+    </message>
+    <message>
+        <source>UDisks2 did not return a writable target descriptor.</source>
+        <translation>لم يُرجع UDisks2 واصف هدف قابل للكتابة.</translation>
+    </message>
+    <message>
+        <source>Unmounting disk.</source>
+        <translation>جاري إلغاء تحميل القرص.</translation>
+    </message>
+    <message>
+        <source>Unmounting existing volumes and creating %1 partition map…</source>
+        <translation>جاري إلغاء تحميل وحدات التخزين الحالية وإنشاء خريطة أقسام %1…</translation>
+    </message>
+    <message>
+        <source>VMware Virtual Disk (VMDK)</source>
+        <translation>قرص VMware افتراضي (VMDK)</translation>
+    </message>
+    <message>
+        <source>Verified %1 MB of %2 MB…</source>
+        <translation>تم التحقق من %1 ميجابايت من %2 ميجابايت…</translation>
+    </message>
+    <message>
+        <source>Verifying file system.</source>
+        <translation>جاري التحقق من نظام الملفات.</translation>
+    </message>
+    <message>
+        <source>Verifying readability and computing SHA-256 checksum…</source>
+        <translation>جاري التحقق من القابلية للقراءة وحساب المجموع الاختباري SHA-256…</translation>
+    </message>
+    <message>
+        <source>Verifying “%1”</source>
+        <translation>جاري التحقق من «%1»</translation>
+    </message>
+    <message>
+        <source>VirtualBox Disk Image (VDI)</source>
+        <translation>صورة قرص VirtualBox ‏(VDI)</translation>
+    </message>
+    <message>
+        <source>Volume could not be unmounted.</source>
+        <translation>تعذر إلغاء تحميل وحدة التخزين.</translation>
+    </message>
+    <message>
+        <source>Volume was successfully unmounted.</source>
+        <translation>تم إلغاء تحميل وحدة التخزين بنجاح.</translation>
+    </message>
+    <message>
+        <source>Write error: %1</source>
+        <translation>خطأ في الكتابة: %1</translation>
+    </message>
+    <message>
+        <source>Writing device image to %1…</source>
+        <translation>جاري كتابة صورة الجهاز إلى %1…</translation>
+    </message>
+    <message>
+        <source>XFS Filesystem Image</source>
+        <translation>صورة نظام ملفات XFS</translation>
+    </message>
+    <message>
+        <source>XZ Compressed Image</source>
+        <translation>صورة مضغوطة بـ XZ</translation>
+    </message>
+    <message>
+        <source>ZFS Snapshot</source>
+        <translation>لقطة ZFS</translation>
+    </message>
+    <message>
+        <source>Zstandard Compressed Image</source>
+        <translation>صورة مضغوطة بـ Zstandard</translation>
+    </message>
+    <message>
+        <source>e2fsck reported errors (exit code %1); image was not resized.</source>
+        <translation>أبلغ e2fsck عن أخطاء (رمز الخروج %1)؛ لم يتم تغيير حجم الصورة.</translation>
+    </message>
+    <message>
+        <source>exFAT Filesystem Image</source>
+        <translation>صورة نظام ملفات exFAT</translation>
+    </message>
+    <message>
+        <source>gzip decompression failed.</source>
+        <translation>فشل فك ضغط gzip.</translation>
+    </message>
+    <message>
+        <source>resize2fs failed to start (%1), and reverting to %2 bytes failed; the image file remains at %3 bytes.</source>
+        <translation>فشل بدء resize2fs (%1) وفشلت استعادة الحجم إلى %2 بايت؛ يظل ملف الصورة عند %3 بايت.</translation>
+    </message>
+    <message>
+        <source>resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.</source>
+        <translation>فشل بدء resize2fs (%1). تمت استعادة الصورة بأمان إلى حجمها الأصلي (%2 بايت).</translation>
+    </message>
+</context>
 </TS>

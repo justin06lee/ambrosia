@@ -621,5 +621,145 @@ already installed</source><translation>이 서체의 버전이
       <source>Show Font Info</source>
       <translation>서체 정보 보기</translation>
     </message>
-  </context>
+      <message>
+        <source>ALPHABET</source>
+        <translation>알파벳</translation>
+    </message>
+    <message>
+        <source>Add Fonts</source>
+        <translation>서체 추가</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Catalog</source>
+        <translation>카탈로그</translation>
+    </message>
+    <message>
+        <source>Chinese, Simplified</source>
+        <translation>중국어 간체</translation>
+    </message>
+    <message>
+        <source>Chinese, Traditional</source>
+        <translation>중국어 번체</translation>
+    </message>
+    <message>
+        <source>Collection face %1 is unreadable (FreeType error %2).</source>
+        <translation>모음 서체 %1을(를) 읽을 수 없습니다(FreeType 오류 %2).</translation>
+    </message>
+    <message>
+        <source>Editable embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font may be edited.</source>
+        <translation>편집 가능한 포함. 이 서체는 문서에 포함되고 원격 시스템에 일시적으로 로드될 수 있습니다. 이 서체가 포함된 문서는 편집할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>내보내기</translation>
+    </message>
+    <message>
+        <source>Export Fonts</source>
+        <translation>서체 내보내기</translation>
+    </message>
+    <message>
+        <source>Font Book · Printed %1</source>
+        <translation>서체 관리자 · 프린트됨 %1</translation>
+    </message>
+    <message>
+        <source>Font contains no glyphs.</source>
+        <translation>서체에 글리프가 없습니다.</translation>
+    </message>
+    <message>
+        <source>Font does not declare a family name.</source>
+        <translation>서체에 패밀리 이름이 선언되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Font file is missing, unreadable, or empty.</source>
+        <translation>서체 파일이 없거나 읽을 수 없거나 비어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Font file is too large to validate.</source>
+        <translation>서체 파일이 너무 커서 유효성을 검사할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Font table structure is unreadable or corrupt (FreeType error %1).</source>
+        <translation>서체 테이블 구조를 읽을 수 없거나 손상되었습니다(FreeType 오류 %1).</translation>
+    </message>
+    <message>
+        <source>Fonts (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)</source>
+        <translation>서체 (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)</translation>
+    </message>
+    <message>
+        <source>FreeType library failed to initialize.</source>
+        <translation>FreeType 라이브러리를 초기화하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Installable embedding. This font may be embedded in documents and permanently installed on the remote system.</source>
+        <translation>설치 가능한 포함. 이 서체는 문서에 포함되고 원격 시스템에 영구적으로 설치될 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Invalid units-per-EM in font header.</source>
+        <translation>서체 헤더의 EM당 단위가 유효하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Missing 'name' table entries.</source>
+        <translation>'name' 테이블 항목이 누락되었습니다.</translation>
+    </message>
+    <message>
+        <source>Missing PostScript ('post') table.</source>
+        <translation>PostScript('post') 테이블이 누락되었습니다.</translation>
+    </message>
+    <message>
+        <source>Missing horizontal header ('hhea') table.</source>
+        <translation>가로 헤더('hhea') 테이블이 누락되었습니다.</translation>
+    </message>
+    <message>
+        <source>Missing required 'head' SFNT table.</source>
+        <translation>필수 'head' SFNT 테이블이 누락되었습니다.</translation>
+    </message>
+    <message>
+        <source>Missing required 'maxp' SFNT table.</source>
+        <translation>필수 'maxp' SFNT 테이블이 누락되었습니다.</translation>
+    </message>
+    <message>
+        <source>No Unicode character map (cmap) found.</source>
+        <translation>유니코드 문자 맵(cmap)을 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>OpenType PostScript</source>
+        <translation>OpenType PostScript</translation>
+    </message>
+    <message>
+        <source>OpenType TrueType</source>
+        <translation>OpenType TrueType</translation>
+    </message>
+    <message>
+        <source>Page %1</source>
+        <translation>페이지 %1</translation>
+    </message>
+    <message>
+        <source>PostScript Type 1</source>
+        <translation>PostScript Type 1</translation>
+    </message>
+    <message>
+        <source>Preview and print embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font must be opened read-only.</source>
+        <translation>미리보기 및 프린트 포함. 이 서체는 문서에 포함되고 원격 시스템에 일시적으로 로드될 수 있습니다. 이 서체가 포함된 문서는 읽기 전용으로 열어야 합니다.</translation>
+    </message>
+    <message>
+        <source>Restricted License embedding. This font must not be modified, embedded or exchanged in any manner without first obtaining permission of the legal owner.</source>
+        <translation>제한된 라이선스 포함. 법적 소유자의 사전 허가 없이 이 서체를 수정, 포함 또는 교환할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Specimen</source>
+        <translation>견본</translation>
+    </message>
+    <message>
+        <source>WATERFALL</source>
+        <translation>크기별 보기</translation>
+    </message>
+    <message>
+        <source>“%1” is too large for Font Book to read.</source>
+        <translation>“%1” 파일이 너무 커서 서체 관리자에서 읽을 수 없습니다.</translation>
+    </message>
+</context>
 </TS>

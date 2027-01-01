@@ -1967,5 +1967,221 @@ located in the Utilities folder.</source>
         <source>iCloud operation failed (exit code %1).</source>
         <translation>فشلت عملية iCloud (رمز الخروج %1).</translation>
     </message>
+    <message>
+        <source>%1 of %2 used</source>
+        <translation>تم استخدام %1 من %2</translation>
+    </message>
+    <message>
+        <source>A group with this name already exists.</source>
+        <translation>توجد مجموعة بهذا الاسم بالفعل.</translation>
+    </message>
+    <message>
+        <source>A printer named “%1” already exists.</source>
+        <translation>توجد طابعة باسم «%1» بالفعل.</translation>
+    </message>
+    <message>
+        <source>A3</source>
+        <translation>A3</translation>
+    </message>
+    <message>
+        <source>A4</source>
+        <translation>A4</translation>
+    </message>
+    <message>
+        <source>A5</source>
+        <translation>A5</translation>
+    </message>
+    <message>
+        <source>Authentication was cancelled or denied.</source>
+        <translation>تم إلغاء المصادقة أو رفضها.</translation>
+    </message>
+    <message>
+        <source>Built-in</source>
+        <translation>مدمج</translation>
+    </message>
+    <message>
+        <source>Couldn't change the user's picture.</source>
+        <translation>تعذر تغيير صورة المستخدم.</translation>
+    </message>
+    <message>
+        <source>Couldn't start %1.</source>
+        <translation>تعذر تشغيل %1.</translation>
+    </message>
+    <message>
+        <source>Couldn't start nmcli.</source>
+        <translation>تعذر تشغيل nmcli.</translation>
+    </message>
+    <message>
+        <source>Couldn't update network service order.</source>
+        <translation>تعذر تحديث ترتيب خدمات الشبكة.</translation>
+    </message>
+    <message>
+        <source>Couldn’t %1 “%2”.</source>
+        <translation>تعذر %1 «%2».</translation>
+    </message>
+    <message>
+        <source>Couldn’t %1 “%2”: %3</source>
+        <translation>تعذر %1 «%2»: %3</translation>
+    </message>
+    <message>
+        <source>Couldn’t change firewall state (exit code %1).</source>
+        <translation>تعذر تغيير حالة جدار الحماية (رمز الخروج %1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t connect to “%1”: %2</source>
+        <translation>تعذر الاتصال بـ «%1»: %2</translation>
+    </message>
+    <message>
+        <source>Couldn’t pair with “%1”: %2</source>
+        <translation>تعذر الاقتران بـ «%1»: %2</translation>
+    </message>
+    <message>
+        <source>Couldn’t start pkexec to change firewall settings.</source>
+        <translation>تعذر تشغيل pkexec لتغيير إعدادات جدار الحماية.</translation>
+    </message>
+    <message>
+        <source>DisplayPort</source>
+        <translation>DisplayPort</translation>
+    </message>
+    <message>
+        <source>Envelope #10</source>
+        <translation>مظروف #10</translation>
+    </message>
+    <message>
+        <source>Envelope DL</source>
+        <translation>مظروف DL</translation>
+    </message>
+    <message>
+        <source>HDMI</source>
+        <translation>HDMI</translation>
+    </message>
+    <message>
+        <source>Headphone port</source>
+        <translation>منفذ سماعة الرأس</translation>
+    </message>
+    <message>
+        <source>JIS B5</source>
+        <translation>JIS B5</translation>
+    </message>
+    <message>
+        <source>Line Out</source>
+        <translation>خرج خطي</translation>
+    </message>
+    <message>
+        <source>No saved network profiles could be updated.</source>
+        <translation>تعذر تحديث أي ملفات تعريف شبكة محفوظة.</translation>
+    </message>
+    <message>
+        <source>No supported firewall service is installed.</source>
+        <translation>لا توجد خدمة جدار حماية مدعومة مثبتة.</translation>
+    </message>
+    <message>
+        <source>Not running in background</source>
+        <translation>لا يعمل في الخلفية</translation>
+    </message>
+    <message>
+        <source>Optical</source>
+        <translation>بصري</translation>
+    </message>
+    <message>
+        <source>PackageKit couldn't finish.</source>
+        <translation>تعذر على PackageKit إنهاء العملية.</translation>
+    </message>
+    <message>
+        <source>PackageKit returned an empty transaction path.</source>
+        <translation>أرجع PackageKit مسار معاملة فارغاً.</translation>
+    </message>
+    <message>
+        <source>Running in background</source>
+        <translation>يعمل في الخلفية</translation>
+    </message>
+    <message>
+        <source>System Data</source>
+        <translation>بيانات النظام</translation>
+    </message>
+    <message>
+        <source>Tabloid</source>
+        <translation>تابلويد</translation>
+    </message>
+    <message>
+        <source>Test Page</source>
+        <translation>صفحة اختبار</translation>
+    </message>
+    <message>
+        <source>That account name can't be used.</source>
+        <translation>لا يمكن استخدام اسم الحساب هذا.</translation>
+    </message>
+    <message>
+        <source>The password couldn't be changed.</source>
+        <translation>تعذر تغيير كلمة المرور.</translation>
+    </message>
+    <message>
+        <source>The password couldn't be stored.</source>
+        <translation>تعذر حفظ كلمة المرور.</translation>
+    </message>
+    <message>
+        <source>The printer couldn't be added.</source>
+        <translation>تعذر إضافة الطابعة.</translation>
+    </message>
+    <message>
+        <source>The user was added, but their password couldn't be set.</source>
+        <translation>تمت إضافة المستخدم، لكن تعذر تعيين كلمة المرور.</translation>
+    </message>
+    <message>
+        <source>This name is already used by the system.</source>
+        <translation>هذا الاسم مستخدم بالفعل من قبل النظام.</translation>
+    </message>
+    <message>
+        <source>This name is already used.</source>
+        <translation>هذا الاسم مستخدم بالفعل.</translation>
+    </message>
+    <message>
+        <source>Thunderbolt</source>
+        <translation>Thunderbolt</translation>
+    </message>
+    <message>
+        <source>US Legal</source>
+        <translation>US Legal</translation>
+    </message>
+    <message>
+        <source>US Letter</source>
+        <translation>US Letter</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>Untitled Document</source>
+        <translation>مستند بلا عنوان</translation>
+    </message>
+    <message>
+        <source>Use lowercase letters, digits, - and _, starting with a letter.</source>
+        <translation>استخدم أحرفاً إنجليزية صغيرة وأرقاماً و- و_، على أن يبدأ بحرف.</translation>
+    </message>
+    <message>
+        <source>Virtual</source>
+        <translation>افتراضي</translation>
+    </message>
+    <message>
+        <source>disconnect</source>
+        <translation>قطع الاتصال</translation>
+    </message>
+    <message>
+        <source>forget</source>
+        <translation>نسيان</translation>
+    </message>
+    <message>
+        <source>nmcli is not available to update network service order.</source>
+        <translation>أداة nmcli غير متوفرة لتحديث ترتيب خدمات الشبكة.</translation>
+    </message>
+    <message>
+        <source>rename</source>
+        <translation>إعادة تسمية</translation>
+    </message>
+    <message>
+        <source>unblock</source>
+        <translation>إلغاء الحظر</translation>
+    </message>
 </context>
 </TS>

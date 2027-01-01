@@ -2,6 +2,7 @@
 
 #include <KService>
 
+#include <QCoreApplication>
 #include <QDBusArgument>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -844,7 +845,7 @@ QVariantMap Sampler::machine(int threads, int count, double seconds)
     QVariantMap battery;
     battery.insert(QStringLiteral("present"), batPresent);
     battery.insert(QStringLiteral("percent"), batPercent);
-    battery.insert(QStringLiteral("status"), batPresent ? (batStatus.isEmpty() ? QStringLiteral("Unknown") : batStatus) : QStringLiteral("AC Power"));
+    battery.insert(QStringLiteral("status"), batPresent ? (batStatus.isEmpty() ? QCoreApplication::translate("Ambrosia", "Unknown") : batStatus) : QCoreApplication::translate("Ambrosia", "AC Power"));
     battery.insert(QStringLiteral("watts"), batWatts);
     battery.insert(QStringLiteral("acOnline"), acOnline);
     battery.insert(QStringLiteral("minutesRemaining"), minsRem);
@@ -1023,31 +1024,31 @@ QVariantMap Sampler::inspect(int pid)
 QString Sampler::sampleProcess(int pid)
 {
     if (pid <= 0)
-        return QStringLiteral("Invalid process ID.");
+        return QCoreApplication::translate("Ambrosia", "Invalid process ID.");
     char path[128];
     snprintf(path, sizeof path, "/proc/%d/status", pid);
     const QByteArray status = slurp(path);
     if (status.isEmpty())
-        return QStringLiteral("Process %1 has exited or cannot be read.").arg(pid);
+        return QCoreApplication::translate("Ambrosia", "Process %1 has exited or cannot be read.").arg(pid);
 
     QStringList out;
     const auto known = m_known.constFind(pid);
     const QString procName = known != m_known.constEnd()
         ? (known->appName.isEmpty() ? known->name : known->appName)
         : QString::number(pid);
-    out << QStringLiteral("Analysis of sampling %1 (pid %2) every 1 millisecond").arg(procName).arg(pid);
-    out << QStringLiteral("Process:          %1 [%2]").arg(procName).arg(pid);
+    out << QCoreApplication::translate("Ambrosia", "Analysis of sampling %1 (pid %2) every 1 millisecond").arg(procName).arg(pid);
+    out << QCoreApplication::translate("Ambrosia", "Process:          %1 [%2]").arg(procName).arg(pid);
     if (known != m_known.constEnd() && !known->path.isEmpty())
-        out << QStringLiteral("Path:             %1").arg(known->path);
+        out << QCoreApplication::translate("Ambrosia", "Path:             %1").arg(known->path);
     snprintf(path, sizeof path, "/proc/%d/cmdline", pid);
     QByteArray cmd = slurp(path);
     if (!cmd.isEmpty()) {
         cmd.replace('\0', ' ');
-        out << QStringLiteral("Command:          %1").arg(QString::fromLocal8Bit(cmd).trimmed());
+        out << QCoreApplication::translate("Ambrosia", "Command:          %1").arg(QString::fromLocal8Bit(cmd).trimmed());
     }
-    out << QStringLiteral("Date/Time:        %1").arg(QDateTime::currentDateTime().toString(Qt::ISODateWithMs));
-    out << QStringLiteral("OS Version:       %1 (%2)").arg(QSysInfo::prettyProductName(), QSysInfo::kernelVersion());
-    out << QStringLiteral("Architecture:     %1").arg(QSysInfo::currentCpuArchitecture());
+    out << QCoreApplication::translate("Ambrosia", "Date/Time:        %1").arg(QDateTime::currentDateTime().toString(Qt::ISODateWithMs));
+    out << QCoreApplication::translate("Ambrosia", "OS Version:       %1 (%2)").arg(QSysInfo::prettyProductName(), QSysInfo::kernelVersion());
+    out << QCoreApplication::translate("Ambrosia", "Architecture:     %1").arg(QSysInfo::currentCpuArchitecture());
 
     // Pull key status fields (PPid, Threads, VmSize, VmRSS, State)
     const auto statusLines = status.split('\n');
@@ -1065,7 +1066,7 @@ QString Sampler::sampleProcess(int pid)
     }
 
     out << QString();
-    out << QStringLiteral("Call graph / threads:");
+    out << QCoreApplication::translate("Ambrosia", "Call graph / threads:");
 
     QList<int> tids;
     snprintf(path, sizeof path, "/proc/%d/task", pid);
@@ -1101,7 +1102,7 @@ QString Sampler::sampleProcess(int pid)
         }
     }
     if (tids.size() > shownThreads)
-        out << QStringLiteral("  … %1 additional thread(s) omitted").arg(tids.size() - shownThreads);
+        out << QCoreApplication::translate("Ambrosia", "  … %1 additional thread(s) omitted").arg(tids.size() - shownThreads);
 
     // Binary images summary from /proc/<pid>/maps (unique executable/shared library paths)
     snprintf(path, sizeof path, "/proc/%d/maps", pid);
@@ -1123,7 +1124,7 @@ QString Sampler::sampleProcess(int pid)
         }
         if (!images.isEmpty()) {
             out << QString();
-            out << QStringLiteral("Binary Images (%1 shown):").arg(images.size());
+            out << QCoreApplication::translate("Ambrosia", "Binary Images (%1 shown):").arg(images.size());
             for (const QString &img : std::as_const(images))
                 out << QStringLiteral("  %1").arg(img);
         }
@@ -1432,7 +1433,7 @@ QString Sampler::openFiles(int pid)
         lines << QString::number(number) << what;
     }
     if (numbers.size() > shownFds)
-        lines << QStringLiteral("…") << QStringLiteral("%1 additional open file descriptor(s) omitted").arg(numbers.size() - shownFds);
+        lines << QStringLiteral("…") << QCoreApplication::translate("Ambrosia", "%1 additional open file descriptor(s) omitted").arg(numbers.size() - shownFds);
     return lines.join(QLatin1Char('\n'));
 }
 

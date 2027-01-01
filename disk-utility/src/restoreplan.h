@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -251,23 +252,23 @@ inline Result validateSource(
     const QString &imageDevOverride = QString())
 {
     if (target.path.isEmpty() || sourcePath.isEmpty())
-        return {false, 0, QStringLiteral("Both source and target must be specified.")};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Both source and target must be specified.")};
     if (sourcePath == target.path)
-        return {false, 0, QStringLiteral("Source and target volumes cannot be the same.")};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Source and target volumes cannot be the same.")};
     if (target.size <= 0)
-        return {false, 0, QStringLiteral("Could not determine target volume size.")};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Could not determine target volume size.")};
 
     if (sourcePath.startsWith(QLatin1String("/org/freedesktop/UDisks2/"))) {
         bool untraceable = false;
         if (blocksOverlap(source, target, sysBlockRoot, &untraceable))
-            return {false, 0, QStringLiteral("Source and target overlap on the same disk.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Source and target overlap on the same disk.")};
         if (untraceable)
-            return {false, 0, QStringLiteral("Cannot verify whether source device overlaps target.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Cannot verify whether source device overlaps target.")};
         if (source.size <= 0)
-            return {false, 0, QStringLiteral("Could not determine source volume size.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Could not determine source volume size.")};
         if (source.size > target.size) {
             return {false, source.size,
-                    QStringLiteral("Source volume (%1 bytes) is larger than target volume (%2 bytes).")
+                    QCoreApplication::translate("Ambrosia", "Source volume (%1 bytes) is larger than target volume (%2 bytes).")
                         .arg(source.size)
                         .arg(target.size)};
         }
@@ -276,29 +277,29 @@ inline Result validateSource(
 
     for (const QString &mnt : target.mounts) {
         if (pathLivesOnMount(sourcePath, mnt))
-            return {false, 0, QStringLiteral("Restore image is located on the target volume.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Restore image is located on the target volume.")};
     }
 
     if (!target.backingFile.isEmpty()) {
         const QString sc = QFileInfo(sourcePath).canonicalFilePath();
         const QString dc = QFileInfo(target.backingFile).canonicalFilePath();
         if ((!sc.isEmpty() && sc == dc) || sourcePath == target.backingFile)
-            return {false, 0, QStringLiteral("Cannot restore a disk image onto itself.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Cannot restore a disk image onto itself.")};
     }
 
     const QByteArray raw = QFile::encodeName(sourcePath);
     const int fd = ::open(raw.constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
     if (fd < 0)
-        return {false, 0, QStringLiteral("Could not open restore image: %1").arg(QString::fromLocal8Bit(std::strerror(errno)))};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Could not open restore image: %1").arg(QString::fromLocal8Bit(std::strerror(errno)))};
 
     struct stat st {};
     const int sr = ::fstat(fd, &st);
     const int savedErr = errno;
     ::close(fd);
     if (sr != 0)
-        return {false, 0, QStringLiteral("Could not inspect restore image: %1").arg(QString::fromLocal8Bit(std::strerror(savedErr)))};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Could not inspect restore image: %1").arg(QString::fromLocal8Bit(std::strerror(savedErr)))};
     if (!S_ISREG(st.st_mode))
-        return {false, 0, QStringLiteral("Restore image must be a regular file.")};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Restore image must be a regular file.")};
 
     // Trace the restore image's own block device down through /sys/class/block/<dev>/slaves
     // so an image stored on an LVM or MD RAID volume built on the target disk is caught
@@ -313,17 +314,17 @@ inline Result validateSource(
         collectSlaves(sysBlockRoot, imgDev, imgLineage, &imgUntraceable);
         collectSlaves(sysBlockRoot, targetDev, targetLineage, &targetUntraceable);
         if (sitsOnTopOf(imgDev, imgLineage, targetDev) || sitsOnTopOf(targetDev, targetLineage, imgDev))
-            return {false, 0, QStringLiteral("Restore image is located on the target volume.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Restore image is located on the target volume.")};
         if (imgUntraceable || targetUntraceable)
-            return {false, 0, QStringLiteral("Cannot verify whether restore image resides on target disk.")};
+            return {false, 0, QCoreApplication::translate("Ambrosia", "Cannot verify whether restore image resides on target disk.")};
     }
 
     const qint64 sz = qint64(st.st_size);
     if (sz <= 0)
-        return {false, 0, QStringLiteral("Restore image is empty.")};
+        return {false, 0, QCoreApplication::translate("Ambrosia", "Restore image is empty.")};
     if (sz > target.size) {
         return {false, sz,
-                QStringLiteral("Restore image (%1 bytes) is larger than target volume (%2 bytes).")
+                QCoreApplication::translate("Ambrosia", "Restore image (%1 bytes) is larger than target volume (%2 bytes).")
                     .arg(sz)
                     .arg(target.size)};
     }

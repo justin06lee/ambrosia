@@ -745,5 +745,61 @@
       <source>View Options</source>
       <translation>보기 옵션</translation>
     </message>
-  </context>
+      <message>
+        <source>  … %1 additional thread(s) omitted</source>
+        <translation>  … 추가 스레드 %1개 생략됨</translation>
+    </message>
+    <message>
+        <source>%1 additional open file descriptor(s) omitted</source>
+        <translation>열린 파일 설명자 %1개 추가 생략됨</translation>
+    </message>
+    <message>
+        <source>Analysis of sampling %1 (pid %2) every 1 millisecond</source>
+        <translation>%1(pid %2)을(를) 1밀리초마다 샘플링한 분석</translation>
+    </message>
+    <message>
+        <source>Architecture:     %1</source>
+        <translation>아키텍처:         %1</translation>
+    </message>
+    <message>
+        <source>Binary Images (%1 shown):</source>
+        <translation>바이너리 이미지(%1개 표시됨):</translation>
+    </message>
+    <message>
+        <source>Call graph / threads:</source>
+        <translation>호출 그래프 / 스레드:</translation>
+    </message>
+    <message>
+        <source>Command:          %1</source>
+        <translation>명령:             %1</translation>
+    </message>
+    <message>
+        <source>Date/Time:        %1</source>
+        <translation>날짜/시간:        %1</translation>
+    </message>
+    <message>
+        <source>Invalid process ID.</source>
+        <translation>유효하지 않은 프로세스 ID입니다.</translation>
+    </message>
+    <message>
+        <source>OS Version:       %1 (%2)</source>
+        <translation>OS 버전:          %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Path:             %1</source>
+        <translation>경로:             %1</translation>
+    </message>
+    <message>
+        <source>Process %1 has exited or cannot be read.</source>
+        <translation>프로세스 %1이(가) 종료되었거나 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Process:          %1 [%2]</source>
+        <translation>프로세스:         %1 [%2]</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>알 수 없음</translation>
+    </message>
+</context>
 </TS>

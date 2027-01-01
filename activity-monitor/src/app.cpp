@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/kwin_compat.h"
 #include "../../kit/reveal.h"
@@ -9,6 +10,7 @@
 #include <KWindowSystem>
 
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -198,7 +200,7 @@ bool App::makePrintPdf(const QString &title, const QString &subtitle, const QStr
         pdf.setResolution(72);
         pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
         pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
-        const QString heading = title.trimmed().isEmpty() ? QStringLiteral("Activity Monitor") : title.trimmed();
+        const QString heading = title.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Activity Monitor") : title.trimmed();
         pdf.setTitle(heading);
 
         QPainter painter(&pdf);
@@ -234,7 +236,7 @@ bool App::makePrintPdf(const QString &title, const QString &subtitle, const QStr
         const QFont subFont = makeFont(QStringLiteral("Inter"), 8.5);
         const QFont headerFont = makeFont(QStringLiteral("Inter"), 8.0, QFont::DemiBold);
         const QFont rowFont = makeFont(QStringLiteral("Inter"), 8.0);
-        const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy HH:mm"));
+        const QString stamp = kitFormatShortDateTime(QDateTime::currentDateTime());
 
         auto drawTableHeader = [&](qreal &y, bool fullBanner) {
             if (fullBanner) {
