@@ -2187,5 +2187,73 @@ located in the Utilities folder.</source>
         <source>unblock</source>
         <translation>차단 해제</translation>
     </message>
+    <message>
+        <source>%1 Display</source>
+        <translation>%1 디스플레이</translation>
+    </message>
+    <message>
+        <source>%1 Hertz</source>
+        <translation>%1헤르츠</translation>
+    </message>
+    <message>
+        <source>USB Ethernet</source>
+        <translation>USB 이더넷</translation>
+    </message>
+    <message>
+        <source>Thunderbolt Ethernet</source>
+        <translation>Thunderbolt 이더넷</translation>
+    </message>
+    <message>
+        <source>Ethernet</source>
+        <translation>이더넷</translation>
+    </message>
+    <message>
+        <source>Bluetooth PAN</source>
+        <translation>Bluetooth PAN</translation>
+    </message>
+    <message>
+        <source>Cellular</source>
+        <translation>셀룰러</translation>
+    </message>
+    <message>
+        <source>None (Unsecured)</source>
+        <translation>없음 (보안되지 않음)</translation>
+    </message>
+    <message>
+        <source>Enhanced Open (OWE)</source>
+        <translation>향상된 개방형 (OWE)</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>이름: %1</translation>
+    </message>
+    <message>
+        <source>Processor: %1</source>
+        <translation>프로세서: %1</translation>
+    </message>
+    <message>
+        <source>Memory: %1</source>
+        <translation>메모리: %1</translation>
+    </message>
+    <message>
+        <source>Graphics: %1</source>
+        <translation>그래픽: %1</translation>
+    </message>
+    <message>
+        <source>System: %1 %2</source>
+        <translation>시스템: %1 %2</translation>
+    </message>
+    <message>
+        <source>Kernel: %1</source>
+        <translation>커널: %1</translation>
+    </message>
+    <message>
+        <source>Display: %1 — %2</source>
+        <translation>디스플레이: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Storage: %1 (%2)</source>
+        <translation>저장 공간: %1 (%2)</translation>
+    </message>
 </context>
 </TS>

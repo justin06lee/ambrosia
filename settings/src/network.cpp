@@ -14,6 +14,7 @@
 #include <NetworkManagerQt/Manager>
 #include <NetworkManagerQt/Settings>
 
+#include <QCoreApplication>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
 #include <QProcess>
@@ -65,19 +66,19 @@ QString baseName(const Device::Ptr &device)
     case Device::Ethernet:
         // Udi is the interface's place in sysfs.
         if (device->udi().contains(QLatin1String("/usb")))
-            return QStringLiteral("USB Ethernet");
+            return QCoreApplication::translate("Ambrosia", "USB Ethernet");
         if (device->udi().contains(QLatin1String("/thunderbolt")))
-            return QStringLiteral("Thunderbolt Ethernet");
-        return QStringLiteral("Ethernet");
+            return QCoreApplication::translate("Ambrosia", "Thunderbolt Ethernet");
+        return QCoreApplication::translate("Ambrosia", "Ethernet");
     case Device::Wifi:
-        return QStringLiteral("Wi‑Fi");
+        return QCoreApplication::translate("Ambrosia", "Wi‑Fi");
     case Device::Bluetooth: {
         const auto bt = device.objectCast<BluetoothDevice>();
         const QString name = bt ? bt->name() : QString();
-        return name.isEmpty() ? QStringLiteral("Bluetooth PAN") : name;
+        return name.isEmpty() ? QCoreApplication::translate("Ambrosia", "Bluetooth PAN") : name;
     }
     default:
-        return QStringLiteral("Cellular");
+        return QCoreApplication::translate("Ambrosia", "Cellular");
     }
 }
 

@@ -272,8 +272,8 @@ Window {
         // Close and full screen: filled circles, their glyphs cut out.
         Repeater {
             model: [
-                { x: 18, name: "Close Quick Look", stroke: "M3.9 3.9l4.2 4.2M8.1 3.9l-4.2 4.2", fill: "", act: () => look.finder.closeLook() },
-                { x: 38, name: look.full ? "Exit Full Screen" : "Enter Full Screen", stroke: "", fill: "M3.3 3.3h4L3.3 7.3zM8.7 8.7h-4l4-4z",
+                { x: 18, name: qsTr("Close Quick Look"), stroke: "M3.9 3.9l4.2 4.2M8.1 3.9l-4.2 4.2", fill: "", act: () => look.finder.closeLook() },
+                { x: 38, name: look.full ? qsTr("Exit Full Screen") : qsTr("Enter Full Screen"), stroke: "", fill: "M3.3 3.3h4L3.3 7.3zM8.7 8.7h-4l4-4z",
                   act: () => look.full ? look.showNormal() : look.showFullScreen() },
             ]
             Rectangle {

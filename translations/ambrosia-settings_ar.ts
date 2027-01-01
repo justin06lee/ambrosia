@@ -2183,5 +2183,73 @@ located in the Utilities folder.</source>
         <source>unblock</source>
         <translation>إلغاء الحظر</translation>
     </message>
+    <message>
+        <source>%1 Display</source>
+        <translation>شاشة %1</translation>
+    </message>
+    <message>
+        <source>%1 Hertz</source>
+        <translation>%1 هرتز</translation>
+    </message>
+    <message>
+        <source>USB Ethernet</source>
+        <translation>إيثرنت USB</translation>
+    </message>
+    <message>
+        <source>Thunderbolt Ethernet</source>
+        <translation>إيثرنت Thunderbolt</translation>
+    </message>
+    <message>
+        <source>Ethernet</source>
+        <translation>إيثرنت</translation>
+    </message>
+    <message>
+        <source>Bluetooth PAN</source>
+        <translation>شبكة Bluetooth PAN</translation>
+    </message>
+    <message>
+        <source>Cellular</source>
+        <translation>خلوي</translation>
+    </message>
+    <message>
+        <source>None (Unsecured)</source>
+        <translation>بلا (غير آمن)</translation>
+    </message>
+    <message>
+        <source>Enhanced Open (OWE)</source>
+        <translation>فتح محسّن (OWE)</translation>
+    </message>
+    <message>
+        <source>Name: %1</source>
+        <translation>الاسم: %1</translation>
+    </message>
+    <message>
+        <source>Processor: %1</source>
+        <translation>المعالج: %1</translation>
+    </message>
+    <message>
+        <source>Memory: %1</source>
+        <translation>الذاكرة: %1</translation>
+    </message>
+    <message>
+        <source>Graphics: %1</source>
+        <translation>الرسومات: %1</translation>
+    </message>
+    <message>
+        <source>System: %1 %2</source>
+        <translation>النظام: %1 %2</translation>
+    </message>
+    <message>
+        <source>Kernel: %1</source>
+        <translation>النواة: %1</translation>
+    </message>
+    <message>
+        <source>Display: %1 — %2</source>
+        <translation>الشاشة: %1 — %2</translation>
+    </message>
+    <message>
+        <source>Storage: %1 (%2)</source>
+        <translation>التخزين: %1 (%2)</translation>
+    </message>
 </context>
 </TS>

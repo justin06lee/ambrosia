@@ -3476,4 +3476,30 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(SettingsSync.corruptRecoveryNotification("bak.json", true, trKo).title).toBe(ko["Settings Restored"]);
         expect(SettingsSync.unreadableCorruptNotification(trAr).title).toBe(ar["Settings Couldn’t Be Opened"]);
     });
+
+    test("Round AJM: Settings (displays/network/wifi_security/about) & Files (fileops/portal/QuickLook) localize C++ runtime & Quick Look a11y strings", () => {
+        const disp = readFileSync(join(ROOT, "settings/src/displays.cpp"), "utf8");
+        expect(disp).toContain('QCoreApplication::translate("Ambrosia", "Built-in Display")');
+        expect(disp).toContain('QCoreApplication::translate("Ambrosia", "%1 Hertz")');
+        const net = readFileSync(join(ROOT, "settings/src/network.cpp"), "utf8");
+        expect(net).toContain('QCoreApplication::translate("Ambrosia", "Ethernet")');
+        expect(net).toContain('QCoreApplication::translate("Ambrosia", "USB Ethernet")');
+        const sec = readFileSync(join(ROOT, "settings/src/wifi_security.h"), "utf8");
+        expect(sec).toContain('QCoreApplication::translate("Ambrosia", "None (Unsecured)")');
+        expect(sec).toContain('QCoreApplication::translate("Ambrosia", "WPA3 Personal")');
+        const about = readFileSync(join(ROOT, "settings/src/about.cpp"), "utf8");
+        expect(about).toContain('QCoreApplication::translate("Ambrosia", "Processor: %1")');
+        expect(about).toContain('QCoreApplication::translate("Ambrosia", "Storage: %1 (%2)")');
+        const fops = readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8");
+        expect(fops).toContain('tr("New Folder With Items")');
+        expect(fops).toContain('tr("New Folder With Items %1")');
+        const portal = readFileSync(join(ROOT, "files/src/portal.cpp"), "utf8");
+        expect(portal).toContain('QCoreApplication::translate("Ambrosia", "All Files")');
+        const ql = readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8");
+        expect(ql).toContain('qsTr("Close Quick Look")');
+        expect(ql).toContain('qsTr("Exit Full Screen")');
+        // InfoWindow displays localized privilegeLabel while preserving canonical privilege for menu checks
+        const info = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
+        expect(info).toContain("parent.modelData.privilegeLabel || parent.modelData.privilege");
+    });
 });

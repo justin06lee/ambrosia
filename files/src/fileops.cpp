@@ -662,9 +662,9 @@ int FileOps::newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls)
 {
     if (!dir.isLocalFile() || urls.isEmpty())
         return -1;
-    QString name = QStringLiteral("New Folder With Items");
+    QString name = tr("New Folder With Items");
     for (int n = 2; exists(childUrl(dir, name)) && n < 10000; ++n)
-        name = QStringLiteral("New Folder With Items %1").arg(n);
+        name = tr("New Folder With Items %1").arg(n);
     if (exists(childUrl(dir, name)))
         return -1;
     const QUrl dest = childUrl(dir, name);
