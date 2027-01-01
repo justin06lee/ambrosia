@@ -10,6 +10,8 @@ import Ambrosia
 // Capture / Record action button (radius 10).
 Item {
     id: bar
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // "screen" | "window" | "region" | "record-screen" | "record-window" | "record-region"
     property string mode: "screen"
@@ -59,7 +61,8 @@ Item {
 
     // Close circle (⊗) at cx=23.5, cy=25.0
     Item {
-        x: 7.5
+        anchors.left: parent.left
+        anchors.leftMargin: 7.5
         y: 9.0
         width: 32
         height: 32
@@ -120,7 +123,8 @@ Item {
         readonly property real iconW: recordBadge ? 33.0 : 28.0
         readonly property real iconH: recordBadge ? 24.0 : 21.5
 
-        x: cx - width / 2
+        anchors.left: parent.left
+        anchors.leftMargin: cx - width / 2
         y: 7.0
         width: 44
         height: 36
@@ -141,11 +145,16 @@ Item {
         // Main 28x21.5 screen/window/portion glyph aligned to macOS 27.3 exact y=14.5 pt.
         // Center the 28 pt frame inside the 44 pt pill (record badge overhangs 2.5 pt right, matching macOS).
         Item {
-            id: glyphBox
-            width: btn.iconW
-            height: btn.iconH
-            x: (parent.width - 28.0) / 2
-            y: 7.5
+            anchors.fill: parent
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+
+            Item {
+                id: glyphBox
+                width: btn.iconW
+                height: btn.iconH
+                x: (parent.width - 28.0) / 2
+                y: 7.5
 
             // Solid rounded rectangle frame for Screen & Window (no badge)
             Rectangle {
@@ -304,6 +313,7 @@ Item {
                     color: btn.glyphInk
                 }
             }
+            }
         }
 
         MouseArea {
@@ -327,7 +337,7 @@ Item {
     ModeButton { key: "region"; kind: "region"; tip: Tr.t("Capture Selected Portion"); cx: 161.0 }
 
     // Separator 1 at x=190.5
-    Rectangle { x: 190.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 190.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
     // 3 Record modes: 28 pt frame centered at cx = 227.0, 284.0, 341.0 (57 pt pitch; badge overhangs 2.5 pt right)
     ModeButton { key: "record-screen"; kind: "screen"; tip: Tr.t("Record Entire Screen"); recordBadge: true; cx: 227.0 }
@@ -339,7 +349,7 @@ Item {
         id: modeTip
         visible: bar.hoveredTip !== ""
         y: -26
-        x: Math.max(4, Math.min(bar.width - width - 4, Math.round(bar.hoveredCx - width / 2)))
+        x: Math.max(4, Math.min(bar.width - width - 4, Math.round((Tr.isRtl ? (bar.width - bar.hoveredCx) : bar.hoveredCx) - width / 2)))
         width: modeTipLabel.implicitWidth + 16
         height: 20
         radius: 6
@@ -358,12 +368,13 @@ Item {
     }
 
     // Separator 2 at x=375.5
-    Rectangle { x: 375.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 375.5; y: 14.0; width: 1; height: 23; color: bar.sepColor }
 
     // Options ⌄ pop-up trigger: x=384.5..456.5
     Item {
         id: optBtn
-        x: 384.5
+        anchors.left: parent.left
+        anchors.leftMargin: 384.5
         y: 7.5
         width: 72
         height: 36
@@ -420,7 +431,8 @@ Item {
     // Primary Capture / Record button: x=464.5, y=7.0, 76x36, concentric rounded rect radius=10.5 (macOS 27.3)
     Rectangle {
         id: actionBtn
-        x: 464.5
+        anchors.left: parent.left
+        anchors.leftMargin: 464.5
         y: 7.0
         width: 76
         height: 36

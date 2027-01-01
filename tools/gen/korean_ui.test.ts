@@ -2508,4 +2508,41 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
         }
     });
+
+    test("Round AIJ: high-traffic everyday panels/bars/sheets/cards wire Arabic RTL mirroring and RTL-safe anchors", () => {
+        const cases: Array<{ rel: string; mirrorExpr: string; maxNumericX: number }> = [
+            { rel: "kit/PageSetupPanel.qml", mirrorExpr: "Theme.isRtl", maxNumericX: 0 },
+            { rel: "shell/ScreenshotBar.qml", mirrorExpr: "Tr.isRtl", maxNumericX: 4 },
+            { rel: "preview-app/qml/AdjustColorCard.qml", mirrorExpr: "Theme.isRtl", maxNumericX: 5 },
+            { rel: "preview-app/qml/MarkupBar.qml", mirrorExpr: "Theme.isRtl", maxNumericX: 2 },
+            { rel: "photos/qml/ExportSheet.qml", mirrorExpr: "Theme.isRtl", maxNumericX: 0 },
+            { rel: "textedit/qml/TablePanel.qml", mirrorExpr: "Theme.isRtl", maxNumericX: 0 },
+        ];
+        for (const c of cases) {
+            const src = readFileSync(join(ROOT, c.rel), "utf8");
+            expect(src, `${c.rel} must wire LayoutMirroring.enabled`).toContain(`LayoutMirroring.enabled: ${c.mirrorExpr}`);
+            expect(src, `${c.rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            expect(src, `${c.rel} must not double-flip horizontalAlignment inside LayoutMirroring`).not.toMatch(/horizontalAlignment:\s*Theme\.isRtl\s*\?/);
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*[0-9]/.test(l));
+            expect(rawNumericX.length, `${c.rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toBeLessThanOrEqual(c.maxNumericX);
+        }
+        // PageSetupPanel mirrors paper preview well corners & keeps paper leaf physically LTR
+        const ps = readFileSync(join(ROOT, "kit/PageSetupPanel.qml"), "utf8");
+        expect(ps).toContain("topLeftRadius: Theme.isRtl ? 0 : 15.5");
+        expect(ps).toContain("LayoutMirroring.enabled: false");
+        // MarkupBar localizes Tool.name accessibility labels
+        const mb = readFileSync(join(ROOT, "preview-app/qml/MarkupBar.qml"), "utf8");
+        expect(mb).toContain('qsTr("Adjust Color")');
+        expect(mb).toContain('qsTr("Instant Alpha")');
+        // ExportSheet localizes popup dropdown options cleanly outside matchNib
+        const ex = readFileSync(join(ROOT, "photos/qml/ExportSheet.qml"), "utf8");
+        expect(ex).toContain("function displayOption(val)");
+        expect(ex).toContain('qsTr("Most Compatible")');
+        expect(ex).toContain('qsTr("Use File Name")');
+        // TablePanel uses RTL-safe anchors for fillChoice chevron and keeps Four segments physically LTR
+        const tp = readFileSync(join(ROOT, "textedit/qml/TablePanel.qml"), "utf8");
+        expect(tp).toContain("anchors.right: parent.right");
+        expect(tp).toContain("anchors.rightMargin: 6");
+        expect(tp).toContain("LayoutMirroring.enabled: false");
+    });
 });

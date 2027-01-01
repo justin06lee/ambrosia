@@ -102,12 +102,13 @@ Window {
         font.weight: 700
         font.letterSpacing: Theme.trackingFor(11, text)
         font.variableAxes: ({ "opsz": 11 })
-        topPadding: 0.5
+        topPadding: Theme.hasArabicScript(text) ? -3 : 0.5
         color: panel.ink
         renderType: Text.NativeRendering
     }
     component Rule: Rectangle {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         width: 190
         height: 1
         color: panel.rule
@@ -174,7 +175,7 @@ Window {
         color: panel.on ? panel.face : panel.faceOff
         // AppKit's: a chevron to each half, 10.5 across, and a line
         // between them 14 long.
-        Rectangle { x: 3; y: 11.75; width: 14; height: 0.5; color: panel.stepLine }
+        Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 11.75; width: 14; height: 0.5; color: panel.stepLine }
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
@@ -232,42 +233,47 @@ Window {
         height: 24
         radius: 6
         color: panel.on ? panel.face : panel.groupOff
-        Repeater {
-            model: four.keys
-            Item {
-                id: part
-                required property string modelData
-                required property int index
-                x: index * 17
-                width: 17
-                height: 24
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 6
-                    visible: four.current === part.modelData || press.pressed
-                    color: panel.on ? panel.chosen : panel.chosenOff
-                }
-                Rectangle {
-                    visible: part.index > 0 && four.current !== part.modelData && four.current !== four.keys[part.index - 1]
-                    y: 5
-                    width: 1
-                    height: 14
-                    color: panel.on ? panel.partOn : panel.partOff
-                }
-                Shape {
-                    anchors.fill: parent
-                    preferredRendererType: Shape.CurveRenderer
-                    ShapePath {
-                        strokeWidth: -1
-                        fillColor: panel.on ? panel.ink : panel.markOff
-                        PathSvg { path: panel.marks[four.glyphs[part.index]] }
+        Item {
+            anchors.fill: parent
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            Repeater {
+                model: four.keys
+                Item {
+                    id: part
+                    required property string modelData
+                    required property int index
+                    x: index * 17
+                    width: 17
+                    height: 24
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 6
+                        visible: four.current === part.modelData || press.pressed
+                        color: panel.on ? panel.chosen : panel.chosenOff
                     }
-                }
-                MouseArea {
-                    id: press
-                    anchors.fill: parent
-                    enabled: panel.on
-                    onClicked: four.picked(part.modelData)
+                    Rectangle {
+                        visible: part.index > 0 && four.current !== part.modelData && four.current !== four.keys[part.index - 1]
+                        y: 5
+                        width: 1
+                        height: 14
+                        color: panel.on ? panel.partOn : panel.partOff
+                    }
+                    Shape {
+                        anchors.fill: parent
+                        preferredRendererType: Shape.CurveRenderer
+                        ShapePath {
+                            strokeWidth: -1
+                            fillColor: panel.on ? panel.ink : panel.markOff
+                            PathSvg { path: panel.marks[four.glyphs[part.index]] }
+                        }
+                    }
+                    MouseArea {
+                        id: press
+                        anchors.fill: parent
+                        enabled: panel.on
+                        onClicked: four.picked(part.modelData)
+                    }
                 }
             }
         }
@@ -322,129 +328,146 @@ Window {
             width: parent.width
             height: parent.height - panel.titleBar
 
-            Title { x: 20; y: 20; text: qsTr("Rows") }
-    Count {
-        x: 19
-        y: 35
-        value: panel.table.rows ?? 0
-        onEntered: (value) => panel.go(panel.editor.setTableSize(value, panel.table.columns))
-    }
-    Stepper { x: 83; y: 35; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows + by, panel.table.columns)) }
-    Title { x: 20; y: 66; text: qsTr("Columns") }
-    Count {
-        x: 19
-        y: 81
-        value: panel.table.columns ?? 0
-        onEntered: (value) => panel.go(panel.editor.setTableSize(panel.table.rows, value))
-    }
-    Stepper { x: 83; y: 81; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows, panel.table.columns + by)) }
-    Push { x: 124; y: 34; text: qsTr("Merge Cells"); able: panel.on && Boolean(panel.table.merge); onClicked: panel.go(panel.editor.mergeCells()) }
-    Push { x: 124; y: 60; text: qsTr("Split Cells"); able: panel.on && Boolean(panel.table.split); onClicked: panel.go(panel.editor.splitCells()) }
-    Push { x: 124; y: 88; text: qsTr("Nest Table"); able: false }
-
-    Rule { y: 115.5 }
-    Title { x: 20; y: 125; text: qsTr("Alignment") }
-    Four {
-        x: 20
-        y: 147
-        keys: ["left", "center", "justify", "right"]
-        glyphs: ["alignLeft", "alignCenter", "alignJustify", "alignRight"]
-        current: panel.table.across ?? "left"
-        onPicked: (key) => panel.editor.setCellAlignment(key)
-    }
-    Four {
-        x: 142
-        y: 147
-        keys: ["top", "baseline", "middle", "bottom"]
-        glyphs: ["uprightTop", "uprightBaseline", "uprightMiddle", "uprightBottom"]
-        current: panel.table.upright ?? "middle"
-        onPicked: (key) => panel.editor.setCellUpright(key)
-    }
-
-    Rule { y: 180.5 }
-    Title { x: 20; y: 190; text: qsTr("Cell Border") }
-    Count {
-        x: 19
-        y: 211
-        value: Math.round(panel.table.border ?? 0)
-        onEntered: (value) => panel.editor.setCellBorder(Math.min(100, value))
-    }
-    Stepper { x: 83; y: 211; onStep: (by) => panel.editor.setCellBorder(Math.max(0, Math.min(100, Math.round(panel.table.border) + by))) }
-    Text {
-        x: 109
-        y: 216.5
-        text: "px"
-        font.family: Theme.uiFont
-        font.pixelSize: 11
-        font.weight: 400
-        font.variableAxes: ({ "opsz": 11 })
-        color: panel.ink
-        renderType: Text.NativeRendering
-    }
-    Well {
-        x: 130
-        y: 210
-        able: panel.on
-        shown: panel.table.borderColor ?? "#cbcbcb"
-        onPicked: (color) => panel.editor.setCellBorderColor(String(color).slice(0, 7))
-    }
-
-    Rule { y: 243.5 }
-    Title { x: 20; y: 253; text: qsTr("Cell Background") }
-    // None or Color Fill: a pop-up button, its menu the system's.
-    Rectangle {
-        id: fillChoice
-        x: 20
-        y: 275
-        width: 102
-        height: 20
-        radius: 6
-        color: !panel.on ? panel.faceOff : fillTap.pressed ? panel.pressed : panel.face
-        readonly property bool filled: (panel.table.fill ?? "") !== ""
-        Text {
-            anchors.left: parent.left
-            anchors.leftMargin: 10
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.verticalCenterOffset: 0.5
-            text: fillChoice.filled ? qsTr("Color Fill") : qsTr("None")
-            font.family: Theme.uiFont
-            font.pixelSize: 11
-            font.weight: 400
-            font.letterSpacing: Theme.trackingFor(11, text)
-            font.variableAxes: ({ "opsz": 11 })
-            color: panel.on ? panel.ink : panel.faint
-            renderType: Text.NativeRendering
-        }
-        Shape {
-            anchors.fill: parent
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath {
-                strokeWidth: 1.5
-                strokeColor: panel.on ? panel.ink : panel.faint
-                fillColor: "transparent"
-                capStyle: ShapePath.RoundCap
-                joinStyle: ShapePath.MiterJoin
-                PathSvg { path: "M 88.1 8.9 L 90.75 6.3 L 93.4 8.9 M 88.1 11.1 L 90.75 13.7 L 93.4 11.1" }
+            Title { anchors.left: parent.left; anchors.leftMargin: 20; y: 20; text: qsTr("Rows") }
+            Count {
+                anchors.left: parent.left
+                anchors.leftMargin: 19
+                y: 35
+                value: panel.table.rows ?? 0
+                onEntered: (value) => panel.go(panel.editor.setTableSize(value, panel.table.columns))
             }
-        }
-        MouseArea {
-            id: fillTap
-            anchors.fill: parent
-            enabled: panel.on
-            onPressed: fillMenu.open(fillChoice)
-        }
-        Platform.Menu {
-            id: fillMenu
-            onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
-            onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
-            Platform.MenuItem { text: qsTr("None"); checkable: true; checked: !fillChoice.filled; onTriggered: panel.editor.setCellFill("") }
-            Platform.MenuItem { text: qsTr("Color Fill"); checkable: true; checked: fillChoice.filled; onTriggered: panel.editor.setCellFill(String(fillWell.shown).slice(0, 7)) }
-        }
-    }
-    Well {
-        id: fillWell
-        x: 130
-        y: 272
+            Stepper { anchors.left: parent.left; anchors.leftMargin: 83; y: 35; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows + by, panel.table.columns)) }
+            Title { anchors.left: parent.left; anchors.leftMargin: 20; y: 66; text: qsTr("Columns") }
+            Count {
+                anchors.left: parent.left
+                anchors.leftMargin: 19
+                y: 81
+                value: panel.table.columns ?? 0
+                onEntered: (value) => panel.go(panel.editor.setTableSize(panel.table.rows, value))
+            }
+            Stepper { anchors.left: parent.left; anchors.leftMargin: 83; y: 81; onStep: (by) => panel.go(panel.editor.setTableSize(panel.table.rows, panel.table.columns + by)) }
+            Push { anchors.left: parent.left; anchors.leftMargin: 124; y: 34; text: qsTr("Merge Cells"); able: panel.on && Boolean(panel.table.merge); onClicked: panel.go(panel.editor.mergeCells()) }
+            Push { anchors.left: parent.left; anchors.leftMargin: 124; y: 60; text: qsTr("Split Cells"); able: panel.on && Boolean(panel.table.split); onClicked: panel.go(panel.editor.splitCells()) }
+            Push { anchors.left: parent.left; anchors.leftMargin: 124; y: 88; text: qsTr("Nest Table"); able: false }
+
+            Rule { y: 115.5 }
+            Title { anchors.left: parent.left; anchors.leftMargin: 20; y: 125; text: qsTr("Alignment") }
+            Four {
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                y: 147
+                keys: ["left", "center", "justify", "right"]
+                glyphs: ["alignLeft", "alignCenter", "alignJustify", "alignRight"]
+                current: panel.table.across ?? "left"
+                onPicked: (key) => panel.editor.setCellAlignment(key)
+            }
+            Four {
+                anchors.left: parent.left
+                anchors.leftMargin: 142
+                y: 147
+                keys: ["top", "baseline", "middle", "bottom"]
+                glyphs: ["uprightTop", "uprightBaseline", "uprightMiddle", "uprightBottom"]
+                current: panel.table.upright ?? "middle"
+                onPicked: (key) => panel.editor.setCellUpright(key)
+            }
+
+            Rule { y: 180.5 }
+            Title { anchors.left: parent.left; anchors.leftMargin: 20; y: 190; text: qsTr("Cell Border") }
+            Count {
+                anchors.left: parent.left
+                anchors.leftMargin: 19
+                y: 211
+                value: Math.round(panel.table.border ?? 0)
+                onEntered: (value) => panel.editor.setCellBorder(Math.min(100, value))
+            }
+            Stepper { anchors.left: parent.left; anchors.leftMargin: 83; y: 211; onStep: (by) => panel.editor.setCellBorder(Math.max(0, Math.min(100, Math.round(panel.table.border) + by))) }
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 109
+                y: 216.5
+                text: "px"
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: 400
+                font.variableAxes: ({ "opsz": 11 })
+                color: panel.ink
+                renderType: Text.NativeRendering
+            }
+            Well {
+                anchors.left: parent.left
+                anchors.leftMargin: 130
+                y: 210
+                able: panel.on
+                shown: panel.table.borderColor ?? "#cbcbcb"
+                onPicked: (color) => panel.editor.setCellBorderColor(String(color).slice(0, 7))
+            }
+
+            Rule { y: 243.5 }
+            Title { anchors.left: parent.left; anchors.leftMargin: 20; y: 253; text: qsTr("Cell Background") }
+            // None or Color Fill: a pop-up button, its menu the system's.
+            Rectangle {
+                id: fillChoice
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                y: 275
+                width: 102
+                height: 20
+                radius: 6
+                color: !panel.on ? panel.faceOff : fillTap.pressed ? panel.pressed : panel.face
+                readonly property bool filled: (panel.table.fill ?? "") !== ""
+                Text {
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 18
+                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
+                    text: fillChoice.filled ? qsTr("Color Fill") : qsTr("None")
+                    font.family: Theme.uiFont
+                    font.pixelSize: 11
+                    font.weight: 400
+                    font.letterSpacing: Theme.trackingFor(11, text)
+                    font.variableAxes: ({ "opsz": 11 })
+                    color: panel.on ? panel.ink : panel.faint
+                    renderType: Text.NativeRendering
+                }
+                Shape {
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 10
+                    height: 12
+                    preferredRendererType: Shape.CurveRenderer
+                    ShapePath {
+                        strokeWidth: 1.5
+                        strokeColor: panel.on ? panel.ink : panel.faint
+                        fillColor: "transparent"
+                        capStyle: ShapePath.RoundCap
+                        joinStyle: ShapePath.MiterJoin
+                        PathSvg { path: "M 2.1 4.9 L 4.75 2.3 L 7.4 4.9 M 2.1 7.1 L 4.75 9.7 L 7.4 7.1" }
+                    }
+                }
+                MouseArea {
+                    id: fillTap
+                    anchors.fill: parent
+                    enabled: panel.on
+                    onPressed: fillMenu.open(fillChoice)
+                }
+                Platform.Menu {
+                    id: fillMenu
+                    onAboutToShow: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen++
+                    onAboutToHide: if (Window.window && Window.window.menusOpen !== undefined) Window.window.menusOpen = Math.max(0, Window.window.menusOpen - 1)
+                    Platform.MenuItem { text: qsTr("None"); checkable: true; checked: !fillChoice.filled; onTriggered: panel.editor.setCellFill("") }
+                    Platform.MenuItem { text: qsTr("Color Fill"); checkable: true; checked: fillChoice.filled; onTriggered: panel.editor.setCellFill(String(fillWell.shown).slice(0, 7)) }
+                }
+            }
+            Well {
+                id: fillWell
+                anchors.left: parent.left
+                anchors.leftMargin: 130
+                y: 272
         able: panel.on && fillChoice.filled
         // (The last fill chosen stays in the well while there is none.)
         property color kept: "white"

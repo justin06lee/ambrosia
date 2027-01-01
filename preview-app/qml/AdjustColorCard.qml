@@ -179,8 +179,33 @@ Item {
     }
 
     component HSep: Rectangle {
-        x: 16; width: 296; height: 1
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        width: 296; height: 1
         color: sheet.sepColor
+    }
+
+    component AdjControlRow: Item {
+        id: rowCtrl
+        property string lowKind: ""
+        property string highKind: ""
+        property real minVal: -1.0
+        property real maxVal: 1.0
+        property real value: 0.0
+        signal moved(real v)
+        anchors.left: parent.left
+        anchors.leftMargin: 105.75
+        width: 206
+        height: 18
+
+        Item {
+            anchors.fill: parent
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            AdjIcon { x: 0; y: 0.5; kind: rowCtrl.lowKind }
+            ColorSlider { x: 23.25; y: 0; minVal: rowCtrl.minVal; maxVal: rowCtrl.maxVal; value: rowCtrl.value; onMoved: (v) => rowCtrl.moved(v) }
+            AdjIcon { x: 189; y: 0.5; kind: rowCtrl.highKind }
+        }
     }
 
     component ColorSlider: Item {
@@ -393,6 +418,8 @@ Item {
 
     Rectangle {
         id: card
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.right: sheet.cardShadow ? parent.right : undefined
         anchors.rightMargin: sheet.cardShadow ? 20 : 0
         anchors.verticalCenter: sheet.cardShadow ? parent.verticalCenter : undefined
@@ -431,7 +458,8 @@ Item {
 
             // HUD circular close button (x=8, y=8, 10×10) with × glyph
             Rectangle {
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 y: 8
                 width: 10; height: 10; radius: 5
                 color: closeMa.pressed ? "#b8b7b7" : "#a9a8a8"
@@ -482,134 +510,141 @@ Item {
             Item {
                 id: histBox
                 visible: sheet.showHistogram
-                x: 30; y: 9.5; width: 268; height: 120
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 9.5; width: 268; height: 120
 
-                Rectangle {
-                    width: 268; height: 102
-                    color: "#ffffff"
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
 
-                    Canvas {
-                        id: histCanvas
-                        anchors.fill: parent
-                        property real exp: sheet.exposure
-                        property real con: sheet.contrast
-                        property var hist: sheet.histogramData
-                        onExpChanged: requestPaint()
-                        onConChanged: requestPaint()
-                        onHistChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            if (!ctx || width <= 0 || height <= 0) return;
-                            ctx.clearRect(0, 0, width, height);
-                            if (hist && hist.r && hist.r.length > 0) {
-                                const sets = [
-                                    { color: "rgba(188, 63, 63, 0.92)", bins: hist.r },
-                                    { color: "rgba(63, 188, 63, 0.72)", bins: hist.g },
-                                    { color: "rgba(63, 63, 188, 0.76)", bins: hist.b }
+                    Rectangle {
+                        width: 268; height: 102
+                        color: "#ffffff"
+
+                        Canvas {
+                            id: histCanvas
+                            anchors.fill: parent
+                            property real exp: sheet.exposure
+                            property real con: sheet.contrast
+                            property var hist: sheet.histogramData
+                            onExpChanged: requestPaint()
+                            onConChanged: requestPaint()
+                            onHistChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                if (!ctx || width <= 0 || height <= 0) return;
+                                ctx.clearRect(0, 0, width, height);
+                                if (hist && hist.r && hist.r.length > 0) {
+                                    const sets = [
+                                        { color: "rgba(188, 63, 63, 0.92)", bins: hist.r },
+                                        { color: "rgba(63, 188, 63, 0.72)", bins: hist.g },
+                                        { color: "rgba(63, 63, 188, 0.76)", bins: hist.b }
+                                    ];
+                                    for (const s of sets) {
+                                        if (!s.bins || s.bins.length === 0) continue;
+                                        const n = s.bins.length;
+                                        ctx.fillStyle = s.color;
+                                        ctx.beginPath();
+                                        ctx.moveTo(0, height);
+                                        for (let i = 0; i < n; ++i) {
+                                            const x = (i / Math.max(1, n - 1)) * width;
+                                            const h = Math.max(0, Math.min(1, s.bins[i])) * (height * 0.64);
+                                            ctx.lineTo(x, height - h);
+                                        }
+                                        ctx.lineTo(width, height);
+                                        ctx.closePath();
+                                        ctx.fill();
+                                    }
+                                    return;
+                                }
+                                const shift = exp * 22;
+                                const spread = Math.max(0.1, 1 + con * 0.35);
+                                const channels = [
+                                    { color: "rgba(182, 54, 48, 0.82)", mu: 0.45, s: 0.14 },
+                                    { color: "rgba(56, 152, 62, 0.80)", mu: 0.58, s: 0.15 },
+                                    { color: "rgba(58, 72, 168, 0.85)", mu: 0.51, s: 0.13 }
                                 ];
-                                for (const s of sets) {
-                                    if (!s.bins || s.bins.length === 0) continue;
-                                    const n = s.bins.length;
-                                    ctx.fillStyle = s.color;
+                                for (const ch of channels) {
+                                    ctx.fillStyle = ch.color;
                                     ctx.beginPath();
                                     ctx.moveTo(0, height);
-                                    for (let i = 0; i < n; ++i) {
-                                        const x = (i / Math.max(1, n - 1)) * width;
-                                        const h = Math.max(0, Math.min(1, s.bins[i])) * (height * 0.64);
+                                    for (let x = 0; x <= width; x += 2) {
+                                        const u = ((x - shift) / width - ch.mu) / (ch.s * spread);
+                                        const h = Math.exp(-0.5 * u * u) * (height * 0.62);
                                         ctx.lineTo(x, height - h);
                                     }
                                     ctx.lineTo(width, height);
                                     ctx.closePath();
                                     ctx.fill();
                                 }
-                                return;
-                            }
-                            const shift = exp * 22;
-                            const spread = Math.max(0.1, 1 + con * 0.35);
-                            const channels = [
-                                { color: "rgba(182, 54, 48, 0.82)", mu: 0.45, s: 0.14 },
-                                { color: "rgba(56, 152, 62, 0.80)", mu: 0.58, s: 0.15 },
-                                { color: "rgba(58, 72, 168, 0.85)", mu: 0.51, s: 0.13 }
-                            ];
-                            for (const ch of channels) {
-                                ctx.fillStyle = ch.color;
-                                ctx.beginPath();
-                                ctx.moveTo(0, height);
-                                for (let x = 0; x <= width; x += 2) {
-                                    const u = ((x - shift) / width - ch.mu) / (ch.s * spread);
-                                    const h = Math.exp(-0.5 * u * u) * (height * 0.62);
-                                    ctx.lineTo(x, height - h);
-                                }
-                                ctx.lineTo(width, height);
-                                ctx.closePath();
-                                ctx.fill();
                             }
                         }
                     }
-                }
 
-                // 3 macOS 27.3 draggable house-shaped Levels handles directly below histogram.
-                // Fixed static model so dragging never recreates delegates or destroys MouseArea.
-                Repeater {
-                    id: levelsRepeater
-                    model: ["low", "mid", "high"]
-                    delegate: Canvas {
-                        id: handleCanvas
-                        required property string modelData
-                        objectName: "levelHandle_" + modelData
-                        readonly property real ratio: modelData === "low" ? sheet.levelLow
-                            : (modelData === "mid" ? sheet.levelMid : sheet.levelHigh)
-                        x: Math.round(1.25 + ratio * 267.0) - 6
-                        y: 102
-                        width: 12; height: 14
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            if (!ctx) return;
-                            ctx.clearRect(0, 0, width, height);
-                            // Crisp white triangular roof (top edge y=272, base y=287 at 2x)
-                            ctx.fillStyle = "#ffffff";
-                            ctx.beginPath();
-                            ctx.moveTo(6, 0.5);
-                            ctx.lineTo(11.3, 7.5);
-                            ctx.lineTo(0.7, 7.5);
-                            ctx.closePath();
-                            ctx.fill();
-                            // Lower house outline filled with neutral HUD ground, plus bright bar for mid/high
-                            ctx.fillStyle = sheet.ground;
-                            ctx.strokeStyle = "#ffffff";
-                            ctx.lineWidth = 1.0;
-                            ctx.beginPath();
-                            ctx.rect(1.2, 7.0, 9.6, 5.8);
-                            ctx.fill();
-                            ctx.stroke();
-                            if (handleCanvas.modelData === "mid") {
-                                ctx.fillStyle = "#f9f8f7";
-                                ctx.fillRect(2.2, 9.5, 7.6, 2.0);
-                            } else if (handleCanvas.modelData === "high") {
+                    // 3 macOS 27.3 draggable house-shaped Levels handles directly below histogram.
+                    // Fixed static model so dragging never recreates delegates or destroys MouseArea.
+                    Repeater {
+                        id: levelsRepeater
+                        model: ["low", "mid", "high"]
+                        delegate: Canvas {
+                            id: handleCanvas
+                            required property string modelData
+                            objectName: "levelHandle_" + modelData
+                            readonly property real ratio: modelData === "low" ? sheet.levelLow
+                                : (modelData === "mid" ? sheet.levelMid : sheet.levelHigh)
+                            x: Math.round(1.25 + ratio * 267.0) - 6
+                            y: 102
+                            width: 12; height: 14
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                if (!ctx) return;
+                                ctx.clearRect(0, 0, width, height);
+                                // Crisp white triangular roof (top edge y=272, base y=287 at 2x)
                                 ctx.fillStyle = "#ffffff";
-                                ctx.fillRect(2.2, 9.5, 7.6, 2.0);
+                                ctx.beginPath();
+                                ctx.moveTo(6, 0.5);
+                                ctx.lineTo(11.3, 7.5);
+                                ctx.lineTo(0.7, 7.5);
+                                ctx.closePath();
+                                ctx.fill();
+                                // Lower house outline filled with neutral HUD ground, plus bright bar for mid/high
+                                ctx.fillStyle = sheet.ground;
+                                ctx.strokeStyle = "#ffffff";
+                                ctx.lineWidth = 1.0;
+                                ctx.beginPath();
+                                ctx.rect(1.2, 7.0, 9.6, 5.8);
+                                ctx.fill();
+                                ctx.stroke();
+                                if (handleCanvas.modelData === "mid") {
+                                    ctx.fillStyle = "#f9f8f7";
+                                    ctx.fillRect(2.2, 9.5, 7.6, 2.0);
+                                } else if (handleCanvas.modelData === "high") {
+                                    ctx.fillStyle = "#ffffff";
+                                    ctx.fillRect(2.2, 9.5, 7.6, 2.0);
+                                }
                             }
-                        }
-                        MouseArea {
-                            anchors.fill: parent
-                            anchors.margins: -3
-                            cursorShape: Qt.SizeHorCursor
-                            property real startMouseX: 0
-                            property real startRatio: 0
-                            onPressed: (mouse) => {
-                                // Track delta in fixed histBox coordinates so pressing off-centre
-                                // never jumps the handle and anchors.margins never biases x.
-                                startMouseX = mapToItem(histBox, mouse.x, 0).x;
-                                startRatio = handleCanvas.ratio;
-                            }
-                            onPositionChanged: (mouse) => {
-                                if (!pressed) return;
-                                const curX = mapToItem(histBox, mouse.x, 0).x;
-                                const rawRatio = startRatio + (curX - startMouseX) / 267.0;
-                                const next = Adjust.clampLevels(handleCanvas.modelData, rawRatio, sheet.levelLow, sheet.levelMid, sheet.levelHigh);
-                                sheet.levelLow = next.levelLow;
-                                sheet.levelMid = next.levelMid;
-                                sheet.levelHigh = next.levelHigh;
+                            MouseArea {
+                                anchors.fill: parent
+                                anchors.margins: -3
+                                cursorShape: Qt.SizeHorCursor
+                                property real startMouseX: 0
+                                property real startRatio: 0
+                                onPressed: (mouse) => {
+                                    // Track delta in fixed histBox coordinates so pressing off-centre
+                                    // never jumps the handle and anchors.margins never biases x.
+                                    startMouseX = mapToItem(histBox, mouse.x, 0).x;
+                                    startRatio = handleCanvas.ratio;
+                                }
+                                onPositionChanged: (mouse) => {
+                                    if (!pressed) return;
+                                    const curX = mapToItem(histBox, mouse.x, 0).x;
+                                    const rawRatio = startRatio + (curX - startMouseX) / 267.0;
+                                    const next = Adjust.clampLevels(handleCanvas.modelData, rawRatio, sheet.levelLow, sheet.levelMid, sheet.levelHigh);
+                                    sheet.levelLow = next.levelLow;
+                                    sheet.levelMid = next.levelMid;
+                                    sheet.levelHigh = next.levelHigh;
+                                }
                             }
                         }
                     }
@@ -618,7 +653,8 @@ Item {
 
             // "Auto Levels" button (x=99, y=151, w=130, h=24, radius=7)
             Rectangle {
-                x: 99; y: 151; width: 130; height: 24; radius: 7
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 151; width: 130; height: 24; radius: 7
                 color: autoMa.pressed ? sheet.btnPressed : sheet.btnFace
                 Text {
                     anchors.centerIn: parent
@@ -642,43 +678,33 @@ Item {
             HSep { y: 189.5 }
 
             // === Section 1: Exposure, Contrast, Highlights, Shadows ===
-            Text { x: 14; y: 206.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Exposure:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 204.5; kind: "expLow" }
-            ColorSlider { x: 129; y: 204; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
-            AdjIcon { x: 294.75; y: 204.5; kind: "expHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 206.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Exposure:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 204; lowKind: "expLow"; highKind: "expHigh"; minVal: -2.0; maxVal: 2.0; value: sheet.exposure; onMoved: (v) => sheet.exposure = v }
 
-            Text { x: 14; y: 227.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Contrast:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 225.5; kind: "conLow" }
-            ColorSlider { x: 129; y: 225; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
-            AdjIcon { x: 294.75; y: 225.5; kind: "conHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 227.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Contrast:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 225; lowKind: "conLow"; highKind: "conHigh"; minVal: -1.0; maxVal: 1.0; value: sheet.contrast; onMoved: (v) => sheet.contrast = v }
 
-            Text { x: 14; y: 248.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Highlights:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 246.5; kind: "hiLow" }
-            ColorSlider { x: 129; y: 246; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
-            AdjIcon { x: 294.75; y: 246.5; kind: "hiHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 248.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Highlights:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 246; lowKind: "hiLow"; highKind: "hiHigh"; minVal: -1.0; maxVal: -0.3; value: sheet.highlights; onMoved: (v) => sheet.highlights = v }
 
-            Text { x: 14; y: 269.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Shadows:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 267.5; kind: "shLow" }
-            ColorSlider { x: 129; y: 267; minVal: 0.0; maxVal: 1.0; value: sheet.shadows; onMoved: (v) => sheet.shadows = v }
-            AdjIcon { x: 294.75; y: 267.5; kind: "shHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 269.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Shadows:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 267; lowKind: "shLow"; highKind: "shHigh"; minVal: 0.0; maxVal: 1.0; value: sheet.shadows; onMoved: (v) => sheet.shadows = v }
 
             HSep { y: 299.5 }
 
             // === Section 2: Saturation, Temperature, Tint (+ Eyedropper), Sepia ===
-            Text { x: 14; y: 318.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Saturation:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 316.5; kind: "satLow" }
-            ColorSlider { x: 129; y: 316; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
-            AdjIcon { x: 294.75; y: 316.5; kind: "satHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 318.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Saturation:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 316; lowKind: "satLow"; highKind: "satHigh"; minVal: 0.0; maxVal: 2.0; value: sheet.saturation; onMoved: (v) => sheet.saturation = v }
 
-            Text { x: 14; y: 339.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Temperature:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 337.5; kind: "tempLow" }
-            ColorSlider { x: 129; y: 337; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
-            AdjIcon { x: 294.75; y: 337.5; kind: "tempHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 339.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Temperature:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 337; lowKind: "tempLow"; highKind: "tempHigh"; minVal: 3500.0; maxVal: 6500.0; value: sheet.temperature; onMoved: (v) => sheet.temperature = v }
 
             // White balance eyedropper button (x=16, y=355, w=48, h=24, radius=7)
             // Disabled until interactive pixel-pick white balance is wired in ImageView.
             Rectangle {
-                x: 16; y: 355; width: 48; height: 24; radius: 7
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                y: 355; width: 48; height: 24; radius: 7
                 color: sheet.btnDisabled
                 opacity: 0.55
                 Accessible.role: Accessible.Button
@@ -738,29 +764,24 @@ Item {
                 }
             }
 
-            Text { x: 62; y: 360.5; width: 34; horizontalAlignment: Text.AlignRight; text: qsTr("Tint:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 358.5; kind: "tintLow" }
-            ColorSlider { x: 129; y: 358; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
-            AdjIcon { x: 294.75; y: 358.5; kind: "tintHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 62; y: 360.5; width: 34; horizontalAlignment: Text.AlignRight; text: qsTr("Tint:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 358; lowKind: "tintLow"; highKind: "tintHigh"; minVal: -150.0; maxVal: 150.0; value: sheet.tint; onMoved: (v) => sheet.tint = v }
 
-            Text { x: 14; y: 381.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Sepia:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 379.5; kind: "sepLow" }
-            ColorSlider { x: 129; y: 379; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
-            AdjIcon { x: 294.75; y: 379.5; kind: "sepHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 381.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Sepia:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 379; lowKind: "sepLow"; highKind: "sepHigh"; minVal: 0.0; maxVal: 1.0; value: sheet.sepia; onMoved: (v) => sheet.sepia = v }
 
             HSep { y: 411.5 }
 
             // === Section 3: Sharpness ===
-            Text { x: 14; y: 430.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Sharpness:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
-            AdjIcon { x: 105.75; y: 428.5; kind: "shpLow" }
-            ColorSlider { x: 129; y: 428; minVal: -1.0; maxVal: 1.0; value: sheet.sharpness; onMoved: (v) => sheet.sharpness = v }
-            AdjIcon { x: 294.75; y: 428.5; kind: "shpHigh" }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 430.5; width: 82; horizontalAlignment: Text.AlignRight; text: qsTr("Sharpness:"); font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400; font.letterSpacing: Theme.trackingFor(11, text); font.variableAxes: Theme.axesFor(11, true); color: sheet.ink; renderType: Text.NativeRendering }
+            AdjControlRow { y: 428; lowKind: "shpLow"; highKind: "shpHigh"; minVal: -1.0; maxVal: 1.0; value: sheet.sharpness; onMoved: (v) => sheet.sharpness = v }
 
             HSep { y: 460.5 }
 
             // "Reset All" button (x=99, y=477, w=130, h=24, radius=7)
             Rectangle {
-                x: 99; y: 477; width: 130; height: 24; radius: 7
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: 477; width: 130; height: 24; radius: 7
                 color: !sheet.modified ? sheet.btnDisabled
                     : resetMa.pressed ? sheet.btnPressed : sheet.btnFace
                 Text {
