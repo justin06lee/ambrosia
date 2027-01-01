@@ -83,7 +83,9 @@ Item {
 
     Rectangle {
         id: card
-        x: Math.max(12, Math.min(parent.width - width - 12, pop.anchorX - 24))
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
+        x: Math.max(12, Math.min(parent.width - width - 12, Theme.isRtl ? (pop.anchorX - width + 24) : (pop.anchorX - 24)))
         y: pop.anchorY
         width: 312
         height: col.implicitHeight + 24
@@ -108,9 +110,11 @@ Item {
 
         Column {
             id: col
-            x: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 12
             y: 12
-            width: parent.width - 24
             spacing: 8
 
             // Natural-language input field
@@ -134,7 +138,11 @@ Item {
 
                 Text {
                     visible: input.text === ""
-                    x: 9
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
+                    elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Movie at 7pm on Friday")
                     font.family: Theme.uiFont
@@ -144,8 +152,10 @@ Item {
 
                 TextInput {
                     id: input
-                    x: 9
-                    width: parent.width - 18
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     font.family: Theme.uiFont
@@ -196,9 +206,11 @@ Item {
 
                 Column {
                     id: previewCol
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     y: 7
-                    width: parent.width - 20
                     spacing: 3
 
                     Text {

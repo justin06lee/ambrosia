@@ -2907,4 +2907,36 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(readFileSync(join(ROOT, "disk-utility/qml/ChangePasswordSheet.qml"), "utf8")).toContain('qsTr("Enter a new password.")');
         expect(readFileSync(join(ROOT, "files/qml/BulkRenameCard.qml"), "utf8")).toContain('qsTr("Example: %1")');
     });
+
+    test("Round AIW: all remaining Calendar (14) modal sheets & popovers wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const sheets = [
+            "calendar/qml/AddHolidaySheet.qml",
+            "calendar/qml/AddEventsSheet.qml",
+            "calendar/qml/BirthdaySheet.qml",
+            "calendar/qml/GroupInfoSheet.qml",
+            "calendar/qml/DefaultAppSheet.qml",
+            "calendar/qml/InspectorTimeZoneSheet.qml",
+            "calendar/qml/PasswordSheet.qml",
+            "calendar/qml/SubscribeSheet.qml",
+            "calendar/qml/CalendarPublishedSheet.qml",
+            "calendar/qml/RemindersCalendarInfoSheet.qml",
+            "calendar/qml/BackupRestoreSheet.qml",
+            "calendar/qml/ImportProgressSheet.qml",
+            "calendar/qml/OperationProgressSheet.qml",
+            "calendar/qml/QuickEventPopover.qml",
+        ];
+        for (const rel of sheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // AddEventsSheet anchors calMenu to card.left (not card.x + 20) and localizes open() fallback
+        const ae = readFileSync(join(ROOT, "calendar/qml/AddEventsSheet.qml"), "utf8");
+        expect(ae).toContain("anchors.left: card.left");
+        expect(ae).toContain('qsTr("This calendar contains new events. Please select a destination calendar:")');
+        // QuickEventPopover places card against trailing edge of mirrored + button in RTL
+        expect(readFileSync(join(ROOT, "calendar/qml/QuickEventPopover.qml"), "utf8")).toContain("Theme.isRtl ? (pop.anchorX - width + 24) : (pop.anchorX - 24)");
+    });
 });

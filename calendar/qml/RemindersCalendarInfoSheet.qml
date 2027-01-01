@@ -6,6 +6,8 @@ import Ambrosia
 // RemindersCalendarInspector.nib (525×145 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -15,7 +17,7 @@ Item {
     implicitWidth: 525
     implicitHeight: 145
 
-    property string headingText: matchNib ? "<<do not localize>>" : "Scheduled Reminders"
+    property string headingText: matchNib ? "<<do not localize>>" : qsTr("Scheduled Reminders")
     signal openRemindersRequested()
 
     readonly property color ground: dark ? "#242222" : "#ffffff"
@@ -29,7 +31,7 @@ Item {
     readonly property color defaultInk: activeControls ? "#ffffff" : btnInk
 
     function open(title) {
-        headingText = title || "Scheduled Reminders";
+        headingText = title || qsTr("Scheduled Reminders");
         visible = true;
     }
 
@@ -75,7 +77,8 @@ Item {
 
         // 64×64 icon slot (20, 20)
         Canvas {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -102,7 +105,8 @@ Item {
 
         // Bold 14pt heading (91, 20.5, 414×17)
         Text {
-            x: 91
+            anchors.left: parent.left
+            anchors.leftMargin: 91
             y: 20.5
             width: 414
             height: 17
@@ -119,7 +123,8 @@ Item {
 
         // 11pt description (104, 45, 400×14)
         Text {
-            x: 104
+            anchors.left: parent.left
+            anchors.leftMargin: 104
             y: 45
             width: 400
             height: 14
@@ -135,7 +140,8 @@ Item {
 
         // Open Reminders… button (20, 101, 135×24, r=7)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 101
             width: 135
             height: 24
@@ -166,7 +172,8 @@ Item {
 
         // OK button (433, 101, 72×24, r=7)
         Rectangle {
-            x: 433
+            anchors.left: parent.left
+            anchors.leftMargin: 433
             y: 101
             width: 72
             height: 24

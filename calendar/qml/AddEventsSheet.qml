@@ -6,6 +6,8 @@ import Ambrosia
 // macOS 27.3 Calendar's iTIPelements.nib (347×192 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -49,7 +51,7 @@ Item {
         if (customMessage !== undefined && customMessage !== null && String(customMessage).length > 0)
             messageText = String(customMessage);
         else
-            messageText = "This calendar contains new events. Please select a destination calendar:";
+            messageText = qsTr("This calendar contains new events. Please select a destination calendar:");
         selectedIndex = 0;
         menuIndex = 0;
         menuOpen = false;
@@ -135,7 +137,8 @@ Item {
 
         // Bold 13pt title (18, 20, 311×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 307
             height: 16
@@ -150,7 +153,8 @@ Item {
 
         // 11pt description (20, 56, 304×28)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 56
             width: 304
             height: 30
@@ -166,7 +170,8 @@ Item {
         // Destination calendar popup (20, 104, 307×24, r=7)
         Rectangle {
             id: calPopupBtn
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 104
             width: 307
             height: 24
@@ -177,9 +182,11 @@ Item {
             Accessible.name: qsTr("Destination calendar")
 
             Text {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.right: parent.right
+                anchors.rightMargin: 22
                 y: 0
-                width: parent.width - 34
                 height: parent.height
                 text: sheet.labelOf(sheet.calendars[sheet.selectedIndex])
                 color: sheet.btnInk
@@ -238,7 +245,8 @@ Item {
 
         // Cancel button (159, 148, 78×24, r=7)
         Rectangle {
-            x: 159
+            anchors.left: parent.left
+            anchors.leftMargin: 159
             y: 148
             width: 78
             height: 24
@@ -257,7 +265,8 @@ Item {
 
         // OK button (249, 148, 78×24, r=7)
         Rectangle {
-            x: 249
+            anchors.left: parent.left
+            anchors.leftMargin: 249
             y: 148
             width: 78
             height: 24
@@ -281,7 +290,8 @@ Item {
         objectName: "addEventsCalMenu"
         visible: sheet.menuOpen && !sheet.matchNib
         z: 10
-        x: card.x + 20
+        anchors.left: card.left
+        anchors.leftMargin: 20
         y: card.y + 130
         width: 307
         height: Math.min(200, (sheet.calendars ? sheet.calendars.length : 0) * 24 + 8)
@@ -312,7 +322,8 @@ Item {
                             ? sheet.accentBlue
                             : "transparent"
                         Text {
-                            x: 8
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
                             width: 14
                             height: parent.height
                             text: sheet.selectedIndex === index ? "✓" : ""
@@ -323,8 +334,10 @@ Item {
                             renderType: Text.NativeRendering
                         }
                         Text {
-                            x: 24
-                            width: parent.width - 32
+                            anchors.left: parent.left
+                            anchors.leftMargin: 24
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
                             height: parent.height
                             text: sheet.labelOf(modelData)
                             color: sheet.menuIndex === index ? "#ffffff" : sheet.btnInk

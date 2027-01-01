@@ -7,6 +7,8 @@ import Ambrosia
 // Calendar's PasswordPanel.nib (431×247 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -118,7 +120,7 @@ Item {
 
         // Description heading (x=20, y=20.5)
         Text {
-            x: 20; y: 20.5; width: 391
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5; width: 391
             wrapMode: Text.WordWrap
             text: sheet.descriptionText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ "opsz": 13 })
@@ -130,7 +132,7 @@ Item {
 
         // Reason body (x=20, y=76.5)
         Text {
-            x: 20; y: 76.5; width: 391
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 76.5; width: 391
             wrapMode: Text.WordWrap
             text: sheet.reasonText
             textFormat: Text.PlainText
@@ -143,7 +145,7 @@ Item {
 
         // Secure password field (x=19, y=139, w=393, h=26, r=7)
         Rectangle {
-            x: 19; y: 139; width: 393; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 19; y: 139; width: 393; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -180,9 +182,9 @@ Item {
 
         // Remember this password in my keychain (x=20, y=172)
         Item {
-            x: 20; y: 172; width: 316; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 172; width: 316; height: 16
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.rememberKeychain ? sheet.checkChecked : sheet.checkUnchecked
                 Canvas {
                     visible: sheet.rememberKeychain
@@ -206,7 +208,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16
+                anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
                 text: qsTr("Remember this password in my keychain")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -218,7 +220,7 @@ Item {
 
         // Bottom buttons: Cancel & OK
         Rectangle {
-            x: 255; y: 203; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 255; y: 203; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -232,7 +234,7 @@ Item {
         }
 
         Rectangle {
-            x: 339; y: 203; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 339; y: 203; width: 72; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

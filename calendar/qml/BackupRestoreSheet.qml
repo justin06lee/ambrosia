@@ -6,6 +6,8 @@ import Ambrosia
 // BackupRestore.nib (411×138 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -81,7 +83,8 @@ Item {
 
         // 64×64 icon slot (24, 15)
         Canvas {
-            x: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 24
             y: 15
             width: 64
             height: 64
@@ -108,7 +111,8 @@ Item {
 
         // Bold 13pt heading (102, 20.5, 290×16)
         Text {
-            x: 102
+            anchors.left: parent.left
+            anchors.leftMargin: 102
             y: 20.5
             width: 290
             height: 16
@@ -125,7 +129,8 @@ Item {
 
         // Progress bar (101, 64, 292×8, r=4, nested 0.5pt rim)
         Rectangle {
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 64
             width: 292
             height: 8
@@ -140,7 +145,7 @@ Item {
             }
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: Math.max(4, Math.round(292 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
@@ -151,7 +156,8 @@ Item {
 
         // Cancel button (321, 95, 70×24, r=7)
         Rectangle {
-            x: 321
+            anchors.left: parent.left
+            anchors.leftMargin: 321
             y: 95
             width: 70
             height: 24

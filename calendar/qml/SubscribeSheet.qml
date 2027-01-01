@@ -9,6 +9,8 @@ import Ambrosia
 // progress status, Cancel and primary blue Subscribe buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -190,7 +192,7 @@ Item {
 
         // Heading: x=20, y=20.5, 14 pt Bold
         Text {
-            x: 20; y: 20.5; width: 499
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5; width: 499
             text: qsTr("Enter the URL of the calendar you want to subscribe to.")
             font.family: Theme.uiFont
             font.pixelSize: 14
@@ -202,7 +204,7 @@ Item {
 
         // "Calendar URL:" label: x=20, y=49.5, 13 pt Regular
         Text {
-            x: 20; y: 49.5
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 49.5
             text: qsTr("Calendar URL:")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -214,14 +216,15 @@ Item {
 
         // URL TextField: x=114, y=44, w=406, h=26, radius=7
         Rectangle {
-            x: 114; y: 44; width: 406; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 114; y: 44; width: 406; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
 
             Text {
                 visible: urlInput.text === ""
-                x: 7
+                anchors.left: parent.left
+                anchors.leftMargin: 7
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: "https://example.com/calendar.ics"
@@ -275,7 +278,7 @@ Item {
         // Status / error text: x=100, y=87.5
         Text {
             visible: sheet.checking || sheet.errorText !== ""
-            x: 100; y: 87.5; width: 230
+            anchors.left: parent.left; anchors.leftMargin: 100; y: 87.5; width: 230
             elide: Text.ElideRight
             text: sheet.checking ? (sheet.matchNib ? "Checking URL..." : qsTr("Checking URL…")) : sheet.errorText
             textFormat: Text.PlainText
@@ -288,7 +291,7 @@ Item {
 
         // Cancel button: x=337, y=89, w=85, h=24, radius=7
         Rectangle {
-            x: 337; y: 89; width: 85; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 337; y: 89; width: 85; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -311,7 +314,7 @@ Item {
 
         // Subscribe button: x=434, y=89, w=85, h=24, radius=7
         Rectangle {
-            x: 434; y: 89; width: 85; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 434; y: 89; width: 85; height: 24; radius: 7
             color: subMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.btnPressed)
                 : sheet.primaryFill
