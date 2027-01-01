@@ -47,6 +47,33 @@ Item {
         subfolderFormat: ["None", "Moment Name"]
     })
 
+    function displayOption(val) {
+        if (sheet.matchNib)
+            return val;
+        switch (val) {
+        case "Low (smallest size)": return qsTr("Low (smallest size)");
+        case "Medium": return qsTr("Medium");
+        case "High": return qsTr("High");
+        case "Maximum": return qsTr("Maximum");
+        case "Most Compatible": return qsTr("Most Compatible");
+        case "Original": return qsTr("Original");
+        case "Small": return qsTr("Small");
+        case "Large": return qsTr("Large");
+        case "Full Size": return qsTr("Full Size");
+        case "Custom": return qsTr("Custom");
+        case "Width": return qsTr("Width");
+        case "Height": return qsTr("Height");
+        case "Dimension": return qsTr("Dimension");
+        case "Use Title": return qsTr("Use Title");
+        case "Use File Name": return qsTr("Use File Name");
+        case "Sequential": return qsTr("Sequential");
+        case "Album Name With Number": return qsTr("Album Name With Number");
+        case "None": return qsTr("None");
+        case "Moment Name": return qsTr("Moment Name");
+        default: return val;
+        }
+    }
+
     readonly property color ground: dark ? "#242222" : "#ffffff"
     readonly property color boxFill: dark ? "#2d2c2c" : "#f9f9f9"
     readonly property color innerBoxFill: dark ? "#363535" : "#f2f2f2"
@@ -144,8 +171,9 @@ Item {
             anchors.left: parent.left; anchors.leftMargin: 12
             anchors.right: parent.right; anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
-            text: pop.value
+            text: sheet.displayOption(pop.value)
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
             color: sheet.labelInk
@@ -179,7 +207,7 @@ Item {
         signal toggled()
         height: 16
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
             color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Canvas {
                 visible: cb.checked
@@ -203,7 +231,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 1.0; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; y: 1.0; height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -216,6 +244,8 @@ Item {
 
     Rectangle {
         id: card
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.centerIn: parent
         width: 542
         height: 739
@@ -241,18 +271,19 @@ Item {
 
         // === Section 1: Photos ===
         Text {
-            x: 31; y: 20.5; text: qsTr("Photos")
+            z: 2
+            anchors.left: parent.left; anchors.leftMargin: 31; y: Theme.hasArabicScript(text) ? 14 : 20.5; text: qsTr("Photos")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 20; y: 32; width: 502; height: 321; radius: 14
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 32; width: 502; height: 321; radius: 14
             color: sheet.boxFill
 
             // Photo Kind + disclosure chevron
             Text {
-                x: 0; y: 9.5; width: 142; height: 24
+                anchors.left: parent.left; y: 9.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Photo Kind:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -261,12 +292,12 @@ Item {
             }
             PopUpControl {
                 id: kindPop
-                x: 150; y: 9; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 9; width: 300
                 value: sheet.photoKind
                 onTriggered: sheet.openMenu = (sheet.openMenu === "photoKind" ? "" : "photoKind")
             }
             Rectangle {
-                x: 459.5; y: 7.5; width: 24; height: 24; radius: 6.5
+                anchors.left: parent.left; anchors.leftMargin: 459.5; y: 7.5; width: 24; height: 24; radius: 6.5
                 color: discMa.pressed ? sheet.ctrlPressed : sheet.outerPopFill
                 Canvas {
                     anchors.fill: parent
@@ -295,7 +326,7 @@ Item {
 
             // JPEG Quality
             Text {
-                x: 0; y: 46.5; width: 142; height: 24
+                anchors.left: parent.left; y: 46.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("JPEG Quality:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -304,14 +335,14 @@ Item {
             }
             PopUpControl {
                 id: qualPop
-                x: 150; y: 46; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 46; width: 300
                 value: sheet.jpegQuality
                 onTriggered: sheet.openMenu = (sheet.openMenu === "jpegQuality" ? "" : "jpegQuality")
             }
 
             // 16 Bit checkbox
             CheckRow {
-                x: 150; y: 85; width: 90
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 85; width: 90
                 label: qsTr("16 Bit")
                 checked: sheet.sixteenBit
                 onToggled: sheet.sixteenBit = !sheet.sixteenBit
@@ -319,7 +350,7 @@ Item {
 
             // Color Profile
             Text {
-                x: 0; y: 119; width: 142; height: 24
+                anchors.left: parent.left; y: 119; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Color Profile:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -328,14 +359,14 @@ Item {
             }
             PopUpControl {
                 id: profPop
-                x: 150; y: 118.5; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 118.5; width: 300
                 value: sheet.colorProfile
                 onTriggered: sheet.openMenu = (sheet.openMenu === "colorProfile" ? "" : "colorProfile")
             }
 
             // Size
             Text {
-                x: 0; y: 156; width: 142; height: 24
+                anchors.left: parent.left; y: 156; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Size:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -344,18 +375,18 @@ Item {
             }
             PopUpControl {
                 id: sizePop
-                x: 150; y: 155.5; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 155.5; width: 300
                 value: sheet.sizeChoice
                 onTriggered: sheet.openMenu = (sheet.openMenu === "sizeChoice" ? "" : "sizeChoice")
             }
 
             // Inner Custom dimension box (x=150, y=186, 300×128, r=10)
             Rectangle {
-                x: 150; y: 186; width: 300; height: 128; radius: 10
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 186; width: 300; height: 128; radius: 10
                 color: sheet.innerBoxFill
 
                 Text {
-                    x: 17; y: 10.5; width: 30; height: 24
+                    anchors.left: parent.left; anchors.leftMargin: 3; y: 10.5; width: 44; height: 24
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     text: qsTr("Max")
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -364,14 +395,14 @@ Item {
                 }
                 PopUpControl {
                     id: dimPop
-                    x: 50; y: 11.5; width: 206
+                    anchors.left: parent.left; anchors.leftMargin: 50; y: 11.5; width: 206
                     fillCol: sheet.innerPopFill
                     value: sheet.customDimension
                     onTriggered: sheet.openMenu = (sheet.openMenu === "customDimension" ? "" : "customDimension")
                 }
 
                 Text {
-                    x: 13; y: 40; width: 28; height: 26
+                    anchors.left: parent.left; anchors.leftMargin: 13; y: 40; width: 28; height: 26
                     horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                     text: qsTr("of:")
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -379,7 +410,7 @@ Item {
                     color: sheet.headingInk; renderType: Text.NativeRendering
                 }
                 Rectangle {
-                    x: 49; y: 40; width: 208; height: 26; radius: 7.5
+                    anchors.left: parent.left; anchors.leftMargin: 49; y: 40; width: 208; height: 26; radius: 7.5
                     color: sheet.innerFieldFill
                     border.width: 1
                     border.color: pxInput.activeFocus ? "#017aff" : sheet.innerFieldRim
@@ -426,7 +457,7 @@ Item {
                     }
                 }
                 Text {
-                    x: 264; y: 40; height: 26
+                    anchors.left: parent.left; anchors.leftMargin: 264; y: 40; height: 26
                     verticalAlignment: Text.AlignVCenter
                     text: "px"
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -438,16 +469,17 @@ Item {
 
         // === Section 2: Videos ===
         Text {
-            x: 31; y: 361.5; text: qsTr("Videos")
+            z: 2
+            anchors.left: parent.left; anchors.leftMargin: 31; y: Theme.hasArabicScript(text) ? 355 : 361.5; text: qsTr("Videos")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 20; y: 373; width: 502; height: 38; radius: 10
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 373; width: 502; height: 38; radius: 10
             color: sheet.boxFill
             Text {
-                x: 0; y: 9.5; width: 142; height: 24
+                anchors.left: parent.left; y: 9.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Movie Quality:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -456,7 +488,7 @@ Item {
             }
             PopUpControl {
                 id: movPop
-                x: 150; y: 9; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 9; width: 300
                 value: sheet.movieQuality
                 onTriggered: sheet.openMenu = (sheet.openMenu === "movieQuality" ? "" : "movieQuality")
             }
@@ -464,16 +496,17 @@ Item {
 
         // === Section 3: Export Original ===
         Text {
-            x: 31; y: 419.5; text: qsTr("Export Original")
+            z: 2
+            anchors.left: parent.left; anchors.leftMargin: 31; y: Theme.hasArabicScript(text) ? 413 : 419.5; text: qsTr("Export Original")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 20; y: 431; width: 502; height: 39; radius: 10
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 431; width: 502; height: 39; radius: 10
             color: sheet.boxFill
             CheckRow {
-                x: 150; y: 9; width: 165
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 9; width: 165
                 label: qsTr("Export IPTC as XMP")
                 checked: sheet.exportXmp
                 onToggled: sheet.exportXmp = !sheet.exportXmp
@@ -482,16 +515,17 @@ Item {
 
         // === Section 4: Info ===
         Text {
-            x: 31; y: 478.5; text: qsTr("Info")
+            z: 2
+            anchors.left: parent.left; anchors.leftMargin: 31; y: Theme.hasArabicScript(text) ? 472 : 478.5; text: qsTr("Info")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 20; y: 490; width: 502; height: 53; radius: 10
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 490; width: 502; height: 53; radius: 10
             color: sheet.boxFill
             Text {
-                x: 0; y: 8.5; width: 142; height: 16
+                anchors.left: parent.left; y: 8.5; width: 142; height: 16
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Include:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -499,13 +533,13 @@ Item {
                 color: sheet.headingInk; renderType: Text.NativeRendering
             }
             CheckRow {
-                x: 150; y: 8; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 8; width: 300
                 label: qsTr("Title, Keywords, and Caption")
                 checked: sheet.includeMetadata
                 onToggled: sheet.includeMetadata = !sheet.includeMetadata
             }
             CheckRow {
-                x: 150; y: 30; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 30; width: 300
                 label: qsTr("Location Information")
                 checked: sheet.includeLocation
                 onToggled: sheet.includeLocation = !sheet.includeLocation
@@ -514,17 +548,18 @@ Item {
 
         // === Section 5: File Naming ===
         Text {
-            x: 31; y: 551.5; text: qsTr("File Naming")
+            z: 2
+            anchors.left: parent.left; anchors.leftMargin: 31; y: Theme.hasArabicScript(text) ? 545 : 551.5; text: qsTr("File Naming")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
             color: sheet.headingInk; renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 20; y: 563; width: 502; height: 112; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 563; width: 502; height: 112; radius: 12
             color: sheet.boxFill
 
             Text {
-                x: 0; y: 8; width: 142; height: 24
+                anchors.left: parent.left; y: 8; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("File Name:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -533,13 +568,13 @@ Item {
             }
             PopUpControl {
                 id: fnPop
-                x: 150; y: 7.5; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 7.5; width: 300
                 value: sheet.fileNameFormat
                 onTriggered: sheet.openMenu = (sheet.openMenu === "fileNameFormat" ? "" : "fileNameFormat")
             }
 
             Text {
-                x: 0; y: 44; width: 142; height: 26
+                anchors.left: parent.left; y: 44; width: 142; height: 26
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Sequential Prefix:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -547,7 +582,7 @@ Item {
                 color: sheet.headingInk; renderType: Text.NativeRendering
             }
             Rectangle {
-                x: 149; y: 43.5; width: 302; height: 26; radius: 7.5
+                anchors.left: parent.left; anchors.leftMargin: 149; y: 43.5; width: 302; height: 26; radius: 7.5
                 color: sheet.fieldFill
                 border.width: 1
                 border.color: seqInput.activeFocus ? "#017aff" : sheet.outerFieldRim
@@ -595,7 +630,7 @@ Item {
             }
 
             Text {
-                x: 0; y: 83.5; width: 142; height: 24
+                anchors.left: parent.left; y: 83.5; width: 142; height: 24
                 horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
                 text: qsTr("Subfolder Format:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -604,7 +639,7 @@ Item {
             }
             PopUpControl {
                 id: subPop
-                x: 150; y: 83; width: 300
+                anchors.left: parent.left; anchors.leftMargin: 150; y: 83; width: 300
                 value: sheet.subfolderFormat
                 onTriggered: sheet.openMenu = (sheet.openMenu === "subfolderFormat" ? "" : "subfolderFormat")
             }
@@ -613,7 +648,7 @@ Item {
         // Bottom buttons: Cancel & Export
         Rectangle {
             objectName: "cancelBtn"
-            x: 322; y: 695; width: 94; height: 24; radius: 7
+            anchors.right: parent.right; anchors.rightMargin: 126; y: 695; width: 94; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Cancel")
@@ -636,7 +671,7 @@ Item {
 
         Rectangle {
             objectName: "exportBtn"
-            x: 428; y: 695; width: 94; height: 24; radius: 7
+            anchors.right: parent.right; anchors.rightMargin: 20; y: 695; width: 94; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Export")
@@ -665,7 +700,8 @@ Item {
         // Shared dropdown menu overlay
         Rectangle {
             visible: sheet.openMenu !== ""
-            x: sheet.openMenu === "customDimension" ? 220 : 170
+            anchors.left: parent.left
+            anchors.leftMargin: sheet.openMenu === "customDimension" ? 220 : 170
             y: {
                 if (sheet.openMenu === "photoKind") return 67;
                 if (sheet.openMenu === "jpegQuality") return 104;
@@ -704,14 +740,16 @@ Item {
                             anchors.fill: parent; radius: 4
                             color: dMa.containsMouse ? "#017aff" : "transparent"
                             Text {
-                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left; anchors.leftMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
                                 text: modelData === sheet[sheet.openMenu] ? "✓" : ""
                                 font.family: Theme.uiFont; font.pixelSize: 11
                                 color: dMa.containsMouse ? "#ffffff" : sheet.labelInk
                             }
                             Text {
-                                x: 24; anchors.verticalCenter: parent.verticalCenter
-                                text: modelData
+                                anchors.left: parent.left; anchors.leftMargin: 24
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: sheet.displayOption(modelData)
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: dMa.containsMouse ? "#ffffff" : sheet.labelInk
                                 renderType: Text.NativeRendering

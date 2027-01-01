@@ -992,5 +992,45 @@
       <source>PDF encryption requires qpdf or Ghostscript (gs).</source>
       <translation>يتطلب تشفير PDF وجود qpdf أو Ghostscript (gs).</translation>
     </message>
+  <message>
+    <source>Adjust Size</source>
+    <translation>ضبط الحجم</translation>
+  </message>
+  <message>
+    <source>Border Color</source>
+    <translation>لون الحدود</translation>
+  </message>
+  <message>
+    <source>Fill Color</source>
+    <translation>لون التعبئة</translation>
+  </message>
+  <message>
+    <source>Instant Alpha</source>
+    <translation>ألفا الفورية</translation>
+  </message>
+  <message>
+    <source>Note</source>
+    <translation>ملاحظة</translation>
+  </message>
+  <message>
+    <source>Shape Style</source>
+    <translation>نمط الشكل</translation>
+  </message>
+  <message>
+    <source>Shapes</source>
+    <translation>الأشكال</translation>
+  </message>
+  <message>
+    <source>Sign</source>
+    <translation>التوقيع</translation>
+  </message>
+  <message>
+    <source>Sketch</source>
+    <translation>رسم تخطيطي</translation>
+  </message>
+  <message>
+    <source>Text Style</source>
+    <translation>نمط النص</translation>
+  </message>
 </context>
 </TS>

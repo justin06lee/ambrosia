@@ -1250,5 +1250,73 @@
         <source>… and %1 more</source>
         <translation>… و%1 أخرى</translation>
     </message>
+  <message>
+    <source>Album Name With Number</source>
+    <translation>اسم الألبوم مع الرقم</translation>
+  </message>
+  <message>
+    <source>Dimension</source>
+    <translation>الأبعاد</translation>
+  </message>
+  <message>
+    <source>Full Size</source>
+    <translation>الحجم الكامل</translation>
+  </message>
+  <message>
+    <source>Height</source>
+    <translation>الارتفاع</translation>
+  </message>
+  <message>
+    <source>High</source>
+    <translation>عالية</translation>
+  </message>
+  <message>
+    <source>Large</source>
+    <translation>كبير</translation>
+  </message>
+  <message>
+    <source>Low (smallest size)</source>
+    <translation>منخفضة (أصغر حجم)</translation>
+  </message>
+  <message>
+    <source>Maximum</source>
+    <translation>الأقصى</translation>
+  </message>
+  <message>
+    <source>Medium</source>
+    <translation>متوسط</translation>
+  </message>
+  <message>
+    <source>Moment Name</source>
+    <translation>اسم اللحظة</translation>
+  </message>
+  <message>
+    <source>Most Compatible</source>
+    <translation>الأكثر توافقاً</translation>
+  </message>
+  <message>
+    <source>None</source>
+    <translation>لا شيء</translation>
+  </message>
+  <message>
+    <source>Sequential</source>
+    <translation>تسلسلي</translation>
+  </message>
+  <message>
+    <source>Small</source>
+    <translation>صغير</translation>
+  </message>
+  <message>
+    <source>Use File Name</source>
+    <translation>استخدام اسم الملف</translation>
+  </message>
+  <message>
+    <source>Use Title</source>
+    <translation>استخدام العنوان</translation>
+  </message>
+  <message>
+    <source>Width</source>
+    <translation>العرض</translation>
+  </message>
 </context>
 </TS>

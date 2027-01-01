@@ -992,5 +992,45 @@
       <source>PDF encryption requires qpdf or Ghostscript (gs).</source>
       <translation>PDF 암호화에는 qpdf 또는 Ghostscript(gs)가 필요합니다.</translation>
     </message>
+  <message>
+    <source>Adjust Size</source>
+    <translation>크기 조절</translation>
+  </message>
+  <message>
+    <source>Border Color</source>
+    <translation>테두리 색상</translation>
+  </message>
+  <message>
+    <source>Fill Color</source>
+    <translation>채우기 색상</translation>
+  </message>
+  <message>
+    <source>Instant Alpha</source>
+    <translation>인스턴트 알파</translation>
+  </message>
+  <message>
+    <source>Note</source>
+    <translation>메모</translation>
+  </message>
+  <message>
+    <source>Shape Style</source>
+    <translation>도형 스타일</translation>
+  </message>
+  <message>
+    <source>Shapes</source>
+    <translation>도형</translation>
+  </message>
+  <message>
+    <source>Sign</source>
+    <translation>서명</translation>
+  </message>
+  <message>
+    <source>Sketch</source>
+    <translation>스케치</translation>
+  </message>
+  <message>
+    <source>Text Style</source>
+    <translation>텍스트 스타일</translation>
+  </message>
 </context>
 </TS>

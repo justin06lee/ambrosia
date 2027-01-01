@@ -166,7 +166,7 @@ Window {
 
         Shape {
             visible: chooser.printerIcon
-            x: 0
+            anchors.left: parent.left
             y: 3
             width: 21
             height: 20
@@ -208,7 +208,8 @@ Window {
         }
         Words {
             id: said
-            x: chooser.iconLead
+            anchors.left: parent.left
+            anchors.leftMargin: chooser.iconLead
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: chooser.text
@@ -216,7 +217,8 @@ Window {
         Words {
             id: noted
             visible: chooser.note !== ""
-            x: chooser.iconLead + said.implicitWidth + 7
+            anchors.left: said.right
+            anchors.leftMargin: 7
             anchors.baseline: said.baseline
             text: chooser.note
             px: 11
@@ -377,72 +379,82 @@ Window {
 
             // The paper.
             Rectangle {
-                x: 0.5
+                anchors.left: parent.left
+                anchors.leftMargin: 0.5
                 y: 0.5
                 width: 223.5
                 height: parent.height - 1
-                topLeftRadius: 15.5
-                bottomLeftRadius: 15.5
+                topLeftRadius: Theme.isRtl ? 0 : 15.5
+                bottomLeftRadius: Theme.isRtl ? 0 : 15.5
+                topRightRadius: Theme.isRtl ? 15.5 : 0
+                bottomRightRadius: Theme.isRtl ? 15.5 : 0
                 color: panel.well
                 Accessible.role: Accessible.Graphic
                 Accessible.name: qsTr("%1, %2, %3 percent").arg(panel.sheetName).arg(panel.landscape ? qsTr("landscape") : qsTr("portrait")).arg(panel.scaling)
 
-                Rectangle {
-                    id: leaf
-                    // As large as 184 by 221 holds, in the paper's shape.
-                    readonly property real fit: Math.min(184 / Math.max(1, panel.turned.width), 221 / Math.max(1, panel.turned.height))
-                    // What a printer leaves bare: 18 points, 41 at the
-                    // edge that leaves it last (a Mac's Any Printer).
-                    readonly property real edge: 18 * fit
-                    readonly property real last: 41 * fit
-                    width: Math.ceil(panel.turned.width * fit)
-                    height: Math.round(panel.turned.height * fit)
-                    x: Math.floor((224 - width) / 2)
-                    y: Math.floor((261 - height) / 2) - 0.5
-                    color: "#ffffff"
-                    border.width: panel.dark ? 0 : 1
-                    border.color: "#c8c8c8"
-                    clip: true
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
 
-                    Shape {
-                        anchors.fill: parent
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeColor: "#8e8e8e"
-                            strokeWidth: 1.0
-                            fillColor: "transparent"
-                            capStyle: ShapePath.FlatCap
-                            strokeStyle: ShapePath.DashLine
-                            dashPattern: [5.5, 4.5]
-                            startX: leaf.edge
-                            startY: leaf.edge
-                            PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.edge }
-                            PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.height - (panel.landscape ? leaf.edge : leaf.last) }
-                            PathLine { x: leaf.edge; y: leaf.height - (panel.landscape ? leaf.edge : leaf.last) }
-                            PathLine { x: leaf.edge; y: leaf.edge }
+                    Rectangle {
+                        id: leaf
+                        // As large as 184 by 221 holds, in the paper's shape.
+                        readonly property real fit: Math.min(184 / Math.max(1, panel.turned.width), 221 / Math.max(1, panel.turned.height))
+                        // What a printer leaves bare: 18 points, 41 at the
+                        // edge that leaves it last (a Mac's Any Printer).
+                        readonly property real edge: 18 * fit
+                        readonly property real last: 41 * fit
+                        width: Math.ceil(panel.turned.width * fit)
+                        height: Math.round(panel.turned.height * fit)
+                        x: Math.floor((224 - width) / 2)
+                        y: Math.floor((261 - height) / 2) - 0.5
+                        color: "#ffffff"
+                        border.width: panel.dark ? 0 : 1
+                        border.color: "#c8c8c8"
+                        clip: true
+
+                        Shape {
+                            anchors.fill: parent
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeColor: "#8e8e8e"
+                                strokeWidth: 1.0
+                                fillColor: "transparent"
+                                capStyle: ShapePath.FlatCap
+                                strokeStyle: ShapePath.DashLine
+                                dashPattern: [5.5, 4.5]
+                                startX: leaf.edge
+                                startY: leaf.edge
+                                PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.edge }
+                                PathLine { x: leaf.width - (panel.landscape ? leaf.last : leaf.edge); y: leaf.height - (panel.landscape ? leaf.edge : leaf.last) }
+                                PathLine { x: leaf.edge; y: leaf.height - (panel.landscape ? leaf.edge : leaf.last) }
+                                PathLine { x: leaf.edge; y: leaf.edge }
+                            }
                         }
-                    }
-                    // The scoop, two thirds of the paper's shorter side at
-                    // 100%.
-                    Shape {
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        scale: Math.min(leaf.width, leaf.height) * 2 / 3 * panel.scaling / 100 / 24
-                        preferredRendererType: Shape.CurveRenderer
-                        ShapePath {
-                            strokeWidth: -1
-                            fillColor: "#000000"
-                            fillRule: ShapePath.WindingFill
-                            PathSvg {
-                                path: "M5.388 9.826A0.52 0.52 0 0 1 4.87 9.265A7.152 7.152 0 0 1 14.923 3.299A0.24 0.24 0 0 1 15.058 3.575A3.835 3.835 0 0 0 18.796 8.332A0.24 0.24 0 0 1 19.033 8.529A7.152 7.152 0 0 1 19.13 9.265A0.52 0.52 0 0 1 18.612 9.826ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z"
+                        // The scoop, two thirds of the paper's shorter side at
+                        // 100%.
+                        Shape {
+                            anchors.centerIn: parent
+                            width: 24
+                            height: 24
+                            scale: Math.min(leaf.width, leaf.height) * 2 / 3 * panel.scaling / 100 / 24
+                            preferredRendererType: Shape.CurveRenderer
+                            ShapePath {
+                                strokeWidth: -1
+                                fillColor: "#000000"
+                                fillRule: ShapePath.WindingFill
+                                PathSvg {
+                                    path: "M5.388 9.826A0.52 0.52 0 0 1 4.87 9.265A7.152 7.152 0 0 1 14.923 3.299A0.24 0.24 0 0 1 15.058 3.575A3.835 3.835 0 0 0 18.796 8.332A0.24 0.24 0 0 1 19.033 8.529A7.152 7.152 0 0 1 19.13 9.265A0.52 0.52 0 0 1 18.612 9.826ZM2.534 11.326H21.466A0.52 0.52 0 0 1 21.985 11.875A10 10 0 0 1 2.015 11.875A0.52 0.52 0 0 1 2.534 11.326Z"
+                                }
                             }
                         }
                     }
                 }
             }
             Rectangle {
-                x: 224
+                anchors.left: parent.left
+                anchors.leftMargin: 224
                 y: 0.5
                 width: 1
                 height: parent.height - 1
@@ -451,7 +463,8 @@ Window {
 
             Rectangle {
                 id: rows
-                x: 245
+                anchors.left: parent.left
+                anchors.leftMargin: 245
                 y: 20
                 width: 404
                 height: 177
@@ -471,7 +484,7 @@ Window {
                     current: "any"
                     items: [{ text: qsTr("Any Printer"), value: "any" }, {}, { text: qsTr("Printers & Scanners Settings…").replace(/&/g, "&&"), act: () => Cups.settings() }]
                 }
-                Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
 
                 Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 67.5 - height / 2; text: qsTr("Paper Size") }
                 Chooser {
@@ -486,7 +499,7 @@ Window {
                            .concat(panel.named ? [] : [{}, { text: qsTr("Other") + "  " + panel.sheetNote, value: "" }])
                     onChosen: (value) => panel.paper = value
                 }
-                Rectangle { x: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 13; y: 87.5; width: parent.width - 26; height: 1; color: panel.rule }
 
                 Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 110.5 - height / 2; text: qsTr("Orientation") }
                 Row {
@@ -501,8 +514,8 @@ Window {
                         onPicked: panel.landscape = false
                         Accessible.name: qsTr("Portrait")
                         implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
-                        Upright { x: 22.5; y: 1 }
-                        Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Portrait") }
+                        Upright { anchors.left: parent.left; anchors.leftMargin: 22.5; y: 1 }
+                        Words { id: upright; anchors.left: parent.left; anchors.leftMargin: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Portrait") }
                     }
                     PrefRadio {
                         dark: panel.dark
@@ -511,18 +524,19 @@ Window {
                         onPicked: panel.landscape = true
                         Accessible.name: qsTr("Landscape")
                         implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
-                        Upright { x: 22.5; y: 1; sideways: true }
-                        Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Landscape") }
+                        Upright { anchors.left: parent.left; anchors.leftMargin: 22.5; y: 1; sideways: true }
+                        Words { id: sideways; anchors.left: parent.left; anchors.leftMargin: 45.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Landscape") }
                     }
                 }
-                Rectangle { x: 13; y: 130.5; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 13; y: 130.5; width: parent.width - 26; height: 1; color: panel.rule }
 
-                Words { x: 13; y: 153.5 - height / 2; text: qsTr("Scaling") }
+                Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 153.5 - height / 2; text: qsTr("Scaling") }
                 // The scale in percent, 60 by 24, its figures against the
                 // right; the stepper beside it, one percent a press.
                 Rectangle {
                     id: number
-                    x: 307
+                    anchors.right: parent.right
+                    anchors.rightMargin: 37
                     y: 141
                     width: 60
                     height: 24
@@ -560,7 +574,8 @@ Window {
                     }
                     TextInput {
                         id: input
-                        x: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
                         width: parent.width - 12
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: 0.5
@@ -622,7 +637,8 @@ Window {
                     }
                 }
                 Rectangle {
-                    x: 371
+                    anchors.right: parent.right
+                    anchors.rightMargin: 13
                     y: 141
                     width: 20
                     height: 24
@@ -633,7 +649,9 @@ Window {
                     Accessible.role: Accessible.SpinBox
                     Accessible.name: qsTr("Scaling")
                     Rectangle {
-                        x: 2; y: 11.5; width: parent.width - 4; height: 1
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        y: 11.5; width: parent.width - 4; height: 1
                         color: panel.dark ? "#545251" : "#cccccc"
                     }
                     Shape {
@@ -659,7 +677,8 @@ Window {
             }
 
             Rectangle {
-                x: 245
+                anchors.left: parent.left
+                anchors.leftMargin: 245
                 y: 217
                 width: 24
                 height: 24
@@ -681,13 +700,15 @@ Window {
                 }
             }
             Push {
-                x: 505
+                anchors.right: parent.right
+                anchors.rightMargin: 92
                 y: 217
                 text: qsTr("Cancel")
                 onPressed: panel.close()
             }
             Push {
-                x: 583
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 y: 217
                 text: qsTr("OK")
                 primary: true

@@ -1250,5 +1250,73 @@
         <source>… and %1 more</source>
         <translation> 외 %1개</translation>
     </message>
+  <message>
+    <source>Album Name With Number</source>
+    <translation>번호가 있는 앨범 이름</translation>
+  </message>
+  <message>
+    <source>Dimension</source>
+    <translation>크기</translation>
+  </message>
+  <message>
+    <source>Full Size</source>
+    <translation>전체 크기</translation>
+  </message>
+  <message>
+    <source>Height</source>
+    <translation>높이</translation>
+  </message>
+  <message>
+    <source>High</source>
+    <translation>높음</translation>
+  </message>
+  <message>
+    <source>Large</source>
+    <translation>크게</translation>
+  </message>
+  <message>
+    <source>Low (smallest size)</source>
+    <translation>낮음(가장 작은 크기)</translation>
+  </message>
+  <message>
+    <source>Maximum</source>
+    <translation>최대</translation>
+  </message>
+  <message>
+    <source>Medium</source>
+    <translation>중간</translation>
+  </message>
+  <message>
+    <source>Moment Name</source>
+    <translation>순간 이름</translation>
+  </message>
+  <message>
+    <source>Most Compatible</source>
+    <translation>높은 호환성</translation>
+  </message>
+  <message>
+    <source>None</source>
+    <translation>없음</translation>
+  </message>
+  <message>
+    <source>Sequential</source>
+    <translation>순차적</translation>
+  </message>
+  <message>
+    <source>Small</source>
+    <translation>작게</translation>
+  </message>
+  <message>
+    <source>Use File Name</source>
+    <translation>파일 이름 사용</translation>
+  </message>
+  <message>
+    <source>Use Title</source>
+    <translation>제목 사용</translation>
+  </message>
+  <message>
+    <source>Width</source>
+    <translation>너비</translation>
+  </message>
 </context>
 </TS>

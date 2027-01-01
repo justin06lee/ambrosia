@@ -83,13 +83,15 @@ Item {
         }
         Glyph {
             visible: tool.glyph !== ""
-            x: tool.menu ? 1 : (parent.width - width) / 2
+            anchors.left: tool.menu ? parent.left : undefined
+            anchors.leftMargin: tool.menu ? 1 : 0
+            anchors.horizontalCenter: tool.menu ? undefined : parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             name: tool.glyph
             size: 18
             color: tool.lit && bar.ready && bar.window.looksActive ? Look.markupLit : bar.ink
         }
-        Item { id: inner; x: 0; width: tool.menu ? parent.width - 13 : parent.width; height: parent.height }
+        Item { id: inner; anchors.left: parent.left; width: tool.menu ? parent.width - 13 : parent.width; height: parent.height }
         Glyph {
             visible: tool.menu
             anchors.right: parent.right
@@ -269,7 +271,9 @@ Item {
 
     // Exact macOS 27.3 14-tool Markup bar centered in the window (573 pt span -> x0 = 133.5 at 840 pt).
     Item {
-        x: (parent.width - width) / 2
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         width: 573
         height: Look.markupControl
@@ -277,67 +281,73 @@ Item {
         // Group 1: Selection (Rect / Ellipse / Lasso menu), Instant Alpha, Draw/Sketch
         Tool {
             id: selectTool
-            x: -3
+            anchors.left: parent.left
+            anchors.leftMargin: -3
             width: 35
             glyph: bar.ready && bar.view.tool === "lasso" ? "selectLasso" : bar.ready && bar.view.tool === "ellipse" ? "selectOval" : "selectRect"
             menu: true
-            name: bar.ready && bar.view.tool === "lasso" ? "Lasso Selection" : bar.ready && bar.view.tool === "ellipse" ? "Elliptical Selection" : "Rectangular Selection"
+            name: bar.ready && bar.view.tool === "lasso" ? qsTr("Lasso Selection") : bar.ready && bar.view.tool === "ellipse" ? qsTr("Elliptical Selection") : qsTr("Rectangular Selection")
             lit: bar.ready && (bar.view.tool === "" || bar.view.tool === "ellipse" || bar.view.tool === "lasso")
             onClicked: selectionMenu.openUnder(selectTool)
         }
-        Tool { x: 38.5; glyph: "magicWand"; name: "Instant Alpha"; lit: bar.ready && bar.view.tool === "alpha"; onClicked: bar.view.tool = bar.view.tool === "alpha" ? "" : "alpha" }
-        Tool { x: 72.5; glyph: "penNib"; name: "Sketch"; lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
+        Tool { anchors.left: parent.left; anchors.leftMargin: 38.5; glyph: "magicWand"; name: qsTr("Instant Alpha"); lit: bar.ready && bar.view.tool === "alpha"; onClicked: bar.view.tool = bar.view.tool === "alpha" ? "" : "alpha" }
+        Tool { anchors.left: parent.left; anchors.leftMargin: 72.5; glyph: "penNib"; name: qsTr("Sketch"); lit: bar.ready && bar.view.tool === "sketch"; onClicked: bar.view.tool = bar.view.tool === "sketch" ? "" : "sketch" }
 
-        Divider { x: 112 }
+        Divider { anchors.left: parent.left; anchors.leftMargin: 112 }
 
         // Group 2: Shapes, Text, Signature, Adjust Color, Adjust Size
         Tool {
             id: shapesTool
-            x: 127.5
+            anchors.left: parent.left
+            anchors.leftMargin: 127.5
             width: 34
             glyph: "shapes"
             menu: true
-            name: "Shapes"
+            name: qsTr("Shapes")
             lit: shapes.visible
             onClicked: shapes.openUnder(shapesTool)
         }
-        Tool { x: 166.5; glyph: "textBox"; name: "Text"; onClicked: bar.view.addMark("text") }
+        Tool { anchors.left: parent.left; anchors.leftMargin: 166.5; glyph: "textBox"; name: qsTr("Text"); onClicked: bar.view.addMark("text") }
         Tool {
             id: signTool
-            x: 204
+            anchors.left: parent.left
+            anchors.leftMargin: 204
             width: 35
             glyph: "signature"
             menu: true
-            name: "Sign"
+            name: qsTr("Sign")
             lit: signPopover.visible
             onClicked: signPopover.openUnder(signTool)
         }
-        Tool { x: 244.5; glyph: "adjustColor"; name: "Adjust Color"; onClicked: bar.window.adjustColor() }
-        Tool { x: 278.5; glyph: "adjustSize"; name: "Adjust Size"; onClicked: bar.window.adjustSize() }
+        Tool { anchors.left: parent.left; anchors.leftMargin: 244.5; glyph: "adjustColor"; name: qsTr("Adjust Color"); onClicked: bar.window.adjustColor() }
+        Tool { anchors.left: parent.left; anchors.leftMargin: 278.5; glyph: "adjustSize"; name: qsTr("Adjust Size"); onClicked: bar.window.adjustSize() }
 
-        Divider { x: 319 }
+        Divider { anchors.left: parent.left; anchors.leftMargin: 319 }
 
         // Group 3: Shape Style, Border Color, Fill Color, Text Style, Note
         Tool {
             id: widthTool
-            x: 335
+            anchors.left: parent.left
+            anchors.leftMargin: 335
             width: 34
             glyph: "lineWeight"
             menu: true
-            name: "Shape Style"
+            name: qsTr("Shape Style")
             lit: widthsMenu.visible
             onClicked: widthsMenu.openUnder(widthTool)
         }
         Tool {
             id: colorTool
-            x: 383
+            anchors.left: parent.left
+            anchors.leftMargin: 383
             width: 38
             menu: true
-            name: "Border Color"
+            name: qsTr("Border Color")
             lit: borderColors.visible
             onClicked: borderColors.openUnder(colorTool)
             Rectangle {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 anchors.verticalCenter: parent.verticalCenter
                 width: 15
                 height: 15
@@ -363,15 +373,17 @@ Item {
         }
         Tool {
             id: fillTool
-            x: 433
+            anchors.left: parent.left
+            anchors.leftMargin: 433
             width: 34
             menu: true
-            name: "Fill Color"
+            name: qsTr("Fill Color")
             lit: fillColors.visible
             onClicked: fillColors.openUnder(fillTool)
             Rectangle {
                 id: fillChip
-                x: 0.5
+                anchors.left: parent.left
+                anchors.leftMargin: 0.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 15
                 height: 15
@@ -396,10 +408,11 @@ Item {
         Tool {
             id: sizeTool
             objectName: "markupTextStyleTool"
-            x: 479
+            anchors.left: parent.left
+            anchors.leftMargin: 479
             width: 34
             menu: true
-            name: "Text Style"
+            name: qsTr("Text Style")
             lit: sizesMenu.visible
             onClicked: sizesMenu.openUnder(sizeTool)
             Label {
@@ -410,13 +423,14 @@ Item {
                 color: bar.ink
             }
         }
-        Tool { x: 517.5; glyph: "noteQuote"; name: "Note"; onClicked: bar.view.addMark("text") }
+        Tool { anchors.left: parent.left; anchors.leftMargin: 517.5; glyph: "noteQuote"; name: qsTr("Note"); onClicked: bar.view.addMark("text") }
 
         // Group 4: Crop (enabled when a selection exists)
         Tool {
-            x: 558
+            anchors.left: parent.left
+            anchors.leftMargin: 558
             glyph: "crop"
-            name: "Crop"
+            name: qsTr("Crop")
             dimmed: !(bar.view && bar.view.selected)
             onClicked: bar.view.crop()
         }
