@@ -9677,6 +9677,7 @@ QtObject {
     property var rates: ({})
     property string ratesDate: ""
     property bool ratesFresh: false
+    property string keys: ""
     signal raiseRequested()
     function decorate(w, r) {}
     function shown(w) {}
@@ -9728,6 +9729,7 @@ Item {
             win.mode = "basic";
             win.reverse = false;
             win.converting = false;
+            win.history = [];
             win.chooseOnly(-1);
             win.press("ac");
             compare(win.hasExpression, false);
@@ -9794,6 +9796,7 @@ Item {
                 bulkHist.push({ asked: hi + " + 1", shown: String(hi + 1), value: hi + 1, at: nowTs - hi * 1000 });
             win.history = bulkHist;
             compare(win.history.length, 500);
+            win.history = [];
 
             win.close();
         }

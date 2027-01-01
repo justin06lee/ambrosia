@@ -6,6 +6,8 @@ import Ambrosia
 // IPXLibraryChooserModal.nib (452×340 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 452
     implicitHeight: 340
@@ -102,7 +104,7 @@ Item {
         // Photos rainbow flower app icon (x=20, y=20, 64×64)
         Rectangle {
             visible: sheet.useAppIcon
-            x: 20; y: 20; width: 64; height: 64; radius: 14
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 64; height: 64; radius: 14
             color: "#ffffff"
             border.width: 0.5; border.color: "#d4d4d4"
             Canvas {
@@ -132,7 +134,7 @@ Item {
         // Blue folder icon in nib mode (x=20, y=20, 64×64)
         Canvas {
             visible: !sheet.useAppIcon
-            x: 20; y: 20; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 64; height: 64
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
@@ -169,7 +171,7 @@ Item {
 
         // Heading & subtitle
         Text {
-            x: 92; y: 24.5; width: 344
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 24.5; width: 344
             text: qsTr("Choose Library")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
@@ -177,7 +179,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 92; y: 52.5; width: 344
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 52.5; width: 344
             wrapMode: Text.WordWrap
             text: qsTr("Choose a photo library from the list, find another library on your computer, or create a new library.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
@@ -190,16 +192,16 @@ Item {
 
         // Library list table (x=92, y=98, 340×144)
         Rectangle {
-            x: 92; y: 98; width: 340; height: 144
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 98; width: 340; height: 144
             color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
 
             // Header row (y=1..28)
             Item {
-                x: 1; y: 1; width: parent.width - 2; height: 27
+                anchors.left: parent.left; anchors.leftMargin: 1; y: 1; width: parent.width - 2; height: 27
                 Text {
-                    x: 10; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Library Name")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
@@ -207,9 +209,9 @@ Item {
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
-                Rectangle { x: 225; y: 6; width: 1; height: 16; color: sheet.hdrSep }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 225; y: 6; width: 1; height: 16; color: sheet.hdrSep }
                 Text {
-                    x: 231; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 231; anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Last Modified")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
@@ -220,17 +222,17 @@ Item {
             }
 
             // Header bottom hairline (y=28..29.5 relative to y=98 -> 126..127.5)
-            Rectangle { x: 1; y: 28; width: parent.width - 2; height: 1; color: sheet.hdrLine }
-            Rectangle { x: 1; y: 29; width: parent.width - 2; height: 0.5; color: sheet.hdrSub }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 28; width: parent.width - 2; height: 1; color: sheet.hdrLine }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 29; width: parent.width - 2; height: 0.5; color: sheet.hdrSub }
 
             // Alternating 19 pt background stripes (rows 1, 3, 5 -> y=48, 86, 124 relative to y=98)
-            Rectangle { x: 1; y: 48; width: parent.width - 2; height: 19; color: sheet.stripeFill }
-            Rectangle { x: 1; y: 86; width: parent.width - 2; height: 19; color: sheet.stripeFill }
-            Rectangle { x: 1; y: 124; width: parent.width - 2; height: 19; color: sheet.stripeFill }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 48; width: parent.width - 2; height: 19; color: sheet.stripeFill }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 86; width: parent.width - 2; height: 19; color: sheet.stripeFill }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 124; width: parent.width - 2; height: 19; color: sheet.stripeFill }
 
             ListView {
                 visible: sheet.showRows
-                x: 1; y: 29.5; width: parent.width - 2; height: 113.5
+                anchors.left: parent.left; anchors.leftMargin: 1; y: 29.5; width: parent.width - 2; height: 113.5
                 clip: true
                 model: sheet.libraries
                 delegate: Rectangle {
@@ -243,7 +245,7 @@ Item {
                     color: sel ? "#017aff" : "transparent"
 
                     Text {
-                        x: 10; width: 210; elide: Text.ElideRight
+                        anchors.left: parent.left; anchors.leftMargin: 10; width: 210; elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: libRow.modelData.name
                         textFormat: Text.PlainText
@@ -252,7 +254,7 @@ Item {
                         renderType: Text.NativeRendering
                     }
                     Text {
-                        x: 231; width: 100; elide: Text.ElideRight
+                        anchors.left: parent.left; anchors.leftMargin: 231; width: 100; elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: libRow.modelData.modified
                         textFormat: Text.PlainText
@@ -277,7 +279,7 @@ Item {
         // Selected library path caption under table (at runtime)
         Text {
             visible: sheet.showRows && sheet.hasSelection
-            x: 92; y: 250; width: 340; elide: Text.ElideMiddle
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 250; width: 340; elide: Text.ElideMiddle
             text: sheet.hasSelection ? sheet.libraries[sheet.selectedIndex].path : ""
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
@@ -287,7 +289,7 @@ Item {
 
         // Bottom buttons: Other Library…, Create New…, Choose Library
         Rectangle {
-            x: 20; y: 294; width: 114; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 294; width: 114; height: 24; radius: 7
             color: othMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -302,7 +304,7 @@ Item {
         }
 
         Rectangle {
-            x: 200.5; y: 294; width: 104.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 200.5; y: 294; width: 104.5; height: 24; radius: 7
             color: crMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -317,7 +319,7 @@ Item {
         }
 
         Rectangle {
-            x: 316; y: 294; width: 116; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 316; y: 294; width: 116; height: 24; radius: 7
             color: !sheet.hasSelection
                 ? sheet.disabledFill
                 : (chMa.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : (sheet.activeControls ? "#017aff" : sheet.ctrlFill))

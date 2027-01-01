@@ -5,6 +5,8 @@ import Ambrosia
 // Photos.app IPXKeywordsManager.nib).
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     focus: true
 
     property bool dark: Theme.dark
@@ -122,7 +124,7 @@ Item {
 
         // Keyword table (14, 20, 473x233)
         Rectangle {
-            x: 14; y: 20
+            anchors.left: parent.left; anchors.leftMargin: 14; y: 20
             width: 473; height: 233
             color: root.tableBg
             border.width: 1
@@ -131,14 +133,14 @@ Item {
 
             // Zebra rows (19pt pitch starting at y=29 inside box)
             Item {
-                x: 1; y: 29
+                anchors.left: parent.left; anchors.leftMargin: 1; y: 29
                 width: 471; height: 203
                 clip: true
                 Repeater {
                     model: 12
                     delegate: Rectangle {
                         required property int index
-                        x: 0; y: index * 19
+                        anchors.left: parent.left; y: index * 19
                         width: 471; height: 19
                         color: (index % 2 === 1) ? root.zebraAlt : root.tableBg
                     }
@@ -155,14 +157,14 @@ Item {
                         width: ListView.view.width; height: 19
                         color: index === root.selectedIndex ? (root.dark ? "#2c4a75" : "#0066ff") : "transparent"
                         Text {
-                            x: 10; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.leftMargin: 10; width: 390; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter
                             text: modelData.name || ""
                             textFormat: Text.PlainText
                             color: index === root.selectedIndex ? "#ffffff" : root.ink
                             font.family: Theme.uiFont; font.pixelSize: 12; font.variableAxes: ({ opsz: 12 }); renderType: Text.NativeRendering
                         }
                         Text {
-                            x: 407; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.leftMargin: 407; width: 58; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter
                             text: modelData.shortcut || ""
                             textFormat: Text.PlainText
                             color: index === root.selectedIndex ? "#ffffff" : root.ink
@@ -181,39 +183,44 @@ Item {
             }
 
             // Header labels
-            Text { x: 11; y: 8.5; text: qsTr("Keyword"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
-            Text { x: 408; y: 8.5; text: qsTr("Shortcut"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { anchors.left: parent.left; anchors.leftMargin: 11; y: 8.5; text: qsTr("Keyword"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
+            Text { anchors.left: parent.left; anchors.leftMargin: 408; y: 8.5; text: qsTr("Shortcut"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering }
 
             // Column divider tick (x=416 in root => x=402 inside box)
-            Rectangle { x: 402; y: 7; width: 1; height: 16; color: root.colTick }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 402; y: 7; width: 1; height: 16; color: root.colTick }
 
             // Header bottom hairline
-            Rectangle { x: 1; y: 28; width: 471; height: 1; color: root.hdrSep }
-            Rectangle { x: 1; y: 29; width: 471; height: 0.5; color: root.hdrSubSep }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 28; width: 471; height: 1; color: root.hdrSep }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 29; width: 471; height: 0.5; color: root.hdrSubSep }
         }
 
-        // + | - segmented control (14, 265, 64x24, r=7)
+        // + | - segmented control (14, 265, 64x24, r=7) — keep + left of - physically
         Rectangle {
-            x: 14; y: 265; width: 64; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 14; y: 265; width: 64; height: 24; radius: 7
             color: root.btnBg
-            Rectangle { x: 11; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
-            Rectangle { x: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
-            Rectangle { x: 32; y: 5; width: 1; height: 14; color: root.segDiv }
-            Rectangle { x: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
-            MouseArea { objectName: "kwAddBtn"; x: 0; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
-            MouseArea {
-                objectName: "kwRemoveBtn"
-                x: 32; y: 0; width: 32; height: 24
-                onClicked: {
-                    if (root.selectedIndex >= 0 && root.selectedIndex < root.keywords.length)
-                        root.pendingDeleteName = String(root.keywords[root.selectedIndex].name || "");
+            Item {
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 11; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 15.375; y: 7; width: 1.25; height: 10; radius: 0.5; color: root.ink }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 32; y: 5; width: 1; height: 14; color: root.segDiv }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 43; y: 11.5; width: 10; height: 1.25; radius: 0.5; color: root.ink }
+                MouseArea { objectName: "kwAddBtn"; anchors.left: parent.left; y: 0; width: 32; height: 24; onClicked: root.addRequested() }
+                MouseArea {
+                    objectName: "kwRemoveBtn"
+                    anchors.left: parent.left; anchors.leftMargin: 32; y: 0; width: 32; height: 24
+                    onClicked: {
+                        if (root.selectedIndex >= 0 && root.selectedIndex < root.keywords.length)
+                            root.pendingDeleteName = String(root.keywords[root.selectedIndex].name || "");
+                    }
                 }
             }
         }
 
         Rectangle {
             objectName: "kwRenameBtn"
-            x: 84; y: 265; width: 73; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 84; y: 265; width: 73; height: 24; radius: 7
             color: renMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.horizontalCenterOffset: -1; anchors.verticalCenterOffset: 0.5; text: qsTr("Rename"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: renMa; anchors.fill: parent; onClicked: root.renameRequested() }
@@ -221,7 +228,7 @@ Item {
 
         Rectangle {
             objectName: "kwShortcutBtn"
-            x: 163; y: 265; width: 76.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 163; y: 265; width: 76.5; height: 24; radius: 7
             color: scMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Shortcut"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: scMa; anchors.fill: parent; onClicked: root.shortcutRequested() }
@@ -230,7 +237,7 @@ Item {
         // Inline entry pill when Add / Rename / Shortcut is triggered (hidden in idle/nib mode)
         Rectangle {
             visible: root.editingMode !== ""
-            x: 246; y: 265; width: 168; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 246; y: 265; width: 168; height: 24; radius: 6
             color: root.tableBg
             border.width: 1
             border.color: root.dark ? "#5a8dee" : "#007aff"
@@ -263,7 +270,7 @@ Item {
 
         Rectangle {
             objectName: "kwOkBtn"
-            x: 421; y: 265; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 421; y: 265; width: 66; height: 24; radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
@@ -301,7 +308,7 @@ Item {
                 border.width: 1
                 border.color: root.dark ? "#474646" : "#d0d0d0"
                 Text {
-                    x: 18; y: 16; width: 304
+                    anchors.left: parent.left; anchors.leftMargin: 18; y: 16; width: 304
                     text: qsTr("Are you sure you want to delete the keyword “%1”?").arg(root.pendingDeleteName)
                     color: root.ink
                     font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.DemiBold
@@ -310,7 +317,7 @@ Item {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 18; y: 56; width: 304
+                    anchors.left: parent.left; anchors.leftMargin: 18; y: 56; width: 304
                     text: qsTr("This keyword will be removed from all photos in your library.")
                     color: root.dark ? "#b0b0b0" : "#555555"
                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -319,13 +326,13 @@ Item {
                     renderType: Text.NativeRendering
                 }
                 Rectangle {
-                    x: 174; y: 94; width: 70; height: 24; radius: 6
+                    anchors.left: parent.left; anchors.leftMargin: 174; y: 94; width: 70; height: 24; radius: 6
                     color: delCancelMa.pressed ? root.btnPressed : root.btnBg
                     Text { anchors.centerIn: parent; text: qsTr("Cancel"); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; renderType: Text.NativeRendering }
                     MouseArea { id: delCancelMa; objectName: "kwDeleteCancelBtn"; anchors.fill: parent; onClicked: root.pendingDeleteName = "" }
                 }
                 Rectangle {
-                    x: 252; y: 94; width: 70; height: 24; radius: 6
+                    anchors.left: parent.left; anchors.leftMargin: 252; y: 94; width: 70; height: 24; radius: 6
                     color: delOkMa.pressed ? "#b82a24" : "#d93830"
                     Text { anchors.centerIn: parent; text: qsTr("Delete"); color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; renderType: Text.NativeRendering }
                     MouseArea {

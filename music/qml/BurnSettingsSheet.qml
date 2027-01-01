@@ -6,6 +6,8 @@ import Ambrosia
 // BurnSettings.nib (544×330 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -134,7 +136,7 @@ Item {
         signal picked()
         height: 16
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 8
+            anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 8
             color: rb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Rectangle {
                 visible: rb.checked
@@ -144,7 +146,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: rb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -162,7 +164,7 @@ Item {
         signal toggled()
         height: 16
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
             color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Canvas {
                 visible: cb.checked
@@ -182,7 +184,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -220,7 +222,7 @@ Item {
 
         // Row 1: Disc Burner
         Text {
-            x: 10; y: 19.5; width: 150.5
+            anchors.left: parent.left; anchors.leftMargin: 10; y: 19.5; width: 150.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Disc Burner:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -230,7 +232,7 @@ Item {
         }
         Text {
             visible: sheet.showBurnerStatus
-            x: 167; y: 19; width: 297
+            anchors.left: parent.left; anchors.leftMargin: 167; y: 19; width: 350; elide: Text.ElideRight
             text: qsTr("No optical disc burner found")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             color: Theme.dark ? "#98989d" : "#6e6e73"
@@ -239,7 +241,7 @@ Item {
 
         // Row 2: Preferred Speed
         Text {
-            x: 10; y: 51.5; width: 150.5; height: 24
+            anchors.left: parent.left; anchors.leftMargin: 10; y: 51.5; width: 150.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Preferred Speed:")
@@ -250,14 +252,14 @@ Item {
         }
         PopUpControl {
             id: speedPop
-            x: 167; y: 51; width: 160
+            anchors.left: parent.left; anchors.leftMargin: 167; y: 51; width: 160
             value: sheet.selectedSpeed
             onTriggered: sheet.openMenu = (sheet.openMenu === "speed" ? "" : "speed")
         }
 
         // Row 3: Disc Format + Audio CD
         Text {
-            x: 10; y: 90.5; width: 150.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 10; y: 90.5; width: 150.5; height: 16
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Disc Format:")
@@ -267,7 +269,7 @@ Item {
             renderType: Text.NativeRendering
         }
         RadioRow {
-            x: 167; y: 90; width: 100
+            anchors.left: parent.left; anchors.leftMargin: 167; y: 90; width: 180
             label: qsTr("Audio CD")
             checked: sheet.discFormat === 0
             onPicked: sheet.discFormat = 0
@@ -275,8 +277,9 @@ Item {
 
         // Audio CD sub-options: Gap Between Songs, Use Sound Check, Include CD Text
         Text {
-            x: 186; y: 104.5; width: 130; height: 24
+            anchors.left: parent.left; anchors.leftMargin: 186; y: 104.5; width: 130; height: 24
             verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
             text: qsTr("Gap Between Songs:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
@@ -285,18 +288,18 @@ Item {
         }
         PopUpControl {
             id: gapPop
-            x: 318; y: 104; width: 110.5
+            anchors.left: parent.left; anchors.leftMargin: 318; y: 104; width: 110.5
             value: sheet.gapBetweenSongs
             onTriggered: sheet.openMenu = (sheet.openMenu === "gap" ? "" : "gap")
         }
         CheckRow {
-            x: 187; y: 132; width: 150
+            anchors.left: parent.left; anchors.leftMargin: 187; y: 132; width: 240
             label: qsTr("Use Sound Check")
             checked: sheet.useSoundCheck
             onToggled: sheet.useSoundCheck = !sheet.useSoundCheck
         }
         CheckRow {
-            x: 187; y: 156; width: 140
+            anchors.left: parent.left; anchors.leftMargin: 187; y: 156; width: 240
             label: qsTr("Include CD Text")
             checked: sheet.includeCDText
             onToggled: sheet.includeCDText = !sheet.includeCDText
@@ -304,19 +307,19 @@ Item {
 
         // MP3 CD & Data CD or DVD
         RadioRow {
-            x: 167; y: 181; width: 100
+            anchors.left: parent.left; anchors.leftMargin: 167; y: 181; width: 180
             label: qsTr("MP3 CD")
             checked: sheet.discFormat === 1
             onPicked: sheet.discFormat = 1
         }
         RadioRow {
-            x: 167; y: 205; width: 145
+            anchors.left: parent.left; anchors.leftMargin: 167; y: 205; width: 220
             label: qsTr("Data CD or DVD")
             checked: sheet.discFormat === 2
             onPicked: sheet.discFormat = 2
         }
         Text {
-            x: 186; y: 223.5; width: 248
+            anchors.left: parent.left; anchors.leftMargin: 186; y: 223.5; width: 248
             wrapMode: Text.WordWrap
             text: qsTr("Data discs include all files in the playlist. These discs may not play in some players.")
             font.family: Theme.uiFont; font.pixelSize: 10; font.weight: 400
@@ -328,11 +331,11 @@ Item {
         }
 
         // Full-width horizontal divider
-        Rectangle { x: 0; y: 268.5; width: parent.width; height: 1; color: sheet.sepColor }
+        Rectangle { anchors.left: parent.left; y: 268.5; width: parent.width; height: 1; color: sheet.sepColor }
 
         // Bottom-left ? help button
         Rectangle {
-            x: 20; y: 286; width: 24; height: 24; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 286; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -348,7 +351,7 @@ Item {
 
         // Bottom-right Cancel & Burn
         Rectangle {
-            x: 384; y: 286; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 384; y: 286; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -363,7 +366,7 @@ Item {
         }
 
         Rectangle {
-            x: 458; y: 286; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 458; y: 286; width: 66; height: 24; radius: 7
             color: burnMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
@@ -389,7 +392,7 @@ Item {
         // Help popover
         Rectangle {
             visible: sheet.helpOpen
-            x: 20; y: 222; width: 280; height: 58; radius: 8; z: 25
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 222; width: 280; height: 58; radius: 8; z: 25
             color: Theme.dark ? "#2a2a2a" : "#ffffff"
             border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
             Text {
@@ -405,7 +408,7 @@ Item {
         // Dropdown menu overlay for Preferred Speed / Gap Between Songs
         Rectangle {
             visible: sheet.openMenu !== ""
-            x: sheet.openMenu === "speed" ? speedPop.x : gapPop.x
+            anchors.left: sheet.openMenu === "speed" ? speedPop.left : gapPop.left
             y: sheet.openMenu === "speed" ? (speedPop.y + speedPop.height + 4) : (gapPop.y + gapPop.height + 4)
             width: sheet.openMenu === "speed" ? speedPop.width : gapPop.width
             height: popMenuCol.implicitHeight + 8
@@ -436,13 +439,13 @@ Item {
                             anchors.fill: parent; radius: 4
                             color: itemMa.containsMouse ? "#017aff" : "transparent"
                             Text {
-                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                                 text: modelData === cur ? "✓" : ""
                                 font.family: Theme.uiFont; font.pixelSize: 11
                                 color: itemMa.containsMouse ? "#ffffff" : sheet.labelInk
                             }
                             Text {
-                                x: 24; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left; anchors.leftMargin: 24; anchors.right: parent.right; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter
                                 text: modelData
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: itemMa.containsMouse ? "#ffffff" : sheet.labelInk

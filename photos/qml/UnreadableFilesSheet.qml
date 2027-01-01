@@ -6,6 +6,8 @@ import Ambrosia
 // IPXImportErrorPanel.nib (639×485 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 639
     implicitHeight: 485
@@ -80,7 +82,8 @@ Item {
         // Folder icon (20, 20, 64×64 pt, hand-drawn macOS-style blue folder).
         Canvas {
             visible: sheet.showIcon
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -116,7 +119,8 @@ Item {
 
         // Heading ("Cannot Import Items", 107, 20.5, 506×16 pt, 13pt Bold).
         Text {
-            x: 107
+            anchors.left: parent.left
+            anchors.leftMargin: 107
             y: 20.5
             width: 506
             height: 16
@@ -133,7 +137,8 @@ Item {
 
         // Subtitle (107, 44.5, 512×28 pt, 11pt Regular).
         Text {
-            x: 107
+            anchors.left: parent.left
+            anchors.leftMargin: 107
             y: 44.5
             width: 516
             text: qsTr("Some items cannot be added to your Photo library because they may be an unrecognizable file format or the file may not contain valid data.")
@@ -151,7 +156,8 @@ Item {
 
         // Table (107, 93, 512×328 pt).
         Rectangle {
-            x: 107
+            anchors.left: parent.left
+            anchors.leftMargin: 107
             y: 93
             width: 512
             height: 328
@@ -160,13 +166,15 @@ Item {
             border.color: sheet.bezelColor
 
             Item {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 1
                 width: parent.width - 2
                 height: 27
 
                 Text {
-                    x: 9.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9.5
                     y: 0.5
                     width: 230
                     height: 27
@@ -182,7 +190,8 @@ Item {
                 }
 
                 Rectangle {
-                    x: 243
+                    anchors.left: parent.left
+                    anchors.leftMargin: 243
                     y: 6
                     width: 1
                     height: 16
@@ -190,7 +199,8 @@ Item {
                 }
 
                 Text {
-                    x: 249
+                    anchors.left: parent.left
+                    anchors.leftMargin: 249
                     y: 0.5
                     width: parent.width - 256
                     height: 27
@@ -207,14 +217,16 @@ Item {
             }
 
             Rectangle {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 28
                 width: parent.width - 2
                 height: 1
                 color: sheet.headerLineTop
             }
             Rectangle {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 29
                 width: parent.width - 2
                 height: 0.5
@@ -222,7 +234,8 @@ Item {
             }
 
             ListView {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 30
                 width: parent.width - 2
                 height: parent.height - 31
@@ -236,7 +249,8 @@ Item {
                     color: index % 2 === 1 ? sheet.rowAlt : "transparent"
 
                     Text {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
                         y: 0
                         width: 230
                         height: parent.height
@@ -251,7 +265,8 @@ Item {
                         renderType: Text.NativeRendering
                     }
                     Text {
-                        x: 249
+                        anchors.left: parent.left
+                        anchors.leftMargin: 249
                         y: 0
                         width: parent.width - 256
                         height: parent.height
@@ -271,7 +286,8 @@ Item {
 
         // OK primary button (539, 441, 80×24 pt, radius 7).
         Rectangle {
-            x: 539
+            anchors.left: parent.left
+            anchors.leftMargin: 539
             y: 441
             width: 80
             height: 24

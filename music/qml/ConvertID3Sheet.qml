@@ -6,6 +6,8 @@ import Ambrosia
 // ConvertID3.nib (380×285 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -82,7 +84,7 @@ Item {
         height: 18
 
         Rectangle {
-            x: 0; y: cb.boxY; width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; y: cb.boxY; width: 16; height: 16; radius: 4.5
             color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Canvas {
                 visible: cb.checked
@@ -104,7 +106,8 @@ Item {
             }
         }
         Text {
-            x: 22
+            anchors.left: parent.left; anchors.leftMargin: 22
+            anchors.right: parent.right; elide: Text.ElideRight
             y: cb.boxY + 0.5
             height: 16
             verticalAlignment: Text.AlignVCenter
@@ -128,7 +131,7 @@ Item {
         height: 18
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 8
+            anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 8
             color: rb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Rectangle {
                 visible: rb.checked
@@ -138,7 +141,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: rb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -179,7 +182,7 @@ Item {
 
         // Row 1: ID3 tag version checkbox + popup
         CheckBoxRow {
-            x: 20; y: 24; width: 120
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 24; width: 120
             label: qsTr("ID3 tag version:")
             checked: sheet.convertVersion
             onToggled: sheet.convertVersion = !sheet.convertVersion
@@ -187,7 +190,7 @@ Item {
 
         Rectangle {
             id: versionPop
-            x: 145.5; y: 20; width: 214.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 145.5; y: 20; width: 214.5; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
@@ -231,7 +234,7 @@ Item {
 
         // Row 2: Translate text characters checkbox
         CheckBoxRow {
-            x: 20; y: 52; width: 185
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 52; width: 320
             label: qsTr("Translate text characters")
             checked: sheet.translateChars
             onToggled: {
@@ -242,13 +245,13 @@ Item {
 
         // Radio 1 + caption
         RadioRow {
-            x: 36; y: 76; width: 180
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 76; width: 310
             label: qsTr("ASCII to ISO Latin-1")
             checked: sheet.translateMode === 0
             onPicked: { sheet.translateChars = true; sheet.translateMode = 0; }
         }
         Text {
-            x: 55; y: 95.5; width: 315
+            anchors.left: parent.left; anchors.leftMargin: 55; y: 95.5; width: 315
             wrapMode: Text.WordWrap
             text: qsTr("Translates song information from other MP3 applications that do not support ISO Latin-1 characters.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -261,13 +264,13 @@ Item {
 
         // Radio 2 + caption
         RadioRow {
-            x: 36; y: 131; width: 180
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 131; width: 310
             label: qsTr("ISO Latin-1 to ASCII")
             checked: sheet.translateMode === 1
             onPicked: { sheet.translateChars = true; sheet.translateMode = 1; }
         }
         Text {
-            x: 55; y: 150.5; width: 315
+            anchors.left: parent.left; anchors.leftMargin: 55; y: 150.5; width: 315
             wrapMode: Text.WordWrap
             text: qsTr("Translates song information for use with other MP3 applications that do not support ISO Latin-1 characters.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -280,13 +283,13 @@ Item {
 
         // Radio 3 + caption
         RadioRow {
-            x: 36; y: 186; width: 180
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 186; width: 310
             label: qsTr("Reverse Unicode")
             checked: sheet.translateMode === 2
             onPicked: { sheet.translateChars = true; sheet.translateMode = 2; }
         }
         Text {
-            x: 55; y: 205.5; width: 315
+            anchors.left: parent.left; anchors.leftMargin: 55; y: 205.5; width: 315
             wrapMode: Text.WordWrap
             text: qsTr("Correct song information that may have been stored as Unicode in an incorrect format.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -299,7 +302,7 @@ Item {
 
         // Bottom buttons: Cancel and OK
         Rectangle {
-            x: 208; y: 241; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 208; y: 241; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -314,7 +317,7 @@ Item {
         }
 
         Rectangle {
-            x: 290; y: 241; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 290; y: 241; width: 70; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
@@ -340,7 +343,7 @@ Item {
         // Dropdown menu overlay for ID3 tag version
         Rectangle {
             visible: sheet.menuOpen
-            x: versionPop.x; y: versionPop.y + versionPop.height + 4
+            anchors.left: versionPop.left; y: versionPop.y + versionPop.height + 4
             width: versionPop.width
             height: menuCol.implicitHeight + 8
             radius: 8
@@ -372,13 +375,13 @@ Item {
                             anchors.fill: parent; radius: 4
                             color: rowMa.containsMouse ? "#017aff" : "transparent"
                             Text {
-                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                                 text: modelData === sheet.selectedVersion ? "✓" : ""
                                 font.family: Theme.uiFont; font.pixelSize: 11
                                 color: rowMa.containsMouse ? "#ffffff" : sheet.labelInk
                             }
                             Text {
-                                x: 24; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left; anchors.leftMargin: 24; anchors.right: parent.right; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter
                                 text: modelData
                                 font.family: Theme.uiFont; font.pixelSize: 13
                                 color: rowMa.containsMouse ? "#ffffff" : sheet.labelInk

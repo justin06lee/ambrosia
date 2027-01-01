@@ -6,6 +6,8 @@ import Ambrosia
 // IPXImportDuplicatePanelController.nib (382×312 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 382
     implicitHeight: 312
@@ -16,7 +18,7 @@ Item {
     property bool showThumbs: !matchNib
     property alias cardItem: card
 
-    property string headingText: matchNib ? "Title - Do Not Localize" : "Duplicate Photo"
+    property string headingText: matchNib ? "Title - Do Not Localize" : qsTr("Duplicate Photo")
     property string importingName: matchNib ? "" : "Importing File Name"
     property string existingName: matchNib ? "" : "Existing File Name"
     property string importingSource: ""
@@ -41,7 +43,7 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function ask(impName, impSrc, exName, exSrc, cb) {
-        headingText = "Duplicate Photo";
+        headingText = qsTr("Duplicate Photo");
         importingName = impName || "Importing Photo";
         existingName = exName || "Existing Photo";
         importingSource = impSrc || "";
@@ -108,7 +110,7 @@ Item {
 
         // Centered bold heading (y=18.5)
         Text {
-            x: 20; y: 18.5; width: parent.width - 40
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 18.5; width: parent.width - 40
             horizontalAlignment: Text.AlignHCenter
             text: sheet.headingText
             textFormat: Text.PlainText
@@ -120,7 +122,7 @@ Item {
 
         // Left column: Importing
         Text {
-            x: 30.5; y: 54.5; width: 145
+            anchors.left: parent.left; anchors.leftMargin: 30.5; y: 54.5; width: 145
             horizontalAlignment: Text.AlignHCenter
             text: qsTr("Importing")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -130,7 +132,7 @@ Item {
         }
         Rectangle {
             visible: sheet.showThumbs
-            x: 31; y: 82; width: 145; height: 108; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 31; y: 82; width: 145; height: 108; radius: 6
             color: sheet.dark ? "#141414" : "#f0f0f0"
             border.width: 1; border.color: sheet.dark ? "#303030" : "#dcdcdc"
             clip: true
@@ -142,7 +144,7 @@ Item {
             }
         }
         Text {
-            x: 31; y: 199; width: 145; elide: Text.ElideMiddle
+            anchors.left: parent.left; anchors.leftMargin: 31; y: 199; width: 145; elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignHCenter
             text: sheet.importingName
             textFormat: Text.PlainText
@@ -154,7 +156,7 @@ Item {
 
         // Right column: Existing
         Text {
-            x: 200.5; y: 54.5; width: 145
+            anchors.left: parent.left; anchors.leftMargin: 200.5; y: 54.5; width: 145
             horizontalAlignment: Text.AlignHCenter
             text: qsTr("Existing")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -164,7 +166,7 @@ Item {
         }
         Rectangle {
             visible: sheet.showThumbs
-            x: 201; y: 82; width: 145; height: 108; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 201; y: 82; width: 145; height: 108; radius: 6
             color: sheet.dark ? "#141414" : "#f0f0f0"
             border.width: 1; border.color: sheet.dark ? "#303030" : "#dcdcdc"
             clip: true
@@ -176,7 +178,7 @@ Item {
             }
         }
         Text {
-            x: 201; y: 199; width: 145; elide: Text.ElideMiddle
+            anchors.left: parent.left; anchors.leftMargin: 201; y: 199; width: 145; elide: Text.ElideMiddle
             horizontalAlignment: Text.AlignHCenter
             text: sheet.existingName
             textFormat: Text.PlainText
@@ -188,9 +190,9 @@ Item {
 
         // Apply to all duplicates checkbox (x=206, y=232)
         Item {
-            x: 206; y: 232; width: 162; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 206; y: 232; width: 162; height: 16
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.applyToAll ? sheet.checkChecked : sheet.checkUnchecked
                 Canvas {
                     visible: sheet.applyToAll
@@ -214,7 +216,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16
+                anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16
                 verticalAlignment: Text.AlignVCenter
                 text: qsTr("Apply to all duplicates")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -227,7 +229,7 @@ Item {
 
         // Bottom buttons: Cancel, Don’t Import, Import (y=268, h=24, r=7)
         Rectangle {
-            x: 20; y: 268; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 268; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -242,7 +244,7 @@ Item {
         }
 
         Rectangle {
-            x: 185.5; y: 268; width: 100.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 185.5; y: 268; width: 100.5; height: 24; radius: 7
             color: skipMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -257,7 +259,7 @@ Item {
         }
 
         Rectangle {
-            x: 298; y: 268; width: 64; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 298; y: 268; width: 64; height: 24; radius: 7
             color: impMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

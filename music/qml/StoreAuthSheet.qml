@@ -7,6 +7,8 @@ import Ambrosia
 // StoreAuthDialog.nib (522×230 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -129,7 +131,7 @@ Item {
 
         // 64×64 icon slot (20, 20)
         Canvas {
-            x: 20; y: 20; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 64; height: 64
             onPaint: {
                 const c = getContext("2d");
                 if (!c) return;
@@ -146,7 +148,7 @@ Item {
 
         // Message heading (x=104, y=20.5, w=398, h=16)
         Text {
-            x: 104; y: 20.5; width: 398; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 20.5; width: 398; height: 16
             text: sheet.headingText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.headingInk
@@ -159,7 +161,7 @@ Item {
 
         // Explanation (x=104, y=47.5, w=398, h=14)
         Text {
-            x: 104; y: 47.5; width: 398; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 47.5; width: 398; height: 14
             text: sheet.explanationText
             textFormat: Text.PlainText
             color: sheet.mutedInk
@@ -172,7 +174,7 @@ Item {
 
         // Error line (x=104, y=72.5, w=398, h=14)
         Text {
-            x: 104; y: 72.5; width: 398; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 72.5; width: 398; height: 14
             text: sheet.errorText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : "#ff453a"
@@ -185,7 +187,7 @@ Item {
 
         // Apple Account label (x=104, y=97.5) + outer-rim field (103, 114, 191, 26)
         Text {
-            x: 104; y: 97.5; width: 189; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 97.5; width: 189; height: 16
             text: qsTr("Apple Account")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -194,7 +196,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 103; y: 114; width: 191; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 103; y: 114; width: 191; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
             TextInput {
                 id: acctInput
@@ -217,7 +219,7 @@ Item {
 
         // Password label (x=313, y=97.5) + outer-rim field (312, 114, 191, 26)
         Text {
-            x: 313; y: 97.5; width: 189; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 313; y: 97.5; width: 189; height: 16
             text: qsTr("Password")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
@@ -226,7 +228,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 312; y: 114; width: 191; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 312; y: 114; width: 191; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
             TextInput {
                 id: storePwInput
@@ -252,9 +254,9 @@ Item {
 
         // Checkbox (x=104, y=150, 16×16)
         Item {
-            x: 104; y: 150; width: 398; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 150; width: 398; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4.5; color: sheet.chkFill
+                anchors.left: parent.left; width: 16; height: 16; radius: 4.5; color: sheet.chkFill
                 Canvas {
                     anchors.fill: parent; visible: sheet.rememberPassword
                     property color ink: sheet.chkMark
@@ -268,7 +270,7 @@ Item {
             }
             Text {
                 visible: !sheet.matchNib
-                x: 22; y: 0; height: 16; text: sheet.checkboxLabel
+                anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0; height: 16; text: sheet.checkboxLabel
                 color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -278,7 +280,7 @@ Item {
 
         // Help (?) button (20, 186, 24×24)
         Rectangle {
-            x: 20; y: 186; width: 24; height: 24; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 186; width: 24; height: 24; radius: 12
             color: helpA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: "?"; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
             MouseArea {
@@ -290,7 +292,7 @@ Item {
 
         // Other button (104, 186, 58.5×24)
         Rectangle {
-            x: 104; y: 186; width: 58.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 186; width: 58.5; height: 24; radius: 7
             color: otherA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Other"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
@@ -302,7 +304,7 @@ Item {
 
         // Create Apple Account button (162.5, 186, 156.5×24)
         Rectangle {
-            x: 162.5; y: 186; width: 156.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 162.5; y: 186; width: 156.5; height: 24; radius: 7
             color: createA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Create Apple Account"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: createA; anchors.fill: parent; onClicked: { if (sheet.onCreateAccount) sheet.onCreateAccount(); } }
@@ -311,7 +313,7 @@ Item {
         // Cancel button (350, 186, 70×24)
         Rectangle {
             objectName: "cancelBtn"
-            x: 350; y: 186; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 350; y: 186; width: 70; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Cancel")
@@ -328,7 +330,7 @@ Item {
         // OK button (432, 186, 70×24)
         Rectangle {
             objectName: "okBtn"
-            x: 432; y: 186; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 432; y: 186; width: 70; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("OK")

@@ -6,6 +6,8 @@ import Ambrosia
 // MP3EncoderConfig.nib (484×321 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -100,19 +102,19 @@ Item {
         clip: true
 
         // Stereo Bit Rate:
-        Text { x: 13; y: 20.5; width: 158; height: 16; text: qsTr("Stereo Bit Rate:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { objectName: "musicMp3BitRatePopup"; x: 175; y: 16; width: 105; value: sheet.bitRate; options: sheet.bitRateOptions; onPicked: (v) => sheet.bitRate = v }
+        Text { anchors.left: parent.left; anchors.leftMargin: 13; y: 20.5; width: 158; height: 16; text: qsTr("Stereo Bit Rate:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        PopBtn { objectName: "musicMp3BitRatePopup"; anchors.left: parent.left; anchors.leftMargin: 175; y: 16; width: 105; value: sheet.bitRate; options: sheet.bitRateOptions; onPicked: (v) => sheet.bitRate = v }
 
         // VBR checkbox (x=173, y=54)
-        ChkRow { x: 173; y: 54; width: 256; checked: sheet.useVbr; label: qsTr("Use Variable Bit Rate Encoding (VBR)"); onToggled: sheet.useVbr = !sheet.useVbr }
+        ChkRow { anchors.left: parent.left; anchors.leftMargin: 173; y: 54; width: 290; checked: sheet.useVbr; label: qsTr("Use Variable Bit Rate Encoding (VBR)"); onToggled: sheet.useVbr = !sheet.useVbr }
 
         // Quality:
-        Text { x: 13; y: 85.5; width: 240; height: 16; text: qsTr("Quality:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { objectName: "musicMp3QualityPopup"; x: 257; y: 81; width: 92; value: sheet.quality; options: sheet.qualityOptions; onPicked: (v) => sheet.quality = v }
+        Text { anchors.left: parent.left; anchors.leftMargin: 13; y: 85.5; width: 240; height: 16; text: qsTr("Quality:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        PopBtn { objectName: "musicMp3QualityPopup"; anchors.left: parent.left; anchors.leftMargin: 257; y: 81; width: 92; value: sheet.quality; options: sheet.qualityOptions; onPicked: (v) => sheet.quality = v }
 
         // Centered 11pt VBR note (x=17, y=106, w=449)
         Text {
-            x: 17; y: 106; width: 449; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 17; y: 106; width: 449; height: 14
             text: qsTr("(With VBR enabled, bit rate settings are used for a guaranteed minimum bit rate.)")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 })
@@ -121,36 +123,36 @@ Item {
         }
 
         // Sample Rate:
-        Text { x: 13; y: 133.5; width: 158; height: 16; text: qsTr("Sample Rate:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { objectName: "musicMp3SampleRatePopup"; x: 175; y: 129; width: 118.5; value: sheet.sampleRate; options: sheet.sampleRateOptions; onPicked: (v) => sheet.sampleRate = v }
+        Text { anchors.left: parent.left; anchors.leftMargin: 13; y: 133.5; width: 158; height: 16; text: qsTr("Sample Rate:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        PopBtn { objectName: "musicMp3SampleRatePopup"; anchors.left: parent.left; anchors.leftMargin: 175; y: 129; width: 118.5; value: sheet.sampleRate; options: sheet.sampleRateOptions; onPicked: (v) => sheet.sampleRate = v }
 
         // Channels:
-        Text { x: 13; y: 168.5; width: 158; height: 16; text: qsTr("Channels:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { objectName: "musicMp3ChannelsPopup"; x: 175; y: 164; width: 118.5; value: sheet.channels; options: sheet.channelOptions; onPicked: (v) => sheet.channels = v }
+        Text { anchors.left: parent.left; anchors.leftMargin: 13; y: 168.5; width: 158; height: 16; text: qsTr("Channels:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        PopBtn { objectName: "musicMp3ChannelsPopup"; anchors.left: parent.left; anchors.leftMargin: 175; y: 164; width: 118.5; value: sheet.channels; options: sheet.channelOptions; onPicked: (v) => sheet.channels = v }
 
         // Stereo Mode:
-        Text { x: 13; y: 203.5; width: 158; height: 16; text: qsTr("Stereo Mode:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
-        PopBtn { objectName: "musicMp3StereoPopup"; x: 175; y: 199; width: 121; value: sheet.stereoMode; options: sheet.stereoModeOptions; onPicked: (v) => sheet.stereoMode = v }
+        Text { anchors.left: parent.left; anchors.leftMargin: 13; y: 203.5; width: 158; height: 16; text: qsTr("Stereo Mode:"); color: sheet.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        PopBtn { objectName: "musicMp3StereoPopup"; anchors.left: parent.left; anchors.leftMargin: 175; y: 199; width: 121; value: sheet.stereoMode; options: sheet.stereoModeOptions; onPicked: (v) => sheet.stereoMode = v }
 
         // Checkboxes (x=173, y=233 / 259)
-        ChkRow { x: 173; y: 233; width: 220; checked: sheet.smartEncoding; label: qsTr("Smart Encoding Adjustments"); onToggled: sheet.smartEncoding = !sheet.smartEncoding }
-        ChkRow { x: 173; y: 259; width: 230; checked: sheet.filterLow; label: qsTr("Filter Frequencies Below 10 Hz"); onToggled: sheet.filterLow = !sheet.filterLow }
+        ChkRow { anchors.left: parent.left; anchors.leftMargin: 173; y: 233; width: 290; checked: sheet.smartEncoding; label: qsTr("Smart Encoding Adjustments"); onToggled: sheet.smartEncoding = !sheet.smartEncoding }
+        ChkRow { anchors.left: parent.left; anchors.leftMargin: 173; y: 259; width: 290; checked: sheet.filterLow; label: qsTr("Filter Frequencies Below 10 Hz"); onToggled: sheet.filterLow = !sheet.filterLow }
 
         // Bottom buttons
         Rectangle {
-            x: 20; y: 277; width: 148.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 277; width: 148.5; height: 24; radius: 7
             color: defA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Use Default Settings"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: defA; anchors.fill: parent; onClicked: sheet.resetDefaults() }
         }
         Rectangle {
-            x: 324; y: 277; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 324; y: 277; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
-            x: 398; y: 277; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 398; y: 277; width: 66; height: 24; radius: 7
             color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: sheet.activeControls ? Font.Medium : Font.Normal; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
@@ -188,7 +190,7 @@ Item {
         signal toggled()
         height: 16
         Rectangle {
-            width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; width: 16; height: 16; radius: 4.5
             color: cr.checked ? sheet.chkOnFill : sheet.chkOffFill
             Canvas {
                 anchors.fill: parent; visible: cr.checked
@@ -201,7 +203,7 @@ Item {
                 }
             }
         }
-        Text { x: 22; y: 0.5; height: 16; text: cr.label; color: sheet.checkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16; text: cr.label; color: sheet.checkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; onClicked: cr.toggled() }
     }
 
