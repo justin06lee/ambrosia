@@ -314,7 +314,7 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 16
+            anchors.horizontalCenter: parent.horizontalCenter
             y: 4
             width: 1
             height: 12
@@ -523,7 +523,7 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 62
+            anchors.right: repAllBtn.left
             y: 4
             width: 1
             height: 12

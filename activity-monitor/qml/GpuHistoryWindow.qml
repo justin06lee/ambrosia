@@ -12,7 +12,7 @@ Window {
 
     required property var monitor
     readonly property var histories: monitor.stats.gpuHistory.length > 0 ? monitor.stats.gpuHistory : [[]]
-    readonly property var names: monitor.stats.gpuNames.length > 0 ? monitor.stats.gpuNames : ["GPU 1"]
+    readonly property var names: monitor.stats.gpuNames.length > 0 ? monitor.stats.gpuNames : [qsTr("GPU %1").arg(1)]
     readonly property int utilBar: 24
 
     property int menusOpen: 0
@@ -100,7 +100,8 @@ Window {
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
             Row {
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 y: 7
                 spacing: 6.5
                 HoverHandler { id: lightHover }
@@ -158,9 +159,11 @@ Window {
         }
 
         Column {
-            x: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            anchors.right: parent.right
+            anchors.rightMargin: 6
             y: win.utilBar + 6
-            width: parent.width - 12
             height: parent.height - win.utilBar - 12
             spacing: 6
 
@@ -170,7 +173,7 @@ Window {
                     id: gpuTile
                     required property int index
                     required property var modelData
-                    readonly property string gpuLabel: win.names[index] ?? ("GPU " + (index + 1))
+                    readonly property string gpuLabel: win.names[index] ?? qsTr("GPU %1").arg(index + 1)
 
                     width: parent.width
                     height: Math.max(80, (parent.height - Math.max(0, win.histories.length - 1) * 6) / Math.max(1, win.histories.length))
@@ -178,10 +181,9 @@ Window {
 
                     Canvas {
                         id: graphCanvas
-                        x: 2
-                        y: 2
-                        width: gpuTile.width - 4
-                        height: gpuTile.height - 4
+                        LayoutMirroring.enabled: false
+                        anchors.fill: parent
+                        anchors.margins: 2
                         visible: gpuTile.modelData && gpuTile.modelData.length > 0
                         onPaint: {
                             const ctx = getContext("2d");
@@ -215,9 +217,12 @@ Window {
                     }
 
                     Text {
-                        x: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
                         y: 5.5
-                        width: parent.width - 12
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: gpuTile.gpuLabel
                         textFormat: Text.PlainText

@@ -181,7 +181,8 @@ Item {
 
         Item {
             id: sectionsCol
-            x: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 24
             y: 0
             width: flick.usableWidth
             height: flick.layoutData.totalHeight
@@ -191,13 +192,17 @@ Item {
                 Item {
                     id: rowWrap
                     required property var modelData
-                    x: 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     y: modelData.y
-                    width: sectionsCol.width
                     height: modelData.h
 
                     Label {
                         visible: rowWrap.modelData.kind === "header"
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
                         text: rowWrap.modelData.kind === "header" ? gallery.localizeHeading(rowWrap.modelData.title) : ""
                         font.pixelSize: 15
                         font.weight: 700
@@ -206,6 +211,7 @@ Item {
 
                     Row {
                         visible: rowWrap.modelData.kind === "cards"
+                        anchors.left: parent.left
                         spacing: gallery.cardGap
 
                         Repeater {
@@ -316,9 +322,11 @@ Item {
 
                                 // Below-card title + date/folder caption
                                 Label {
-                                    x: 2
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 2
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 2
                                     y: gallery.cardPreviewH + 6
-                                    width: parent.width - 4
                                     text: gallery.localizeTitle(cardItem.modelData.title)
                                     font.pixelSize: 12
                                     font.weight: 600
@@ -327,9 +335,11 @@ Item {
                                     color: Look.text
                                 }
                                 Label {
-                                    x: 2
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 2
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 2
                                     y: gallery.cardPreviewH + 23
-                                    width: parent.width - 4
                                     text: Logic.rowDate(gallery.window.dateOf(cardItem.modelData), gallery.window.now, App.hour24)
                                         + (gallery.window.folder === Logic.everything && cardItem.modelData.folder ? (" · " + (cardItem.modelData.folder === Logic.home ? qsTr("Notes") : cardItem.modelData.folder)) : "")
                                     font.pixelSize: 11

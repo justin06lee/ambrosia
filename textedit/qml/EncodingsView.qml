@@ -115,7 +115,8 @@ Rectangle {
     // Body: exact SelectEncodingsPanel.nib coordinates (336 × 187 pt)
     Item {
         id: body
-        x: 0; y: view.matchNib ? 0 : 24
+        anchors.left: parent.left
+        y: view.matchNib ? 0 : 24
         width: 336
         height: 187
 
@@ -136,7 +137,9 @@ Rectangle {
 
         // Scrollable bordered list (x=6, y=22, w=324, h=122)
         Rectangle {
-            x: 6; y: 22; width: 324; height: 122
+            anchors.left: parent.left; anchors.leftMargin: 6
+            anchors.right: parent.right; anchors.rightMargin: 6
+            y: 22; height: 122
             color: view.listFill
             border.width: 1
             border.color: view.boxRim

@@ -801,5 +801,13 @@
         <source>Unknown</source>
         <translation>غير معروف</translation>
     </message>
+    <message>
+        <source>GPU %1</source>
+        <translation>معالج الرسومات %1</translation>
+    </message>
+    <message>
+        <source>Core %1</source>
+        <translation>النواة %1</translation>
+    </message>
 </context>
 </TS>

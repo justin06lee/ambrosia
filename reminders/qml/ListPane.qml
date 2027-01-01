@@ -492,7 +492,7 @@ Item {
                         if (mouse.button === Qt.RightButton) {
                             sectionMenu.sectionId = heading.modelData.sectionId;
                             sectionMenu.open();
-                        } else if (mouse.x < Look.sectionX + 18) {
+                        } else if ((Theme.isRtl ? (parent.width - mouse.x) : mouse.x) < Look.sectionX + 18) {
                             pane.window.toggleSection(heading.modelData.sectionId);
                         }
                     }
@@ -503,17 +503,21 @@ Item {
                 }
                 Label {
                     visible: heading.userSection
-                    x: Look.sectionX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.sectionX
                     y: 7
-                    text: heading.modelData.collapsed ? "▸" : "▾"
+                    text: heading.modelData.collapsed ? (Theme.isRtl ? "◂" : "▸") : "▾"
                     font.pixelSize: 12
                     color: Look.second
                 }
                 Label {
                     visible: !heading.renaming
-                    x: heading.userSection ? Look.sectionX + 14 : Look.sectionX
+                    anchors.left: parent.left
+                    anchors.leftMargin: heading.userSection ? Look.sectionX + 14 : Look.sectionX
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.sectionX + (heading.userSection ? 48 : 0)
+                    horizontalAlignment: Text.AlignLeft
                     y: 7
-                    width: parent.width - x - Look.sectionX - (heading.userSection ? 48 : 0)
                     elide: Text.ElideRight
                     text: (heading.userSection ? (heading.modelData.title || "") : pane.localizeHeading(heading.modelData.title || "")) + (heading.userSection && heading.modelData.collapsed && heading.modelData.count > 0 ? "  (" + heading.modelData.count + ")" : "")
                     font.pixelSize: 13
@@ -522,9 +526,11 @@ Item {
                 }
                 TextInput {
                     visible: heading.renaming
-                    x: Look.sectionX + 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.sectionX + 14
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.sectionX + 48
                     y: 5
-                    width: parent.width - x - Look.sectionX - 48
                     height: 20
                     verticalAlignment: TextInput.AlignVCenter
                     font.family: Theme.uiFont
@@ -574,9 +580,11 @@ Item {
                     }
                 }
                 Rectangle {
-                    x: Look.sectionX
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.sectionX
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.sectionX
                     y: parent.height - 0.5
-                    width: parent.width - 2 * Look.sectionX
                     height: 0.5
                     color: Look.divider
                 }
@@ -609,8 +617,10 @@ Item {
 
                 Rectangle {
                     visible: row.chosen && !row.edited
-                    x: 6
-                    width: parent.width - 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     height: parent.height
                     radius: 8
                     color: pane.front ? Look.rowChosen : Look.rowChosenInactive
@@ -618,8 +628,10 @@ Item {
                 // Rows carried over it: they would go under it.
                 Rectangle {
                     visible: pane.drop !== null && pane.drop.kind === "onto" && pane.drop.key === row.key
-                    x: 6
-                    width: parent.width - 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     height: parent.height
                     radius: 8
                     color: Qt.alpha(Theme.accent.bg, 0.16)
@@ -679,7 +691,9 @@ Item {
                         } else if (mouse.modifiers & (Qt.ControlModifier | Qt.MetaModifier)) {
                             window.pick(row.key, "toggle");
                             pane.take();
-                        } else if (mouse.x >= Look.rowTextX + row.inset - 4 && mouse.x <= title.x + title.contentWidth + 14 && mouse.y <= Look.rowLineY + 2) {
+                        } else if (mouse.y <= Look.rowLineY + 2 && (Theme.isRtl
+                                   ? (mouse.x >= title.x + title.width - Math.min(title.width, title.contentWidth) - 14 && mouse.x <= title.x + title.width + 4)
+                                   : (mouse.x >= title.x - 4 && mouse.x <= title.x + Math.min(title.width, title.contentWidth) + 14))) {
                             window.startEdit(row.key);
                         } else {
                             window.choose(row.key);
@@ -801,18 +815,23 @@ Item {
                     }
                     Rectangle {
                         id: urlChip
-                        visible: row.modelData.url !== "" && x + 28 <= last.room
-                        x: tagsLbl.visible ? tagsLbl.x + tagsLbl.width + 7 : (due.visible ? due.width + 7 : 0)
+                        readonly property real usedW: (due.visible ? due.width + 7 : 0) + (tagsLbl.visible ? tagsLbl.width + 7 : 0)
+                        visible: row.modelData.url !== "" && usedW + 28 <= last.room
+                        anchors.left: tagsLbl.visible ? tagsLbl.right : (due.visible ? due.right : parent.left)
+                        anchors.leftMargin: (tagsLbl.visible || due.visible) ? 7 : 0
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.min(urlChipLbl.implicitWidth + 12, Math.max(0, last.room - x))
+                        width: Math.min(urlChipLbl.implicitWidth + 12, Math.max(0, last.room - usedW))
                         height: 16
                         radius: 4
                         color: urlChipMa.containsMouse ? (Look.dark ? "#3d3c3b" : "#e5e5ea") : (Look.dark ? "#2e2d2c" : "#f2f2f7")
                         Label {
                             id: urlChipLbl
-                            x: 6
-                            width: parent.width - 12
+                            anchors.left: parent.left
+                            anchors.leftMargin: 6
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
                             height: parent.height
+                            horizontalAlignment: Text.AlignLeft
                             verticalAlignment: Text.AlignVCenter
                             elide: Text.ElideRight
                             text: row.modelData.urlLabel || row.modelData.url
@@ -830,7 +849,8 @@ Item {
                 }
                 Glyph {
                     visible: row.modelData.flagged
-                    x: row.end - 20
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.rowEnd + Look.rowButton + 6 + (row.parental ? Look.fold + 4 + (row.modelData.folded ? 20 : 0) : 0)
                     y: Look.boxMid - 7
                     name: "flag"
                     size: 14
@@ -840,7 +860,8 @@ Item {
                 Item {
                     // (Not on each of several chosen.)
                     visible: !pane.dragging && (hover.hovered || (row.chosen && pane.window.picked.length === 1) || row.edited || pane.window.info === row.key)
-                    x: row.end
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.rowEnd + (row.parental ? Look.fold + 4 + (row.modelData.folded ? 20 : 0) : 0)
                     y: Look.boxMid - Look.rowButton / 2
                     width: Look.rowButton
                     height: Look.rowButton
@@ -869,7 +890,8 @@ Item {
                 // away, how many there are.
                 Label {
                     visible: row.parental && row.modelData.folded
-                    x: row.foldX - 2 - width
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.rowEnd + Look.fold + 2
                     y: Look.boxMid - height / 2
                     text: row.modelData.kids
                     font.pixelSize: 12
@@ -877,7 +899,8 @@ Item {
                 }
                 Item {
                     visible: row.parental
-                    x: row.foldX
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.rowEnd
                     y: Look.boxMid - Look.fold / 2
                     width: Look.fold
                     height: Look.fold
@@ -901,18 +924,22 @@ Item {
         // Where carried rows would land between two.
         Item {
             visible: pane.drop !== null && pane.drop.kind === "gap"
-            x: Look.boxX + (pane.drop?.inset ?? 0) * Look.indent
+            anchors.left: parent.left
+            anchors.leftMargin: Look.boxX + (pane.drop?.inset ?? 0) * Look.indent
+            anchors.right: parent.right
+            anchors.rightMargin: Look.sectionX
             y: (pane.drop?.y ?? 0) - 1
-            width: flick.width - x - Look.sectionX
             height: 2
             Rectangle {
-                x: 6
-                width: parent.width - 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
                 height: 2
                 radius: 1
                 color: Theme.accent.bg
             }
             Rectangle {
+                anchors.left: parent.left
                 y: -2
                 width: 6
                 height: 6
@@ -963,9 +990,11 @@ Item {
             }
 
             visible: false
-            x: Look.rowTextX + (entry?.depth ?? 0) * Look.indent
+            anchors.left: parent.left
+            anchors.leftMargin: Look.rowTextX + (entry?.depth ?? 0) * Look.indent
+            anchors.right: parent.right
+            anchors.rightMargin: Look.rowEnd + Look.rowButton + 8 + ((entry?.kids ?? 0) > 0 ? Look.fold + 24 : 0)
             y: entry?.y ?? 0
-            width: flick.width - x - Look.rowEnd - Look.rowButton - 8 - ((entry?.kids ?? 0) > 0 ? Look.fold + 24 : 0)
             height: entry?.height ?? 0
             // The keys went elsewhere in the window: what was typed is
             // kept. (Not when the whole window lost them: a menu is open.)
@@ -1082,7 +1111,7 @@ Item {
                 id: dateChip
                 visible: editor.visible && editor.detectedLabel !== ""
                 z: 40
-                x: 0
+                anchors.left: parent.left
                 y: parent.height + 2
                 width: dateChipRow.implicitWidth + 16
                 height: 22

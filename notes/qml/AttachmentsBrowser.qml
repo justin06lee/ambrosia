@@ -155,9 +155,11 @@ Item {
 
         Flow {
             id: flowGrid
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 16
-            width: Math.max(180, flick.width - 40)
             spacing: 14
 
             Repeater {

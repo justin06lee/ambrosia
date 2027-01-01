@@ -3321,4 +3321,35 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(readFileSync(join(ROOT, "fontbook/qml/SamplesPane.qml"), "utf8")).toContain("anchors.right: pane.window.customSample !== \"\" ? resetLbl.left : parent.right");
     });
+
+    test("Round AJH: Notes Gallery/Attachments, Reminders ListPane/Sidebar, Calendar YearView, TextEdit FindBar/EncodingsView & Activity Monitor History/StatRows wire RTL-safe anchors", () => {
+        for (const rel of [
+            "notes/qml/NoteGallery.qml",
+            "notes/qml/AttachmentsBrowser.qml",
+            "reminders/qml/ListPane.qml",
+            "reminders/qml/Sidebar.qml",
+            "calendar/qml/YearView.qml",
+            "textedit/qml/FindBar.qml",
+            "textedit/qml/EncodingsView.qml",
+            "activity-monitor/qml/GpuHistoryWindow.qml",
+            "activity-monitor/qml/CpuHistoryWindow.qml",
+            "activity-monitor/qml/CpuUsageWindow.qml",
+            "activity-monitor/qml/CpuHistoryTile.qml",
+            "activity-monitor/qml/StatRows.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && !/PathLine|PathMove|PathQuad|PathCubic|startX/.test(l) && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        const remList = readFileSync(join(ROOT, "reminders/qml/ListPane.qml"), "utf8");
+        expect(remList).toContain("readonly property real usedW:");
+        expect(remList).not.toMatch(/^\s*x:\s*(?:row\.|Look\.|tagsLbl\.)/m);
+        const yearView = readFileSync(join(ROOT, "calendar/qml/YearView.qml"), "utf8");
+        expect(yearView).toContain("anchors.leftMargin: Look.yearX + (index % year.across) * year.pitch");
+        const gpuHist = readFileSync(join(ROOT, "activity-monitor/qml/GpuHistoryWindow.qml"), "utf8");
+        expect(gpuHist).toContain('qsTr("GPU %1")');
+        expect(gpuHist).toContain("LayoutMirroring.enabled: false");
+        const cpuHist = readFileSync(join(ROOT, "activity-monitor/qml/CpuHistoryWindow.qml"), "utf8");
+        expect(cpuHist).toContain('qsTr("Core %1")');
+    });
 });

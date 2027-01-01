@@ -100,7 +100,8 @@ Window {
             }
 
             Row {
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 y: 8
                 spacing: 7
                 HoverHandler { id: lightHover }
@@ -156,9 +157,11 @@ Window {
 
         // Per-core history grid filling the body (4 pt outer & inner gutters)
         Item {
-            x: 4
+            anchors.left: parent.left
+            anchors.leftMargin: 4
+            anchors.right: parent.right
+            anchors.rightMargin: 4
             y: win.utilBar + 4
-            width: parent.width - 8
             height: parent.height - win.utilBar - 8
 
             Grid {
@@ -176,7 +179,7 @@ Window {
                         dark: Look.dark
                         coreLabel: (win.monitor.stats.coreNames && win.monitor.stats.coreNames[index])
                             ? win.monitor.stats.coreNames[index]
-                            : ("Core " + (index + 1))
+                            : qsTr("Core %1").arg(index + 1)
                         samples: modelData
                     }
                 }

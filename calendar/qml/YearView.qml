@@ -35,12 +35,18 @@ Flickable {
             id: month
             required property int index
             readonly property string first: year.number + "-" + String(index + 1).padStart(2, "0") + "-01"
-            x: Look.yearX + (index % year.across) * year.pitch
+            anchors.left: parent.left
+            anchors.leftMargin: Look.yearX + (index % year.across) * year.pitch
             y: Look.yearY + Math.floor(index / year.across) * Look.yearPitchY
             width: Look.yearMonth
             height: 150
             Label {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
+                anchors.right: parent.right
+                anchors.rightMargin: 9
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
                 text: Logic.localeMonth(month.index, false)
                 font.pixelSize: 16
                 weight: 400

@@ -16,10 +16,9 @@ Rectangle {
     color: "#000000"
 
     Canvas {
-        x: 2
-        y: 2
-        width: root.width - 4
-        height: root.height - 4
+        LayoutMirroring.enabled: false
+        anchors.fill: parent
+        anchors.margins: 2
         visible: root.samples.length > 0
         onPaint: {
             const ctx = getContext("2d");
@@ -55,8 +54,13 @@ Rectangle {
     }
 
     Text {
-        x: 4
+        anchors.left: parent.left
+        anchors.leftMargin: 4
+        anchors.right: parent.right
+        anchors.rightMargin: 4
         y: 4.5
+        horizontalAlignment: Text.AlignLeft
+        elide: Text.ElideRight
         text: root.coreLabel
         color: "#ffffff"
         font.family: Theme.uiFont

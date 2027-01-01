@@ -98,7 +98,8 @@ Window {
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
 
             Row {
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 y: 8
                 spacing: 7
                 HoverHandler { id: lightHover }
@@ -142,7 +143,7 @@ Window {
         }
 
         Grid {
-            x: Math.round((parent.width - width) / 2)
+            anchors.horizontalCenter: parent.horizontalCenter
             y: win.utilBar + 8.5
             columns: win.perRow
             spacing: win.gap
