@@ -5,6 +5,8 @@ import Ambrosia
 // ICMImportNotesAccessoryView.nib (730×40 pt).
 Rectangle {
     id: accessory
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -29,12 +31,14 @@ Rectangle {
     color: ground
 
     Item {
-        x: 12
+        anchors.left: parent.left
+        anchors.leftMargin: 12
         y: 10
         width: 240
         height: 16
 
         Rectangle {
+            anchors.left: parent.left
             width: 16
             height: 16
             radius: 4.5
@@ -66,7 +70,8 @@ Rectangle {
         }
 
         Text {
-            x: 22
+            anchors.left: parent.left
+            anchors.leftMargin: 22
             y: 0.5
             height: 16
             text: qsTr("Preserve folder structure on import")

@@ -8,6 +8,8 @@ import Ambrosia
 // bold "Rename" heading, 368×26 text field, Cancel and Save buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -95,7 +97,7 @@ Item {
 
         // Bold "Rename" heading (x=32, y=20.5, 13 pt Bold — cap-height y=23.5)
         Text {
-            x: 32; y: 20.5; width: 356
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 20.5; width: 356
             text: sheet.heading
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -107,7 +109,7 @@ Item {
 
         // Name field (x=31, y=43, w=368, h=26, r=7)
         Rectangle {
-            x: 31; y: 43; width: 368; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 31; y: 43; width: 368; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -158,7 +160,7 @@ Item {
 
         // Cancel button (x=254, y=86, w=66.5, h=24, r=7)
         Rectangle {
-            x: 254; y: 86; width: 66.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 254; y: 86; width: 66.5; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -178,7 +180,7 @@ Item {
 
         // Save button (x=332, y=86, w=66.5, h=24, r=7)
         Rectangle {
-            x: 332; y: 86; width: 66.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 332; y: 86; width: 66.5; height: 24; radius: 7
             color: (!sheet.activeControls || sheet.matchNib) ? sheet.btnFace
                 : !sheet.canSave ? sheet.btnDisabled
                 : saveMa.pressed ? "#0066d6" : "#017aff"

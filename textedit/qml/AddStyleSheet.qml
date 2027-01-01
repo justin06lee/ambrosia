@@ -7,6 +7,8 @@ import Ambrosia
 // Pixel-matched against macOS 27.3 Golden Gate AppKit.framework in Dark and Light via pixeq.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 251
     implicitHeight: 158
     visible: false
@@ -88,7 +90,8 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: root.matchNib ? undefined : parent
-        x: 0; y: 0
+        anchors.left: root.matchNib ? parent.left : undefined
+        anchors.top: root.matchNib ? parent.top : undefined
         width: 251
         height: 158
         radius: root.matchNib ? 0 : 17
@@ -112,7 +115,8 @@ Item {
         }
 
     Text {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 20
         width: 211
         height: 14
@@ -130,7 +134,8 @@ Item {
     // Style name text field (20, 42, 211x22)
     Rectangle {
         readonly property bool focused: styleNameInput.activeFocus || root.forceFocus
-        x: 19
+        anchors.left: parent.left
+        anchors.leftMargin: 19
         y: 41
         width: 213
         height: 24
@@ -207,12 +212,13 @@ Item {
         property string label: ""
         property bool checked: false
         signal toggled()
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         width: 211
         height: 14
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 14
             height: 14
@@ -242,7 +248,8 @@ Item {
         }
 
         Text {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 0
             height: 14
             text: parent.label
@@ -279,7 +286,8 @@ Item {
 
     // Cancel (79, 122, 72x20)
     Rectangle {
-        x: 79
+        anchors.left: parent.left
+        anchors.leftMargin: 79
         y: 122
         width: 72
         height: 20
@@ -310,7 +318,8 @@ Item {
 
     // Add (159, 122, 72x20)
     Rectangle {
-        x: 159
+        anchors.left: parent.left
+        anchors.leftMargin: 159
         y: 122
         width: 72
         height: 20

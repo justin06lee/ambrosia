@@ -5,6 +5,8 @@ import Ambrosia
 // macOS 27.3 Mail's OpenQuicklyWindowController.nib (480×42 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 480
     implicitHeight: 42
@@ -31,14 +33,14 @@ Rectangle {
     readonly property color phInk: dark ? "#9e9e9e" : "#848484"
 
     Rectangle {
-        x: 6; y: 6; width: root.width - 12; height: 30; radius: 15
+        anchors.left: parent.left; anchors.leftMargin: 6; anchors.right: parent.right; anchors.rightMargin: 6; y: 6; height: 30; radius: 15
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
 
         // Magnifying glass glyph
         Canvas {
-            x: 9; y: 7; width: 16; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 9; y: 7; width: 16; height: 16
             property color strokeCol: root.phInk
             onStrokeColChanged: requestPaint()
             onPaint: {
@@ -61,7 +63,7 @@ Rectangle {
         TextInput {
             id: queryInput
             objectName: "openMailboxQuicklyInput"
-            x: 29.5; y: -0.5; width: parent.width - 44; height: parent.height
+            anchors.left: parent.left; anchors.leftMargin: 29.5; anchors.right: parent.right; anchors.rightMargin: 14.5; y: -0.5; height: parent.height
             text: root.queryText
             color: root.ink
             font.family: Theme.uiFont
@@ -79,7 +81,7 @@ Rectangle {
 
         Text {
             visible: root.queryText.length === 0
-            x: 29.5; y: -0.5; width: parent.width - 44; height: parent.height
+            anchors.left: parent.left; anchors.leftMargin: 29.5; anchors.right: parent.right; anchors.rightMargin: 14.5; y: -0.5; height: parent.height
             text: root.placeholderText
             color: root.phInk
             font.family: Theme.uiFont

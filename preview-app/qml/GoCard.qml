@@ -9,6 +9,8 @@ import Preview
 // left-aligned text field with 3 pt focus ring, and two 66×24 buttons.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property int pages: 1
@@ -72,7 +74,8 @@ Rectangle {
         }
 
         Label {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             anchors.verticalCenter: pageBox.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: qsTr("Go to page:")
@@ -84,7 +87,8 @@ Rectangle {
         Rectangle {
             id: pageBox
             readonly property bool focused: entry.activeFocus || sheet.forceFocus
-            x: 89.5
+            anchors.left: parent.left
+            anchors.leftMargin: 89.5
             y: 20
             width: 74.5
             height: 22
@@ -158,7 +162,8 @@ Rectangle {
         }
 
         PushButton {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 48
             width: 66
             height: 24
@@ -168,7 +173,8 @@ Rectangle {
             onClicked: sheet.done(false)
         }
         PushButton {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 48
             width: 66
             height: 24

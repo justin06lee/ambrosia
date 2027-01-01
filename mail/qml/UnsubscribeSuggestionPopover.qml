@@ -5,6 +5,8 @@ import Ambrosia
 // Mail's MFListUnsubscribeSuggestionPopoverViewController.nib (308×88 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 308
     implicitHeight: 88
@@ -25,7 +27,7 @@ Rectangle {
     readonly property color btnInk: root.dark ? "#e5e5e5" : "#262626"
 
     Text {
-        x: 12; y: 12; width: 284; height: 17
+        anchors.left: parent.left; anchors.leftMargin: 12; y: 12; width: 284; height: 17
         text: root.messageText
         color: root.labelInk
         font.family: Theme.uiFont
@@ -37,7 +39,7 @@ Rectangle {
 
     // Ignore button (x=129, y=56, w=62.5, h=24, r=7)
     Rectangle {
-        x: 129; y: 56; width: 62.5; height: 24; radius: 7
+        anchors.left: parent.left; anchors.leftMargin: 129; y: 56; width: 62.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {
@@ -61,7 +63,7 @@ Rectangle {
 
     // Unsubscribe button (x=199.5, y=56, w=100.5, h=24, r=7)
     Rectangle {
-        x: 199.5; y: 56; width: 100.5; height: 24; radius: 7
+        anchors.left: parent.left; anchors.leftMargin: 199.5; y: 56; width: 100.5; height: 24; radius: 7
         color: root.btnFill
 
         Text {

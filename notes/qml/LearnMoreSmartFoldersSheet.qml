@@ -6,6 +6,8 @@ import Ambrosia
 // LearnMoreSmartFoldersWindow.nib (580×704 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -97,7 +99,8 @@ Item {
 
         // "Why Smart Folders?" (x=32, y=129, w=516, h=19)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 129
             width: 516
             height: 19
@@ -113,7 +116,8 @@ Item {
 
         // Intro (x=32, y=150.5, w=516)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 150.5
             width: 516
             text: qsTr("Smart Folders let you automatically collect notes based on filters. You can choose to include notes based on:")
@@ -131,7 +135,8 @@ Item {
         // Filter summary grid (shown in live mode inside the 516×230 slot at y=198)
         Grid {
             visible: !sheet.matchNib
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 204
             width: 516
             columns: 2
@@ -165,7 +170,8 @@ Item {
 
         // "Example:" (x=32, y=444, w=516, h=19)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 444
             width: 516
             height: 19
@@ -181,7 +187,8 @@ Item {
 
         // Example body (x=32, y=465.5, w=516)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 465.5
             width: 516
             text: qsTr("Combine a #Recipes tag filter with a creation date filter for a Smart Folder with recipes gathered in the past month.")
@@ -198,7 +205,8 @@ Item {
 
         // "Creating Smart Folders" (x=32, y=521, w=516, h=19)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 521
             width: 516
             height: 19
@@ -214,7 +222,8 @@ Item {
 
         // Bullets (x=32, y=542.5, w=508)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 542.5
             width: 508
             text: sheet.matchNib ? "• To make a Smart Folder, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE, then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder." : qsTr("• To make a Smart Folder, click New Folder (+), then select the Make into Smart Folder checkbox.\n• You can also make regular folders into Smart Folders. Select the folder, then choose File > Convert to Smart Folder.")
@@ -231,7 +240,8 @@ Item {
 
         // "Learn more about tags…" link (x=32, y=608.5, h=16)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 608.5
             height: 16
             text: sheet.matchNib ? "Learn more about tags..." : "Learn more about tags…"
@@ -255,7 +265,8 @@ Item {
 
         // Footer guide line (x=32, y=640.5, w=516)
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 640.5
             width: 516
             text: sheet.matchNib ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Folders." : "Check out the Notes User Guide for even more ideas on how to use Smart Folders."

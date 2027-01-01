@@ -6,6 +6,8 @@ import Ambrosia
 // Sample.nib progress sheet (350×120 pt, true sRGB).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -60,7 +62,8 @@ Item {
 
         // Heading ("Please wait while the sample is taken.", 20, 20, 310×16 pt).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 310
             height: 16
@@ -77,7 +80,8 @@ Item {
 
         // Capsule progress bar (20, 50, 310×8 pt).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 50
             width: 310
             height: 8
@@ -85,19 +89,17 @@ Item {
             color: sheet.trackRim
 
             Rectangle {
-                x: 0.5
-                y: 0.5
-                width: parent.width - 1
-                height: parent.height - 1
+                anchors.fill: parent
+                anchors.margins: 0.5
                 radius: 3.5
                 color: sheet.trackFill
                 clip: true
 
                 Rectangle {
-                    x: 0
-                    y: 0
+                    anchors.left: parent.left
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
                     width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
-                    height: parent.height
                     radius: 3.5
                     color: sheet.barFill
                 }
@@ -106,7 +108,8 @@ Item {
 
         // Cancel button (266, 76, 66×24 pt, radius 7).
         Rectangle {
-            x: 266
+            anchors.left: parent.left
+            anchors.leftMargin: 266
             y: 76
             width: 66
             height: 24

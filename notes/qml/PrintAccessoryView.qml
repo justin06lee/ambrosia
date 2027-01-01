@@ -5,6 +5,8 @@ import Ambrosia
 // macOS 27.3 Notes.app ICMPrintPanelAccessoryController.nib).
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool hosted: false
@@ -34,6 +36,7 @@ Item {
         signal toggled()
         width: 220; height: 16
         Rectangle {
+            anchors.left: parent.left
             width: 16; height: 16; radius: 4.5
             color: cr.checked ? root.chkOn : root.chkOff
             Canvas {
@@ -47,7 +50,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
             text: cr.label
             color: root.ink
             font.family: Theme.uiFont
@@ -65,7 +68,7 @@ Item {
 
         CheckRow {
             objectName: "notesPrintHeaderFooterCheck"
-            x: 108.5; y: 5
+            anchors.left: parent.left; anchors.leftMargin: 108.5; y: 5
             checked: root.printHeaderFooter
             label: qsTr("Print header and footer")
             onToggled: {
@@ -79,7 +82,7 @@ Item {
         CheckRow {
             objectName: "notesPrintRewrapCheck"
             visible: root.showRewrap
-            x: 108.5; y: 27
+            anchors.left: parent.left; anchors.leftMargin: 108.5; y: 27
             checked: root.rewrapToFit
             label: qsTr("Rewrap contents to fit page")
             onToggled: {

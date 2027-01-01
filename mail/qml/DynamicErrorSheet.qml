@@ -6,6 +6,8 @@ import Ambrosia
 // DynamicErrorWindow.nib (487×146 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 487
     implicitHeight: 146
@@ -89,7 +91,8 @@ Item {
 
         // 64×64 Ambrosia icon slot at (20, 20)
         Canvas {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -122,7 +125,8 @@ Item {
 
         // Bold 13pt title (NSTextField x=96 + 2pt = 98, y=20.5, w=367, h=16)
         Text {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 20.5
             width: 367
             height: 16
@@ -140,7 +144,8 @@ Item {
 
         // 11pt detail (x=98, y=44, w=367, h=14)
         Text {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 44
             width: 367
             height: 14
@@ -157,7 +162,8 @@ Item {
 
         // 8pt progress bar (x=98, y=76, w=369, h=8, nested 0.5pt rim)
         Rectangle {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 76
             width: 369
             height: 8
@@ -173,10 +179,10 @@ Item {
             }
 
             Rectangle {
-                x: 0
-                y: 0
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 width: Math.max(4, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress))))
-                height: parent.height
                 radius: 4
                 color: sheet.barFill
             }
@@ -184,7 +190,8 @@ Item {
 
         // Help (?) button (x=20, y=102, w=24, h=24, radius=12)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 102
             width: 24
             height: 24
@@ -218,7 +225,8 @@ Item {
 
         // Secondary button (x=183, y=102, w=136, h=24, radius=7)
         Rectangle {
-            x: 183
+            anchors.left: parent.left
+            anchors.leftMargin: 183
             y: 102
             width: 136
             height: 24
@@ -250,7 +258,8 @@ Item {
 
         // Primary button (x=331, y=102, w=136, h=24, radius=7)
         Rectangle {
-            x: 331
+            anchors.left: parent.left
+            anchors.leftMargin: 331
             y: 102
             width: 136
             height: 24

@@ -6,6 +6,8 @@ import Ambrosia
 // PVActivityMonitor.nib (434×124 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -81,7 +83,8 @@ Item {
 
         // Top bold 11pt status heading (16+2=18, y=20, 305×14)
         Text {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 20
             width: 305
             height: 14
@@ -98,7 +101,8 @@ Item {
 
         // Progress bar (17, 63, 305×8, r=4, nested 0.5pt rim)
         Rectangle {
-            x: 17
+            anchors.left: parent.left
+            anchors.leftMargin: 17
             y: 63
             width: 305
             height: 8
@@ -107,21 +111,20 @@ Item {
             clip: true
 
             Rectangle {
-                x: 0.5
-                y: 0.5
-                width: parent.width - 1
-                height: parent.height - 1
+                anchors.fill: parent
+                anchors.margins: 0.5
                 radius: 3.5
                 color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Item {
-                x: 0
-                y: 0
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 width: Math.max(4, Math.round(305 * Math.max(0, Math.min(1, sheet.progress))))
-                height: 8
                 clip: true
                 Rectangle {
+                    anchors.left: parent.left
                     width: Math.max(8, parent.width)
                     height: 8
                     radius: 4
@@ -132,7 +135,8 @@ Item {
 
         // Bottom 11pt detail text (18, 82, 305×22)
         Text {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 82
             width: 305
             height: 22
@@ -150,7 +154,8 @@ Item {
 
         // Cancel button (330, 53, 84×24, r=7)
         Rectangle {
-            x: 330
+            anchors.left: parent.left
+            anchors.leftMargin: 330
             y: 53
             width: 84
             height: 24

@@ -7,6 +7,8 @@ import Ambrosia
 // ICMImportNotesErrorLogViewController.nib (526×178 pt collapsed, expands with log).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -87,7 +89,8 @@ Item {
 
         // Yellow caution triangle icon (24, 16, 64×64 pt, hand-drawn).
         Canvas {
-            x: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 24
             y: 16
             width: 64
             height: 64
@@ -132,7 +135,8 @@ Item {
 
         // Heading ("Some files weren't imported.", 106, 17.5, 398×16 pt, 13pt Bold).
         Text {
-            x: 106
+            anchors.left: parent.left
+            anchors.leftMargin: 106
             y: 17.5
             width: 398
             height: 16
@@ -149,7 +153,8 @@ Item {
 
         // Subtitle (106, 42.5, 400×32 pt, 12pt Regular).
         Text {
-            x: 106
+            anchors.left: parent.left
+            anchors.leftMargin: 106
             y: 42.5
             width: 400
             text: sheet.bodyText
@@ -165,16 +170,21 @@ Item {
 
         // More Info disclosure toggle (106, 78).
         Item {
-            x: 106
+            anchors.left: parent.left
+            anchors.leftMargin: 106
             y: 78
             width: 120
             height: 16
 
             Canvas {
-                x: 0
+                anchors.left: parent.left
                 y: 1.5
                 width: 13
                 height: 13
+                transform: Scale {
+                    origin.x: 6.5
+                    xScale: (!sheet.detailsOpen && Theme.isRtl) ? -1 : 1
+                }
                 property color ink: sheet.chevronInk
                 property bool open: sheet.detailsOpen
                 onInkChanged: requestPaint()
@@ -198,7 +208,8 @@ Item {
             }
 
             Text {
-                x: 17
+                anchors.left: parent.left
+                anchors.leftMargin: 17
                 y: 0.5
                 height: 16
                 text: qsTr("More Info")
@@ -220,7 +231,8 @@ Item {
 
         // Error log text box (106, 102, 400×20 collapsed, 400×120 expanded).
         Rectangle {
-            x: 106
+            anchors.left: parent.left
+            anchors.leftMargin: 106
             y: 102
             width: 400
             height: sheet.detailsOpen ? 120 : 20
@@ -269,7 +281,8 @@ Item {
 
         // OK primary button (416, height - 44, 90×24 pt, radius 7).
         Rectangle {
-            x: 416
+            anchors.left: parent.left
+            anchors.leftMargin: 416
             y: parent.height - 44
             width: 90
             height: 24

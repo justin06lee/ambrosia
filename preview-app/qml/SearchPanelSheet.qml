@@ -7,6 +7,8 @@ import Ambrosia
 // PVSearchPanel.nib (249×87 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -99,7 +101,8 @@ Item {
 
         // "Search:" right-aligned label (17, 24, 42×14, 11pt)
         Text {
-            x: 17
+            anchors.left: parent.left
+            anchors.leftMargin: 17
             y: 24
             width: 42
             height: 14
@@ -116,7 +119,8 @@ Item {
 
         // Small outer-rim text field (65, 19, 165×24, r=6)
         Rectangle {
-            x: 65
+            anchors.left: parent.left
+            anchors.leftMargin: 65
             y: 19
             width: 165
             height: 24
@@ -126,10 +130,12 @@ Item {
             border.color: sheet.fieldRim
 
             Text {
-                x: 6.5
-                y: 0
-                width: parent.width - 13
-                height: parent.height
+                anchors.left: parent.left
+                anchors.leftMargin: 6.5
+                anchors.right: parent.right
+                anchors.rightMargin: 6.5
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 visible: sheet.query === ""
                 text: sheet.matchNib ? "No Selection" : qsTr("Search")
                 color: sheet.placeholderInk
@@ -143,10 +149,12 @@ Item {
 
             TextInput {
                 id: queryInput
-                x: 6.5
-                y: 0
-                width: parent.width - 13
-                height: parent.height
+                anchors.left: parent.left
+                anchors.leftMargin: 6.5
+                anchors.right: parent.right
+                anchors.rightMargin: 6.5
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 text: sheet.query
                 onTextEdited: sheet.query = text
                 color: sheet.labelInk
@@ -187,7 +195,8 @@ Item {
 
         // Small Cancel button (101, 55, 60×20, r=5)
         Rectangle {
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 55
             width: 60
             height: 20
@@ -215,7 +224,8 @@ Item {
 
         // Small OK button (169, 55, 60×20, r=5)
         Rectangle {
-            x: 169
+            anchors.left: parent.left
+            anchors.leftMargin: 169
             y: 55
             width: 60
             height: 20

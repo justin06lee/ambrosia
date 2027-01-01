@@ -9,6 +9,8 @@ import Mail
 // Cancel, and OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 365
     implicitHeight: 152
@@ -75,7 +77,8 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: sheet.matchNib ? undefined : parent
-        x: 0; y: 0
+        anchors.left: sheet.matchNib ? parent.left : undefined
+        anchors.top: sheet.matchNib ? parent.top : undefined
         width: 365
         height: 152
         radius: sheet.matchNib ? 0 : 16
@@ -99,7 +102,7 @@ Item {
 
         // Instruction label (x=20, y=20.5, 13 pt Regular)
         Text {
-            x: 20; y: 20.5
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5
             width: 325
             text: qsTr("Enter the Internet address (URL) for this link.")
             font.family: Theme.uiFont
@@ -112,7 +115,7 @@ Item {
 
         // Multi-line URL field (x=19, y=43, w=327, h=47, r=7.5)
         Rectangle {
-            x: 19; y: 43; width: 327; height: 47; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 19; y: 43; width: 327; height: 47; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -166,7 +169,7 @@ Item {
         // Remove Link button (x=20, y=108, w=101, h=24, r=7)
         Rectangle {
             objectName: "removeLinkBtn"
-            x: 20; y: 108; width: 101; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 108; width: 101; height: 24; radius: 7
             enabled: sheet.canRemove
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
@@ -206,7 +209,7 @@ Item {
         // Cancel button (x=189, y=108, w=72, h=24, r=7)
         Rectangle {
             objectName: "cancelBtn"
-            x: 189; y: 108; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 189; y: 108; width: 72; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Cancel")
@@ -237,7 +240,7 @@ Item {
         // OK button (x=273, y=108, w=72, h=24, r=7)
         Rectangle {
             objectName: "okBtn"
-            x: 273; y: 108; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 273; y: 108; width: 72; height: 24; radius: 7
             enabled: sheet.canConfirm
             activeFocusOnTab: true
             Accessible.role: Accessible.Button

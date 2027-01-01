@@ -6,6 +6,8 @@ import Ambrosia
 // PVPDFPasswordWarningSheetPrinting.nib (420×169 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -67,7 +69,8 @@ Item {
 
         // Heading (101, 20.5, 290×48 pt, 13pt Bold).
         Text {
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 20.5
             width: 290
             text: qsTr("Without the proper passwords, you do not have permission to print some of these documents.")
@@ -85,7 +88,8 @@ Item {
 
         // Body (101, 76.5, 290×42 pt, 11pt Regular).
         Text {
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 76.5
             width: 290
             text: qsTr("In order to unlock printing of the locked documents, enter the passwords in the Inspector. Then try printing again.")
@@ -103,7 +107,8 @@ Item {
 
         // OK primary button (316, 126, 84×24 pt, radius 7).
         Rectangle {
-            x: 316
+            anchors.left: parent.left
+            anchors.leftMargin: 316
             y: 126
             width: 84
             height: 24

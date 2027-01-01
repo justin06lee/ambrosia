@@ -2972,4 +2972,103 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         // SlideshowDurationPane keeps Fast -> Slow duration slider physically LTR inside an inner wrapper
         expect(readFileSync(join(ROOT, "photos/qml/SlideshowDurationPane.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
     });
+
+    test("Round AIY: final 29+ reachable modal sheets/cards/popovers across TextEdit/Notes/Preview/Mail/ActivityMonitor/FontBook + OS-wide modal guard", () => {
+        const aiySheets = [
+            "textedit/qml/Sheet.qml",
+            "textedit/qml/SelectByStyleSheet.qml",
+            "textedit/qml/RulerMarkerInputSheet.qml",
+            "textedit/qml/StylesSheet.qml",
+            "textedit/qml/AddStyleSheet.qml",
+            "textedit/qml/LinkSheet.qml",
+            "textedit/qml/PropertiesPanel.qml",
+            "textedit/qml/SelectLinePanel.qml",
+            "notes/qml/LearnMoreSmartFoldersSheet.qml",
+            "notes/qml/SharedNotesNotifySheet.qml",
+            "notes/qml/ImportErrorSheet.qml",
+            "notes/qml/NewFolderNameSheet.qml",
+            "notes/qml/FolderSheet.qml",
+            "notes/qml/FormatMenu.qml",
+            "notes/qml/LinkCard.qml",
+            "notes/qml/AttachmentRenameSheet.qml",
+            "notes/qml/RenameSheet.qml",
+            "notes/qml/NoteProgressSheet.qml",
+            "notes/qml/PrintAccessoryView.qml",
+            "notes/qml/ImportNotesAccessory.qml",
+            "preview-app/qml/MultiErrorSheet.qml",
+            "preview-app/qml/SearchPanelSheet.qml",
+            "preview-app/qml/SidebarAnnotationsSheet.qml",
+            "preview-app/qml/ActivityMonitorSheet.qml",
+            "preview-app/qml/GoCard.qml",
+            "preview-app/qml/ScaleSheet.qml",
+            "preview-app/qml/PrintPasswordWarningSheet.qml",
+            "mail/qml/DynamicErrorSheet.qml",
+            "mail/qml/LinkSheet.qml",
+            "mail/qml/OpenMailboxQuicklyBar.qml",
+            "mail/qml/PrintingProgressSheet.qml",
+            "mail/qml/UnsubscribeSuggestionPopover.qml",
+            "mail/qml/TrackingProtectionSheet.qml",
+            "mail/qml/SmartMailboxSheet.qml",
+            "activity-monitor/qml/SampleWaitSheet.qml",
+            "fontbook/qml/SmartCollectionSheet.qml",
+        ];
+        for (const rel of aiySheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => !/PathLine|PathMove|PathQuad|PathCubic|startX/.test(l) && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // Physical-LTR inner wrappers and RTL disclosure chevron flip
+        expect(readFileSync(join(ROOT, "textedit/qml/StylesSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "notes/qml/FormatMenu.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "notes/qml/SharedNotesNotifySheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "notes/qml/ImportErrorSheet.qml"), "utf8")).toContain("xScale: (!sheet.detailsOpen && Theme.isRtl) ? -1 : 1");
+
+        // OS-wide permanent guard: no other reachable modal Sheet/Card/Popover/Panel/Accessory
+        // across all 15 apps + Settings + Shell + kit may regress standalone numeric x:
+        // beyond the explicit physical-LTR/canvas/slider/symmetric-inset allowlist.
+        const { reachableSet } = scanReachability(ROOT);
+        const modalRe = /(Sheet|Card|Popover|Panel|Accessory|FormatMenu|OpenMailboxQuicklyBar|MusicPickerPane|SlideshowDurationPane|SlideshowMusicSettingsPane)\.qml$/;
+        const physicalAllow = new Set([
+            "activity-monitor/qml/Panel.qml",
+            "calculator/qml/ProgrammerPanel.qml",
+            "disk-utility/qml/CreateImageSheet.qml",
+            "files/qml/ConnectToCard.qml",
+            "files/qml/ConvertCard.qml",
+            "files/qml/SaveSearchAccessory.qml",
+            "files/qml/ViewOptionsCard.qml",
+            "fontbook/qml/SampleCard.qml",
+            "kit/ColorPanel.qml",
+            "kit/SavePanel.qml",
+            "mail/qml/AccountSheet.qml",
+            "mail/qml/ComposeSheet.qml",
+            "messages/qml/ConnectSheet.qml",
+            "messages/qml/NewChatSheet.qml",
+            "photos/qml/EditPanel.qml",
+            "photos/qml/LibraryRepairSheet.qml",
+            "photos/qml/SmartAlbumSheet.qml",
+            "preview-app/qml/AdjustColorCard.qml",
+            "preview-app/qml/SizeCard.qml",
+            "reminders/qml/TemplatesSheet.qml",
+            "settings/qml/AccessibilityVoiceSettingsSheet.qml",
+            "settings/qml/AvatarCropEditorSheet.qml",
+            "settings/qml/BluetoothJustWorksSheet.qml",
+            "settings/qml/BluetoothNumericCompareSheet.qml",
+            "settings/qml/HotCornersSheet.qml",
+            "settings/qml/MouseKeysOptionsSheet.qml",
+            "settings/qml/StorageCategoryPopoverCard.qml",
+            "shell/StatusPopover.qml",
+            "shell/TilePopover.qml",
+        ]);
+        const offenders: string[] = [];
+        for (const rel of [...reachableSet].sort()) {
+            if (!modalRe.test(rel) || physicalAllow.has(rel)) continue;
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && !/PathLine|PathMove|PathQuad|PathCubic|startX/.test(l) && /^\s*x:\s*-?[0-9]/.test(l));
+            if (rawNumericX.length > 0)
+                offenders.push(`${rel} (${rawNumericX.length}: ${rawNumericX[0]?.trim() ?? ""})`);
+        }
+        expect(offenders, `OS-wide modal sheets/cards/popovers regressed standalone numeric x:\n${offenders.join("\n")}`).toEqual([]);
+    });
 });

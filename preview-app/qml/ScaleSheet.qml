@@ -7,6 +7,8 @@ import Ambrosia
 // PVScalePanel.nib (184×100 pt, true sRGB).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -92,7 +94,8 @@ Item {
 
         // Scale: label (28, 24, 34×14 pt, 11pt Regular).
         Text {
-            x: 28
+            anchors.left: parent.left
+            anchors.leftMargin: 28
             y: 24
             width: 34
             height: 14
@@ -109,7 +112,8 @@ Item {
 
         // Scale field (67, 19, 98×24, r=7, continuous 3 pt focus ring).
         Rectangle {
-            x: 67
+            anchors.left: parent.left
+            anchors.leftMargin: 67
             y: 19
             width: 98
             height: 24
@@ -182,7 +186,8 @@ Item {
 
         // Cancel button (20, 56, 66×24 pt, radius 7).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 56
             width: 66
             height: 24
@@ -210,7 +215,8 @@ Item {
 
         // OK primary button (98, 56, 66×24 pt, radius 7).
         Rectangle {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 56
             width: 66
             height: 24

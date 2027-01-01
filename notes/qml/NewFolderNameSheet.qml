@@ -7,6 +7,8 @@ import Ambrosia
 // ICMLegacyFolderNameSheetController.nib (400×136 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -99,7 +101,8 @@ Item {
 
         // Bold 13pt heading "New Folder" (20, 20.5, 77×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 360
             height: 16
@@ -115,7 +118,8 @@ Item {
 
         // "Name:" label (20, 56.5, 43.5×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 56.5
             width: 43.5
             height: 16
@@ -131,7 +135,8 @@ Item {
 
         // Outer-rim text field (70.5, 51, 310.5×26, r=7)
         Rectangle {
-            x: 70.5
+            anchors.left: parent.left
+            anchors.leftMargin: 70.5
             y: 51
             width: 310.5
             height: 26
@@ -142,9 +147,11 @@ Item {
 
             TextInput {
                 id: nameInput
-                x: 7
+                anchors.left: parent.left
+                anchors.leftMargin: 7
+                anchors.right: parent.right
+                anchors.rightMargin: 7
                 y: 0.5
-                width: parent.width - 14
                 height: parent.height
                 text: sheet.folderName
                 onTextEdited: sheet.folderName = text
@@ -185,7 +192,8 @@ Item {
 
         // Cancel button (212, 92, 80×24, r=7)
         Rectangle {
-            x: 212
+            anchors.left: parent.left
+            anchors.leftMargin: 212
             y: 92
             width: 80
             height: 24
@@ -214,7 +222,8 @@ Item {
         // OK button (300, 92, 80×24, r=7)
         Rectangle {
             id: okBtn
-            x: 300
+            anchors.left: parent.left
+            anchors.leftMargin: 300
             y: 92
             width: 80
             height: 24

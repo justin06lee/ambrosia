@@ -7,6 +7,8 @@ import Ambrosia
 // ICMAttachmentRenameWindowController.nib (418×130 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -96,7 +98,8 @@ Item {
 
         // Heading ("Rename", 32, 20.5, 366×16 pt, 13pt Bold).
         Text {
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
             y: 20.5
             width: 366
             height: 16
@@ -113,7 +116,8 @@ Item {
 
         // Name field (frame 32, 44, 366×24 -> outer rim 31, 43, 368×26, r=6).
         Rectangle {
-            x: 31
+            anchors.left: parent.left
+            anchors.leftMargin: 31
             y: 43
             width: 368
             height: 26
@@ -166,7 +170,8 @@ Item {
 
         // Cancel button (254, 86, 66×24 pt, radius 7).
         Rectangle {
-            x: 254
+            anchors.left: parent.left
+            anchors.leftMargin: 254
             y: 86
             width: 66
             height: 24
@@ -190,7 +195,8 @@ Item {
 
         // Save primary button (332, 86, 66×24 pt, radius 7).
         Rectangle {
-            x: 332
+            anchors.left: parent.left
+            anchors.leftMargin: 332
             y: 86
             width: 66
             height: 24
