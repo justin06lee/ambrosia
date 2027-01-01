@@ -370,8 +370,10 @@ Item {
                             }
                             TextInput {
                                 id: input
-                                x: 5
-                                width: parent.width - 10
+                                anchors.left: parent.left
+                                anchors.leftMargin: 5
+                                anchors.right: parent.right
+                                anchors.rightMargin: 5
                                 anchors.verticalCenter: parent.verticalCenter
                                 clip: true
                                 text: row.modelData.name
@@ -425,9 +427,11 @@ Item {
 
                     Rectangle {
                         visible: smartRow.chosen
-                        x: Look.sidebarInset
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.sidebarInset
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.sidebarInset
                         y: 1
-                        width: parent.width - 2 * Look.sidebarInset
                         height: parent.height - 2
                         radius: 10
                         color: sidebar.front ? Look.sidebarChosen : Look.sidebarChosenInactive
@@ -506,9 +510,11 @@ Item {
                 height: pills.height + 6
                 Flow {
                     id: pills
-                    x: Look.tileInset
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.tileInset
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.tileInset
                     y: 3
-                    width: parent.width - 2 * Look.tileInset
                     spacing: 6
                     Repeater {
                         model: sidebar.window.tags.length === 0 ? []
@@ -532,9 +538,12 @@ Item {
                             Label {
                                 id: name
                                 visible: !pill.renamingTag
-                                x: 10
-                                width: parent.width - 20
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
                                 height: parent.height
+                                horizontalAlignment: Text.AlignLeft
                                 verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
                                 text: pill.modelData.text
@@ -573,8 +582,10 @@ Item {
                                     border.width: 1.5
                                     border.color: Look.focusRing
                                     TextInput {
-                                        x: 6
-                                        width: parent.width - 12
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 6
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 6
                                         anchors.verticalCenter: parent.verticalCenter
                                         clip: true
                                         text: pill.modelData.tag

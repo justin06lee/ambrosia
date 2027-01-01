@@ -801,5 +801,13 @@
         <source>Unknown</source>
         <translation>알 수 없음</translation>
     </message>
+    <message>
+        <source>GPU %1</source>
+        <translation>GPU %1</translation>
+    </message>
+    <message>
+        <source>Core %1</source>
+        <translation>코어 %1</translation>
+    </message>
 </context>
 </TS>
