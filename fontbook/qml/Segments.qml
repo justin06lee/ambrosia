@@ -21,15 +21,19 @@ Capsule {
         width: segments.width
         height: Look.control
 
-        Repeater {
-            model: segments.items
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 4.5
+            height: Look.control
+
+            Repeater {
+                model: segments.items
 
             Item {
                 id: segment
                 required property var modelData
                 required property int index
                 readonly property bool on: segments.current === modelData.key
-                x: 4.5 + index * Look.segment
                 width: Look.segment
                 height: Look.control
                 activeFocusOnTab: true
@@ -90,6 +94,7 @@ Capsule {
                     onClicked: segments.chosen(segment.modelData.key)
                 }
             }
+        }
         }
     }
 }

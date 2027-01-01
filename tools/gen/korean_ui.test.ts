@@ -3298,4 +3298,27 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(listPane).toContain("Theme.isRtl ? -translation.x : translation.x");
         expect(listPane).not.toMatch(/^\s*x:\s*(?:Finder\.|pane\.(?:stripeLeft|nameEnd|sizeX|tableRight)|-4\b)/m);
     });
+
+    test("Round AJG: Photos SlideshowAuthorSidebar/Toolbar/Cards & FontBook SamplesPane/TypefacePage/Segments/GridPane wire RTL-safe anchors", () => {
+        const slideSide = readFileSync(join(ROOT, "photos/qml/SlideshowAuthorSidebar.qml"), "utf8");
+        expect(slideSide).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        expect(slideSide).toContain("anchors.leftMargin: root.activeTab === 0 ? 0 : 98");
+        expect(slideSide).not.toMatch(/^\s*x:\s*(?:root\.activeTab|[0-9])/m);
+
+        const photosTb = readFileSync(join(ROOT, "photos/qml/Toolbar.qml"), "utf8");
+        expect(photosTb).toContain("LayoutMirroring.enabled: false");
+
+        for (const rel of [
+            "photos/qml/Cards.qml",
+            "fontbook/qml/SamplesPane.qml",
+            "fontbook/qml/TypefacePage.qml",
+            "fontbook/qml/Segments.qml",
+            "fontbook/qml/GridPane.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        expect(readFileSync(join(ROOT, "fontbook/qml/SamplesPane.qml"), "utf8")).toContain("anchors.right: pane.window.customSample !== \"\" ? resetLbl.left : parent.right");
+    });
 });

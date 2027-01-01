@@ -150,7 +150,8 @@ Item {
     GridView {
         id: grid
         visible: page.window.pageMode === "specimen"
-        x: 50
+        anchors.left: parent.left
+        anchors.leftMargin: 50
         width: page.fit.count * cellWidth + 1
         height: parent.height
         bottomMargin: 24
@@ -182,7 +183,8 @@ Item {
             height: top.height
             Column {
             id: top
-            x: -50
+            anchors.left: parent.left
+            anchors.leftMargin: -50
             width: page.width
             Item { width: 1; height: 39 }
             Heading {
@@ -194,8 +196,10 @@ Item {
             TextEdit {
                 id: previewEdit
                 visible: page.previewOpen
-                x: 50
+                anchors.left: parent.left
+                anchors.leftMargin: 50
                 width: page.width - 50 - 67
+                horizontalAlignment: TextEdit.AlignLeft
                 wrapMode: TextEdit.Wrap
                 text: page.family ? Book.customSpecimen(page.family, page.window.customSample) : ""
                 font.family: page.family?.family ?? ""
@@ -362,8 +366,10 @@ Item {
             height: card.height
             SampleCard {
                 id: card
-                x: Look.pad
-                width: parent.width - Look.pad - Look.padRight
+                anchors.left: parent.left
+                anchors.leftMargin: Look.pad
+                anchors.right: parent.right
+                anchors.rightMargin: Look.padRight
                 window: page.window
                 styleCard: true
                 footer: styleCell.modelData.name

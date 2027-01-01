@@ -138,6 +138,9 @@ Item {
             else if (event.key === Qt.Key_End) { sizer.set(1); event.accepted = true; }
         }
         Item {
+            // Zoom slider (-..+) stays physically LTR so small/large icons & track never collide in RTL.
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             width: sizer.width
             height: Look.control
             Glyph {

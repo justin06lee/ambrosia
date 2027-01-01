@@ -5,6 +5,8 @@ import Ambrosia
 // pixel-matched to macOS 27.3 Photos' IPXSlideshowBasicAuthorViewController.nib (239×433 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 239
     implicitHeight: 433
@@ -34,11 +36,12 @@ Rectangle {
 
     // Segmented control "Themes | Music" (x=23, y=8, w=196, h=24, r=7)
     Rectangle {
-        x: 23; y: 8; width: 196; height: 24; radius: 7
+        anchors.left: parent.left; anchors.leftMargin: 23; y: 8; width: 196; height: 24; radius: 7
         color: root.segTrack
 
         Rectangle {
-            x: root.activeTab === 0 ? 0 : 98
+            anchors.left: parent.left
+            anchors.leftMargin: root.activeTab === 0 ? 0 : 98
             y: 0; width: 98; height: 24; radius: 7
             color: root.segActive
         }
@@ -80,23 +83,23 @@ Rectangle {
     }
 
     // Top separator (y=39.5, 1 pt)
-    Rectangle { x: 0; y: 39.5; width: root.width; height: 1; color: root.sepColor }
+    Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 39.5; height: 1; color: root.sepColor }
 
     // Middle visual-effect inspector body (y=41..388.5, h=347.5)
     Rectangle {
         id: bodyArea
-        x: 0; y: 41; width: root.width; height: root.height - 85.5
+        anchors.left: parent.left; anchors.right: parent.right; y: 41; height: root.height - 85.5
         color: root.bodyBg
         clip: true
     }
 
     // Bottom separator (y=388.5: 0.5pt seam + 0.5pt rule)
-    Rectangle { x: 0; y: root.height - 44.5; width: root.width; height: 0.5; color: root.sepBotTop }
-    Rectangle { x: 0; y: root.height - 44.0; width: root.width; height: 0.5; color: root.sepColor }
+    Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: root.height - 44.5; height: 0.5; color: root.sepBotTop }
+    Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: root.height - 44.0; height: 0.5; color: root.sepColor }
 
     // "Play Slideshow" button (x=22, y=400, w=195, h=24, r=7)
     Rectangle {
-        x: 22; y: root.height - 33; width: root.width - 44; height: 24; radius: 7
+        anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; anchors.rightMargin: 22; y: root.height - 33; height: 24; radius: 7
         color: root.activeControls ? "#017aff" : root.segTrack
 
         Text {
