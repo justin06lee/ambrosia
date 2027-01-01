@@ -319,5 +319,113 @@
       <source>portrait</source>
       <translation>세로</translation>
     </message>
-  </context>
+      <message>
+      <source>Supply %1</source>
+      <translation>소모품 %1</translation>
+    </message>
+    <message>
+      <source>The document could not be read.</source>
+      <translation>문서를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The printer could not be reached.</source>
+      <translation>프린터에 연결할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>US Letter</source>
+      <translation>US 레터</translation>
+    </message>
+    <message>
+      <source>8.50 by 11.00 inches</source>
+      <translation>8.50 × 11.00인치</translation>
+    </message>
+    <message>
+      <source>US Legal</source>
+      <translation>US 리걸</translation>
+    </message>
+    <message>
+      <source>8.50 by 14.00 inches</source>
+      <translation>8.50 × 14.00인치</translation>
+    </message>
+    <message>
+      <source>210 by 297 mm</source>
+      <translation>210 × 297mm</translation>
+    </message>
+    <message>
+      <source>148 by 210 mm</source>
+      <translation>148 × 210mm</translation>
+    </message>
+    <message>
+      <source>297 by 420 mm</source>
+      <translation>297 × 420mm</translation>
+    </message>
+    <message>
+      <source>182 by 257 mm</source>
+      <translation>182 × 257mm</translation>
+    </message>
+    <message>
+      <source>Tabloid</source>
+      <translation>타블로이드</translation>
+    </message>
+    <message>
+      <source>11.00 by 17.00 inches</source>
+      <translation>11.00 × 17.00인치</translation>
+    </message>
+    <message>
+      <source>Envelope #10</source>
+      <translation>봉투 #10</translation>
+    </message>
+    <message>
+      <source>4.12 by 9.50 inches</source>
+      <translation>4.12 × 9.50인치</translation>
+    </message>
+    <message>
+      <source>Envelope DL</source>
+      <translation>봉투 DL</translation>
+    </message>
+    <message>
+      <source>110 by 220 mm</source>
+      <translation>110 × 220mm</translation>
+    </message>
+    <message>
+      <source>Computer</source>
+      <translation>컴퓨터</translation>
+    </message>
+    <message>
+      <source>The file is locked. Unlock it before saving.</source>
+      <translation>파일이 잠겨 있습니다. 저장하기 전에 잠금을 해제하십시오.</translation>
+    </message>
+    <message>
+      <source>This file contains multiple pages or frames and can’t be changed without losing the others.</source>
+      <translation>이 파일에는 여러 페이지 또는 프레임이 포함되어 있어 나머지를 잃지 않고는 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>This motion photo’s embedded video couldn’t be read safely, so it wasn’t changed.</source>
+      <translation>이 모션 포토에 포함된 비디오를 안전하게 읽을 수 없어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+      <source>This HDR photo has a gain map and no plain orientation tag, so it can’t be rotated without losing its HDR data.</source>
+      <translation>이 HDR 사진에는 게인 맵이 있고 일반 방향 태그가 없어 HDR 데이터를 잃지 않고는 회전할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>This HDR photo has a gain map and can’t be saved with edits without losing its HDR data.</source>
+      <translation>이 HDR 사진에는 게인 맵이 있어 HDR 데이터를 잃지 않고는 편집 내용을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Failed to preserve motion photo video trailer.</source>
+      <translation>모션 포토 비디오 트레일러를 보존하지 못했습니다.</translation>
+    </message>
+    <message>
+      <source>%1 items</source>
+      <translation>항목 %1개</translation>
+    </message>
+    <message>
+      <source>The document could not be prepared for printing.</source>
+      <translation>프린트할 문서를 준비할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The document could not be printed.</source>
+      <translation>문서를 프린트할 수 없습니다.</translation>
+    </message>
+</context>
 </TS>

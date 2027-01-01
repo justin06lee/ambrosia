@@ -684,5 +684,313 @@
       <source>%1 × %2 pixels (was %3 × %4)</source>
       <translation>%1 × %2 بكسل (كان %3 × %4)</translation>
     </message>
+    <message>
+      <source>Gray</source>
+      <translation>رمادي</translation>
+    </message>
+    <message>
+      <source>Indexed</source>
+      <translation>مفهرس</translation>
+    </message>
+    <message>
+      <source>1 byte</source>
+      <translation>1 بايت</translation>
+    </message>
+    <message>
+      <source>%1 at %2</source>
+      <translation>%1 الساعة %2</translation>
+    </message>
+    <message>
+      <source>File name:</source>
+      <translation>اسم الملف:</translation>
+    </message>
+    <message>
+      <source>Document type:</source>
+      <translation>نوع المستند:</translation>
+    </message>
+    <message>
+      <source>File size:</source>
+      <translation>حجم الملف:</translation>
+    </message>
+    <message>
+      <source>Creation Date:</source>
+      <translation>تاريخ الإنشاء:</translation>
+    </message>
+    <message>
+      <source>Modification Date:</source>
+      <translation>تاريخ التعديل:</translation>
+    </message>
+    <message>
+      <source>Image Size:</source>
+      <translation>حجم الصورة:</translation>
+    </message>
+    <message>
+      <source>%1 × %2 pixels</source>
+      <translation>%1 × %2 بكسل</translation>
+    </message>
+    <message>
+      <source>Image DPI:</source>
+      <translation>دقة الصورة (DPI):</translation>
+    </message>
+    <message>
+      <source>%1 pixels/inch</source>
+      <translation>%1 بكسل/بوصة</translation>
+    </message>
+    <message>
+      <source>Color Model:</source>
+      <translation>نموذج اللون:</translation>
+    </message>
+    <message>
+      <source>Color Model</source>
+      <translation>نموذج اللون</translation>
+    </message>
+    <message>
+      <source>Depth</source>
+      <translation>العمق اللوني</translation>
+    </message>
+    <message>
+      <source>DPI Height</source>
+      <translation>ارتفاع DPI</translation>
+    </message>
+    <message>
+      <source>DPI Width</source>
+      <translation>عرض DPI</translation>
+    </message>
+    <message>
+      <source>Has Alpha</source>
+      <translation>يتضمن قناة ألفا</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>نعم</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>لا</translation>
+    </message>
+    <message>
+      <source>Pixel Height</source>
+      <translation>الارتفاع بالبكسل</translation>
+    </message>
+    <message>
+      <source>Pixel Width</source>
+      <translation>العرض بالبكسل</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>التنسيق</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>الإطارات</translation>
+    </message>
+    <message>
+      <source>Profile Name</source>
+      <translation>اسم ملف التعريف</translation>
+    </message>
+    <message>
+      <source>Metadata</source>
+      <translation>البيانات الوصفية</translation>
+    </message>
+    <message>
+      <source>PDF Version</source>
+      <translation>إصدار PDF</translation>
+    </message>
+    <message>
+      <source>Pages</source>
+      <translation>الصفحات</translation>
+    </message>
+    <message>
+      <source>Page Points</source>
+      <translation>نقاط الصفحة</translation>
+    </message>
+    <message>
+      <source>%1 × %2 pt</source>
+      <translation>%1 × %2 نقطة</translation>
+    </message>
+    <message>
+      <source>Linearized</source>
+      <translation>خطّي</translation>
+    </message>
+    <message>
+      <source>Outline Items</source>
+      <translation>عناصر المخطط التفصيلي</translation>
+    </message>
+    <message>
+      <source>Links on Page</source>
+      <translation>الروابط في الصفحة</translation>
+    </message>
+    <message>
+      <source>Password Required</source>
+      <translation>كلمة السر مطلوبة</translation>
+    </message>
+    <message>
+      <source>Printing</source>
+      <translation>الطباعة</translation>
+    </message>
+    <message>
+      <source>Copying Text</source>
+      <translation>نسخ النص</translation>
+    </message>
+    <message>
+      <source>Security</source>
+      <translation>الأمن</translation>
+    </message>
+    <message>
+      <source>cm</source>
+      <translation>سم</translation>
+    </message>
+    <message>
+      <source>PDF version:</source>
+      <translation>إصدار PDF:</translation>
+    </message>
+    <message>
+      <source>Page count:</source>
+      <translation>عدد الصفحات:</translation>
+    </message>
+    <message>
+      <source>Page size:</source>
+      <translation>حجم الصفحة:</translation>
+    </message>
+    <message>
+      <source>Title:</source>
+      <translation>العنوان:</translation>
+    </message>
+    <message>
+      <source>Author:</source>
+      <translation>المؤلف:</translation>
+    </message>
+    <message>
+      <source>Subject:</source>
+      <translation>الموضوع:</translation>
+    </message>
+    <message>
+      <source>PDF Producer:</source>
+      <translation>منتج PDF:</translation>
+    </message>
+    <message>
+      <source>Content creator:</source>
+      <translation>منشئ المحتوى:</translation>
+    </message>
+    <message>
+      <source>Creation date:</source>
+      <translation>تاريخ الإنشاء:</translation>
+    </message>
+    <message>
+      <source>Modification date:</source>
+      <translation>تاريخ التعديل:</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>مقفل</translation>
+    </message>
+    <message>
+      <source>Not Allowed</source>
+      <translation>غير مسموح</translation>
+    </message>
+    <message>
+      <source>No.</source>
+      <translation>لا.</translation>
+    </message>
+    <message>
+      <source>Yes. Locked with a password.</source>
+      <translation>نعم. مقفل بكلمة سر.</translation>
+    </message>
+    <message>
+      <source>Yes. Unlocked with the user password.</source>
+      <translation>نعم. تم فتح القفل بكلمة سر المستخدم.</translation>
+    </message>
+    <message>
+      <source>Yes. Encrypted with owner permissions.</source>
+      <translation>نعم. مشفّر بأذونات المالك.</translation>
+    </message>
+    <message>
+      <source>Not a regular file.</source>
+      <translation>ليس ملفًا عاديًا.</translation>
+    </message>
+    <message>
+      <source>The file is empty.</source>
+      <translation>الملف فارغ.</translation>
+    </message>
+    <message>
+      <source>The image file is too large to open.</source>
+      <translation>ملف الصورة كبير جدًا بحيث لا يمكن فتحه.</translation>
+    </message>
+    <message>
+      <source>Image dimensions exceed safe memory limits.</source>
+      <translation>أبعاد الصورة تتجاوز حدود الذاكرة الآمنة.</translation>
+    </message>
+    <message>
+      <source>The original file was moved or deleted, and Preview has no edited pixel copy in memory to recreate it.</source>
+      <translation>تم نقل الملف الأصلي أو حذفه، ولا توجد نسخة بكسل محررة في الذاكرة لإعادة إنشائه.</translation>
+    </message>
+    <message>
+      <source>Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind.</source>
+      <translation>لا يمكن للمعاينة كتابة هذا النوع من الملفات. اختر ملف ▸ تصدير… لحفظه بنوع آخر.</translation>
+    </message>
+    <message>
+      <source>The image could not be read.</source>
+      <translation>تعذّرت قراءة الصورة.</translation>
+    </message>
+    <message>
+      <source>Failed to preserve motion photo video trailer.</source>
+      <translation>فشل الاحتفاظ بمقطع الفيديو المضمّن للصورة المتحركة.</translation>
+    </message>
+    <message>
+      <source>The document “%1” could not be saved.</source>
+      <translation>تعذّر حفظ المستند “%1”.</translation>
+    </message>
+    <message>
+      <source>The document “%1” could not be exported.</source>
+      <translation>تعذّر تصدير المستند “%1”.</translation>
+    </message>
+    <message>
+      <source>Enter a password to encrypt this PDF.</source>
+      <translation>أدخل كلمة سر لتشفير ملف PDF هذا.</translation>
+    </message>
+    <message>
+      <source>The passwords do not match.</source>
+      <translation>كلمتا السر غير متطابقتين.</translation>
+    </message>
+    <message>
+      <source>The file couldn’t be written there.</source>
+      <translation>تعذّرت كتابة الملف في هذا الموقع.</translation>
+    </message>
+    <message>
+      <source>The PDF couldn’t be read.</source>
+      <translation>تعذّرت قراءة ملف PDF.</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>فتح</translation>
+    </message>
+    <message>
+      <source>Pictures and PDFs (%1)</source>
+      <translation>الصور وملفات PDF (%1)</translation>
+    </message>
+    <message>
+      <source>Invalid path.</source>
+      <translation>مسار غير صالح.</translation>
+    </message>
+    <message>
+      <source>The original file could not be found.</source>
+      <translation>تعذّر العثور على الملف الأصلي.</translation>
+    </message>
+    <message>
+      <source>Could not replace existing file.</source>
+      <translation>تعذّر استبدال الملف الموجود.</translation>
+    </message>
+    <message>
+      <source>The document could not be moved or renamed.</source>
+      <translation>تعذّر نقل المستند أو إعادة تسميته.</translation>
+    </message>
+    <message>
+      <source>The page couldn’t be drawn.</source>
+      <translation>تعذّر رسم الصفحة.</translation>
+    </message>
+    <message>
+      <source>PDF encryption requires qpdf or Ghostscript (gs).</source>
+      <translation>يتطلب تشفير PDF وجود qpdf أو Ghostscript (gs).</translation>
+    </message>
 </context>
 </TS>

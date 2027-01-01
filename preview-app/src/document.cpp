@@ -3,6 +3,7 @@
 #include "pages.h"
 #include "pdfperms.h"
 
+#include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
@@ -138,7 +139,7 @@ QVariantList Document::info(int page) const
     QMutexLocker locker(m_lock.get());
     const QString path = m_source.toLocalFile();
     const auto row = [](const char *label, const QString &value) {
-        return QVariant(QVariantList{QString::fromLatin1(label), value.isEmpty() ? QStringLiteral("-") : value});
+        return QVariant(QVariantList{QCoreApplication::translate("Ambrosia", label), value.isEmpty() ? QStringLiteral("-") : value});
     };
     const bool open = !m_locked && !m_failed && m_document->pageCount() > 0;
     const auto said = [&](QPdfDocument::MetaDataField field) {
@@ -169,22 +170,25 @@ QVariantList Document::info(int page) const
                     text.chop(1);
                 return text;
             };
-            size = QStringLiteral("%1 × %2 %3").arg(side(points.width()), side(points.height()), inches ? QStringLiteral("inches") : QStringLiteral("cm"));
+            size = QStringLiteral("%1 × %2 %3").arg(
+                side(points.width()),
+                side(points.height()),
+                inches ? QCoreApplication::translate("Ambrosia", "inches") : QCoreApplication::translate("Ambrosia", "cm"));
         }
     }
     QVariantList rows = Info::file(path);
     rows.append(QVariant(QVariantList()));
-    rows.append(row("PDF version:", version));
-    rows.append(row("Page count:", open ? QLocale().toString(m_document->pageCount()) : QString()));
-    rows.append(row("Page size:", size));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "PDF version:"), version));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Page count:"), open ? QLocale().toString(m_document->pageCount()) : QString()));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Page size:"), size));
     rows.append(QVariant(QVariantList()));
-    rows.append(row("Title:", said(QPdfDocument::MetaDataField::Title)));
-    rows.append(row("Author:", said(QPdfDocument::MetaDataField::Author)));
-    rows.append(row("Subject:", said(QPdfDocument::MetaDataField::Subject)));
-    rows.append(row("PDF Producer:", said(QPdfDocument::MetaDataField::Producer)));
-    rows.append(row("Content creator:", said(QPdfDocument::MetaDataField::Creator)));
-    rows.append(row("Creation date:", said(QPdfDocument::MetaDataField::CreationDate)));
-    rows.append(row("Modification date:", said(QPdfDocument::MetaDataField::ModificationDate)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Title:"), said(QPdfDocument::MetaDataField::Title)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Author:"), said(QPdfDocument::MetaDataField::Author)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Subject:"), said(QPdfDocument::MetaDataField::Subject)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "PDF Producer:"), said(QPdfDocument::MetaDataField::Producer)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Content creator:"), said(QPdfDocument::MetaDataField::Creator)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Creation date:"), said(QPdfDocument::MetaDataField::CreationDate)));
+    rows.append(row(QT_TRANSLATE_NOOP("Ambrosia", "Modification date:"), said(QPdfDocument::MetaDataField::ModificationDate)));
     return rows;
 }
 
@@ -245,28 +249,29 @@ QVariantList Document::moreInfo(int page) const
         }
     }
 
+    auto trDoc = [](const char *s) { return QCoreApplication::translate("Ambrosia", s); };
     QVariantList pdfRows;
-    pdfRows.append(row(QStringLiteral("PDF Version"), version));
-    pdfRows.append(row(QStringLiteral("Pages"), open ? QLocale().toString(m_document->pageCount()) : QString()));
+    pdfRows.append(row(trDoc("PDF Version"), version));
+    pdfRows.append(row(trDoc("Pages"), open ? QLocale().toString(m_document->pageCount()) : QString()));
     if (open && page >= 0 && page < m_document->pageCount()) {
         const QSizeF pts = m_document->pagePointSize(page);
         if (std::isfinite(pts.width()) && std::isfinite(pts.height()) && pts.width() > 0 && pts.height() > 0 && pts.width() <= 1e6 && pts.height() <= 1e6)
-            pdfRows.append(row(QStringLiteral("Page Points"), QStringLiteral("%1 × %2 pt").arg(qRound(pts.width())).arg(qRound(pts.height()))));
+            pdfRows.append(row(trDoc("Page Points"), trDoc("%1 × %2 pt").arg(qRound(pts.width())).arg(qRound(pts.height()))));
     }
-    pdfRows.append(row(QStringLiteral("Linearized"), linearized ? QStringLiteral("Yes") : QStringLiteral("No")));
-    pdfRows.append(row(QStringLiteral("Outline Items"), QLocale().toString(m_outline.size())));
-    pdfRows.append(row(QStringLiteral("Links on Page"), open ? QLocale().toString(linksOn(page).size()) : QStringLiteral("0")));
+    pdfRows.append(row(trDoc("Linearized"), linearized ? trDoc("Yes") : trDoc("No")));
+    pdfRows.append(row(trDoc("Outline Items"), QLocale().toString(m_outline.size())));
+    pdfRows.append(row(trDoc("Links on Page"), open ? QLocale().toString(linksOn(page).size()) : QStringLiteral("0")));
 
     const PdfPerms::Permissions perms = PdfPerms::inspectFile(path, m_locked || m_wasUnlocked);
     QVariantList secRows;
-    secRows.append(row(QStringLiteral("Encrypted"), (encrypted || perms.encrypted) ? QStringLiteral("Yes") : QStringLiteral("No")));
-    secRows.append(row(QStringLiteral("Password Required"), (m_locked || m_wasUnlocked) ? QStringLiteral("Yes") : QStringLiteral("No")));
-    secRows.append(row(QStringLiteral("Printing"), PdfPerms::Permissions::labelFor(encrypted || perms.encrypted, m_locked, perms.known, perms.allowPrinting)));
-    secRows.append(row(QStringLiteral("Copying Text"), PdfPerms::Permissions::labelFor(encrypted || perms.encrypted, m_locked, perms.known, perms.allowCopying)));
+    secRows.append(row(trDoc("Encrypted"), (encrypted || perms.encrypted) ? trDoc("Yes") : trDoc("No")));
+    secRows.append(row(trDoc("Password Required"), (m_locked || m_wasUnlocked) ? trDoc("Yes") : trDoc("No")));
+    secRows.append(row(trDoc("Printing"), PdfPerms::Permissions::labelFor(encrypted || perms.encrypted, m_locked, perms.known, perms.allowPrinting)));
+    secRows.append(row(trDoc("Copying Text"), PdfPerms::Permissions::labelFor(encrypted || perms.encrypted, m_locked, perms.known, perms.allowCopying)));
 
     return {
         group(QStringLiteral("PDF"), pdfRows),
-        group(QStringLiteral("Security"), secRows),
+        group(trDoc("Security"), secRows),
     };
 }
 

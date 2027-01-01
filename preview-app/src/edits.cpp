@@ -4,6 +4,7 @@
 
 #include <QBuffer>
 #include <QColorSpace>
+#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
@@ -96,19 +97,19 @@ QImage Edits::read(const QString &path, QString *why)
     }
     if (!QFileInfo(path).isFile()) {
         if (why)
-            *why = QStringLiteral("Not a regular file.");
+            *why = QCoreApplication::translate("Ambrosia", "Not a regular file.");
         return {};
     }
     const qint64 bytes = QFileInfo(path).size();
     constexpr qint64 kMaxImageBytes = 256ll << 20;
     if (bytes <= 0) {
         if (why)
-            *why = QStringLiteral("The file is empty.");
+            *why = QCoreApplication::translate("Ambrosia", "The file is empty.");
         return {};
     }
     if (bytes > kMaxImageBytes) {
         if (why)
-            *why = QStringLiteral("The image file is too large to open.");
+            *why = QCoreApplication::translate("Ambrosia", "The image file is too large to open.");
         return {};
     }
     QImageReader reader(path);
@@ -121,7 +122,7 @@ QImage Edits::read(const QString &path, QString *why)
     if (dims.isValid() && (dims.width() > 32768 || dims.height() > 32768
                            || qint64(dims.width()) * dims.height() > 200000000LL)) {
         if (why)
-            *why = QStringLiteral("Image dimensions exceed safe memory limits.");
+            *why = QCoreApplication::translate("Ambrosia", "Image dimensions exceed safe memory limits.");
         return {};
     }
     const QImage picture = reader.read();
@@ -182,20 +183,20 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     const QFileInfo info(path);
     if (!changed && !info.isFile()) {
         if (why)
-            *why = QStringLiteral("The original file was moved or deleted, and Preview has no edited pixel copy in memory to recreate it.");
+            *why = QCoreApplication::translate("Ambrosia", "The original file was moved or deleted, and Preview has no edited pixel copy in memory to recreate it.");
         return false;
     }
     const QByteArray format = formatForSave(path);
     if (format.isEmpty() || !QImageWriter::supportedImageFormats().contains(format)) {
         if (why)
-            *why = QStringLiteral("Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind.");
+            *why = QCoreApplication::translate("Ambrosia", "Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind.");
         return false;
     }
     QString readErr;
     QImage picture = read(path, &readErr);
     if (picture.isNull()) {
         if (why)
-            *why = readErr.isEmpty() ? QStringLiteral("The image could not be read.") : readErr;
+            *why = readErr.isEmpty() ? QCoreApplication::translate("Ambrosia", "The image could not be read.") : readErr;
         return false;
     }
     if (turns != 0) {
@@ -275,7 +276,7 @@ bool Edits::writePicture(const QString &path, int quarterTurns, QString *why)
     }
     if (motionTrailer.valid() && !PictureTurn::appendRangeFromFile(targetPath, motionTrailer.range, out)) {
         if (why)
-            *why = QStringLiteral("Failed to preserve motion photo video trailer.");
+            *why = QCoreApplication::translate("Ambrosia", "Failed to preserve motion photo video trailer.");
         out.cancelWriting();
         return false;
     }

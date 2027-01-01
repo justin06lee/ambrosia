@@ -684,5 +684,313 @@
       <source>%1 × %2 pixels (was %3 × %4)</source>
       <translation>%1 × %2픽셀(원래 %3 × %4)</translation>
     </message>
+    <message>
+      <source>Gray</source>
+      <translation>회색</translation>
+    </message>
+    <message>
+      <source>Indexed</source>
+      <translation>인덱스 색상</translation>
+    </message>
+    <message>
+      <source>1 byte</source>
+      <translation>1바이트</translation>
+    </message>
+    <message>
+      <source>%1 at %2</source>
+      <translation>%1 %2</translation>
+    </message>
+    <message>
+      <source>File name:</source>
+      <translation>파일 이름:</translation>
+    </message>
+    <message>
+      <source>Document type:</source>
+      <translation>문서 유형:</translation>
+    </message>
+    <message>
+      <source>File size:</source>
+      <translation>파일 크기:</translation>
+    </message>
+    <message>
+      <source>Creation Date:</source>
+      <translation>생성일:</translation>
+    </message>
+    <message>
+      <source>Modification Date:</source>
+      <translation>수정일:</translation>
+    </message>
+    <message>
+      <source>Image Size:</source>
+      <translation>이미지 크기:</translation>
+    </message>
+    <message>
+      <source>%1 × %2 pixels</source>
+      <translation>%1 × %2픽셀</translation>
+    </message>
+    <message>
+      <source>Image DPI:</source>
+      <translation>이미지 DPI:</translation>
+    </message>
+    <message>
+      <source>%1 pixels/inch</source>
+      <translation>%1픽셀/인치</translation>
+    </message>
+    <message>
+      <source>Color Model:</source>
+      <translation>색상 모델:</translation>
+    </message>
+    <message>
+      <source>Color Model</source>
+      <translation>색상 모델</translation>
+    </message>
+    <message>
+      <source>Depth</source>
+      <translation>비트 심도</translation>
+    </message>
+    <message>
+      <source>DPI Height</source>
+      <translation>DPI 높이</translation>
+    </message>
+    <message>
+      <source>DPI Width</source>
+      <translation>DPI 너비</translation>
+    </message>
+    <message>
+      <source>Has Alpha</source>
+      <translation>알파 채널 포함</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>예</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>아니요</translation>
+    </message>
+    <message>
+      <source>Pixel Height</source>
+      <translation>픽셀 높이</translation>
+    </message>
+    <message>
+      <source>Pixel Width</source>
+      <translation>픽셀 너비</translation>
+    </message>
+    <message>
+      <source>Format</source>
+      <translation>포맷</translation>
+    </message>
+    <message>
+      <source>Frames</source>
+      <translation>프레임</translation>
+    </message>
+    <message>
+      <source>Profile Name</source>
+      <translation>프로필 이름</translation>
+    </message>
+    <message>
+      <source>Metadata</source>
+      <translation>메타데이터</translation>
+    </message>
+    <message>
+      <source>PDF Version</source>
+      <translation>PDF 버전</translation>
+    </message>
+    <message>
+      <source>Pages</source>
+      <translation>페이지</translation>
+    </message>
+    <message>
+      <source>Page Points</source>
+      <translation>페이지 포인트</translation>
+    </message>
+    <message>
+      <source>%1 × %2 pt</source>
+      <translation>%1 × %2 pt</translation>
+    </message>
+    <message>
+      <source>Linearized</source>
+      <translation>선형화됨</translation>
+    </message>
+    <message>
+      <source>Outline Items</source>
+      <translation>개요 항목</translation>
+    </message>
+    <message>
+      <source>Links on Page</source>
+      <translation>페이지의 링크</translation>
+    </message>
+    <message>
+      <source>Password Required</source>
+      <translation>암호 필요</translation>
+    </message>
+    <message>
+      <source>Printing</source>
+      <translation>프린트</translation>
+    </message>
+    <message>
+      <source>Copying Text</source>
+      <translation>텍스트 복사</translation>
+    </message>
+    <message>
+      <source>Security</source>
+      <translation>보안</translation>
+    </message>
+    <message>
+      <source>cm</source>
+      <translation>cm</translation>
+    </message>
+    <message>
+      <source>PDF version:</source>
+      <translation>PDF 버전:</translation>
+    </message>
+    <message>
+      <source>Page count:</source>
+      <translation>페이지 수:</translation>
+    </message>
+    <message>
+      <source>Page size:</source>
+      <translation>페이지 크기:</translation>
+    </message>
+    <message>
+      <source>Title:</source>
+      <translation>제목:</translation>
+    </message>
+    <message>
+      <source>Author:</source>
+      <translation>작성자:</translation>
+    </message>
+    <message>
+      <source>Subject:</source>
+      <translation>주제:</translation>
+    </message>
+    <message>
+      <source>PDF Producer:</source>
+      <translation>PDF 생성기:</translation>
+    </message>
+    <message>
+      <source>Content creator:</source>
+      <translation>콘텐츠 작성기:</translation>
+    </message>
+    <message>
+      <source>Creation date:</source>
+      <translation>생성일:</translation>
+    </message>
+    <message>
+      <source>Modification date:</source>
+      <translation>수정일:</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>잠김</translation>
+    </message>
+    <message>
+      <source>Not Allowed</source>
+      <translation>허용되지 않음</translation>
+    </message>
+    <message>
+      <source>No.</source>
+      <translation>아니요.</translation>
+    </message>
+    <message>
+      <source>Yes. Locked with a password.</source>
+      <translation>예. 암호로 잠겨 있습니다.</translation>
+    </message>
+    <message>
+      <source>Yes. Unlocked with the user password.</source>
+      <translation>예. 사용자 암호로 잠금 해제되었습니다.</translation>
+    </message>
+    <message>
+      <source>Yes. Encrypted with owner permissions.</source>
+      <translation>예. 소유자 권한으로 암호화되었습니다.</translation>
+    </message>
+    <message>
+      <source>Not a regular file.</source>
+      <translation>일반 파일이 아닙니다.</translation>
+    </message>
+    <message>
+      <source>The file is empty.</source>
+      <translation>파일이 비어 있습니다.</translation>
+    </message>
+    <message>
+      <source>The image file is too large to open.</source>
+      <translation>이미지 파일이 너무 커서 열 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Image dimensions exceed safe memory limits.</source>
+      <translation>이미지 크기가 안전한 메모리 한도를 초과합니다.</translation>
+    </message>
+    <message>
+      <source>The original file was moved or deleted, and Preview has no edited pixel copy in memory to recreate it.</source>
+      <translation>원본 파일이 이동되거나 삭제되었으며 메모리에 다시 생성할 편집된 픽셀 사본이 없습니다.</translation>
+    </message>
+    <message>
+      <source>Preview can’t write this kind of file. Choose File ▸ Export… to save it as another kind.</source>
+      <translation>미리보기에서 이 유형의 파일을 쓸 수 없습니다. 다른 유형으로 저장하려면 파일 ▸ 내보내기…를 선택하십시오.</translation>
+    </message>
+    <message>
+      <source>The image could not be read.</source>
+      <translation>이미지를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Failed to preserve motion photo video trailer.</source>
+      <translation>모션 포토 비디오 트레일러를 보존하지 못했습니다.</translation>
+    </message>
+    <message>
+      <source>The document “%1” could not be saved.</source>
+      <translation>“%1” 문서를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The document “%1” could not be exported.</source>
+      <translation>“%1” 문서를 내보낼 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Enter a password to encrypt this PDF.</source>
+      <translation>이 PDF를 암호화할 암호를 입력하십시오.</translation>
+    </message>
+    <message>
+      <source>The passwords do not match.</source>
+      <translation>암호가 일치하지 않습니다.</translation>
+    </message>
+    <message>
+      <source>The file couldn’t be written there.</source>
+      <translation>해당 위치에 파일을 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The PDF couldn’t be read.</source>
+      <translation>PDF를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>열기</translation>
+    </message>
+    <message>
+      <source>Pictures and PDFs (%1)</source>
+      <translation>이미지 및 PDF(%1)</translation>
+    </message>
+    <message>
+      <source>Invalid path.</source>
+      <translation>유효하지 않은 경로입니다.</translation>
+    </message>
+    <message>
+      <source>The original file could not be found.</source>
+      <translation>원본 파일을 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Could not replace existing file.</source>
+      <translation>기존 파일을 대치할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The document could not be moved or renamed.</source>
+      <translation>문서를 이동하거나 이름을 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The page couldn’t be drawn.</source>
+      <translation>페이지를 그릴 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>PDF encryption requires qpdf or Ghostscript (gs).</source>
+      <translation>PDF 암호화에는 qpdf 또는 Ghostscript(gs)가 필요합니다.</translation>
+    </message>
 </context>
 </TS>

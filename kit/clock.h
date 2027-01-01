@@ -160,6 +160,36 @@ inline QString kitFormatShortDate(const QDate &date, const QLocale &locale = QLo
     return locale.toString(date, QLocale::ShortFormat);
 }
 
+inline QString kitFormatMediumDate(const QDate &date, const QLocale &locale = QLocale())
+{
+    switch (locale.language()) {
+    case QLocale::Korean:
+        return locale.toString(date, QStringLiteral("yyyy년 M월 d일"));
+    case QLocale::Arabic:
+        return locale.toString(date, QStringLiteral("d MMM yyyy"));
+    case QLocale::Japanese:
+    case QLocale::Chinese:
+        return locale.toString(date, QStringLiteral("yyyy年M月d日"));
+    default:
+        return locale.toString(date, QStringLiteral("MMM d, yyyy"));
+    }
+}
+
+inline QString kitFormatLongDate(const QDate &date, const QLocale &locale = QLocale())
+{
+    switch (locale.language()) {
+    case QLocale::Korean:
+        return locale.toString(date, QStringLiteral("yyyy년 M월 d일"));
+    case QLocale::Arabic:
+        return locale.toString(date, QStringLiteral("d MMMM yyyy"));
+    case QLocale::Japanese:
+    case QLocale::Chinese:
+        return locale.toString(date, QStringLiteral("yyyy年M月d日"));
+    default:
+        return locale.toString(date, QStringLiteral("MMMM d, yyyy"));
+    }
+}
+
 inline QString kitFormatShortDateTime(const QDateTime &dt, const QLocale &locale = QLocale())
 {
     return kitFormatShortDate(dt.date(), locale) + QLatin1Char(' ') + kitFormatTimeShort(dt.time(), locale);

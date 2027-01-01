@@ -319,5 +319,113 @@
       <source>portrait</source>
       <translation>عمودي</translation>
     </message>
-  </context>
+      <message>
+      <source>Supply %1</source>
+      <translation>المستلزم %1</translation>
+    </message>
+    <message>
+      <source>The document could not be read.</source>
+      <translation>تعذّرت قراءة المستند.</translation>
+    </message>
+    <message>
+      <source>The printer could not be reached.</source>
+      <translation>تعذّر الوصول إلى الطابعة.</translation>
+    </message>
+    <message>
+      <source>US Letter</source>
+      <translation>رسالة أمريكية (US Letter)</translation>
+    </message>
+    <message>
+      <source>8.50 by 11.00 inches</source>
+      <translation>8.50 × 11.00 بوصة</translation>
+    </message>
+    <message>
+      <source>US Legal</source>
+      <translation>قانوني أمريكي (US Legal)</translation>
+    </message>
+    <message>
+      <source>8.50 by 14.00 inches</source>
+      <translation>8.50 × 14.00 بوصة</translation>
+    </message>
+    <message>
+      <source>210 by 297 mm</source>
+      <translation>210 × 297 مم</translation>
+    </message>
+    <message>
+      <source>148 by 210 mm</source>
+      <translation>148 × 210 مم</translation>
+    </message>
+    <message>
+      <source>297 by 420 mm</source>
+      <translation>297 × 420 مم</translation>
+    </message>
+    <message>
+      <source>182 by 257 mm</source>
+      <translation>182 × 257 مم</translation>
+    </message>
+    <message>
+      <source>Tabloid</source>
+      <translation>تابلويد</translation>
+    </message>
+    <message>
+      <source>11.00 by 17.00 inches</source>
+      <translation>11.00 × 17.00 بوصة</translation>
+    </message>
+    <message>
+      <source>Envelope #10</source>
+      <translation>مظروف #10</translation>
+    </message>
+    <message>
+      <source>4.12 by 9.50 inches</source>
+      <translation>4.12 × 9.50 بوصة</translation>
+    </message>
+    <message>
+      <source>Envelope DL</source>
+      <translation>مظروف DL</translation>
+    </message>
+    <message>
+      <source>110 by 220 mm</source>
+      <translation>110 × 220 مم</translation>
+    </message>
+    <message>
+      <source>Computer</source>
+      <translation>الكمبيوتر</translation>
+    </message>
+    <message>
+      <source>The file is locked. Unlock it before saving.</source>
+      <translation>الملف مقفل. قم بفتح قفله قبل الحفظ.</translation>
+    </message>
+    <message>
+      <source>This file contains multiple pages or frames and can’t be changed without losing the others.</source>
+      <translation>يحتوي هذا الملف على عدة صفحات أو إطارات ولا يمكن تغييره دون فقدان الباقي.</translation>
+    </message>
+    <message>
+      <source>This motion photo’s embedded video couldn’t be read safely, so it wasn’t changed.</source>
+      <translation>تعذّرت قراءة الفيديو المضمّن في هذه الصورة المتحركة بأمان، لذا لم يتم تغييرها.</translation>
+    </message>
+    <message>
+      <source>This HDR photo has a gain map and no plain orientation tag, so it can’t be rotated without losing its HDR data.</source>
+      <translation>تحتوي صورة HDR هذه على خريطة كسب ولا تحتوي على علامة اتجاه عادية، لذا لا يمكن تدويرها دون فقدان بيانات HDR.</translation>
+    </message>
+    <message>
+      <source>This HDR photo has a gain map and can’t be saved with edits without losing its HDR data.</source>
+      <translation>تحتوي صورة HDR هذه على خريطة كسب ولا يمكن حفظ التعديلات دون فقدان بيانات HDR.</translation>
+    </message>
+    <message>
+      <source>Failed to preserve motion photo video trailer.</source>
+      <translation>فشل الاحتفاظ بمقطع الفيديو المضمّن للصورة المتحركة.</translation>
+    </message>
+    <message>
+      <source>%1 items</source>
+      <translation>%1 عناصر</translation>
+    </message>
+    <message>
+      <source>The document could not be prepared for printing.</source>
+      <translation>تعذّر تجهيز المستند للطباعة.</translation>
+    </message>
+    <message>
+      <source>The document could not be printed.</source>
+      <translation>تعذّرت طباعة المستند.</translation>
+    </message>
+</context>
 </TS>

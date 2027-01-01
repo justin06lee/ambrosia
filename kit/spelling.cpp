@@ -19,6 +19,7 @@ public:
 #endif
 
 #include <QAbstractTextDocumentLayout>
+#include <QCoreApplication>
 #include <QLocale>
 #include <QTextBlock>
 #include <QTextCursor>
@@ -142,7 +143,7 @@ void Spelling::setLanguage(const QString &code)
 QVariantList Spelling::availableLanguages() const
 {
     QVariantList out;
-    out.append(QVariantMap{{u"code"_s, QString()}, {u"name"_s, u"Automatic by Language"_s}});
+    out.append(QVariantMap{{u"code"_s, QString()}, {u"name"_s, QCoreApplication::translate("Ambrosia", "Automatic by Language")}});
     const QStringList codes = m_speller->availableLanguages();
     for (const QString &code : codes) {
         const QLocale loc(code);

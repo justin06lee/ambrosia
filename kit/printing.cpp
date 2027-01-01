@@ -53,23 +53,23 @@ struct Paper {
     int width, height; // hundredths of a millimetre
 };
 const Paper known[] = {
-    {"US Letter", "na_letter_8.5x11in", "8.50 by 11.00 inches", 21590, 27940},
-    {"US Legal", "na_legal_8.5x14in", "8.50 by 14.00 inches", 21590, 35560},
-    {"A4", "iso_a4_210x297mm", "210 by 297 mm", 21000, 29700},
-    {"A5", "iso_a5_148x210mm", "148 by 210 mm", 14800, 21000},
-    {"A3", "iso_a3_297x420mm", "297 by 420 mm", 29700, 42000},
-    {"JIS B5", "jis_b5_182x257mm", "182 by 257 mm", 18200, 25700},
-    {"Tabloid", "na_ledger_11x17in", "11.00 by 17.00 inches", 27940, 43180},
-    {"Envelope #10", "na_number-10_4.125x9.5in", "4.12 by 9.50 inches", 10477, 24130},
-    {"Envelope DL", "iso_dl_110x220mm", "110 by 220 mm", 11000, 22000},
+    {QT_TRANSLATE_NOOP("Ambrosia", "US Letter"), "na_letter_8.5x11in", QT_TRANSLATE_NOOP("Ambrosia", "8.50 by 11.00 inches"), 21590, 27940},
+    {QT_TRANSLATE_NOOP("Ambrosia", "US Legal"), "na_legal_8.5x14in", QT_TRANSLATE_NOOP("Ambrosia", "8.50 by 14.00 inches"), 21590, 35560},
+    {"A4", "iso_a4_210x297mm", QT_TRANSLATE_NOOP("Ambrosia", "210 by 297 mm"), 21000, 29700},
+    {"A5", "iso_a5_148x210mm", QT_TRANSLATE_NOOP("Ambrosia", "148 by 210 mm"), 14800, 21000},
+    {"A3", "iso_a3_297x420mm", QT_TRANSLATE_NOOP("Ambrosia", "297 by 420 mm"), 29700, 42000},
+    {"JIS B5", "jis_b5_182x257mm", QT_TRANSLATE_NOOP("Ambrosia", "182 by 257 mm"), 18200, 25700},
+    {QT_TRANSLATE_NOOP("Ambrosia", "Tabloid"), "na_ledger_11x17in", QT_TRANSLATE_NOOP("Ambrosia", "11.00 by 17.00 inches"), 27940, 43180},
+    {QT_TRANSLATE_NOOP("Ambrosia", "Envelope #10"), "na_number-10_4.125x9.5in", QT_TRANSLATE_NOOP("Ambrosia", "4.12 by 9.50 inches"), 10477, 24130},
+    {QT_TRANSLATE_NOOP("Ambrosia", "Envelope DL"), "iso_dl_110x220mm", QT_TRANSLATE_NOOP("Ambrosia", "110 by 220 mm"), 11000, 22000},
 };
 
 QVariantMap told(const Paper &paper)
 {
     return {
         {u"key"_s, QLatin1String(paper.key)},
-        {u"name"_s, QLatin1String(paper.name)},
-        {u"note"_s, QLatin1String(paper.note)},
+        {u"name"_s, QCoreApplication::translate("Ambrosia", paper.name)},
+        {u"note"_s, QCoreApplication::translate("Ambrosia", paper.note)},
         {u"width"_s, paper.width * 72 / 2540.0},
         {u"height"_s, paper.height * 72 / 2540.0},
     };
@@ -264,7 +264,7 @@ bool composePrintPdf(const QString &sourcePath, const QString &outPath, const QS
             painter.drawText(headerRect, Qt::AlignRight | Qt::AlignVCenter, dateText);
             const QRectF footerRect(padX, pageRect.height() - padY - bandH, pageRect.width() - 2 * padX, bandH);
             painter.drawText(footerRect, Qt::AlignHCenter | Qt::AlignVCenter,
-                u"Page %1 of %2"_s.arg(i + 1).arg(pages));
+                QCoreApplication::translate("Ambrosia", "Page %1 of %2").arg(i + 1).arg(pages));
         }
     }
     painter.end();
@@ -329,7 +329,7 @@ void Cups::look()
                             col = QStringLiteral("#636366");
                         QString label = names.at(k).trimmed();
                         if (label.isEmpty())
-                            label = QStringLiteral("Supply %1").arg(k + 1);
+                            label = QCoreApplication::translate("Ambrosia", "Supply %1").arg(k + 1);
                         markers.append(QVariantMap{
                             {u"name"_s, label},
                             {u"level"_s, pct},
@@ -533,7 +533,7 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
 
         QFile pdf(sendPath);
         if (!QFileInfo(sendPath).isFile() || !pdf.open(QIODevice::ReadOnly)) {
-            said(false, u"The document could not be read."_s);
+            said(false, QCoreApplication::translate("Ambrosia", "The document could not be read."));
             return;
         }
         int count = 0;
@@ -612,7 +612,7 @@ void Cups::send(const QString &printer, const QUrl &file, const QString &title, 
                 if (!ok)
                     why = QString::fromUtf8(cupsLastErrorString());
             } else {
-                why = u"The printer could not be reached."_s;
+                why = QCoreApplication::translate("Ambrosia", "The printer could not be reached.");
             }
         }
         cupsFreeOptions(count, list);

@@ -2180,7 +2180,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
                 for (const m of src.matchAll(/QCoreApplication::translate\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
                     keys.add(m[1]!);
                 if (rel === "files/src/format.cpp") {
-                    for (const m of src.matchAll(/QStringLiteral\("[^"]+"\),\s*QStringLiteral\("([^"]+)"\)/g))
+                    for (const m of src.matchAll(/QT_TRANSLATE_NOOP\(\s*"[^"]+"\s*,\s*"([^"]+)"\s*\)/g))
                         keys.add(m[1]!);
                 }
             }
@@ -2262,5 +2262,77 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(eventCard).toContain("anchors.left: endDay.right");
         expect(eventCard).toContain("anchors.left: untilKind.right");
         expect(eventCard).not.toMatch(/^\s+x:\s*(?:8|11|16|78)\b/m);
+    });
+
+    test("Round AIF: Preview C++ info/document/edits/app/pdfperms, shared kit/ C++, and Files format.cpp finderKinds/locale dates are localized with 1:1 KO & AR coverage", () => {
+        const clockH = readFileSync(join(ROOT, "kit/clock.h"), "utf8");
+        expect(clockH).toContain("kitFormatMediumDate");
+        expect(clockH).toContain("kitFormatLongDate");
+        expect(clockH).toContain('QStringLiteral("yyyy년 M월 d일")');
+        expect(clockH).toContain('QStringLiteral("d MMMM yyyy")');
+
+        const fmtCpp = readFileSync(join(ROOT, "files/src/format.cpp"), "utf8");
+        expect(fmtCpp).toContain('QT_TRANSLATE_NOOP("Ambrosia", "PDF Document")');
+        expect(fmtCpp).toContain("kitFormatMediumDate");
+        expect(fmtCpp).toContain("kitFormatLongDate");
+        expect(fmtCpp).toContain('QCoreApplication::translate("Ambrosia", "Text")');
+
+        const previewInfo = readFileSync(join(ROOT, "preview-app/src/info.cpp"), "utf8");
+        expect(previewInfo).toContain('trInfo("File name:")');
+        expect(previewInfo).toContain('trInfo("ColorSync Profile:")');
+        expect(previewInfo).toContain('trInfo("%1 at %2")');
+        expect(previewInfo).not.toContain('QStringLiteral("File name:")');
+        expect(previewInfo).not.toContain('QStringLiteral("%1 at %2")');
+
+        const previewApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+        expect(previewApp).toContain('tr("The document “%1” could not be saved.")');
+        expect(previewApp).toContain('QCoreApplication::translate("Ambrosia", "The PDF couldn’t be read.")');
+        // Canonical profile key must remain untranslated in C++ (ProfileCard.qml translates display label).
+        expect(previewApp).toContain('QStringLiteral("Existing Profile in Image")');
+
+        const kitPic = readFileSync(join(ROOT, "kit/pictureturn.h"), "utf8");
+        expect(kitPic).toContain('QCoreApplication::translate("Ambrosia", "The file is locked. Unlock it before saving.")');
+        const kitPrint = readFileSync(join(ROOT, "kit/printing.cpp"), "utf8");
+        expect(kitPrint).toContain('QCoreApplication::translate("Ambrosia", "Supply %1")');
+        expect(kitPrint).toContain('QCoreApplication::translate("Ambrosia", "Page %1 of %2")');
+        const kitSave = readFileSync(join(ROOT, "kit/saving.cpp"), "utf8");
+        expect(kitSave).toContain('QCoreApplication::translate("Ambrosia", "Computer")');
+
+        const extract = (relPaths: string[]) => {
+            const keys = new Set<string>();
+            for (const rel of relPaths) {
+                const src = readFileSync(join(ROOT, rel), "utf8");
+                for (const m of src.matchAll(/\b(?:tr|trInfo|trDoc)\(\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+                for (const m of src.matchAll(/QCoreApplication::translate\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+                for (const m of src.matchAll(/QT_TRANSLATE_NOOP\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+            }
+            return [...keys];
+        };
+        const checkCatalog = (domain: string, keys: string[]) => {
+            const ko = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ko.ts`)).map(e => e.source));
+            const ar = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ar.ts`)).map(e => e.source));
+            const missingKo = keys.filter(k => !ko.has(k));
+            const missingAr = keys.filter(k => !ar.has(k));
+            expect(missingKo, `${domain} KO missing C++ keys: ${missingKo.join(", ")}`).toEqual([]);
+            expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
+        };
+
+        checkCatalog("preview", extract([
+            "preview-app/src/info.cpp",
+            "preview-app/src/document.cpp",
+            "preview-app/src/pdfperms.h",
+            "preview-app/src/edits.cpp",
+            "preview-app/src/app.cpp",
+        ]));
+        checkCatalog("kit", extract([
+            "kit/printing.cpp",
+            "kit/saving.cpp",
+            "kit/spelling.cpp",
+            "kit/pictureturn.h",
+            "kit/share.h",
+        ]));
     });
 });

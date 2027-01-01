@@ -818,7 +818,7 @@ Item {
             dark: Theme.dark
             color: "transparent"
             canEdit: false
-            encryptedSummary: panel.pdfPerms.summary !== undefined ? String(panel.pdfPerms.summary) : "No."
+            encryptedSummary: panel.pdfPerms.summary !== undefined ? String(panel.pdfPerms.summary) : qsTr("No.")
             permissionsKnown: panel.pdfPerms.known !== undefined ? Boolean(panel.pdfPerms.known) : true
             allowPrinting: panel.pdfPerms.allowPrinting !== undefined ? Boolean(panel.pdfPerms.allowPrinting) : false
             allowCopying: panel.pdfPerms.allowCopying !== undefined ? Boolean(panel.pdfPerms.allowCopying) : false

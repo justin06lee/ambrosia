@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QCoreApplication>
 #include <QFile>
 #include <QFileInfo>
 #include <QRegularExpression>
@@ -33,25 +34,27 @@ struct Permissions {
     static QString labelFor(bool encrypted, bool locked, bool known, bool allowed)
     {
         if (locked)
-            return QStringLiteral("Locked");
+            return QCoreApplication::translate("Ambrosia", "Locked");
         if (!encrypted)
-            return QStringLiteral("Allowed");
+            return QCoreApplication::translate("Ambrosia", "Allowed");
         if (!known)
-            return QStringLiteral("Unknown");
-        return allowed ? QStringLiteral("Allowed") : QStringLiteral("Not Allowed");
+            return QCoreApplication::translate("Ambrosia", "Unknown");
+        return allowed
+            ? QCoreApplication::translate("Ambrosia", "Allowed")
+            : QCoreApplication::translate("Ambrosia", "Not Allowed");
     }
 
     QVariantMap toVariantMap(bool locked = false, bool wasUnlocked = false) const
     {
         QString summary;
         if (!encrypted) {
-            summary = QStringLiteral("No.");
+            summary = QCoreApplication::translate("Ambrosia", "No.");
         } else if (locked) {
-            summary = QStringLiteral("Yes. Locked with a password.");
+            summary = QCoreApplication::translate("Ambrosia", "Yes. Locked with a password.");
         } else if (wasUnlocked) {
-            summary = QStringLiteral("Yes. Unlocked with the user password.");
+            summary = QCoreApplication::translate("Ambrosia", "Yes. Unlocked with the user password.");
         } else {
-            summary = QStringLiteral("Yes. Encrypted with owner permissions.");
+            summary = QCoreApplication::translate("Ambrosia", "Yes. Encrypted with owner permissions.");
         }
         return {
             {QStringLiteral("encrypted"), encrypted},

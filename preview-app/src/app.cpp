@@ -1197,7 +1197,7 @@ bool App::save(const QUrl &file, int quarterTurns)
     if (!changed && turns == 0)
         return true;
     auto fail = [&](const QString &why) {
-        const QString heading = QStringLiteral("The document “%1” could not be saved.").arg(QFileInfo(path).fileName());
+        const QString heading = tr("The document “%1” could not be saved.").arg(QFileInfo(path).fileName());
         if (!kitAlert(m_engine, QStringLiteral("Preview"), {{QStringLiteral("icon"), QStringLiteral("org.ambrosia.preview")}, {QStringLiteral("heading"), heading}, {QStringLiteral("detail"), why}}))
             qWarning("Preview: %s %s", qPrintable(heading), qPrintable(why));
         return false;
@@ -1291,14 +1291,14 @@ QImage exportPicture(const QString &from, bool fromPdf, int page, int quarterTur
     if (fromPdf) {
         QPdfDocument document;
         if (document.load(from) != QPdfDocument::Error::None || page < 0 || page >= document.pageCount()) {
-            *why = QStringLiteral("The PDF couldn’t be read.");
+            *why = QCoreApplication::translate("Ambrosia", "The PDF couldn’t be read.");
             return {};
         }
         const QSizeF points = document.pagePointSize(page);
         const QSize pixels = (points * dpi / 72.0).toSize();
         const QImage drawn = document.render(page, pixels);
         if (drawn.isNull()) {
-            *why = QStringLiteral("The page couldn’t be drawn.");
+            *why = QCoreApplication::translate("Ambrosia", "The page couldn’t be drawn.");
             return {};
         }
         // A page is paper: white under what it leaves bare.
@@ -1525,7 +1525,7 @@ bool encryptPdfToTarget(const QString &srcPdfPath, const QString &dstPdfPath, co
         }
     }
     if (why)
-        *why = QStringLiteral("PDF encryption requires qpdf or Ghostscript (gs).");
+        *why = QCoreApplication::translate("Ambrosia", "PDF encryption requires qpdf or Ghostscript (gs).");
     return false;
 }
 
@@ -1540,7 +1540,7 @@ bool finalizeStagedPdf(const QString &stagedPlainPdf, const QString &dstPdfPath,
     if (!commitStagedPdf(stagedPlainPdf, dstPdfPath)) {
         QFile::remove(stagedPlainPdf);
         if (why)
-            *why = QStringLiteral("The file couldn’t be written there.");
+            *why = QCoreApplication::translate("Ambrosia", "The file couldn’t be written there.");
         return false;
     }
     return true;
@@ -1556,7 +1556,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
 {
     const QString from = source.toLocalFile(), to = target.toLocalFile();
     auto fail = [&](const QString &why) {
-        const QString heading = QStringLiteral("The document “%1” could not be exported.").arg(QFileInfo(from).fileName());
+        const QString heading = tr("The document “%1” could not be exported.").arg(QFileInfo(from).fileName());
         if (!kitAlert(m_engine, QStringLiteral("Preview"), {{QStringLiteral("icon"), QStringLiteral("org.ambrosia.preview")}, {QStringLiteral("heading"), heading}, {QStringLiteral("detail"), why}}))
             qWarning("Preview: %s %s", qPrintable(heading), qPrintable(why));
         return false;
@@ -1568,9 +1568,9 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
     const QString verify = options.value(QStringLiteral("verify")).toString();
     if (wantEncrypt) {
         if (password.isEmpty())
-            return fail(QStringLiteral("Enter a password to encrypt this PDF."));
+            return fail(tr("Enter a password to encrypt this PDF."));
         if (password != verify)
-            return fail(QStringLiteral("The passwords do not match."));
+            return fail(tr("The passwords do not match."));
     }
     const QString targetDir = QFileInfo(PictureTurn::resolveTargetPath(to)).absolutePath();
     auto stagePdfPath = [&]() {
@@ -1589,7 +1589,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
                 QString stageWhy;
                 if (!(QFile::copy(from, tmp) && finalizeStagedPdf(tmp, to, false, {}, &stageWhy))) {
                     QFile::remove(tmp);
-                    return fail(stageWhy.isEmpty() ? QStringLiteral("The file couldn’t be written there.") : stageWhy);
+                    return fail(stageWhy.isEmpty() ? tr("The file couldn’t be written there.") : stageWhy);
                 }
             }
             return true;
@@ -1597,7 +1597,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         // Apply Quartz Filter across every page of the exported PDF.
         QPdfDocument doc;
         if (doc.load(from) != QPdfDocument::Error::None || doc.pageCount() < 1)
-            return fail(QStringLiteral("The PDF couldn’t be read."));
+            return fail(tr("The PDF couldn’t be read."));
         const int renderDpi = filter == QLatin1String("reduce") ? 110 : 180;
         const QString tmpPdf = stagePdfPath();
         {
@@ -1612,7 +1612,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
             if (i == 0) {
                 if (!painter.begin(&writer)) {
                     QFile::remove(tmpPdf);
-                    return fail(QStringLiteral("The file couldn’t be written there."));
+                    return fail(tr("The file couldn’t be written there."));
                 }
                 painter.setRenderHint(QPainter::SmoothPixmapTransform);
             } else {
@@ -1662,7 +1662,7 @@ bool App::exportAs(const QUrl &source, int page, int quarterTurns, const QUrl &t
         QPainter painter;
         if (!painter.begin(&writer)) {
             QFile::remove(tmpPdf);
-            return fail(QStringLiteral("The file couldn’t be written there."));
+            return fail(tr("The file couldn’t be written there."));
         }
         painter.setRenderHint(QPainter::SmoothPixmapTransform);
         painter.drawImage(QRectF(0, 0, writer.width(), writer.height()), filtered);
@@ -1887,11 +1887,11 @@ void App::chooseFiles()
         if (format != "pdf")
             patterns << QStringLiteral("*.") + QString::fromLatin1(format);
     }
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Open"));
+    auto *dialog = new QFileDialog(nullptr, tr("Open"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setNameFilter(QStringLiteral("Pictures and PDFs (%1)").arg(patterns.join(QLatin1Char(' '))));
+    dialog->setNameFilter(tr("Pictures and PDFs (%1)").arg(patterns.join(QLatin1Char(' '))));
     const QStringList pictures = QStandardPaths::standardLocations(QStandardPaths::PicturesLocation);
     if (!pictures.isEmpty())
         dialog->setDirectory(pictures.first());
@@ -1916,13 +1916,13 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     const QString src = from.isLocalFile() ? from.toLocalFile() : from.toString();
     const QString dst = to.isLocalFile() ? to.toLocalFile() : to.toString();
     if (src.isEmpty() || dst.isEmpty())
-        return QStringLiteral("Invalid path.");
+        return tr("Invalid path.");
     const QFileInfo srcInfo(src);
     const QFileInfo dstInfo(dst);
     if (QDir::cleanPath(srcInfo.absoluteFilePath()) == QDir::cleanPath(dstInfo.absoluteFilePath()))
         return {};
     if (!srcInfo.exists())
-        return QStringLiteral("The original file could not be found.");
+        return tr("The original file could not be found.");
     if (dstInfo.exists() && !srcInfo.canonicalFilePath().isEmpty()
         && srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath())
         return {};
@@ -1934,7 +1934,7 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     if (dstInfo.exists()) {
         backup = dst + QStringLiteral(".ambrosia-replace-") + QUuid::createUuid().toString(QUuid::Id128);
         if (!QFile::rename(dst, backup))
-            return QStringLiteral("Could not replace existing file.");
+            return tr("Could not replace existing file.");
     }
 
     auto cleanupBackup = [&]() {
@@ -1964,7 +1964,7 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
         QFile::remove(tmp);
     }
     restoreBackup();
-    return QStringLiteral("The document could not be moved or renamed.");
+    return tr("The document could not be moved or renamed.");
 }
 
 QUrl App::duplicateFile(const QUrl &source) const

@@ -237,7 +237,7 @@ Window {
             const opts = Object.assign({}, appOptions);
             delete opts.printHeaderFooter;
             if (!job.make(next, size, opts)) {
-                trouble = "The document could not be prepared for printing.";
+                trouble = qsTr("The document could not be prepared for printing.");
                 return;
             }
             const old = shown.id;
@@ -372,7 +372,7 @@ Window {
             if (ok)
                 panel.close();
             else
-                panel.trouble = why !== "" ? why : "The document could not be printed.";
+                panel.trouble = why !== "" ? why : qsTr("The document could not be printed.");
         }
     }
 
