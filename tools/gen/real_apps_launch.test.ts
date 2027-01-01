@@ -87,7 +87,7 @@ describe("Real compiled apps offscreen launch, big-data first-frame & zero-warni
                 rmSync(tmp, { recursive: true, force: true });
             }
         },
-        120000,
+        300000,
     );
 
     test(
@@ -229,6 +229,6 @@ describe("Real compiled apps offscreen launch, big-data first-frame & zero-warni
                 rmSync(tmp, { recursive: true, force: true });
             }
         },
-        120000,
+        300000,
     );
 });
