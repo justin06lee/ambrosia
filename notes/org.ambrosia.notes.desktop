@@ -1,20 +1,32 @@
 [Desktop Entry]
 Type=Application
 Name=Notes
+Name[ko]=메모
+Name[ar]=الملاحظات
 GenericName=Notes
+GenericName[ko]=메모
+GenericName[ar]=ملاحظات
 Comment=Write notes and checklists, kept in folders
+Comment[ko]=폴더별로 메모와 체크리스트를 작성하고 정리합니다
+Comment[ar]=كتابة الملاحظات وقوائم التحقق وتنظيمها في مجلدات
 Icon=org.ambrosia.notes
 Exec=ambrosia-notes %F
 Categories=Qt;Office;Utility;
 Keywords=note;notes;checklist;list;todo;memo;write;markdown;
+Keywords[ko]=메모;노트;체크리스트;목록;할일;작성;마크다운;note;notes;memo;checklist;
+Keywords[ar]=الملاحظات;ملاحظة;قائمة تحقق;مهام;كتابة;note;notes;memo;checklist;
 StartupNotify=true
 StartupWMClass=org.ambrosia.notes
 Actions=new-note;quick-note;
 
 [Desktop Action new-note]
 Name=New Note
+Name[ko]=새로운 메모
+Name[ar]=ملاحظة جديدة
 Exec=ambrosia-notes --new
 
 [Desktop Action quick-note]
 Name=Quick Note
+Name[ko]=빠른 메모
+Name[ar]=ملاحظة سريعة
 Exec=ambrosia-notes --quicknote

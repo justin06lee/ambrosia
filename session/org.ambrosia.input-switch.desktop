@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Switch Input Source
+Name[ko]=입력 소스 전환
+Name[ar]=تبديل مصدر الإدخال
 Comment=Switch to the next keyboard input source
+Comment[ko]=다음 키보드 입력 소스로 전환합니다
+Comment[ar]=التبديل إلى مصدر إدخال لوحة المفاتيح التالي
 Icon=preferences-desktop-keyboard
 Exec=/usr/bin/ambrosia input-switch
 NoDisplay=true

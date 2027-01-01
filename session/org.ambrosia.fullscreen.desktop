@@ -5,7 +5,11 @@
 [Desktop Entry]
 Type=Application
 Name=Full Screen
+Name[ko]=전체 화면
+Name[ar]=ملء الشاشة
 Comment=Make the window fill the screen, or bring it back
+Comment[ko]=윈도우를 전체 화면으로 전환하거나 원래대로 돌립니다
+Comment[ar]=جعل النافذة تملأ الشاشة أو استعادتها
 Icon=view-fullscreen
 Exec=busctl --user call org.kde.kglobalaccel /component/kwin org.kde.kglobalaccel.Component invokeShortcut s "Window Fullscreen"
 NoDisplay=true

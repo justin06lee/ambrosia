@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Emoji & Symbols
+Name[ko]=이모티콘 및 기호
+Name[ar]=الإيموجي والرموز
 Comment=Choose an emoji to type
+Comment[ko]=입력할 이모티콘이나 기호를 선택합니다
+Comment[ar]=اختيار رمز تعبيري للكتابة
 Icon=face-smile
 Exec=/usr/bin/ambrosia emoji
 NoDisplay=true

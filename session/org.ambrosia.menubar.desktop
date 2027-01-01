@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Move Focus to Menu Bar
+Name[ko]=메뉴 막대로 포커스 이동
+Name[ar]=نقل التركيز إلى شريط القوائم
 Comment=Open the menu bar for keyboard navigation
+Comment[ko]=키보드로 탐색할 수 있도록 메뉴 막대를 엽니다
+Comment[ar]=فتح شريط القوائم للتنقل بلوحة المفاتيح
 Icon=org.ambrosia.settings
 Exec=/usr/bin/ambrosia menu-bar
 NoDisplay=true

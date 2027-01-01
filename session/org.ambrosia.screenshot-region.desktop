@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Screenshot of a Part of the Screen
+Name[ko]=화면 일부의 스크린샷
+Name[ar]=لقطة لجزء من الشاشة
 Comment=Save a picture of a dragged-out part of the screen to the Desktop
+Comment[ko]=드래그해 선택한 화면 영역의 스크린샷을 데스크탑에 저장합니다
+Comment[ar]=حفظ صورة للجزء المحدد من الشاشة على سطح المكتب
 Icon=applets-screenshooter
 Exec=/usr/bin/ambrosia screenshot region
 NoDisplay=true

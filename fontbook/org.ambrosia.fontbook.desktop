@@ -1,12 +1,20 @@
 [Desktop Entry]
 Type=Application
 Name=Font Book
+Name[ko]=서체 관리자
+Name[ar]=دفتر الخطوط
 GenericName=Font Viewer
+GenericName[ko]=서체 뷰어
+GenericName[ar]=عارض الخطوط
 Comment=Look through the computer's fonts and add your own
+Comment[ko]=컴퓨터의 서체를 살펴보고 새 서체를 설치합니다
+Comment[ar]=استعراض خطوط الكمبيوتر وإضافة خطوطك الخاصة
 Icon=org.ambrosia.fontbook
 Exec=ambrosia-fontbook %F
 Categories=Qt;Utility;Graphics;
 MimeType=font/ttf;font/otf;font/woff;font/woff2;font/collection;font/sfnt;application/x-font-ttf;application/x-font-otf;application/x-font-truetype;application/x-font-opentype;application/vnd.ms-opentype;application/x-font-type1;
 Keywords=font;fonts;typeface;type;ttf;otf;install;glyph;character;
+Keywords[ko]=서체;글꼴;폰트;서체 관리자;설치;글리프;문자;font;fonts;typeface;
+Keywords[ar]=خط;خطوط;دفتر الخطوط;تثبيت;أحرف;رموز;font;fonts;typeface;
 StartupNotify=true
 StartupWMClass=org.ambrosia.fontbook

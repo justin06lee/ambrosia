@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Force Quit Applications
+Name[ko]=응용 프로그램 강제 종료
+Name[ar]=إيقاف التطبيقات إجبارياً
 Comment=Choose an app to end without asking it
+Comment[ko]=강제 종료할 앱을 선택합니다
+Comment[ar]=اختيار تطبيق لإنهائه فوراً
 Icon=process-stop
 Exec=/usr/bin/ambrosia force-quit
 NoDisplay=true

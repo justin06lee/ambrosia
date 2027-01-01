@@ -1,17 +1,27 @@
 [Desktop Entry]
 Type=Application
 Name=Reminders
+Name[ko]=미리 알림
+Name[ar]=التذكيرات
 GenericName=Reminders
+GenericName[ko]=미리 알림
+GenericName[ar]=تذكيرات
 Comment=Lists of things to do, with the day and time each is due
+Comment[ko]=마감 날짜와 시간을 지정해 할 일 목록을 관리합니다
+Comment[ar]=قوائم المهام مع تاريخ ووقت استحقاق كل مهمة
 Icon=org.ambrosia.reminders
 Exec=ambrosia-reminders %F
 MimeType=text/calendar;application/ics;
 Categories=Qt;Office;Utility;
 Keywords=reminder;reminders;todo;to-do;task;tasks;list;due;
+Keywords[ko]=미리 알림;할 일;작업;목록;마감;알림;reminder;reminders;todo;task;
+Keywords[ar]=التذكيرات;تذكير;مهام;قائمة;استحقاق;reminder;reminders;todo;task;
 StartupNotify=true
 StartupWMClass=org.ambrosia.reminders
 Actions=new-reminder;
 
 [Desktop Action new-reminder]
 Name=New Reminder
+Name[ko]=새로운 미리 알림
+Name[ar]=تذكير جديد
 Exec=ambrosia-reminders --new

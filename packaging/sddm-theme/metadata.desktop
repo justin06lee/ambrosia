@@ -1,6 +1,10 @@
 [SddmGreeterTheme]
 Name=Ambrosia
+Name[ko]=Ambrosia
+Name[ar]=Ambrosia
 Description=Ambrosia's login screen: the desktop picture, the time, your picture and a password field
+Description[ko]=Ambrosia 로그인 화면: 배경화면, 시계, 사용자 사진 및 암호 입력란
+Description[ar]=شاشة تسجيل دخول Ambrosia: صورة سطح المكتب والوقت وصورتك وحقل كلمة السر
 Author=Ambrosia
 Type=sddm-theme
 Version=1.0

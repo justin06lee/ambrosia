@@ -3,7 +3,11 @@
 [Desktop Entry]
 Type=Application
 Name=Accessibility Shortcut
+Name[ko]=손쉬운 사용 단축키
+Name[ar]=اختصار تسهيلات الاستخدام
 Comment=Toggle the configured accessibility feature
+Comment[ko]=구성된 손쉬운 사용 기능을 켜거나 끕니다
+Comment[ar]=تبديل ميزة تسهيلات الاستخدام المكوّنة
 Icon=preferences-desktop-accessibility
 Exec=/usr/bin/ambrosia accessibility-shortcut
 NoDisplay=true

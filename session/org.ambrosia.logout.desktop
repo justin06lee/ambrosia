@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Log Out
+Name[ko]=로그아웃
+Name[ar]=تسجيل الخروج
 Comment=Ask to quit all apps and log out
+Comment[ko]=모든 앱을 종료하고 로그아웃할지 확인합니다
+Comment[ar]=طلب إنهاء جميع التطبيقات وتسجيل الخروج
 Icon=system-log-out
 Exec=/usr/bin/ambrosia log-out
 NoDisplay=true

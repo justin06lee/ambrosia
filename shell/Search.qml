@@ -612,7 +612,9 @@ PanelWindow {
             for (const entry of off.includes("apps") ? [] : DesktopEntries.applications.values) {
                 if (entry.noDisplay) continue;
                 const name = entry.name.toLowerCase();
-                const rank = q === "" ? 1 : score(q, name, [name, entry.genericName.toLowerCase()].concat(entry.keywords.map(k => k.toLowerCase())));
+                const enName = Apps.canonicalAppName(entry.id).toLowerCase();
+                const words = [name, entry.genericName.toLowerCase()].concat(enName ? [enName] : []).concat(entry.keywords.map(k => k.toLowerCase()));
+                const rank = q === "" ? 1 : Math.max(score(q, name, words), enName ? score(q, enName, words) : 0);
                 if (q === "" || rank > 0)
                     found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank, open: () => Apps.activateEntry(entry.id) });
             }
@@ -917,7 +919,9 @@ PanelWindow {
         for (const entry of off.includes("apps") ? [] : DesktopEntries.applications.values) {
             if (entry.noDisplay) continue;
             const name = entry.name.toLowerCase();
-            const rank = score(q, name, [name, entry.genericName.toLowerCase()].concat(entry.keywords.map(k => k.toLowerCase())));
+            const enName = Apps.canonicalAppName(entry.id).toLowerCase();
+            const words = [name, entry.genericName.toLowerCase()].concat(enName ? [enName] : []).concat(entry.keywords.map(k => k.toLowerCase()));
+            const rank = Math.max(score(q, name, words), enName ? score(q, enName, words) : 0);
             if (rank > 0)
                 found.push({ name: entry.name, detail: entry.genericName || entry.comment, icon: entry.icon, category: "Applications", app: true, rank: rank + 0.5, open: () => Apps.activateEntry(entry.id) });
         }

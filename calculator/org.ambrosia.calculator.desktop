@@ -1,11 +1,19 @@
 [Desktop Entry]
 Type=Application
 Name=Calculator
+Name[ko]=계산기
+Name[ar]=الحاسبة
 GenericName=Calculator
+GenericName[ko]=계산기
+GenericName[ar]=آلة حاسبة
 Comment=Add, subtract, multiply and divide
+Comment[ko]=덧셈, 뺄셈, 곱셈, 나눗셈 및 단위 변환을 계산합니다
+Comment[ar]=الجمع والطرح والضرب والقسمة وتحويل الوحدات
 Icon=accessories-calculator
 Exec=ambrosia-calculator
 Categories=Qt;Utility;Calculator;
 Keywords=calculator;calc;sum;math;arithmetic;scientific;programmer;convert;currency;units;
+Keywords[ko]=계산기;계산;수학;산술;공학용;프로그래머;변환;환율;단위;calculator;calc;math;convert;units;
+Keywords[ar]=الحاسبة;آلة حاسبة;حساب;رياضيات;علمية;مبرمج;تحويل;عملات;وحدات;calculator;calc;math;convert;units;
 StartupNotify=true
 StartupWMClass=org.ambrosia.calculator

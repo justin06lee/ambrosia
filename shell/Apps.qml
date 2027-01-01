@@ -192,7 +192,9 @@ Singleton {
         activeRow = top.row;
         activeChild = index.parent.valid ? index.row : -1;
         activeId = get(index, TaskManager.AbstractTasksModel.AppId) ?? "";
-        activeName = get(index, TaskManager.AbstractTasksModel.AppName) || get(index, Qt.DisplayRole) || "";
+        const rawApp = get(index, TaskManager.AbstractTasksModel.AppName) || get(index, Qt.DisplayRole) || "";
+        const activeEntry = entryFor(activeId, rawApp);
+        activeName = activeEntry?.name || rawApp;
         menuService = get(index, TaskManager.AbstractTasksModel.ApplicationMenuServiceName) ?? "";
         menuPath = get(index, TaskManager.AbstractTasksModel.ApplicationMenuObjectPath) ?? "";
         // A window with no menus of its own (an About panel, an inspector)
@@ -215,6 +217,28 @@ Singleton {
     // Normalizes an appId / desktop entry id for case-insensitive matching.
     function normAppId(id) {
         return String(id || "").replace(/\.desktop$/, "").trim().toLowerCase();
+    }
+    readonly property var canonicalNames: ({
+        "org.ambrosia.activitymonitor": "Activity Monitor",
+        "org.ambrosia.archive": "Archive Utility",
+        "org.ambrosia.calculator": "Calculator",
+        "org.ambrosia.calendar": "Calendar",
+        "org.ambrosia.diskutility": "Disk Utility",
+        "org.ambrosia.files": "Files",
+        "org.ambrosia.fontbook": "Font Book",
+        "org.ambrosia.mail": "Mail",
+        "org.ambrosia.messages": "Messages",
+        "org.ambrosia.music": "Music",
+        "org.ambrosia.notes": "Notes",
+        "org.ambrosia.photos": "Photos",
+        "org.ambrosia.preview": "Preview",
+        "org.ambrosia.reminders": "Reminders",
+        "org.ambrosia.settings": "System Settings",
+        "org.ambrosia.textedit": "TextEdit",
+    })
+    function canonicalAppName(appId) {
+        const clean = normAppId(appId);
+        return canonicalNames[clean] || "";
     }
     function rowOfAppId(id) {
         const want = normAppId(id);
@@ -730,7 +754,8 @@ Singleton {
         const app = activeName;
         // The app's name at a title's end is left out, as the bar calls it
         // or as the app calls itself (Terminal's windows end in Konsole).
-        const quoted = [app, String(activeId || "").replace(/\.desktop$/, "").split(".").pop()].filter(name => name !== "")
+        const canonical = canonicalAppName(activeId);
+        const quoted = [app, canonical, String(activeId || "").replace(/\.desktop$/, "").split(".").pop()].filter(name => name !== "")
             .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
         const tail = quoted.length === 0 ? null : new RegExp("\\s+[—–-]\\s+(" + quoted.join("|") + ")(\\s*<\\d+>)?$", "i");
         const shown = windows.filter(window => !get(window, TaskManager.AbstractTasksModel.IsMinimized));

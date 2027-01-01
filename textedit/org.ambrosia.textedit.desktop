@@ -1,17 +1,27 @@
 [Desktop Entry]
 Type=Application
 Name=TextEdit
+Name[ko]=텍스트 편집기
+Name[ar]=محرر النصوص
 GenericName=Text Editor
+GenericName[ko]=텍스트 편집기
+GenericName[ar]=محرر نصوص
 Comment=Write plain and rich text
+Comment[ko]=일반 텍스트 및 리치 텍스트 문서를 작성합니다
+Comment[ar]=كتابة النصوص العادية والمنسّقة
 Icon=org.ambrosia.textedit
 Exec=ambrosia-textedit %U
 MimeType=text/plain;application/rtf;text/rtf;text/markdown;text/x-log;text/csv;text/tab-separated-values;text/x-readme;application/json;application/x-yaml;application/toml;text/x-ini;application/vnd.openxmlformats-officedocument.wordprocessingml.document;application/vnd.oasis.opendocument.text;
 Categories=Qt;Utility;TextEditor;
 Keywords=text;editor;write;note;rtf;document;
+Keywords[ko]=텍스트 편집기;텍스트;편집기;문서;작성;RTF;textedit;text;editor;document;
+Keywords[ar]=محرر النصوص;نص;محرر;كتابة;مستند;RTF;textedit;text;editor;document;
 StartupNotify=true
 StartupWMClass=org.ambrosia.textedit
 Actions=new-document;
 
 [Desktop Action new-document]
 Name=New Document
+Name[ko]=새로운 도큐멘트
+Name[ar]=مستند جديد
 Exec=ambrosia-textedit --new

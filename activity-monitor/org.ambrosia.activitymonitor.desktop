@@ -1,11 +1,19 @@
 [Desktop Entry]
 Type=Application
 Name=Activity Monitor
+Name[ko]=활성 상태 보기
+Name[ar]=مراقب النشاط
 GenericName=System Monitor
+GenericName[ko]=시스템 모니터
+GenericName[ar]=مراقب النظام
 Comment=See what the computer is doing: processes, memory, energy, disk and network
+Comment[ko]=프로세스, 메모리, 에너지, 디스크 및 네트워크 등 컴퓨터의 활동 상태를 확인합니다
+Comment[ar]=اطّلع على ما يقوم به الكمبيوتر: العمليات والذاكرة والطاقة والقرص والشبكة
 Icon=org.ambrosia.activitymonitor
 Exec=ambrosia-activity-monitor
 Categories=Qt;System;Monitor;
 Keywords=activity;monitor;process;task;cpu;memory;energy;disk;network;kill;quit;top;
+Keywords[ko]=활성 상태 보기;모니터;프로세스;작업;CPU;메모리;에너지;디스크;네트워크;종료;activity;monitor;process;cpu;memory;
+Keywords[ar]=مراقب النشاط;العمليات;المهام;المعالج;الذاكرة;الطاقة;القرص;الشبكة;إنهاء;activity;monitor;process;cpu;memory;
 StartupNotify=true
 StartupWMClass=org.ambrosia.activitymonitor

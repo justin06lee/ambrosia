@@ -1,17 +1,27 @@
 [Desktop Entry]
 Type=Application
 Name=Files
+Name[ko]=Files
+Name[ar]=الملفات
 GenericName=File Manager
+GenericName[ko]=파일 관리자
+GenericName[ar]=مدير الملفات
 Comment=Browse and organise your files
+Comment[ko]=파일을 탐색하고 정리합니다
+Comment[ar]=تصفح ملفاتك وتنظيمها
 Icon=org.ambrosia.files
 Exec=ambrosia-files %U
 MimeType=inode/directory;
 Categories=Qt;KDE;System;FileTools;FileManager;
 Keywords=finder;files;folders;browser;
+Keywords[ko]=파일;폴더;탐색기;파일 관리자;files;folders;browser;
+Keywords[ar]=الملفات;ملفات;مجلدات;متصفح;مدير الملفات;files;folders;browser;
 StartupNotify=true
 StartupWMClass=org.ambrosia.files
 Actions=new-window;
 
 [Desktop Action new-window]
 Name=New Window
+Name[ko]=새로운 윈도우
+Name[ar]=نافذة جديدة
 Exec=ambrosia-files --new-window

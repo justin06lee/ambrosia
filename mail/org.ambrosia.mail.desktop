@@ -1,13 +1,21 @@
 [Desktop Entry]
 Type=Application
 Name=Mail
+Name[ko]=Mail
+Name[ar]=البريد
 GenericName=Email
+GenericName[ko]=이메일
+GenericName[ar]=البريد الإلكتروني
 Comment=Read, organize, and send email
+Comment[ko]=이메일을 읽고 정리하며 보냅니다
+Comment[ar]=قراءة البريد الإلكتروني وتنظيمه وإرساله
 Icon=org.ambrosia.mail
 Exec=ambrosia-mail %U
 Categories=Network;Email;
 MimeType=x-scheme-handler/mailto;message/rfc822;application/mbox;
 Keywords=mail;email;inbox;compose;imap;smtp;messages;newsletter;
+Keywords[ko]=메일;이메일;받은편지함;작성;편지;mail;email;inbox;compose;
+Keywords[ar]=البريد;بريد إلكتروني;الوارد;إنشاء;رسائل;mail;email;inbox;compose;
 StartupNotify=true
 StartupWMClass=org.ambrosia.mail
 SingleMainWindow=true
@@ -15,4 +23,6 @@ Actions=new-message;
 
 [Desktop Action new-message]
 Name=New Message
+Name[ko]=새로운 메시지
+Name[ar]=رسالة جديدة
 Exec=ambrosia-mail mailto:

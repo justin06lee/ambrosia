@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Install Ambrosia
+Name[ko]=Ambrosia 설치
+Name[ar]=تثبيت Ambrosia
 Comment=Install Ambrosia on this computer
+Comment[ko]=이 컴퓨터에 Ambrosia를 설치합니다
+Comment[ar]=تثبيت Ambrosia على هذا الكمبيوتر
 Exec=/usr/local/bin/ambrosia-install
 Icon=system-software-install
 Terminal=false

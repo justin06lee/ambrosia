@@ -1,12 +1,20 @@
 [Desktop Entry]
 Type=Application
 Name=Disk Utility
+Name[ko]=디스크 유틸리티
+Name[ar]=أداة القرص
 GenericName=Disk Manager
+GenericName[ko]=디스크 관리자
+GenericName[ar]=مدير الأقراص
 Comment=See the computer's disks and volumes; mount, eject, check and erase them
+Comment[ko]=컴퓨터의 디스크 및 볼륨을 확인하고 마운트, 추출, 검사 및 지우기를 수행합니다
+Comment[ar]=عرض أقراص الكمبيوتر ووحدات التخزين وتوصيلها وإخراجها وفحصها ومسحها
 Icon=org.ambrosia.diskutility
 Exec=ambrosia-disk-utility %F
 Categories=Qt;System;Utility;
 MimeType=application/x-cd-image;application/vnd.efi.iso;application/x-iso9660-image;application/x-raw-disk-image;application/vnd.efi.img;application/x-apple-diskimage;
 Keywords=disk;drive;volume;partition;format;erase;mount;unmount;eject;image;iso;first aid;
+Keywords[ko]=디스크;드라이브;볼륨;파티션;포맷;지우기;마운트;추출;이미지;검사;복구;disk;drive;volume;partition;format;
+Keywords[ar]=قرص;محرك;وحدة تخزين;تقسيم;تهيئة;مسح;توصيل;إخراج;صورة;إسعافات أولية;disk;drive;volume;partition;format;
 StartupNotify=true
 StartupWMClass=org.ambrosia.diskutility

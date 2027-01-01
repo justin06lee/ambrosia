@@ -259,4 +259,23 @@ if [ -z "$_wd" ] || [ ! -S "$_rt/$_wd" ]; then
 fi
 systemctl --user reset-failed plasma-kwin_wayland.service ambrosia-shell.service plasma-powerdevil.service ambrosia-files.service 2>/dev/null || true
 
+# Quickshell's DesktopEntry::Locale::system() checks LC_MESSAGES then LANG (it
+# does not inspect LC_ALL or plasma-localerc's [Translations] LANGUAGE=). Ensure
+# LC_MESSAGES reflects LC_ALL or the primary chosen UI language so localized
+# .desktop Name[xx]/GenericName[xx]/Comment[xx]/Keywords[xx] work even when
+# [Formats] LANG stays en_US.UTF-8.
+if [ -z "${LC_MESSAGES:-}" ]; then
+  if [ -n "${LC_ALL:-}" ]; then
+    export LC_MESSAGES="$LC_ALL"
+  else
+    _ui_lang="${LANGUAGE%%:*}"
+    if [ -z "$_ui_lang" ] && [ -r "$config/plasma-localerc" ]; then
+      _ui_lang="$(awk -F= '/^\[/{s=$0;next} s=="[Translations]" && $1=="LANGUAGE"{print $2; exit}' "$config/plasma-localerc" | cut -d: -f1)"
+    fi
+    if [ -n "$_ui_lang" ]; then
+      export LC_MESSAGES="$_ui_lang"
+    fi
+  fi
+fi
+
 exec /usr/bin/startplasma-wayland "$@"
