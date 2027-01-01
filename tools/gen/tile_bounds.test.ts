@@ -348,7 +348,7 @@ describe("Round ADG: ambrosia_tiles minimum/maximum size clamping across all 15 
         const filesSvc = readFileSync(join(ROOT, "files/ambrosia-files.service"), "utf8");
         expect(filesSvc).toContain("ambrosia-menuview.service");
         const menuBar = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
-        expect(menuBar).toContain('Apps.activeName === "Files" && bar.appTitles.length === 0');
+        expect(menuBar).toContain('(Apps.normAppId(Apps.activeId) === "org.ambrosia.files" || Apps.activeName === "Files") && bar.appTitles.length === 0');
     });
 
     test("Round ADS: login-restored minimized windows seed FocusChain without un-minimizing, Dock never dims minimized icons, and Cmd-Tab spans all Spaces", () => {
