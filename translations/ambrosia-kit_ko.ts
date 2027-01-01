@@ -427,5 +427,25 @@
       <source>The document could not be printed.</source>
       <translation>문서를 프린트할 수 없습니다.</translation>
     </message>
+    <message>
+      <source>Not a regular file.</source>
+      <translation>일반 파일이 아닙니다.</translation>
+    </message>
+    <message>
+      <source>Failed to copy HDR photo.</source>
+      <translation>HDR 사진을 복사하지 못했습니다.</translation>
+    </message>
+    <message>
+      <source>Failed to update orientation tag.</source>
+      <translation>방향 태그를 업데이트하지 못했습니다.</translation>
+    </message>
+    <message>
+      <source>Unsupported image format.</source>
+      <translation>지원되지 않는 이미지 포맷입니다.</translation>
+    </message>
+    <message>
+      <source>Image dimensions are too large to rotate.</source>
+      <translation>이미지 크기가 너무 커서 회전할 수 없습니다.</translation>
+    </message>
 </context>
 </TS>

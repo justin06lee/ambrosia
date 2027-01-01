@@ -1934,5 +1934,9 @@ For help creating a good password, click the key.</source>
       <source>Close Quick Look</source>
       <translation>훑어보기 닫기</translation>
     </message>
+    <message>
+      <source>No items</source>
+      <translation>항목 없음</translation>
+    </message>
 </context>
 </TS>

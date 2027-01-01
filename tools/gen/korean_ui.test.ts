@@ -3661,4 +3661,26 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(Stacks.parseExternalDrives(extJson, { externalDisks: true }, trAr)[0].name).toBe(ar["External Drive"]);
         expect(Stacks.parseNetworkMounts(":/// /// nfs4 rw 0 0", { servers: true }, trKo)[0].name).toBe(ko["Network Volume"]);
     });
+
+    test("Round AJQ: Files itemmeta.h folder counts & shared kit/pictureturn.h rotation errors localize via Ambrosia context", () => {
+        const meta = readFileSync(join(ROOT, "files/src/itemmeta.h"), "utf8");
+        expect(meta).toContain('QCoreApplication::translate("Ambrosia", "No items")');
+        expect(meta).toContain('QCoreApplication::translate("Ambrosia", "1 item")');
+        expect(meta).toContain('QCoreApplication::translate("Ambrosia", "%1 items")');
+        expect(meta).not.toContain('QStringLiteral("No items")');
+        expect(meta).not.toContain('QStringLiteral("1 item")');
+        expect(meta).not.toContain('QStringLiteral("%1 items")');
+
+        const turn = readFileSync(join(ROOT, "kit/pictureturn.h"), "utf8");
+        for (const msg of [
+            "Not a regular file.",
+            "Failed to copy HDR photo.",
+            "Failed to update orientation tag.",
+            "Unsupported image format.",
+            "Image dimensions are too large to rotate.",
+        ]) {
+            expect(turn).toContain(`QCoreApplication::translate("Ambrosia", "${msg}")`);
+            expect(turn).not.toContain(`QStringLiteral("${msg}")`);
+        }
+    });
 });

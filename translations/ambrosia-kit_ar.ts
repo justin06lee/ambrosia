@@ -427,5 +427,25 @@
       <source>The document could not be printed.</source>
       <translation>تعذّرت طباعة المستند.</translation>
     </message>
+    <message>
+      <source>Not a regular file.</source>
+      <translation>ليس ملفًا عاديًا.</translation>
+    </message>
+    <message>
+      <source>Failed to copy HDR photo.</source>
+      <translation>فشل نسخ صورة HDR.</translation>
+    </message>
+    <message>
+      <source>Failed to update orientation tag.</source>
+      <translation>فشل تحديث علامة الاتجاه.</translation>
+    </message>
+    <message>
+      <source>Unsupported image format.</source>
+      <translation>تنسيق صورة غير مدعوم.</translation>
+    </message>
+    <message>
+      <source>Image dimensions are too large to rotate.</source>
+      <translation>أبعاد الصورة كبيرة جدًا بحيث لا يمكن تدويرها.</translation>
+    </message>
 </context>
 </TS>

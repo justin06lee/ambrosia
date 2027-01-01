@@ -224,11 +224,11 @@ inline Result probe(const QString &path, bool dir, bool showHidden)
         ::closedir(d);
         out.emptyDir = (count == 0);
         if (count == 0)
-            out.itemInfo = QStringLiteral("No items");
+            out.itemInfo = QCoreApplication::translate("Ambrosia", "No items");
         else if (count == 1)
-            out.itemInfo = QStringLiteral("1 item");
+            out.itemInfo = QCoreApplication::translate("Ambrosia", "1 item");
         else
-            out.itemInfo = QStringLiteral("%1 items").arg(count);
+            out.itemInfo = QCoreApplication::translate("Ambrosia", "%1 items").arg(count);
         return out;
     }
 
