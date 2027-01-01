@@ -112,17 +112,6 @@ describe("Real compiled apps offscreen launch, big-data first-frame & zero-warni
                 const line = "The quick brown fox jumps over the lazy dog while auditing Ambrosia TextEdit performance on large documents.\n";
                 writeFileSync(bigTxt, line.repeat(1000).repeat(190));
 
-                // 5,000 scratch .md notes in the real Notes/ subfolder that Notes Store::read() reads
-                const notesDir = join(tmp, "notes5000");
-                const notesSub = join(notesDir, "Notes");
-                mkdirSync(notesSub, { recursive: true });
-                for (let i = 0; i < 5000; i++) {
-                    writeFileSync(
-                        join(notesSub, `note-${String(i).padStart(4, "0")}.md`),
-                        `# Quarterly Note ${i}\n\nDetailed body text for note ${i} with #tag${i % 20}.\n`,
-                    );
-                }
-
                 // 5,000 scratch emails in the real messages.json JSON-array schema that MailStore::load() reads
                 const mailDir = join(tmp, "mail5000");
                 mkdirSync(mailDir, { recursive: true });
@@ -172,22 +161,39 @@ describe("Real compiled apps offscreen launch, big-data first-frame & zero-warni
                 rics.push("END:VCALENDAR\n");
                 writeFileSync(join(remDir, "tasks.ics"), rics.join("\n"));
 
+                // Seed the 5,000-file Notes tree lazily AFTER mail-5000 runs so Mail's
+                // startup QSettings/mail.conf fsync on macOS APFS does not stall flushing
+                // 5,000 unrelated .md inode creations from this test harness.
+                const notesDir = join(tmp, "notes5000");
+                const seedNotes5000 = () => {
+                    const notesSub = join(notesDir, "Notes");
+                    mkdirSync(notesSub, { recursive: true });
+                    for (let i = 0; i < 5000; i++) {
+                        writeFileSync(
+                            join(notesSub, `note-${String(i).padStart(4, "0")}.md`),
+                            `# Quarterly Note ${i}\n\nDetailed body text for note ${i} with #tag${i % 20}.\n`,
+                        );
+                    }
+                };
+
                 const bigCases: Array<{
                     label: string;
                     app: keyof typeof baseEmpty;
                     args: string[];
                     maxMs: number;
                     minDeltaBytes: number;
+                    prepare?: () => void;
                 }> = [
                     { label: "textedit-20mb", app: "textedit", args: [bigTxt], maxMs: 2500, minDeltaBytes: 80000 },
-                    { label: "notes-5000", app: "notes", args: ["--store", notesDir], maxMs: 1000, minDeltaBytes: 50000 },
                     { label: "mail-5000", app: "mail", args: ["--store", mailDir], maxMs: 2500, minDeltaBytes: 30000 },
                     { label: "calendar-2000", app: "calendar", args: ["--store", calDir, "--reminders", remDir, "--view", "month", "--day", "2026-12-15"], maxMs: 1000, minDeltaBytes: 20000 },
                     { label: "reminders-2000", app: "reminders", args: ["--store", remDir], maxMs: 1000, minDeltaBytes: 30000 },
+                    { label: "notes-5000", app: "notes", args: ["--store", notesDir], maxMs: 1000, minDeltaBytes: 50000, prepare: seedNotes5000 },
                 ];
 
                 const report: string[] = [];
                 for (const c of bigCases) {
+                    if (c.prepare) c.prepare();
                     const out = runRealApp(c.app, c.args, tmp, c.label);
                     const base = baseEmpty[c.app];
                     const delta = out.pngSize - base.pngSize;
