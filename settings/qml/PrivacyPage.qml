@@ -206,9 +206,10 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Analytics & Improvements: Not available")
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "analyticsBars"; tint: "blue" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Analytics & Improvements") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "analyticsBars"; tint: "blue" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.right: analyticsNa.left; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Analytics & Improvements") }
             Label {
+                id: analyticsNa
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
@@ -223,9 +224,10 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Advertising: Not available")
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "megaphone"; tint: "blue" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Advertising") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "megaphone"; tint: "blue" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.right: adsNa.left; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Advertising") }
             Label {
+                id: adsNa
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
@@ -243,9 +245,10 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("App Privacy Report: Not available")
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "sparkles"; tint: "purple" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("App Privacy Report") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "sparkles"; tint: "purple" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.right: reportNa.left; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("App Privacy Report") }
             Label {
+                id: reportNa
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
@@ -263,9 +266,10 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Location Access Report: Not available")
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "locationArrow"; tint: "blue" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Location Access Report") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "locationArrow"; tint: "blue" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.right: locReportNa.left; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Location Access Report") }
             Label {
+                id: locReportNa
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
@@ -321,9 +325,10 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Background Security Improvements: Not available")
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "shieldCheck"; tint: "blue" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Background Security Improvements") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "shieldCheck"; tint: "blue" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.right: bgSecNa.left; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Background Security Improvements") }
             Label {
+                id: bgSecNa
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary
@@ -340,9 +345,10 @@ Page {
             opacity: 0.55
             Accessible.role: Accessible.StaticText
             Accessible.name: qsTr("Lockdown Mode: Not available")
-            PaneIcon { x: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "privacy"; tint: "blue" }
-            Label { x: 40.5; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Lockdown Mode") }
+            PaneIcon { anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter; size: Look.icon; glyph: "privacy"; tint: "blue" }
+            Label { anchors.left: parent.left; anchors.leftMargin: 40.5; anchors.right: lockdownNa.left; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: qsTr("Lockdown Mode") }
             Label {
+                id: lockdownNa
                 anchors.right: parent.right; anchors.rightMargin: Look.boxPadding
                 anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 color: Theme.color.label.secondary

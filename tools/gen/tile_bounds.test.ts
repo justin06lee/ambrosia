@@ -690,7 +690,13 @@ trap '
   fi
   exit 0
 ' TERM INT
-while true; do sleep 0.2; done
+ORIG_PPID=$PPID
+i=0
+while [ $i -lt 150 ]; do
+  [ "$(ps -o ppid= -p $$ 2>/dev/null | tr -d ' ')" = "$ORIG_PPID" ] || exit 0
+  sleep 0.2
+  i=$((i + 1))
+done
 `,
                 { mode: 0o755 },
             );
