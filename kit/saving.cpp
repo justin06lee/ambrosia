@@ -7,6 +7,7 @@
 #include <KWindowShadow>
 #endif
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
@@ -77,7 +78,7 @@ QString Places::name(const QString &folder) const
 {
     const QString clean = QDir::cleanPath(folder);
     if (clean == QLatin1String("/"))
-        return QStringLiteral("Computer");
+        return QCoreApplication::translate("Ambrosia", "Computer");
     return QFileInfo(clean).fileName();
 }
 
@@ -98,7 +99,7 @@ QUrl Places::url(const QString &path) const
 
 void Places::browse(int id, const QString &folder, const QString &name, const QString &filter)
 {
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Save"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Save"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setAcceptMode(QFileDialog::AcceptSave);

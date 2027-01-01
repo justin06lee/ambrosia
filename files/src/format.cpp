@@ -53,7 +53,7 @@ QString Format::date(qint64 secs, int level)
     const QString day = when.date() == today ? QCoreApplication::translate("Ambrosia", "Today")
         : when.date() == today.addDays(-1)    ? QCoreApplication::translate("Ambrosia", "Yesterday")
         : when.date() == today.addDays(1)     ? QCoreApplication::translate("Ambrosia", "Tomorrow")
-        : level == 0                          ? locale.toString(when.date(), QStringLiteral("MMM d, yyyy"))
+        : level == 0                          ? kitFormatMediumDate(when.date(), locale)
                                               : kitFormatShortDate(when.date(), locale);
     switch (level) {
     case 0:
@@ -71,7 +71,7 @@ QString Format::longDate(qint64 secs)
         return QStringLiteral("--");
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QLocale locale = QLocale().language() == QLocale::C ? QLocale(QLocale::English, QLocale::UnitedStates) : QLocale();
-    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMMM d, yyyy")),
+    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(kitFormatLongDate(when.date(), locale),
                                           kitFormatTimeShort(when.time(), locale));
 }
 
@@ -81,7 +81,7 @@ QString Format::secondsDate(qint64 secs)
         return QStringLiteral("--");
     const QDateTime when = QDateTime::fromSecsSinceEpoch(secs);
     const QLocale locale;
-    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(locale.toString(when.date(), QStringLiteral("MMM d, yyyy")),
+    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(kitFormatMediumDate(when.date(), locale),
                                           kitFormatTimeSeconds(when.time(), locale));
 }
 
@@ -101,106 +101,106 @@ namespace {
 
 // Finder's names for the kinds people meet most; others take
 // shared-mime-info's description.
-const QHash<QString, QString> &finderKinds()
+const QHash<QString, const char *> &finderKinds()
 {
-    static const QHash<QString, QString> kinds = {
-        {QStringLiteral("application/pdf"), QStringLiteral("PDF Document")},
-        {QStringLiteral("application/rtf"), QStringLiteral("Rich Text Document")},
-        {QStringLiteral("text/rtf"), QStringLiteral("Rich Text Document")},
-        {QStringLiteral("application/vnd.openxmlformats-officedocument.wordprocessingml.document"), QStringLiteral("Word 2007 (.docx) Document")},
-        {QStringLiteral("application/msword"), QStringLiteral("Word 97 (.doc) Document")},
-        {QStringLiteral("application/vnd.oasis.opendocument.text"), QStringLiteral("OpenDocument Text (.odt) Document")},
-        {QStringLiteral("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), QStringLiteral("Excel (.xlsx) Spreadsheet")},
-        {QStringLiteral("application/vnd.ms-excel"), QStringLiteral("Excel (.xls) Spreadsheet")},
-        {QStringLiteral("application/vnd.oasis.opendocument.spreadsheet"), QStringLiteral("OpenDocument Spreadsheet")},
-        {QStringLiteral("application/vnd.openxmlformats-officedocument.presentationml.presentation"), QStringLiteral("PowerPoint (.pptx) Presentation")},
-        {QStringLiteral("application/vnd.ms-powerpoint"), QStringLiteral("PowerPoint (.ppt) Presentation")},
-        {QStringLiteral("application/vnd.oasis.opendocument.presentation"), QStringLiteral("OpenDocument Presentation")},
-        {QStringLiteral("text/plain"), QStringLiteral("Plain Text")},
-        {QStringLiteral("text/markdown"), QStringLiteral("Markdown Document")},
-        {QStringLiteral("text/html"), QStringLiteral("HTML text")},
-        {QStringLiteral("text/css"), QStringLiteral("CSS style sheet")},
-        {QStringLiteral("text/csv"), QStringLiteral("comma-separated values")},
-        {QStringLiteral("text/tab-separated-values"), QStringLiteral("tab-separated values")},
-        {QStringLiteral("application/json"), QStringLiteral("JSON File")},
-        {QStringLiteral("application/yaml"), QStringLiteral("YAML Document")},
-        {QStringLiteral("text/yaml"), QStringLiteral("YAML Document")},
-        {QStringLiteral("application/x-yaml"), QStringLiteral("YAML Document")},
-        {QStringLiteral("application/toml"), QStringLiteral("TOML Document")},
-        {QStringLiteral("application/xml"), QStringLiteral("XML text")},
-        {QStringLiteral("application/sql"), QStringLiteral("SQL Script")},
-        {QStringLiteral("application/x-sqlite3"), QStringLiteral("SQLite Database")},
-        {QStringLiteral("application/vnd.sqlite3"), QStringLiteral("SQLite Database")},
-        {QStringLiteral("application/x-ipynb+json"), QStringLiteral("Jupyter Notebook")},
-        {QStringLiteral("application/wasm"), QStringLiteral("WebAssembly Module")},
-        {QStringLiteral("application/x-shellscript"), QStringLiteral("Shell Script")},
-        {QStringLiteral("text/x-makefile"), QStringLiteral("Makefile")},
-        {QStringLiteral("text/x-python3"), QStringLiteral("Python Script")},
-        {QStringLiteral("text/x-python"), QStringLiteral("Python Script")},
-        {QStringLiteral("text/x-c++src"), QStringLiteral("C++ Source")},
-        {QStringLiteral("text/x-c++hdr"), QStringLiteral("C++ Header Source")},
-        {QStringLiteral("text/x-csrc"), QStringLiteral("C Source")},
-        {QStringLiteral("text/x-chdr"), QStringLiteral("C Header Source")},
-        {QStringLiteral("text/rust"), QStringLiteral("Rust Source")},
-        {QStringLiteral("text/x-go"), QStringLiteral("Go Source")},
-        {QStringLiteral("text/x-qml"), QStringLiteral("QML Source")},
-        {QStringLiteral("application/typescript"), QStringLiteral("TypeScript Source")},
-        {QStringLiteral("text/x-typescript"), QStringLiteral("TypeScript Source")},
-        {QStringLiteral("application/javascript"), QStringLiteral("JavaScript script")},
-        {QStringLiteral("text/javascript"), QStringLiteral("JavaScript script")},
-        {QStringLiteral("image/png"), QStringLiteral("PNG image")},
-        {QStringLiteral("image/jpeg"), QStringLiteral("JPEG image")},
-        {QStringLiteral("image/gif"), QStringLiteral("GIF image")},
-        {QStringLiteral("image/heif"), QStringLiteral("HEIF image")},
-        {QStringLiteral("image/heic"), QStringLiteral("HEIF image")},
-        {QStringLiteral("image/avif"), QStringLiteral("AVIF image")},
-        {QStringLiteral("image/jxl"), QStringLiteral("JPEG XL image")},
-        {QStringLiteral("image/webp"), QStringLiteral("WebP image")},
-        {QStringLiteral("image/svg+xml"), QStringLiteral("SVG image")},
-        {QStringLiteral("image/tiff"), QStringLiteral("TIFF image")},
-        {QStringLiteral("image/bmp"), QStringLiteral("Windows BMP image")},
-        {QStringLiteral("image/vnd.adobe.photoshop"), QStringLiteral("Adobe Photoshop document")},
-        {QStringLiteral("image/x-adobe-dng"), QStringLiteral("Digital Negative image")},
-        {QStringLiteral("application/zip"), QStringLiteral("ZIP archive")},
-        {QStringLiteral("application/x-tar"), QStringLiteral("tar archive")},
-        {QStringLiteral("application/gzip"), QStringLiteral("gzip compressed archive")},
-        {QStringLiteral("application/x-compressed-tar"), QStringLiteral("gzip tar archive")},
-        {QStringLiteral("application/zstd"), QStringLiteral("Zstandard archive")},
-        {QStringLiteral("application/x-zstd-compressed-tar"), QStringLiteral("Zstandard tar archive")},
-        {QStringLiteral("application/x-xz"), QStringLiteral("XZ archive")},
-        {QStringLiteral("application/x-xz-compressed-tar"), QStringLiteral("XZ tar archive")},
-        {QStringLiteral("application/x-bzip2"), QStringLiteral("bzip2 archive")},
-        {QStringLiteral("application/x-7z-compressed"), QStringLiteral("7-Zip archive")},
-        {QStringLiteral("application/x-iso9660-image"), QStringLiteral("Disk Image")},
-        {QStringLiteral("application/x-apple-diskimage"), QStringLiteral("Disk Image")},
-        {QStringLiteral("application/vnd.debian.binary-package"), QStringLiteral("Debian Package")},
-        {QStringLiteral("application/x-rpm"), QStringLiteral("RPM Package")},
-        {QStringLiteral("application/vnd.flatpak.ref"), QStringLiteral("Flatpak Reference")},
-        {QStringLiteral("application/x-bittorrent"), QStringLiteral("BitTorrent Document")},
-        {QStringLiteral("audio/mpeg"), QStringLiteral("MP3 audio")},
-        {QStringLiteral("audio/flac"), QStringLiteral("FLAC audio")},
-        {QStringLiteral("audio/x-wav"), QStringLiteral("Waveform audio")},
-        {QStringLiteral("audio/mp4"), QStringLiteral("MPEG-4 audio")},
-        {QStringLiteral("audio/aac"), QStringLiteral("AAC audio")},
-        {QStringLiteral("audio/ogg"), QStringLiteral("Ogg Vorbis audio")},
-        {QStringLiteral("audio/opus"), QStringLiteral("Opus audio")},
-        {QStringLiteral("audio/aiff"), QStringLiteral("AIFF audio")},
-        {QStringLiteral("audio/x-aiff"), QStringLiteral("AIFF audio")},
-        {QStringLiteral("video/mp4"), QStringLiteral("MPEG-4 movie")},
-        {QStringLiteral("video/quicktime"), QStringLiteral("QuickTime movie")},
-        {QStringLiteral("video/x-matroska"), QStringLiteral("Matroska video")},
-        {QStringLiteral("video/webm"), QStringLiteral("WebM video")},
-        {QStringLiteral("text/calendar"), QStringLiteral("iCalendar Event")},
-        {QStringLiteral("text/vcard"), QStringLiteral("vCard Contact")},
-        {QStringLiteral("message/rfc822"), QStringLiteral("Email Message")},
-        {QStringLiteral("application/epub+zip"), QStringLiteral("EPUB Publication")},
-        {QStringLiteral("font/ttf"), QStringLiteral("TrueType font")},
-        {QStringLiteral("font/otf"), QStringLiteral("OpenType font")},
-        {QStringLiteral("font/woff2"), QStringLiteral("WOFF2 Web Font")},
-        {QStringLiteral("application/pkix-cert"), QStringLiteral("X.509 Certificate")},
-        {QStringLiteral("application/x-x509-ca-cert"), QStringLiteral("X.509 Certificate")},
-        {QStringLiteral("application/x-executable"), QStringLiteral("Unix executable")},
-        {QStringLiteral("application/x-desktop"), QStringLiteral("Application")},
+    static const QHash<QString, const char *> kinds = {
+        {QStringLiteral("application/pdf"), QT_TRANSLATE_NOOP("Ambrosia", "PDF Document")},
+        {QStringLiteral("application/rtf"), QT_TRANSLATE_NOOP("Ambrosia", "Rich Text Document")},
+        {QStringLiteral("text/rtf"), QT_TRANSLATE_NOOP("Ambrosia", "Rich Text Document")},
+        {QStringLiteral("application/vnd.openxmlformats-officedocument.wordprocessingml.document"), QT_TRANSLATE_NOOP("Ambrosia", "Word 2007 (.docx) Document")},
+        {QStringLiteral("application/msword"), QT_TRANSLATE_NOOP("Ambrosia", "Word 97 (.doc) Document")},
+        {QStringLiteral("application/vnd.oasis.opendocument.text"), QT_TRANSLATE_NOOP("Ambrosia", "OpenDocument Text (.odt) Document")},
+        {QStringLiteral("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), QT_TRANSLATE_NOOP("Ambrosia", "Excel (.xlsx) Spreadsheet")},
+        {QStringLiteral("application/vnd.ms-excel"), QT_TRANSLATE_NOOP("Ambrosia", "Excel (.xls) Spreadsheet")},
+        {QStringLiteral("application/vnd.oasis.opendocument.spreadsheet"), QT_TRANSLATE_NOOP("Ambrosia", "OpenDocument Spreadsheet")},
+        {QStringLiteral("application/vnd.openxmlformats-officedocument.presentationml.presentation"), QT_TRANSLATE_NOOP("Ambrosia", "PowerPoint (.pptx) Presentation")},
+        {QStringLiteral("application/vnd.ms-powerpoint"), QT_TRANSLATE_NOOP("Ambrosia", "PowerPoint (.ppt) Presentation")},
+        {QStringLiteral("application/vnd.oasis.opendocument.presentation"), QT_TRANSLATE_NOOP("Ambrosia", "OpenDocument Presentation")},
+        {QStringLiteral("text/plain"), QT_TRANSLATE_NOOP("Ambrosia", "Plain Text")},
+        {QStringLiteral("text/markdown"), QT_TRANSLATE_NOOP("Ambrosia", "Markdown Document")},
+        {QStringLiteral("text/html"), QT_TRANSLATE_NOOP("Ambrosia", "HTML text")},
+        {QStringLiteral("text/css"), QT_TRANSLATE_NOOP("Ambrosia", "CSS style sheet")},
+        {QStringLiteral("text/csv"), QT_TRANSLATE_NOOP("Ambrosia", "comma-separated values")},
+        {QStringLiteral("text/tab-separated-values"), QT_TRANSLATE_NOOP("Ambrosia", "tab-separated values")},
+        {QStringLiteral("application/json"), QT_TRANSLATE_NOOP("Ambrosia", "JSON File")},
+        {QStringLiteral("application/yaml"), QT_TRANSLATE_NOOP("Ambrosia", "YAML Document")},
+        {QStringLiteral("text/yaml"), QT_TRANSLATE_NOOP("Ambrosia", "YAML Document")},
+        {QStringLiteral("application/x-yaml"), QT_TRANSLATE_NOOP("Ambrosia", "YAML Document")},
+        {QStringLiteral("application/toml"), QT_TRANSLATE_NOOP("Ambrosia", "TOML Document")},
+        {QStringLiteral("application/xml"), QT_TRANSLATE_NOOP("Ambrosia", "XML text")},
+        {QStringLiteral("application/sql"), QT_TRANSLATE_NOOP("Ambrosia", "SQL Script")},
+        {QStringLiteral("application/x-sqlite3"), QT_TRANSLATE_NOOP("Ambrosia", "SQLite Database")},
+        {QStringLiteral("application/vnd.sqlite3"), QT_TRANSLATE_NOOP("Ambrosia", "SQLite Database")},
+        {QStringLiteral("application/x-ipynb+json"), QT_TRANSLATE_NOOP("Ambrosia", "Jupyter Notebook")},
+        {QStringLiteral("application/wasm"), QT_TRANSLATE_NOOP("Ambrosia", "WebAssembly Module")},
+        {QStringLiteral("application/x-shellscript"), QT_TRANSLATE_NOOP("Ambrosia", "Shell Script")},
+        {QStringLiteral("text/x-makefile"), QT_TRANSLATE_NOOP("Ambrosia", "Makefile")},
+        {QStringLiteral("text/x-python3"), QT_TRANSLATE_NOOP("Ambrosia", "Python Script")},
+        {QStringLiteral("text/x-python"), QT_TRANSLATE_NOOP("Ambrosia", "Python Script")},
+        {QStringLiteral("text/x-c++src"), QT_TRANSLATE_NOOP("Ambrosia", "C++ Source")},
+        {QStringLiteral("text/x-c++hdr"), QT_TRANSLATE_NOOP("Ambrosia", "C++ Header Source")},
+        {QStringLiteral("text/x-csrc"), QT_TRANSLATE_NOOP("Ambrosia", "C Source")},
+        {QStringLiteral("text/x-chdr"), QT_TRANSLATE_NOOP("Ambrosia", "C Header Source")},
+        {QStringLiteral("text/rust"), QT_TRANSLATE_NOOP("Ambrosia", "Rust Source")},
+        {QStringLiteral("text/x-go"), QT_TRANSLATE_NOOP("Ambrosia", "Go Source")},
+        {QStringLiteral("text/x-qml"), QT_TRANSLATE_NOOP("Ambrosia", "QML Source")},
+        {QStringLiteral("application/typescript"), QT_TRANSLATE_NOOP("Ambrosia", "TypeScript Source")},
+        {QStringLiteral("text/x-typescript"), QT_TRANSLATE_NOOP("Ambrosia", "TypeScript Source")},
+        {QStringLiteral("application/javascript"), QT_TRANSLATE_NOOP("Ambrosia", "JavaScript script")},
+        {QStringLiteral("text/javascript"), QT_TRANSLATE_NOOP("Ambrosia", "JavaScript script")},
+        {QStringLiteral("image/png"), QT_TRANSLATE_NOOP("Ambrosia", "PNG image")},
+        {QStringLiteral("image/jpeg"), QT_TRANSLATE_NOOP("Ambrosia", "JPEG image")},
+        {QStringLiteral("image/gif"), QT_TRANSLATE_NOOP("Ambrosia", "GIF image")},
+        {QStringLiteral("image/heif"), QT_TRANSLATE_NOOP("Ambrosia", "HEIF image")},
+        {QStringLiteral("image/heic"), QT_TRANSLATE_NOOP("Ambrosia", "HEIF image")},
+        {QStringLiteral("image/avif"), QT_TRANSLATE_NOOP("Ambrosia", "AVIF image")},
+        {QStringLiteral("image/jxl"), QT_TRANSLATE_NOOP("Ambrosia", "JPEG XL image")},
+        {QStringLiteral("image/webp"), QT_TRANSLATE_NOOP("Ambrosia", "WebP image")},
+        {QStringLiteral("image/svg+xml"), QT_TRANSLATE_NOOP("Ambrosia", "SVG image")},
+        {QStringLiteral("image/tiff"), QT_TRANSLATE_NOOP("Ambrosia", "TIFF image")},
+        {QStringLiteral("image/bmp"), QT_TRANSLATE_NOOP("Ambrosia", "Windows BMP image")},
+        {QStringLiteral("image/vnd.adobe.photoshop"), QT_TRANSLATE_NOOP("Ambrosia", "Adobe Photoshop document")},
+        {QStringLiteral("image/x-adobe-dng"), QT_TRANSLATE_NOOP("Ambrosia", "Digital Negative image")},
+        {QStringLiteral("application/zip"), QT_TRANSLATE_NOOP("Ambrosia", "ZIP archive")},
+        {QStringLiteral("application/x-tar"), QT_TRANSLATE_NOOP("Ambrosia", "tar archive")},
+        {QStringLiteral("application/gzip"), QT_TRANSLATE_NOOP("Ambrosia", "gzip compressed archive")},
+        {QStringLiteral("application/x-compressed-tar"), QT_TRANSLATE_NOOP("Ambrosia", "gzip tar archive")},
+        {QStringLiteral("application/zstd"), QT_TRANSLATE_NOOP("Ambrosia", "Zstandard archive")},
+        {QStringLiteral("application/x-zstd-compressed-tar"), QT_TRANSLATE_NOOP("Ambrosia", "Zstandard tar archive")},
+        {QStringLiteral("application/x-xz"), QT_TRANSLATE_NOOP("Ambrosia", "XZ archive")},
+        {QStringLiteral("application/x-xz-compressed-tar"), QT_TRANSLATE_NOOP("Ambrosia", "XZ tar archive")},
+        {QStringLiteral("application/x-bzip2"), QT_TRANSLATE_NOOP("Ambrosia", "bzip2 archive")},
+        {QStringLiteral("application/x-7z-compressed"), QT_TRANSLATE_NOOP("Ambrosia", "7-Zip archive")},
+        {QStringLiteral("application/x-iso9660-image"), QT_TRANSLATE_NOOP("Ambrosia", "Disk Image")},
+        {QStringLiteral("application/x-apple-diskimage"), QT_TRANSLATE_NOOP("Ambrosia", "Disk Image")},
+        {QStringLiteral("application/vnd.debian.binary-package"), QT_TRANSLATE_NOOP("Ambrosia", "Debian Package")},
+        {QStringLiteral("application/x-rpm"), QT_TRANSLATE_NOOP("Ambrosia", "RPM Package")},
+        {QStringLiteral("application/vnd.flatpak.ref"), QT_TRANSLATE_NOOP("Ambrosia", "Flatpak Reference")},
+        {QStringLiteral("application/x-bittorrent"), QT_TRANSLATE_NOOP("Ambrosia", "BitTorrent Document")},
+        {QStringLiteral("audio/mpeg"), QT_TRANSLATE_NOOP("Ambrosia", "MP3 audio")},
+        {QStringLiteral("audio/flac"), QT_TRANSLATE_NOOP("Ambrosia", "FLAC audio")},
+        {QStringLiteral("audio/x-wav"), QT_TRANSLATE_NOOP("Ambrosia", "Waveform audio")},
+        {QStringLiteral("audio/mp4"), QT_TRANSLATE_NOOP("Ambrosia", "MPEG-4 audio")},
+        {QStringLiteral("audio/aac"), QT_TRANSLATE_NOOP("Ambrosia", "AAC audio")},
+        {QStringLiteral("audio/ogg"), QT_TRANSLATE_NOOP("Ambrosia", "Ogg Vorbis audio")},
+        {QStringLiteral("audio/opus"), QT_TRANSLATE_NOOP("Ambrosia", "Opus audio")},
+        {QStringLiteral("audio/aiff"), QT_TRANSLATE_NOOP("Ambrosia", "AIFF audio")},
+        {QStringLiteral("audio/x-aiff"), QT_TRANSLATE_NOOP("Ambrosia", "AIFF audio")},
+        {QStringLiteral("video/mp4"), QT_TRANSLATE_NOOP("Ambrosia", "MPEG-4 movie")},
+        {QStringLiteral("video/quicktime"), QT_TRANSLATE_NOOP("Ambrosia", "QuickTime movie")},
+        {QStringLiteral("video/x-matroska"), QT_TRANSLATE_NOOP("Ambrosia", "Matroska video")},
+        {QStringLiteral("video/webm"), QT_TRANSLATE_NOOP("Ambrosia", "WebM video")},
+        {QStringLiteral("text/calendar"), QT_TRANSLATE_NOOP("Ambrosia", "iCalendar Event")},
+        {QStringLiteral("text/vcard"), QT_TRANSLATE_NOOP("Ambrosia", "vCard Contact")},
+        {QStringLiteral("message/rfc822"), QT_TRANSLATE_NOOP("Ambrosia", "Email Message")},
+        {QStringLiteral("application/epub+zip"), QT_TRANSLATE_NOOP("Ambrosia", "EPUB Publication")},
+        {QStringLiteral("font/ttf"), QT_TRANSLATE_NOOP("Ambrosia", "TrueType font")},
+        {QStringLiteral("font/otf"), QT_TRANSLATE_NOOP("Ambrosia", "OpenType font")},
+        {QStringLiteral("font/woff2"), QT_TRANSLATE_NOOP("Ambrosia", "WOFF2 Web Font")},
+        {QStringLiteral("application/pkix-cert"), QT_TRANSLATE_NOOP("Ambrosia", "X.509 Certificate")},
+        {QStringLiteral("application/x-x509-ca-cert"), QT_TRANSLATE_NOOP("Ambrosia", "X.509 Certificate")},
+        {QStringLiteral("application/x-executable"), QT_TRANSLATE_NOOP("Ambrosia", "Unix executable")},
+        {QStringLiteral("application/x-desktop"), QT_TRANSLATE_NOOP("Ambrosia", "Application")},
     };
     return kinds;
 }
@@ -244,10 +244,10 @@ QString Format::kind(const QString &name, bool dir)
         return QCoreApplication::translate("Ambrosia", "Document");
     const auto &kinds = finderKinds();
     if (auto it = kinds.find(mime.name()); it != kinds.end())
-        return QCoreApplication::translate("Ambrosia", it->toUtf8().constData());
+        return QCoreApplication::translate("Ambrosia", it.value());
     for (const QString &alias : mime.aliases())
         if (auto it = kinds.find(alias); it != kinds.end())
-            return QCoreApplication::translate("Ambrosia", it->toUtf8().constData());
+            return QCoreApplication::translate("Ambrosia", it.value());
     QString comment = mime.comment();
     if (!comment.isEmpty())
         comment[0] = comment[0].toUpper();
@@ -259,8 +259,8 @@ QString Format::shortKind(const QString &kind)
     // "Plain Text" is "Text"; an acronym's document, archive, image, audio
     // or movie is the acronym ("PDF", "ZIP", "PNG"). "JSON File", "HTML
     // text" and "Markdown Document" have no shorter name.
-    if (kind == QLatin1String("Plain Text"))
-        return QStringLiteral("Text");
+    if (kind == QLatin1String("Plain Text") || kind == QCoreApplication::translate("Ambrosia", "Plain Text"))
+        return QCoreApplication::translate("Ambrosia", "Text");
     static const QRegularExpression acronym(QStringLiteral("^([A-Z0-9][A-Z0-9-]*) (Document|archive|image|audio|movie)$"));
     const auto m = acronym.match(kind);
     return m.hasMatch() ? m.captured(1) : kind;

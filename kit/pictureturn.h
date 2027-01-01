@@ -2,6 +2,7 @@
 
 #include "docmeta.h"
 
+#include <QCoreApplication>
 #include <QBuffer>
 #include <QByteArray>
 #include <QColorSpace>
@@ -35,27 +36,27 @@ namespace PictureTurn
 
 inline QString lockedSaveMessage()
 {
-    return QStringLiteral("The file is locked. Unlock it before saving.");
+    return QCoreApplication::translate("Ambrosia", "The file is locked. Unlock it before saving.");
 }
 
 inline QString multiFrameMessage()
 {
-    return QStringLiteral("This file contains multiple pages or frames and can’t be changed without losing the others.");
+    return QCoreApplication::translate("Ambrosia", "This file contains multiple pages or frames and can’t be changed without losing the others.");
 }
 
 inline QString unsafeMotionPhotoMessage()
 {
-    return QStringLiteral("This motion photo’s embedded video couldn’t be read safely, so it wasn’t changed.");
+    return QCoreApplication::translate("Ambrosia", "This motion photo’s embedded video couldn’t be read safely, so it wasn’t changed.");
 }
 
 inline QString hdrGainMapTurnMessage()
 {
-    return QStringLiteral("This HDR photo has a gain map and no plain orientation tag, so it can’t be rotated without losing its HDR data.");
+    return QCoreApplication::translate("Ambrosia", "This HDR photo has a gain map and no plain orientation tag, so it can’t be rotated without losing its HDR data.");
 }
 
 inline QString hdrGainMapEditMessage()
 {
-    return QStringLiteral("This HDR photo has a gain map and can’t be saved with edits without losing its HDR data.");
+    return QCoreApplication::translate("Ambrosia", "This HDR photo has a gain map and can’t be saved with edits without losing its HDR data.");
 }
 
 inline bool tiffHasMultiplePages(const QString &path)
@@ -1547,7 +1548,7 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     }
     if (motionTrailer.valid() && !appendRangeFromFile(targetPath, motionTrailer.range, out)) {
         if (why)
-            *why = QStringLiteral("Failed to preserve motion photo video trailer.");
+            *why = QCoreApplication::translate("Ambrosia", "Failed to preserve motion photo video trailer.");
         out.cancelWriting();
         return false;
     }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
@@ -56,7 +57,7 @@ inline void kitShareFiles(const QString &target, const QStringList &rawPaths, co
         QUrlQuery q;
         q.addQueryItem(QStringLiteral("subject"),
             !subject.trimmed().isEmpty() ? subject.trimmed()
-                : (names.size() == 1 ? names.constFirst() : QStringLiteral("%1 items").arg(names.size())));
+                : (names.size() == 1 ? names.constFirst() : QCoreApplication::translate("Ambrosia", "%1 items").arg(names.size())));
         if (!QStandardPaths::findExecutable(QStringLiteral("ambrosia-mail")).isEmpty()) {
             mailto.setQuery(q);
             QStringList args;
