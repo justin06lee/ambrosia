@@ -326,12 +326,14 @@ Window {
             // The families: macOS 26 flush full-height sidebar (#f2f2f2 / #252525) with 1pt right divider.
             Rectangle {
                 id: sidebarCard
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: 235
                 height: parent.height
-                topLeftRadius: 14
-                bottomLeftRadius: 14
+                topLeftRadius: Theme.isRtl ? 0 : 14
+                bottomLeftRadius: Theme.isRtl ? 0 : 14
+                topRightRadius: Theme.isRtl ? 14 : 0
+                bottomRightRadius: Theme.isRtl ? 14 : 0
                 color: panel.left
                 clip: true
 
@@ -343,7 +345,8 @@ Window {
                         onActiveChanged: if (active) panel.startSystemMove()
                     }
                     Row {
-                        x: 12
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
                         y: 14
                         spacing: 7
                         HoverHandler { id: fontLightsHover }
@@ -446,7 +449,8 @@ Window {
                         }
                     }
                     Rectangle {
-                        x: 71
+                        anchors.left: parent.left
+                        anchors.leftMargin: 71
                         y: 7.5
                         width: Math.max(82, allLabel.implicitWidth + 28)
                         height: 22.5
@@ -469,7 +473,8 @@ Window {
                         }
                         Words {
                             id: allLabel
-                            x: 7.5
+                            anchors.left: parent.left
+                            anchors.leftMargin: 7.5
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 0.5
                             text: panel.collectionTitle
@@ -558,7 +563,8 @@ Window {
 
                     Words {
                         visible: row.heading
-                        x: 14
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
                         y: 22
                         text: row.modelData.letter
                         px: 11
@@ -567,16 +573,19 @@ Window {
                     }
                     Rectangle {
                         visible: row.chosen
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 27
                         y: 0.5
-                        width: parent.width - 37
                         height: 30.5
                         radius: 10
                         color: panel.active ? panel.chosenFamilyActive : panel.chosenFamily
                     }
                     Rectangle {
                         visible: !row.heading
-                        x: 13
+                        anchors.left: parent.left
+                        anchors.leftMargin: 13
                         y: 3
                         width: 26
                         height: 26
@@ -595,9 +604,12 @@ Window {
                     }
                     Words {
                         visible: !row.heading
-                        x: 45
-                        width: parent.width - 56
+                        anchors.left: parent.left
+                        anchors.leftMargin: 45
+                        anchors.right: parent.right
+                        anchors.rightMargin: 11
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: row.modelData.family
                         font.weight: row.chosen ? 700 : 400
@@ -637,7 +649,7 @@ Window {
         }
 
         Rectangle {
-            x: 235
+            anchors.left: sidebarCard.right
             y: 0
             width: 0.5
             height: parent.height
@@ -646,10 +658,12 @@ Window {
 
         // The bar: the size, and the search.
         Rectangle {
-            x: 236
-            width: parent.width - x
+            anchors.left: sidebarCard.right
+            anchors.leftMargin: 1
+            anchors.right: parent.right
             height: 38
-            topRightRadius: 14
+            topRightRadius: Theme.isRtl ? 0 : 14
+            topLeftRadius: Theme.isRtl ? 14 : 0
             color: panel.barFill
             Rectangle {
                 visible: Theme.increaseContrast || Theme.showBorders
@@ -665,7 +679,8 @@ Window {
 
             Rectangle {
                 id: sizeField
-                x: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 2
                 y: 8
                 width: 56
                 height: 22
@@ -690,7 +705,8 @@ Window {
                 TextInput {
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     id: sizeInput
-                    x: 7
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
                     width: 24
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 1
@@ -759,8 +775,7 @@ Window {
                     Accessible.role: Accessible.Button
                     Accessible.name: qsTr("Sizes")
                     Shape {
-                        x: 5
-                        y: 3
+                        anchors.centerIn: parent
                         width: 10
                         height: 10
                         preferredRendererType: Shape.CurveRenderer
@@ -775,7 +790,8 @@ Window {
                     }
                     Item {
                         id: underSizes
-                        x: -32
+                        anchors.left: parent.left
+                        anchors.leftMargin: -32
                         y: parent.height + 5
                         width: 1
                         height: 1
@@ -806,7 +822,8 @@ Window {
             Rectangle {
                 id: effectsBtn
                 visible: !panel.searching
-                x: 67
+                anchors.left: parent.left
+                anchors.leftMargin: 67
                 y: 7.5
                 width: 24.5
                 height: 22.5
@@ -851,7 +868,8 @@ Window {
             Rectangle {
                 id: moreBtn
                 visible: !panel.searching
-                x: 159.5
+                anchors.left: parent.left
+                anchors.leftMargin: 159.5
                 y: 8
                 width: 24
                 height: 22
@@ -875,10 +893,12 @@ Window {
                 Accessible.role: Accessible.Button
                 Accessible.name: qsTr("Font Actions")
                 Shape {
+                    id: moreChevron
                     anchors.centerIn: parent
                     width: 14
                     height: 12
                     preferredRendererType: Shape.CurveRenderer
+                    transform: Scale { origin.x: moreChevron.width / 2; xScale: Theme.isRtl ? -1 : 1 }
                     ShapePath {
                         strokeColor: panel.ink
                         strokeWidth: 1.45
@@ -930,7 +950,8 @@ Window {
             // The search: a round button that opens into a field.
             Rectangle {
                 id: search
-                x: panel.searching ? 66 : 189.5
+                anchors.left: parent.left
+                anchors.leftMargin: panel.searching ? 66 : 189.5
                 y: 8
                 width: panel.searching ? parent.width - 66 - 22.5 : 22
                 height: 22
@@ -954,7 +975,8 @@ Window {
                 Accessible.role: panel.searching ? Accessible.EditableText : Accessible.Button
                 Accessible.name: qsTr("Search")
                 Shape {
-                    x: 4.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4.5
                     y: 4.5
                     width: 13
                     height: 13
@@ -979,8 +1001,10 @@ Window {
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     id: asked
                     visible: panel.searching
-                    x: 22
-                    width: parent.width - 30
+                    anchors.left: parent.left
+                    anchors.leftMargin: 22
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -1034,9 +1058,10 @@ Window {
         // The family's typefaces (or centered empty prompt matching macOS 26).
         Words {
             visible: panel.faces.length === 0
-            x: 236
+            anchors.left: sidebarCard.right
+            anchors.leftMargin: 1
+            anchors.right: parent.right
             y: 0
-            width: parent.width - x
             height: parent.height
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -1048,9 +1073,10 @@ Window {
         Rectangle {
             id: previewBox
             visible: panel.previewShown && panel.family !== ""
-            x: 236
+            anchors.left: sidebarCard.right
+            anchors.leftMargin: 1
+            anchors.right: parent.right
             y: 38
-            width: parent.width - x
             height: 64
             color: panel.dark ? "#201e1d" : "#f7f7f7"
             clip: true
@@ -1084,9 +1110,10 @@ Window {
 
         ListView {
             id: styles
-            x: 236
+            anchors.left: sidebarCard.right
+            anchors.leftMargin: 1
+            anchors.right: parent.right
             y: previewBox.visible ? previewBox.y + previewBox.height : 38
-            width: parent.width - x
             height: parent.height - y
             topMargin: 10
             bottomMargin: 10
@@ -1126,18 +1153,23 @@ Window {
                 Accessible.name: modelData
                 Rectangle {
                     visible: faceRow.chosen
-                    x: 9
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9
+                    anchors.right: parent.right
+                    anchors.rightMargin: 27
                     y: 0
-                    width: parent.width - 36
                     height: 30
                     radius: 8
                     color: panel.chosenFace
                 }
                 Text {
-                    x: 20
-                    width: parent.width - 20 - 62
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
+                    anchors.right: parent.right
+                    anchors.rightMargin: 62
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: faceRow.modelData
                     textFormat: Text.PlainText

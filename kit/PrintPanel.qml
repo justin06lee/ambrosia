@@ -485,7 +485,7 @@ Window {
         Shape {
             id: warning
             visible: chooser.warns
-            x: 0
+            anchors.left: parent.left
             y: 5
             width: 16
             height: 16
@@ -499,14 +499,16 @@ Window {
         }
         Words {
             id: said
-            x: warning.visible ? 21 : 0
+            anchors.left: parent.left
+            anchors.leftMargin: warning.visible ? 21 : 0
             anchors.verticalCenter: parent.verticalCenter
             text: chooser.text
         }
         Words {
             id: noted
             visible: chooser.note !== ""
-            x: said.x + said.implicitWidth + 7
+            anchors.left: said.right
+            anchors.leftMargin: 7
             anchors.baseline: said.baseline
             text: chooser.note
             px: 11
@@ -589,8 +591,10 @@ Window {
         }
         TextInput {
             id: input
-            x: 6
-            width: parent.width - 14
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            anchors.right: parent.right
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             horizontalAlignment: TextInput.AlignRight
@@ -741,12 +745,15 @@ Window {
 
             // The pages.
             Rectangle {
-                x: 0
+                id: previewSide
+                anchors.left: parent.left
                 y: 0
                 width: 247
                 height: parent.height
-                topLeftRadius: 20
-                bottomLeftRadius: 20
+                topLeftRadius: Theme.isRtl ? 0 : 20
+                bottomLeftRadius: Theme.isRtl ? 0 : 20
+                topRightRadius: Theme.isRtl ? 20 : 0
+                bottomRightRadius: Theme.isRtl ? 20 : 0
                 color: panel.side
 
                 Flickable {
@@ -772,7 +779,7 @@ Window {
                     }
                     Column {
                         id: stack
-                        x: 20
+                        anchors.horizontalCenter: parent.horizontalCenter
                         y: 8
                         spacing: 10
                         Repeater {
@@ -811,9 +818,11 @@ Window {
                                     anchors.fill: parent
                                     visible: panel.printHeaderFooter
                                     Text {
-                                        x: 8
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 8
                                         y: 5
                                         width: parent.width * 0.56
+                                        horizontalAlignment: Text.AlignLeft
                                         elide: Text.ElideRight
                                         text: panel.job?.title ?? qsTr("Untitled")
                                         textFormat: Text.PlainText
@@ -862,7 +871,7 @@ Window {
                                 }
                                 Rectangle {
                                     visible: leaf.height >= 60
-                                    x: (parent.width - width) / 2
+                                    anchors.horizontalCenter: parent.horizontalCenter
                                     y: parent.height - 14 - height
                                     width: which.implicitWidth + 28
                                     height: 30
@@ -883,7 +892,7 @@ Window {
                 }
             }
             Rectangle {
-                x: 247
+                anchors.left: previewSide.right
                 y: 0.5
                 width: 1
                 height: parent.height - 1
@@ -896,7 +905,8 @@ Window {
                 readonly property var activePrinterObj: panel.printers.find(each => each.name === panel.printer) ?? null
                 readonly property var supplyMarkers: (activePrinterObj && Array.isArray(activePrinterObj.markers)) ? activePrinterObj.markers : []
                 readonly property bool hasSupplies: supplyMarkers.length > 0
-                x: 267
+                anchors.left: previewSide.right
+                anchors.leftMargin: 20
                 y: 20
                 width: 493
                 height: hasSupplies ? 135 : 91
@@ -918,7 +928,7 @@ Window {
                         .concat(panel.printers.length > 0 ? [{}] : [], [{ text: qsTr("Printers && Scanners Settings…"), act: () => Cups.settings() }])
                     onChosen: (value) => panel.choosePrinter(value)
                 }
-                Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 13; anchors.right: parent.right; anchors.rightMargin: 13; y: 44.5; height: 1; color: panel.rule }
 
                 Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 67.5 - height / 2; text: qsTr("Presets") }
                 Chooser {
@@ -946,11 +956,11 @@ Window {
                 }
                 Rectangle {
                     visible: printerCard.hasSupplies
-                    x: 12; y: 90.5; width: parent.width - 24; height: 1; color: panel.rule
+                    anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: 90.5; height: 1; color: panel.rule
                 }
                 Words {
                     visible: printerCard.hasSupplies
-                    x: 12; y: 112.5 - height / 2; text: qsTr("Supply Levels")
+                    anchors.left: parent.left; anchors.leftMargin: 12; y: 112.5 - height / 2; text: qsTr("Supply Levels")
                 }
                 Row {
                     visible: printerCard.hasSupplies
@@ -992,9 +1002,10 @@ Window {
 
             // Full-width hairline separating pinned Printer/Presets header from scrollable Copies form.
             Rectangle {
-                x: 248
+                anchors.left: previewSide.right
+                anchors.leftMargin: 1
+                anchors.right: parent.right
                 y: rightForm.y
-                width: 532
                 height: 0.5
                 color: panel.dark ? "#474443" : "#dedede"
             }
@@ -1003,9 +1014,10 @@ Window {
             Flickable {
                 id: rightForm
                 objectName: "printRightForm"
-                x: 248
+                anchors.left: previewSide.right
+                anchors.leftMargin: 1
+                anchors.right: parent.right
                 y: printerCard.y + printerCard.height + 12
-                width: 532
                 height: 472 - y
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
@@ -1030,7 +1042,8 @@ Window {
 
                 Column {
                     id: rightCol
-                    x: 19
+                    anchors.left: parent.left
+                    anchors.leftMargin: 19
                     y: 0
                     width: 476
                     spacing: 12
@@ -1044,10 +1057,11 @@ Window {
                         border.width: 1
                         border.color: panel.boxRim
 
-                        Words { x: 13; y: 24.5 - height / 2; text: qsTr("Copies") }
+                        Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 24.5 - height / 2; text: qsTr("Copies") }
                         Figure {
                             id: copiesField
-                            x: 375
+                            anchors.left: parent.left
+                            anchors.leftMargin: 375
                             y: 11.5
                             width: 61
                             name: "Copies"
@@ -1056,7 +1070,8 @@ Window {
                         }
                         // Up and down, a half each.
                         Item {
-                            x: 443
+                            anchors.left: parent.left
+                            anchors.leftMargin: 443
                             y: 10.5
                             width: 20
                             height: 24
@@ -1064,7 +1079,7 @@ Window {
                             Accessible.name: qsTr("Copies")
                             Rectangle { anchors.fill: parent; radius: 6; color: panel.knobLow; border.width: panel.dark ? 0 : 0.5; border.color: panel.fieldRim }
                             Rectangle { width: parent.width; height: 12; topLeftRadius: 6; topRightRadius: 6; color: panel.knob; visible: panel.dark }
-                            Rectangle { x: 2; y: 11.5; width: parent.width - 4; height: 1; color: panel.dark ? "#545251" : "#cccccc" }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 2; anchors.right: parent.right; anchors.rightMargin: 2; y: 11.5; height: 1; color: panel.dark ? "#545251" : "#cccccc" }
                             Shape {
                                 anchors.fill: parent
                                 preferredRendererType: Shape.CurveRenderer
@@ -1088,11 +1103,12 @@ Window {
                             MouseArea { width: parent.width; height: 12; onClicked: if (panel.copies < 999) panel.copies += 1 }
                             MouseArea { y: 12; width: parent.width; height: 12; onClicked: if (panel.copies > 1) panel.copies -= 1 }
                         }
-                        Rectangle { x: 13; y: 44.5; width: parent.width - 26; height: 1; color: panel.rule }
+                        Rectangle { anchors.left: parent.left; anchors.leftMargin: 13; anchors.right: parent.right; anchors.rightMargin: 13; y: 44.5; height: 1; color: panel.rule }
 
-                        Words { x: 13; y: 64.5 - height / 2; text: qsTr("Pages") }
+                        Words { anchors.left: parent.left; anchors.leftMargin: 13; y: 64.5 - height / 2; text: qsTr("Pages") }
                         PrefRadio {
-                            x: 13
+                            anchors.left: parent.left
+                            anchors.leftMargin: 13
                             y: 80
                             dark: panel.dark
                             front: panel.looksActive
@@ -1101,7 +1117,9 @@ Window {
                             onPicked: { panel.pageMode = "all"; panel.fromPage = 1; panel.toPage = panel.pageCount; }
                         }
                         PrefRadio {
-                            x: 13
+                            id: rangeRadio
+                            anchors.left: parent.left
+                            anchors.leftMargin: 13
                             y: 108.5
                             dark: panel.dark
                             front: panel.looksActive
@@ -1110,7 +1128,9 @@ Window {
                             onPicked: panel.pageMode = "range"
                         }
                         Figure {
-                            x: 112
+                            id: fromFigure
+                            anchors.left: parent.left
+                            anchors.leftMargin: Math.max(112, Math.ceil(13 + rangeRadio.implicitWidth + 8))
                             y: 104
                             name: "From page"
                             most: Math.max(1, panel.pageCount)
@@ -1122,9 +1142,10 @@ Window {
                                     panel.toPage = value;
                             }
                         }
-                        Words { x: 181; y: 116 - height / 2; text: qsTr("to") }
+                        Words { id: toLabel; anchors.left: fromFigure.right; anchors.leftMargin: 7; y: 116 - height / 2; text: qsTr("to") }
                         Figure {
-                            x: 200.5
+                            anchors.left: toLabel.right
+                            anchors.leftMargin: 7
                             y: 104
                             name: "To page"
                             most: Math.max(1, panel.pageCount)
@@ -1137,7 +1158,8 @@ Window {
                             }
                         }
                         PrefRadio {
-                            x: 12
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
                             y: 135
                             dark: panel.dark
                             front: panel.looksActive
@@ -1148,14 +1170,15 @@ Window {
                             onPicked: panel.pageMode = "selection"
                         }
                         Words {
-                            x: 34.5
+                            anchors.left: parent.left
+                            anchors.leftMargin: 34.5
                             y: 155
                             text: qsTr("Select pages from the sidebar")
                             font.pixelSize: 11
                             color: panel.quiet
                         }
 
-                        Rectangle { x: 12; y: 177.5; width: parent.width - 24; height: 1; color: panel.rule }
+                        Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: 177.5; height: 1; color: panel.rule }
 
                         Item {
                             visible: panel.can.color
@@ -1177,18 +1200,22 @@ Window {
                                 Accessible.checkable: true
                                 Accessible.checked: panel.colored
                                 Keys.onSpacePressed: panel.colored = !panel.colored
-                                Rectangle {
-                                    x: panel.colored ? parent.width - width - 2 : 2
-                                    y: 2
-                                    width: 20
-                                    height: 12
-                                    radius: 6
-                                    color: panel.dark ? "#e9e9e9" : "#ffffff"
-                                    Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
+                                Item {
+                                    anchors.fill: parent
+                                    LayoutMirroring.enabled: false
+                                    Rectangle {
+                                        x: panel.colored ? parent.width - width - 2 : 2
+                                        y: 2
+                                        width: 20
+                                        height: 12
+                                        radius: 6
+                                        color: panel.dark ? "#e9e9e9" : "#ffffff"
+                                        Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
+                                    }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: panel.colored = !panel.colored }
                             }
-                            Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: parent.height; height: 1; color: panel.rule }
                         }
                         Item {
                             visible: panel.can.duplex
@@ -1214,13 +1241,13 @@ Window {
                                     kept.sides = value;
                                 }
                             }
-                            Rectangle { x: 12; y: parent.height; width: parent.width - 24; height: 1; color: panel.rule }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: parent.height; height: 1; color: panel.rule }
                         }
 
                         Item {
-                            x: 0
+                            anchors.left: parent.left
+                            anchors.right: parent.right
                             y: 178 + panel.grown
-                            width: parent.width
                             height: 89
                             Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 22 - height / 2; text: qsTr("Paper Size") }
                             Chooser {
@@ -1234,7 +1261,7 @@ Window {
                                 items: panel.papers.map(each => ({ text: each.name, value: each.key }))
                                 onChosen: (value) => panel.choosePaper(value)
                             }
-                            Rectangle { x: 12; y: 43; width: parent.width - 24; height: 1; color: panel.rule }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: 43; height: 1; color: panel.rule }
 
                             Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 66.5 - height / 2; text: qsTr("Orientation") }
                             Row {
@@ -1250,8 +1277,8 @@ Window {
                                     onPicked: panel.turn(false)
                                     Accessible.name: qsTr("Portrait")
                                     implicitWidth: 16 + 6.5 + 18 + 5 + upright.implicitWidth
-                                    Upright { x: 22.5; y: 1 }
-                                    Words { id: upright; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Portrait") }
+                                    Upright { anchors.left: parent.left; anchors.leftMargin: 22.5; y: 1 }
+                                    Words { id: upright; anchors.left: parent.left; anchors.leftMargin: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Portrait") }
                                 }
                                 PrefRadio {
                                     dark: panel.dark
@@ -1260,8 +1287,8 @@ Window {
                                     onPicked: panel.turn(true)
                                     Accessible.name: qsTr("Landscape")
                                     implicitWidth: 16 + 6.5 + 18 + 5 + sideways.implicitWidth
-                                    Upright { x: 22.5; y: 1; sideways: true }
-                                    Words { id: sideways; x: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Landscape") }
+                                    Upright { anchors.left: parent.left; anchors.leftMargin: 22.5; y: 1; sideways: true }
+                                    Words { id: sideways; anchors.left: parent.left; anchors.leftMargin: 45.5; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Landscape") }
                                 }
                             }
                         }
@@ -1276,12 +1303,15 @@ Window {
                             width: parent.width
                             height: 44
                             Shape {
-                                x: 4
+                                id: layoutDisclosure
+                                anchors.left: parent.left
+                                anchors.leftMargin: 4
                                 y: 11
                                 width: 8
                                 height: 10
                                 rotation: panel.layoutOpen ? 90 : 0
                                 transformOrigin: Item.Center
+                                transform: Scale { origin.x: layoutDisclosure.width / 2; xScale: (!panel.layoutOpen && Theme.isRtl) ? -1 : 1 }
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
                                     strokeColor: panel.quiet
@@ -1293,13 +1323,15 @@ Window {
                                 }
                             }
                             Words {
-                                x: 18
+                                anchors.left: parent.left
+                                anchors.leftMargin: 18
                                 y: 8
                                 text: qsTr("Layout")
                                 font.weight: Font.Medium
                             }
                             Words {
-                                x: 18
+                                anchors.left: parent.left
+                                anchors.leftMargin: 18
                                 y: 25
                                 visible: !panel.layoutOpen
                                 text: (panel.pagesPerSheet === 1 ? qsTr("1 page per sheet") : qsTr("%1 pages per sheet").arg(panel.pagesPerSheet))
@@ -1335,7 +1367,7 @@ Window {
                                 items: [1, 2, 4, 6, 9, 16].map(n => ({ text: String(n), value: n }))
                                 onChosen: (value) => panel.pagesPerSheet = value
                             }
-                            Rectangle { x: 12; y: 44.5; width: parent.width - 24; height: 1; color: panel.rule }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: 44.5; height: 1; color: panel.rule }
 
                             Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 67.5 - height / 2; text: qsTr("Scale") }
                             Figure {
@@ -1355,7 +1387,7 @@ Window {
                                 text: "%"
                                 color: panel.quiet
                             }
-                            Rectangle { x: 12; y: 89.5; width: parent.width - 24; height: 1; color: panel.rule }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: 89.5; height: 1; color: panel.rule }
 
                             Words { anchors.left: parent.left; anchors.leftMargin: 12; y: 112.5 - height / 2; text: qsTr("Print Headers and Footers") }
                             Rectangle {
@@ -1372,14 +1404,18 @@ Window {
                                 Accessible.checkable: true
                                 Accessible.checked: panel.printHeaderFooter
                                 Keys.onSpacePressed: panel.printHeaderFooter = !panel.printHeaderFooter
-                                Rectangle {
-                                    x: panel.printHeaderFooter ? parent.width - width - 2 : 2
-                                    y: 2
-                                    width: 20
-                                    height: 12
-                                    radius: 6
-                                    color: panel.dark ? "#e9e9e9" : "#ffffff"
-                                    Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
+                                Item {
+                                    anchors.fill: parent
+                                    LayoutMirroring.enabled: false
+                                    Rectangle {
+                                        x: panel.printHeaderFooter ? parent.width - width - 2 : 2
+                                        y: 2
+                                        width: 20
+                                        height: 12
+                                        radius: 6
+                                        color: panel.dark ? "#e9e9e9" : "#ffffff"
+                                        Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
+                                    }
                                 }
                                 MouseArea { anchors.fill: parent; onClicked: panel.printHeaderFooter = !panel.printHeaderFooter }
                             }
@@ -1397,12 +1433,15 @@ Window {
                             width: parent.width
                             height: 40
                             Shape {
-                                x: 4
+                                id: appOptDisclosure
+                                anchors.left: parent.left
+                                anchors.leftMargin: 4
                                 y: 11
                                 width: 8
                                 height: 10
                                 rotation: panel.appOptionsOpen ? 90 : 0
                                 transformOrigin: Item.Center
+                                transform: Scale { origin.x: appOptDisclosure.width / 2; xScale: (!panel.appOptionsOpen && Theme.isRtl) ? -1 : 1 }
                                 preferredRendererType: Shape.CurveRenderer
                                 ShapePath {
                                     strokeColor: panel.quiet
@@ -1414,7 +1453,8 @@ Window {
                                 }
                             }
                             Words {
-                                x: 18
+                                anchors.left: parent.left
+                                anchors.leftMargin: 18
                                 y: 8
                                 text: (panel.job && panel.job.accessoryTitle) ? String(panel.job.accessoryTitle) : qsTr("Options")
                                 font.weight: Font.Medium
@@ -1438,9 +1478,11 @@ Window {
                             Loader {
                                 id: appAccessoryLoader
                                 objectName: "printAppAccessoryLoader"
-                                x: 12
+                                anchors.left: parent.left
+                                anchors.leftMargin: 12
+                                anchors.right: parent.right
+                                anchors.rightMargin: 12
                                 y: 8
-                                width: parent.width - 24
                                 sourceComponent: (panel.job && panel.job.accessory) ? panel.job.accessory : null
                                 onLoaded: {
                                     if (item && item.hasOwnProperty("printPanel"))
@@ -1454,9 +1496,10 @@ Window {
 
             // Soft footer feather (macOS 27.3 fades scrolling content cleanly into the footer with no harsh rule).
             Rectangle {
-                x: 248
+                anchors.left: previewSide.right
+                anchors.leftMargin: 1
+                anchors.right: parent.right
                 y: 454
-                width: 532
                 height: 22
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: "transparent" }
@@ -1467,7 +1510,8 @@ Window {
             // Circular "?" help button (macOS 27.3 Print sheet footer).
             Rectangle {
                 id: helpBtn
-                x: 267
+                anchors.left: previewSide.right
+                anchors.leftMargin: 20
                 y: 492
                 width: 24
                 height: 24
@@ -1493,7 +1537,8 @@ Window {
             Rectangle {
                 id: pdf
                 visible: panel.job !== null && panel.job.pdf !== false && (panel.job.save !== undefined || panel.job.make !== undefined || panel.job.file !== undefined)
-                x: 303
+                anchors.left: previewSide.right
+                anchors.leftMargin: 56
                 y: 492
                 width: 66
                 height: 24
@@ -1502,10 +1547,11 @@ Window {
                 border.width: 0
                 Accessible.role: Accessible.ButtonMenu
                 Accessible.name: qsTr("PDF")
-                Words { x: (45 - width) / 2; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "PDF"; font.weight: 500 }
-                Rectangle { x: 45; y: 3; width: 0.5; height: 18; color: panel.dark ? "#656360" : "#cfcfcf" }
+                Words { anchors.left: parent.left; width: 45; horizontalAlignment: Text.AlignHCenter; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: "PDF"; font.weight: 500 }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 45; y: 3; width: 0.5; height: 18; color: panel.dark ? "#656360" : "#cfcfcf" }
                 Shape {
-                    x: 49
+                    anchors.left: parent.left
+                    anchors.leftMargin: 49
                     y: 6
                     width: 12
                     height: 12
@@ -1521,11 +1567,12 @@ Window {
                 }
                 Item { id: underPdf; y: parent.height + 3; width: 1; height: 1 }
                 MouseArea {
+                    anchors.left: parent.left
                     width: 45
                     height: parent.height
                     onClicked: panel.savePdf()
                 }
-                MouseArea { x: 45; width: 20; height: parent.height; onClicked: pdfMenu.open(underPdf) }
+                MouseArea { anchors.right: parent.right; width: 20; height: parent.height; onClicked: pdfMenu.open(underPdf) }
                 Platform.Menu {
                     id: pdfMenu
                     onAboutToShow: panel.menusOpen++
@@ -1577,9 +1624,11 @@ Window {
             }
             // What went wrong, if something did.
             Words {
-                x: 376
+                anchors.left: previewSide.right
+                anchors.leftMargin: 129
                 width: 224
                 y: 504 - height / 2
+                horizontalAlignment: Text.AlignLeft
                 visible: text !== ""
                 text: panel.sending ? qsTr("Sending to the printer…") : panel.trouble
                 font.pixelSize: 11
@@ -1589,13 +1638,15 @@ Window {
                 elide: Text.ElideRight
             }
             Push {
-                x: 608
+                anchors.left: previewSide.right
+                anchors.leftMargin: 361
                 y: 492
                 text: qsTr("Cancel")
                 onPressed: panel.close()
             }
             Push {
-                x: 690
+                anchors.left: previewSide.right
+                anchors.leftMargin: 443
                 y: 492
                 text: qsTr("Print")
                 primary: true
