@@ -8,6 +8,8 @@ import Ambrosia
 // text field with 3 pt focus ring, 67.5×24 unit pop-up, Cancel / Resize buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -123,7 +125,10 @@ Item {
 
         // "New Size:" label (x=20, y=25, 13 pt Regular)
         Text {
-            x: 20; y: 25
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 25
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("New Size:")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -135,7 +140,10 @@ Item {
 
         Text {
             visible: !sheet.matchNib && sheet.tooSmall
-            x: 88; y: 49
+            anchors.left: parent.left
+            anchors.leftMargin: 88
+            y: 49
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Must be larger than current size.")
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -148,7 +156,9 @@ Item {
         Rectangle {
             id: fieldBox
             readonly property bool focused: sizeInput.activeFocus || sheet.forceFocus
-            x: 87.5; y: 20; width: 205.5; height: 25; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 87.5
+            y: 20; width: 205.5; height: 25; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: focused ? sheet.focusInner : sheet.fieldRim
@@ -165,7 +175,9 @@ Item {
 
             Rectangle {
                 visible: sheet.sizeSelected && sizeInput.text.length > 0
-                x: 6.5; y: 4.5
+                anchors.left: parent.left
+                anchors.leftMargin: 6.5
+                y: 4.5
                 width: Math.min(parent.width - 13, sizeMetrics.advanceWidth)
                 height: parent.height - 9
                 color: sheet.selFill
@@ -237,11 +249,14 @@ Item {
         // Unit pop-up button (x=300.5, y=20.5, w=67.5, h=24, r=6)
         Rectangle {
             id: unitBtn
-            x: 300.5; y: 20.5; width: 67.5; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 300.5
+            y: 20.5; width: 67.5; height: 24; radius: 6
             color: unitMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: sheet.unit
@@ -291,7 +306,9 @@ Item {
         Rectangle {
             visible: sheet.unitMenuOpen
             z: 30
-            x: 300.5; y: 46.5; width: 67.5
+            anchors.left: parent.left
+            anchors.leftMargin: 300.5
+            y: 46.5; width: 67.5
             height: unitCol.implicitHeight + 8
             radius: 7
             color: sheet.dark ? "#2b2b2b" : "#f8f8f8"
@@ -300,7 +317,11 @@ Item {
 
             Column {
                 id: unitCol
-                x: 4; y: 4; width: parent.width - 8
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+                y: 4
                 Repeater {
                     model: sheet.units
                     delegate: Rectangle {
@@ -308,7 +329,9 @@ Item {
                         width: parent.width; height: 22; radius: 4
                         color: uMa.containsMouse ? Theme.accent.bg : "transparent"
                         Text {
-                            x: 16; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 16
+                            anchors.verticalCenter: parent.verticalCenter
                             text: modelData
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: uMa.containsMouse ? "#ffffff" : sheet.bodyInk
@@ -316,7 +339,9 @@ Item {
                         }
                         Text {
                             visible: modelData === sheet.unit
-                            x: 4; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 4
+                            anchors.verticalCenter: parent.verticalCenter
                             text: "✓"
                             font.family: Theme.uiFont; font.pixelSize: 11
                             color: uMa.containsMouse ? "#ffffff" : sheet.bodyInk
@@ -338,7 +363,9 @@ Item {
 
         // Cancel button (x=224, y=64.5, w=66.5, h=24, r=6.5)
         Rectangle {
-            x: 224; y: 64.5; width: 66.5; height: 24; radius: 6.5
+            anchors.left: parent.left
+            anchors.leftMargin: 224
+            y: 64.5; width: 66.5; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -363,7 +390,9 @@ Item {
 
         // Resize button (x=302, y=64.5, w=66, h=24, r=6.5)
         Rectangle {
-            x: 302; y: 64.5; width: 66; height: 24; radius: 6.5
+            anchors.left: parent.left
+            anchors.leftMargin: 302
+            y: 64.5; width: 66; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canSubmit ? sheet.btnDisabled
                 : okMa.pressed ? Theme.accent.pressed : Theme.accent.bg

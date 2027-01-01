@@ -11,6 +11,8 @@ import Ambrosia
 // SUFinishedRAIDController.nib (485×321 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -138,7 +140,9 @@ Item {
 
         // Hand-drawn stylized stacked aluminum RAID enclosures on the left (behind translucent content box)
         Canvas {
-            x: 0; y: 38; width: 215; height: 342
+            anchors.left: parent.left
+            y: 38; width: 215; height: 342
+            transform: Scale { origin.x: 107.5; xScale: Theme.isRtl ? -1 : 1 }
             property bool dark: sheet.dark
             onDarkChanged: requestPaint()
             onPaint: {
@@ -176,9 +180,11 @@ Item {
 
         // Bold step heading (NSTextField x=99 + 2pt inset = 101)
         Text {
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 20.5
             height: 16
+            horizontalAlignment: Text.AlignLeft
             text: sheet.step === 0 ? qsTr("Select RAID type")
                 : sheet.step === 1 ? qsTr("Configure RAID properties")
                 : sheet.step === 2 ? qsTr("Creating RAID set")
@@ -195,7 +201,8 @@ Item {
         // Content box (NSBox x=101, y=44, w=485, h=321)
         Rectangle {
             id: boxFrame
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 44
             width: 485
             height: 321
@@ -207,7 +214,8 @@ Item {
             // Step 0: SUChooseRAIDTypeController (485×321 pt)
             Rectangle {
                 id: choosePane
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 1
                 width: 483
                 height: 319
@@ -215,9 +223,11 @@ Item {
                 visible: !sheet.matchNib && sheet.step === 0
 
                 Text {
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     y: 20.5
                     width: 418
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Select the type of RAID you would like to create using Disk Utility. Different RAID types can provide different levels of data protection or performance.")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -253,14 +263,15 @@ Item {
                     ]
                     Item {
                         required property var modelData
-                        x: 60
+                        anchors.left: parent.left
+                        anchors.leftMargin: 60
                         y: modelData.y
                         width: 400
                         height: 60
 
                         // 16×16 radio circle
                         Rectangle {
-                            x: 0
+                            anchors.left: parent.left
                             y: 0
                             width: 16
                             height: 16
@@ -278,9 +289,11 @@ Item {
                         }
 
                         Text {
-                            x: 22
+                            anchors.left: parent.left
+                            anchors.leftMargin: 22
                             y: 0.5
                             height: 16
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.title
                             color: sheet.btnInk
                             font.family: Theme.uiFont
@@ -293,9 +306,11 @@ Item {
                         }
 
                         Text {
-                            x: 20
+                            anchors.left: parent.left
+                            anchors.leftMargin: 20
                             y: 20.5
                             width: 365
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.desc
                             color: sheet.labelInk
                             font.family: Theme.uiFont
@@ -325,9 +340,11 @@ Item {
                 visible: !sheet.matchNib && sheet.step === 1
 
                 Text {
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     y: 20
                     width: 445
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Choose a name, filesystem format, and chunk (block) size, for the RAID volume.")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -341,7 +358,8 @@ Item {
 
                 // Name:
                 Text {
-                    x: 73.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 73.5
                     y: 82
                     width: 72.5
                     height: 16
@@ -356,7 +374,8 @@ Item {
                 }
                 // Tahoe NSTextField outer-rim law: (154-1, 78-1, 256+2, 24+2)
                 Rectangle {
-                    x: 153
+                    anchors.left: parent.left
+                    anchors.leftMargin: 153
                     y: 77
                     width: 258
                     height: 26
@@ -406,7 +425,8 @@ Item {
 
                 // Format:
                 Text {
-                    x: 73.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 73.5
                     y: 114
                     width: 72.5
                     height: 16
@@ -422,7 +442,8 @@ Item {
                 PopupButton {
                     id: formatPop
                     objectName: "duRaidFormatPopup"
-                    x: 154
+                    anchors.left: parent.left
+                    anchors.leftMargin: 154
                     y: 110
                     width: 256
                     height: 24
@@ -439,7 +460,8 @@ Item {
 
                 // Type:
                 Text {
-                    x: 73.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 73.5
                     y: 142
                     width: 72.5
                     height: 16
@@ -453,10 +475,12 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    x: 154
+                    anchors.left: parent.left
+                    anchors.leftMargin: 154
                     y: 142
                     width: 256
                     height: 16
+                    horizontalAlignment: Text.AlignLeft
                     text: sheet.typeValue
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -468,7 +492,8 @@ Item {
 
                 // Capacity:
                 Text {
-                    x: 72.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 72.5
                     y: 166
                     width: 72.5
                     height: 16
@@ -482,10 +507,12 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Text {
-                    x: 154
+                    anchors.left: parent.left
+                    anchors.leftMargin: 154
                     y: 166
                     width: 256
                     height: 16
+                    horizontalAlignment: Text.AlignLeft
                     text: sheet.capacityValue
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -497,7 +524,8 @@ Item {
 
                 // Chunk size:
                 Text {
-                    x: 73.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 73.5
                     y: 194
                     width: 72.5
                     height: 16
@@ -513,7 +541,8 @@ Item {
                 PopupButton {
                     id: chunkPop
                     objectName: "duRaidChunkPopup"
-                    x: 154
+                    anchors.left: parent.left
+                    anchors.leftMargin: 154
                     y: 190
                     width: 74
                     height: 24
@@ -530,12 +559,14 @@ Item {
 
                 // Automatically rebuild checkbox (154, 222, 16×16)
                 Item {
-                    x: 154
+                    anchors.left: parent.left
+                    anchors.leftMargin: 154
                     y: 222
                     width: 170
                     height: 16
 
                     Rectangle {
+                        anchors.left: parent.left
                         width: 16
                         height: 16
                         radius: 4.5
@@ -563,9 +594,12 @@ Item {
                     }
 
                     Text {
-                        x: 22
+                        anchors.left: parent.left
+                        anchors.leftMargin: 22
+                        anchors.right: parent.right
                         y: 0
                         height: 16
+                        horizontalAlignment: Text.AlignLeft
                         text: qsTr("Automatically rebuild")
                         color: sheet.btnInk
                         font.family: Theme.uiFont
@@ -583,9 +617,11 @@ Item {
 
                 // Footer note (20, 263, 445)
                 Text {
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     y: 263
                     width: 445
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("For best performance, choose a chunk size that matches the size of the data you're accessing. For example, video processing may access large chunks of data, but a database may access smaller chunks.")
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -608,7 +644,8 @@ Item {
 
                 // Progress bar track (20, 156.5, 445×8, r=4, 0.5pt rim)
                 Rectangle {
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     y: 156.5
                     width: 445
                     height: 8
@@ -618,7 +655,7 @@ Item {
                     border.color: sheet.dark ? "#383838" : "#cecece"
 
                     Rectangle {
-                        x: 0
+                        anchors.left: parent.left
                         y: 0
                         width: Math.max(4, Math.round(445 * Math.max(0, Math.min(1, sheet.createProgress))))
                         height: 8
@@ -629,10 +666,12 @@ Item {
 
                 // Status text below progress bar (20, 178.5, 445×16)
                 Text {
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     y: 178.5
                     width: 445
                     height: 16
+                    horizontalAlignment: Text.AlignLeft
                     text: sheet.progressStatus
                     color: sheet.labelInk
                     font.family: Theme.uiFont
@@ -654,7 +693,7 @@ Item {
 
                 // Status icon (194.5, 67, 96×96 — hidden in nib match mode)
                 Rectangle {
-                    x: 194.5
+                    anchors.horizontalCenter: parent.horizontalCenter
                     y: 67
                     width: 96
                     height: 96
@@ -676,7 +715,8 @@ Item {
 
                 // Centered 18pt bold message (NSTextField x=18, w=449, y_top=321-150=171, h=21)
                 Text {
-                    x: 18
+                    anchors.left: parent.left
+                    anchors.leftMargin: 18
                     y: 171
                     width: 449
                     height: 21
@@ -693,7 +733,8 @@ Item {
 
                 // Optional centered 13pt failure reason (18, 200, 449×16)
                 Text {
-                    x: 18
+                    anchors.left: parent.left
+                    anchors.leftMargin: 18
                     y: 200
                     width: 449
                     height: 16
@@ -714,7 +755,8 @@ Item {
 
         // Bottom Help (?) button (x=20, y=385, w=24, h=24)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 385
             width: 24
             height: 24
@@ -740,7 +782,8 @@ Item {
 
         // Cancel button (x=101, y=385, w=76.5, h=24)
         Rectangle {
-            x: 101
+            anchors.left: parent.left
+            anchors.leftMargin: 101
             y: 385
             width: 76.5
             height: 24
@@ -768,7 +811,8 @@ Item {
 
         // Previous button (x=421, y=385, w=76.5, h=24)
         Rectangle {
-            x: 421
+            anchors.left: parent.left
+            anchors.leftMargin: 421
             y: 385
             width: 76.5
             height: 24
@@ -796,7 +840,8 @@ Item {
 
         // Next / Create button (x=509.5, y=385, w=76.5, h=24)
         Rectangle {
-            x: 509.5
+            anchors.left: parent.left
+            anchors.leftMargin: 509.5
             y: 385
             width: 76.5
             height: 24

@@ -7,6 +7,8 @@ import Ambrosia
 // (485×226 pt volume mode, 485×256 pt whole-disk mode with Scheme + Security Options).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -46,9 +48,9 @@ Item {
     readonly property color btnInk: dark ? "#ecebeb" : "#262626"
 
     function open(name, wholeDisk, formats, initialFmt, cb) {
-        diskName = name || "Disk";
-        headingText = "Erase “" + diskName + "”?";
-        bodyText = "Data on “" + diskName + "” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.";
+        diskName = name || qsTr("Disk");
+        headingText = qsTr("Erase “%1”?").arg(diskName);
+        bodyText = qsTr("Data on “%1” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.").arg(diskName);
         volumeName = name || "Untitled";
         showScheme = !!wholeDisk;
         if (formats && formats.length > 0)
@@ -115,17 +117,20 @@ Item {
 
         DiskIcon {
             visible: sheet.showIcon
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             kind: sheet.diskKind
         }
 
         // Heading ("Erase “Disk”?", 92, 20.5, 375×16 pt, 13pt Bold).
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 20.5
             width: 375
             height: 16
+            horizontalAlignment: Text.AlignLeft
             text: sheet.headingText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
@@ -141,9 +146,11 @@ Item {
 
         // Warning paragraph (92, 44.5, 375 pt, 11pt Regular matching macOS 27.3).
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 44.5
             width: 375
+            horizontalAlignment: Text.AlignLeft
             text: sheet.bodyText
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
@@ -160,7 +167,8 @@ Item {
 
         // Name: row (y = 106).
         Text {
-            x: 78.5
+            anchors.left: parent.left
+            anchors.leftMargin: 78.5
             y: 110.5
             width: 58
             height: 16
@@ -178,7 +186,8 @@ Item {
         }
 
         Item {
-            x: 145
+            anchors.left: parent.left
+            anchors.leftMargin: 145
             y: 106
             width: 256
             height: 24
@@ -214,7 +223,9 @@ Item {
 
                 Rectangle {
                     visible: sheet.nameSelected && nameInput.text.length > 0
-                    x: 7; y: 5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    y: 5
                     width: Math.min(parent.width - 14, nameMetrics.advanceWidth + 1)
                     height: parent.height - 10
                     color: sheet.selectionFill
@@ -279,7 +290,8 @@ Item {
 
         // Format: row (y = 138.5).
         Text {
-            x: 78.5
+            anchors.left: parent.left
+            anchors.leftMargin: 78.5
             y: 142.5
             width: 58
             height: 16
@@ -299,7 +311,8 @@ Item {
         PopupButton {
             id: fmtPop
             objectName: "duEraseFormatPopup"
-            x: 145
+            anchors.left: parent.left
+            anchors.leftMargin: 145
             y: 138
             width: 256
             height: 24
@@ -317,7 +330,8 @@ Item {
         // Scheme: row (y = 168).
         Text {
             visible: sheet.showScheme
-            x: 78.5
+            anchors.left: parent.left
+            anchors.leftMargin: 78.5
             y: 172
             width: 58
             height: 16
@@ -338,7 +352,8 @@ Item {
             id: schPop
             objectName: "duEraseSchemePopup"
             visible: sheet.showScheme
-            x: 145
+            anchors.left: parent.left
+            anchors.leftMargin: 145
             y: 168
             width: 256
             height: 24
@@ -356,7 +371,8 @@ Item {
         // Security Options... button (whole-disk mode only: 20, 212, 136.5×24 pt, radius 6).
         Rectangle {
             visible: sheet.showScheme
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 212
             width: 136.5
             height: 24
@@ -386,7 +402,8 @@ Item {
 
         // Cancel button (313, 182/212, 70×24 pt, radius 6).
         Rectangle {
-            x: 313
+            anchors.left: parent.left
+            anchors.leftMargin: 313
             y: sheet.showScheme ? 212 : 182
             width: 70
             height: 24
@@ -418,7 +435,8 @@ Item {
 
         // Erase button (395, 182/212, 70×24 pt, radius 6).
         Rectangle {
-            x: 395
+            anchors.left: parent.left
+            anchors.leftMargin: 395
             y: sheet.showScheme ? 212 : 182
             width: 70
             height: 24
