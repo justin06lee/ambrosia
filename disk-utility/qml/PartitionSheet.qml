@@ -10,6 +10,8 @@ import Ambrosia
 // Name/Format/Size+Unit, ? help button, Revert, Cancel, Apply).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -186,13 +188,18 @@ Item {
         // 64×64 Disk Icon (x=28, y=20)
         DiskIcon {
             visible: sheet.showIcon
-            x: 28; y: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 28
+            y: 20
             kind: sheet.icon
         }
 
         // Heading: x=107, y=20, 13 pt Bold
         Text {
-            x: 107; y: 20; width: 658
+            anchors.left: parent.left
+            anchors.leftMargin: 107
+            y: 20; width: 658
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             textFormat: Text.PlainText
             text: qsTr("Partition device “%1”?").arg(sheet.deviceName)
@@ -206,7 +213,10 @@ Item {
 
         // Description: x=107, y=44, w=666, 11 pt Regular
         Text {
-            x: 107; y: 44; width: 666
+            anchors.left: parent.left
+            anchors.leftMargin: 107
+            y: 44; width: 666
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
             text: qsTr("Click add (+) to increase the number of partitions on the device. Click on each partition to change the name and format. Drag the resize control or enter the size of each partition and click Apply.")
             font.family: Theme.uiFont
@@ -221,18 +231,20 @@ Item {
 
         // Recessed central well (y=92.5..453.5, height=361)
         Rectangle {
-            x: 0; y: 92.5; width: parent.width; height: 361
+            anchors.left: parent.left; y: 92.5; width: parent.width; height: 361
             color: sheet.wellFill
 
-            Rectangle { x: 0; y: 0; width: parent.width; height: 1; color: sheet.wellRim }
-            Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 1; color: sheet.wellRim }
+            Rectangle { anchors.left: parent.left; y: 0; width: parent.width; height: 1; color: sheet.wellRim }
+            Rectangle { anchors.left: parent.left; y: parent.height - 1; width: parent.width; height: 1; color: sheet.wellRim }
         }
 
         // Interactive Partition Pie Chart (x=27.5, y=108.5, 288×288)
         Canvas {
             id: pieCanvas
             visible: sheet.showPie
-            x: 27.5; y: 108.5; width: 288; height: 288
+            anchors.left: parent.left
+            anchors.leftMargin: 27.5
+            y: 108.5; width: 288; height: 288
             property int sel: sheet.selectedIndex
             property bool dark: sheet.dark
             onSelChanged: requestPaint()
@@ -343,70 +355,78 @@ Item {
 
         // [ + | − ] Segmented Control (x=139.5, y=413.5, w=64, h=24, radius=6)
         Rectangle {
-            x: 139.5; y: 413.5; width: 64; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 139.5
+            y: 413.5; width: 64; height: 24; radius: 6
             color: sheet.wellBtnFace
 
-            // Plus segment
             Item {
-                x: 0; y: 0; width: 32; height: parent.height
-                Canvas {
-                    anchors.centerIn: parent; width: 12; height: 12
-                    property color stroke: sheet.canResize ? sheet.bodyInk : sheet.disabledInk
-                    onStrokeChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        if (!ctx) return;
-                        ctx.clearRect(0, 0, width, height);
-                        ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.lineCap = "round";
-                        ctx.beginPath(); ctx.moveTo(6, 1.8); ctx.lineTo(6, 10.2); ctx.moveTo(1.8, 6); ctx.lineTo(10.2, 6); ctx.stroke();
-                    }
-                }
-                MouseArea { anchors.fill: parent; enabled: sheet.canResize; onClicked: sheet.addPartition() }
-            }
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
 
-            Rectangle { x: 31.5; y: 5; width: 1; height: 14; color: sheet.divColor }
-
-            // Minus segment
-            Item {
-                x: 32; y: 0; width: 32; height: parent.height
-                Canvas {
-                    anchors.centerIn: parent; width: 12; height: 12
-                    property color stroke: sheet.partitions.length > 1 ? sheet.bodyInk : sheet.disabledInk
-                    onStrokeChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        if (!ctx) return;
-                        ctx.clearRect(0, 0, width, height);
-                        ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.lineCap = "round";
-                        ctx.beginPath(); ctx.moveTo(1.8, 6); ctx.lineTo(10.2, 6); ctx.stroke();
+                // Plus segment
+                Item {
+                    anchors.left: parent.left; y: 0; width: 32; height: parent.height
+                    Canvas {
+                        anchors.centerIn: parent; width: 12; height: 12
+                        property color stroke: sheet.canResize ? sheet.bodyInk : sheet.disabledInk
+                        onStrokeChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            if (!ctx) return;
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.lineCap = "round";
+                            ctx.beginPath(); ctx.moveTo(6, 1.8); ctx.lineTo(6, 10.2); ctx.moveTo(1.8, 6); ctx.lineTo(10.2, 6); ctx.stroke();
+                        }
                     }
+                    MouseArea { anchors.fill: parent; enabled: sheet.canResize; onClicked: sheet.addPartition() }
                 }
-                MouseArea {
-                    anchors.fill: parent
-                    enabled: sheet.partitions.length > 1
-                    onClicked: sheet.removePartition()
+
+                Rectangle { anchors.horizontalCenter: parent.horizontalCenter; y: 5; width: 1; height: 14; color: sheet.divColor }
+
+                // Minus segment
+                Item {
+                    anchors.right: parent.right; y: 0; width: 32; height: parent.height
+                    Canvas {
+                        anchors.centerIn: parent; width: 12; height: 12
+                        property color stroke: sheet.partitions.length > 1 ? sheet.bodyInk : sheet.disabledInk
+                        onStrokeChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            if (!ctx) return;
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.strokeStyle = stroke; ctx.lineWidth = 1.3; ctx.lineCap = "round";
+                            ctx.beginPath(); ctx.moveTo(1.8, 6); ctx.lineTo(10.2, 6); ctx.stroke();
+                        }
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: sheet.partitions.length > 1
+                        onClicked: sheet.removePartition()
+                    }
                 }
             }
         }
 
         // === Right Column: Device Information ===
-        Text { x: 356; y: 142.5; text: qsTr("Device Information"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 356; y: 142.5; horizontalAlignment: Text.AlignLeft; text: qsTr("Device Information"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Device:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 167; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 348; y: 167; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Device:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 417; y: 167; width: 352; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceModel; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Scheme:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 191; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 348; y: 191; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Scheme:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 417; y: 191; width: 352; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.schemeName; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Size:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
-        Text { x: 417; y: 215; width: 352; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 348; y: 215; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Size:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 417; y: 215; width: 352; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; textFormat: Text.PlainText; text: sheet.deviceSizeText; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
 
         // === Right Column: Partition Information ===
-        Text { x: 356; y: 250.5; text: qsTr("Partition Information"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 356; y: 250.5; horizontalAlignment: Text.AlignLeft; text: qsTr("Partition Information"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700; font.variableAxes: ({ "opsz": 13 }); color: sheet.ink; renderType: Text.NativeRendering }
 
-        Text { x: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Name:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 348; y: 279; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Name:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
-            x: 416; y: 274; width: 351.5; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 416; y: 274; width: 351.5; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? (sheet.dark ? "#2f72a1" : "#8daef2") : sheet.fieldRim
@@ -458,13 +478,14 @@ Item {
             }
         }
 
-        Text { x: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Format:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 348; y: 311; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Format:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
-            x: 417; y: 307; width: 350; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 417; y: 307; width: 350; height: 24; radius: 6
             color: fmtMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
-                width: parent.width - 34; elide: Text.ElideRight
+                anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 22
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight
                 text: sheet.currentPart.format
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
@@ -485,9 +506,9 @@ Item {
             MouseArea { id: fmtMa; anchors.fill: parent; onClicked: sheet.openPopup = (sheet.openPopup === "format" ? "" : "format") }
         }
 
-        Text { x: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Size:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 348; y: 343; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Size:"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 }); color: sheet.bodyInk; renderType: Text.NativeRendering }
         Rectangle {
-            x: 416; y: 338; width: 66; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 416; y: 338; width: 66; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: sizeInput.activeFocus ? (sheet.dark ? "#2f72a1" : "#8daef2") : sheet.fieldRim
@@ -552,10 +573,10 @@ Item {
             }
         }
         Rectangle {
-            x: 489; y: 339; width: 67.5; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 489; y: 339; width: 67.5; height: 24; radius: 6
             color: unitMa.pressed ? sheet.btnPressed : sheet.wellBtnFace
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
                 text: sheet.sizeUnit
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ "opsz": 13 })
                 color: sheet.bodyInk; renderType: Text.NativeRendering
@@ -579,10 +600,10 @@ Item {
         // Format / Unit popups
         Rectangle {
             visible: sheet.openPopup === "format"
-            z: 30; x: 417; y: 333; width: 260; height: fmtCol.implicitHeight + 8; radius: 7
+            z: 30; anchors.left: parent.left; anchors.leftMargin: 417; y: 333; width: 260; height: fmtCol.implicitHeight + 8; radius: 7
             color: sheet.dark ? "#2b2b2b" : "#f8f8f8"; border.width: 1; border.color: sheet.dark ? "#464646" : "#d8d8d8"
             Column {
-                id: fmtCol; x: 4; y: 4; width: parent.width - 8
+                id: fmtCol; anchors.left: parent.left; anchors.leftMargin: 4; anchors.right: parent.right; anchors.rightMargin: 4; y: 4
                 Repeater {
                     model: [
                         { key: "APFS", label: "APFS" },
@@ -614,17 +635,17 @@ Item {
         }
         Rectangle {
             visible: sheet.openPopup === "unit"
-            z: 30; x: 489; y: 365; width: 72; height: unitCol.implicitHeight + 8; radius: 7
+            z: 30; anchors.left: parent.left; anchors.leftMargin: 489; y: 365; width: 72; height: unitCol.implicitHeight + 8; radius: 7
             color: sheet.dark ? "#2b2b2b" : "#f8f8f8"; border.width: 1; border.color: sheet.dark ? "#464646" : "#d8d8d8"
             Column {
-                id: unitCol; x: 4; y: 4; width: parent.width - 8
+                id: unitCol; anchors.left: parent.left; anchors.leftMargin: 4; anchors.right: parent.right; anchors.rightMargin: 4; y: 4
                 Repeater {
                     model: ["MB", "GB", "TB"]
                     delegate: Rectangle {
                         required property string modelData
                         width: parent.width; height: 22; radius: 4
                         color: uMa.containsMouse ? "#017aff" : "transparent"
-                        Text { x: 14; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 12 }); color: uMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
+                        Text { anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 12 }); color: uMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
                         MouseArea {
                             id: uMa; anchors.fill: parent; hoverEnabled: true
                             onClicked: { sheet.sizeUnit = modelData; sheet.openPopup = ""; sheet.syncFields(); }
@@ -636,7 +657,8 @@ Item {
 
         // Partition used size & resize note (x=417, y=371)
         Text {
-            x: 417; y: 371; width: 348
+            anchors.left: parent.left; anchors.leftMargin: 417; y: 371; width: 348
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -651,7 +673,7 @@ Item {
 
         // === Bottom Footer Buttons (y=473.5) ===
         Rectangle {
-            x: 20; y: 473.5; width: 24; height: 24; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 473.5; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -659,7 +681,7 @@ Item {
             MouseArea { id: helpMa; anchors.fill: parent; onClicked: sheet.helpOpen = !sheet.helpOpen }
         }
         Rectangle {
-            x: 56; y: 473.5; width: 63.5; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 56; y: 473.5; width: 63.5; height: 24; radius: 6
             color: !sheet.hasChanges ? sheet.btnDisabled : (revMa.pressed ? sheet.btnPressed : sheet.btnFace)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -667,7 +689,7 @@ Item {
             MouseArea { id: revMa; anchors.fill: parent; enabled: sheet.hasChanges; onClicked: sheet.revert() }
         }
         Rectangle {
-            x: 614; y: 473.5; width: 70; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 614; y: 473.5; width: 70; height: 24; radius: 6
             color: canMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -675,7 +697,7 @@ Item {
             MouseArea { id: canMa; anchors.fill: parent; onClicked: sheet.dismiss() }
         }
         Rectangle {
-            x: 696; y: 473.5; width: 70; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 696; y: 473.5; width: 70; height: 24; radius: 6
             color: !sheet.hasChanges ? sheet.btnDisabled : (appMa.pressed ? Theme.accent.pressed : Theme.accent.bg)
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim

@@ -7,6 +7,8 @@ import Ambrosia
 // (480×175 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -111,9 +113,9 @@ Item {
 
     function open(icon, name, sources, cb) {
         iconKind = icon || "image";
-        diskName = name || "Disk";
-        headingText = "Restore to \u201c" + diskName + "\u201d?";
-        bodyText = "\u201c" + diskName + "\u201d will be erased and replaced with the data from the volume selected below. You can\u2019t undo this action. Choose the volume you would like to restore to \u201c" + diskName + "\u201d.";
+        diskName = name || qsTr("Disk");
+        headingText = qsTr("Restore to “%1”?").arg(diskName);
+        bodyText = qsTr("“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.").arg(diskName);
         sourceOptions = (sources && sources.length > 0) ? sources : ["No volumes available"];
         selectedSource = sourceOptions[0] || "";
         sourceMenuOpen = false;
@@ -184,7 +186,8 @@ Item {
 
         // 64×64 volume/disk icon slot (x=20, y=20)
         DiskIcon {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -194,10 +197,12 @@ Item {
 
         // Heading (NSTextField x=90 + 2pt inset = 92, y=20.5, w=368, h=16)
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 20.5
             width: 368
             height: 16
+            horizontalAlignment: Text.AlignLeft
             text: sheet.headingText
             color: sheet.headingInk
             font.family: Theme.uiFont
@@ -212,9 +217,11 @@ Item {
 
         // Body text (NSTextField x=90 + 2pt inset = 92, y=44.5, w=368, h=42)
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 44.5
             width: 368
+            horizontalAlignment: Text.AlignLeft
             textFormat: Text.PlainText
             text: sheet.bodyText
             color: sheet.labelInk
@@ -231,10 +238,12 @@ Item {
 
         // "Restore from:" label (NSTextField x=18 + 2pt = 20, y=99.5, w=82, h=16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 99.5
             width: 82
             height: 16
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Restore from:")
             color: sheet.labelInk
             font.family: Theme.uiFont
@@ -249,7 +258,8 @@ Item {
         // Source popup (x=110, y=95, w=270.5, h=24)
         Rectangle {
             objectName: "restorePopup"
-            x: 110
+            anchors.left: parent.left
+            anchors.leftMargin: 110
             y: 95
             width: 270.5
             height: 24
@@ -262,7 +272,8 @@ Item {
             // Small drive badge inside source popup (x=14, y=5, 12×14 pt)
             Rectangle {
                 visible: !sheet.matchNib
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
                 y: 5
                 width: 12
                 height: 14
@@ -281,10 +292,13 @@ Item {
             }
 
             Text {
-                x: 30
+                anchors.left: parent.left
+                anchors.leftMargin: 30
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 0.5
-                width: parent.width - 50
                 height: parent.height
+                horizontalAlignment: Text.AlignLeft
                 text: sheet.sourceLabel(sheet.selectedSource)
                 color: sheet.hasValidSource ? sheet.btnInk : sheet.disabledInk
                 font.family: Theme.uiFont
@@ -342,7 +356,7 @@ Item {
                 objectName: "sourceMenu"
                 visible: sheet.sourceMenuOpen && sheet.hasSelectableOptions
                 z: 40
-                x: 0
+                anchors.left: parent.left
                 y: parent.height + 3
                 width: parent.width
                 height: Math.min(180, Math.max(30, sourceMenuList.contentHeight + 8))
@@ -379,7 +393,8 @@ Item {
 
                         Text {
                             visible: optRow.chosen
-                            x: 7
+                            anchors.left: parent.left
+                            anchors.leftMargin: 7
                             anchors.verticalCenter: parent.verticalCenter
                             text: "✓"
                             font.family: Theme.uiFont
@@ -390,9 +405,12 @@ Item {
                         }
 
                         Text {
-                            x: 24
-                            width: parent.width - 30
+                            anchors.left: parent.left
+                            anchors.leftMargin: 24
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
                             anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
                             text: sheet.sourceLabel(optRow.modelData)
                             textFormat: Text.PlainText
                             elide: Text.ElideRight
@@ -422,7 +440,8 @@ Item {
 
         // "Image…" button (x=388.5, y=95, w=71.5, h=24)
         Rectangle {
-            x: 388.5
+            anchors.left: parent.left
+            anchors.leftMargin: 388.5
             y: 95
             width: 71.5
             height: 24
@@ -457,12 +476,14 @@ Item {
         // "Restore to new volume" checkbox (shown when restoring container / optional)
         Item {
             visible: sheet.showNewVolumeOption
-            x: 110
+            anchors.left: parent.left
+            anchors.leftMargin: 110
             y: 135
             width: 175
             height: 16
 
             Rectangle {
+                anchors.left: parent.left
                 width: 16
                 height: 16
                 radius: 4.5
@@ -490,9 +511,12 @@ Item {
             }
 
             Text {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
+                anchors.right: parent.right
                 y: 0
                 height: 16
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Restore to new volume")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -511,7 +535,8 @@ Item {
 
         // "Cancel" button (x=305, y=131, w=71.5, h=24)
         Rectangle {
-            x: 305
+            anchors.left: parent.left
+            anchors.leftMargin: 305
             y: 131
             width: 71.5
             height: 24
@@ -544,7 +569,8 @@ Item {
         Rectangle {
             objectName: "restoreBtn"
             enabled: sheet.hasValidSource
-            x: 388.5
+            anchors.left: parent.left
+            anchors.leftMargin: 388.5
             y: 131
             width: 71.5
             height: 24

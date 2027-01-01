@@ -2605,4 +2605,30 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const fb = readFileSync(join(ROOT, "textedit/qml/FormatBar.qml"), "utf8");
         expect(fb).not.toContain("LayoutMirroring.enabled: false");
     });
+
+    test("Round AIM: Disk Utility modal sheets wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const sheets = [
+            "disk-utility/qml/Sheets.qml",
+            "disk-utility/qml/RaidAssistantSheet.qml",
+            "disk-utility/qml/PartitionSheet.qml",
+            "disk-utility/qml/RestoreSheet.qml",
+            "disk-utility/qml/EraseSheet.qml",
+            "disk-utility/qml/ResizeImageSheet.qml",
+        ];
+        for (const rel of sheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // EraseSheet.open() & RestoreSheet.open() must keep headingText/bodyText localized
+        const erase = readFileSync(join(ROOT, "disk-utility/qml/EraseSheet.qml"), "utf8");
+        expect(erase).toContain('headingText = qsTr("Erase “%1”?").arg(diskName)');
+        const restore = readFileSync(join(ROOT, "disk-utility/qml/RestoreSheet.qml"), "utf8");
+        expect(restore).toContain('headingText = qsTr("Restore to “%1”?").arg(diskName)');
+        // PartitionSheet keeps [ + | − ] segmented bar internally physical LTR
+        const part = readFileSync(join(ROOT, "disk-utility/qml/PartitionSheet.qml"), "utf8");
+        expect(part).toContain("LayoutMirroring.enabled: false");
+    });
 });

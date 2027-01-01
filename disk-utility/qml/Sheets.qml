@@ -19,6 +19,8 @@ import "disks.mjs" as Logic
 // the other.
 Rectangle {
     id: sheets
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     // "", erase, alert, unlock, progress or image
@@ -329,8 +331,12 @@ Rectangle {
         }
         Label {
             visible: fbox.placeholder !== "" && input.text === ""
-            x: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 7
             anchors.verticalCenter: parent.verticalCenter
+            horizontalAlignment: Text.AlignLeft
             text: fbox.placeholder
             font.pixelSize: fbox.small ? 11 : 13
             font.weight: 400
@@ -338,10 +344,13 @@ Rectangle {
         }
         TextInput {
             id: input
-            x: 7
-            width: parent.width - x * 2
+            anchors.left: parent.left
+            anchors.leftMargin: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
+            horizontalAlignment: TextInput.AlignLeft
             clip: true
             Accessible.role: Accessible.EditableText
             Accessible.name: fbox.placeholder || (input.echoMode === TextInput.Password ? qsTr("Password") : qsTr("Text field"))
@@ -374,16 +383,25 @@ Rectangle {
         }
     }
     component SaveName: Label {
-        x: 121.5 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        width: 109.5
+        horizontalAlignment: Text.AlignRight
         font.pixelSize: 13
         color: Look.note
     }
     component FormName: Label {
-        x: 95.5 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 8
+        width: 87.5
+        horizontalAlignment: Text.AlignRight
         font.pixelSize: 11
     }
     component FieldName: Label {
-        x: 138 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 12
+        width: 126
+        horizontalAlignment: Text.AlignRight
         font.pixelSize: 13
     }
 
@@ -426,14 +444,16 @@ Rectangle {
 
         DiskIcon {
             visible: !card.saving && sheets.mode !== "sizeOptions"
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: card.narrow ? 20.5 : 19
             kind: sheets.icon
         }
         // macOS 27.3 First Aid completion badge on bottom-right corner of the disk icon.
         Rectangle {
             visible: sheets.mode === "progress" && !sheets.running
-            x: 53.5
+            anchors.left: parent.left
+            anchors.leftMargin: 53.5
             y: 53
             width: 29
             height: 29
@@ -468,18 +488,23 @@ Rectangle {
         Label {
             id: formTitle
             visible: !card.narrow && !card.saving && sheets.mode !== "sizeOptions"
-            x: sheets.mode === "restore" ? 90 : 92
+            anchors.left: parent.left
+            anchors.leftMargin: sheets.mode === "restore" ? 90 : 92
+            anchors.right: parent.right
+            anchors.rightMargin: 18
             y: (sheets.mode === "erase" || sheets.mode === "addVolume") ? 20.5 : (sheets.mode === "progress" || sheets.mode === "restore") ? 20 : 19
-            width: card.width - x - 18
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheets.title
             font.weight: 700
         }
         Label {
             visible: sheets.mode === "erase" || sheets.mode === "restore" || sheets.mode === "addVolume"
-            x: sheets.mode === "restore" ? 90 : 92
+            anchors.left: parent.left
+            anchors.leftMargin: sheets.mode === "restore" ? 90 : 92
             y: (sheets.mode === "erase" || sheets.mode === "addVolume") ? 45 : sheets.mode === "restore" ? 44 : 43
-            width: sheets.mode === "erase" ? 358 : card.width - x - 18
+            width: sheets.mode === "erase" ? 358 : card.width - (sheets.mode === "restore" ? 90 : 92) - 18
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.Wrap
             lineHeightMode: Text.FixedHeight
             lineHeight: 14
@@ -492,20 +517,27 @@ Rectangle {
             visible: sheets.mode === "addVolume"
             anchors.fill: parent
             Label {
-                x: 101.5 - implicitWidth
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                width: 89.5
+                horizontalAlignment: Text.AlignRight
                 y: 108.5
                 text: qsTr("Name:")
                 font.pixelSize: 13
             }
-            Field { id: addVolNameBox; x: 110; y: 103.5; width: 256; height: 25; forceFocus: sheets.mode === "addVolume" && !sheets.tabbed }
+            Field { id: addVolNameBox; anchors.left: parent.left; anchors.leftMargin: 110; y: 103.5; width: 256; height: 25; forceFocus: sheets.mode === "addVolume" && !sheets.tabbed }
             Label {
-                x: 101.5 - implicitWidth
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                width: 89.5
+                horizontalAlignment: Text.AlignRight
                 y: 140.5
                 text: qsTr("Format:")
                 font.pixelSize: 13
             }
             PrefPopup {
-                x: 110
+                anchors.left: parent.left
+                anchors.leftMargin: 110
                 y: 136
                 width: 256
                 height: 24
@@ -515,7 +547,8 @@ Rectangle {
                 onChosen: (value) => sheets.addVolFormat = value
             }
             PushButton {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 180
                 width: 111
                 height: 24
@@ -533,27 +566,28 @@ Rectangle {
         Item {
             visible: sheets.mode === "sizeOptions"
             anchors.fill: parent
-            Label { x: 18; y: 20; width: 306; text: qsTr("Size Options"); font.weight: 700 }
+            Label { anchors.left: parent.left; anchors.leftMargin: 18; y: 20; width: 306; horizontalAlignment: Text.AlignLeft; text: qsTr("Size Options"); font.weight: 700 }
             Label {
-                x: 18; y: 44; width: 300; wrapMode: Text.Wrap
+                anchors.left: parent.left; anchors.leftMargin: 18; y: 44; width: 300; wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate.")
                 style: Theme.text.footnote
                 font.weight: Look.dark ? 500 : 400
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 14
             }
-            Label { x: 137.5 - implicitWidth; y: 124; text: qsTr("Reserve Size:"); font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
-            Field { id: reserveBox; x: 146; y: 120; width: 64; height: 24; placeholder: qsTr("None") }
+            Label { anchors.left: parent.left; anchors.leftMargin: 12; width: 125.5; horizontalAlignment: Text.AlignRight; y: 124; text: qsTr("Reserve Size:"); font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
+            Field { id: reserveBox; anchors.left: parent.left; anchors.leftMargin: 146; y: 120; width: 64; height: 24; placeholder: qsTr("None") }
             PrefPopup {
-                x: 218; y: 120; width: 67.5; height: 24; color: Look.formPush
+                anchors.left: parent.left; anchors.leftMargin: 218; y: 120; width: 67.5; height: 24; color: Look.formPush
                 items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
                 current: sheets.addVolReserveUnit
                 onChosen: (v) => sheets.addVolReserveUnit = v
             }
-            Label { x: 137.5 - implicitWidth; y: 156; text: qsTr("Quota Size:"); font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
-            Field { id: quotaBox; x: 146; y: 152; width: 64; height: 24; placeholder: qsTr("None") }
+            Label { anchors.left: parent.left; anchors.leftMargin: 12; width: 125.5; horizontalAlignment: Text.AlignRight; y: 156; text: qsTr("Quota Size:"); font.pixelSize: 13; font.weight: Look.dark ? 500 : 400 }
+            Field { id: quotaBox; anchors.left: parent.left; anchors.leftMargin: 146; y: 152; width: 64; height: 24; placeholder: qsTr("None") }
             PrefPopup {
-                x: 218; y: 152; width: 67.5; height: 24; color: Look.formPush
+                anchors.left: parent.left; anchors.leftMargin: 218; y: 152; width: 67.5; height: 24; color: Look.formPush
                 items: [{ text: "MB", value: "MB" }, { text: "GB", value: "GB" }, { text: "TB", value: "TB" }]
                 current: sheets.addVolQuotaUnit
                 onChosen: (v) => sheets.addVolQuotaUnit = v
@@ -565,14 +599,17 @@ Rectangle {
             visible: sheets.mode === "restore"
             anchors.fill: parent
             Label {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 99
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Restore from:")
                 font.pixelSize: 13
                 font.weight: Look.dark ? 500 : 400
             }
             PrefPopup {
-                x: 110
+                anchors.left: parent.left
+                anchors.leftMargin: 110
                 y: 95
                 width: 270.5
                 height: 24
@@ -582,7 +619,8 @@ Rectangle {
                 onChosen: (value) => sheets.restoreFrom = value
             }
             PushButton {
-                x: 388.5
+                anchors.left: parent.left
+                anchors.leftMargin: 388.5
                 y: 95
                 width: 71.5
                 height: 24
@@ -596,10 +634,11 @@ Rectangle {
             visible: sheets.mode === "erase"
             anchors.fill: parent
             FieldName { y: 109.5; text: qsTr("Name:") }
-            Field { id: nameBox; x: 145; y: 105; width: 256; height: 25; forceFocus: sheets.mode === "erase" && !sheets.tabbed }
+            Field { id: nameBox; anchors.left: parent.left; anchors.leftMargin: 145; y: 105; width: 256; height: 25; forceFocus: sheets.mode === "erase" && !sheets.tabbed }
             FieldName { y: 141.5; text: qsTr("Format:") }
             PrefPopup {
-                x: 145
+                anchors.left: parent.left
+                anchors.leftMargin: 145
                 y: 138
                 width: 256
                 color: Look.formPush
@@ -610,7 +649,8 @@ Rectangle {
             FieldName { visible: sheets.whole; y: 173.5; text: qsTr("Scheme:") }
             PrefPopup {
                 visible: sheets.whole
-                x: 145
+                anchors.left: parent.left
+                anchors.leftMargin: 145
                 y: 170
                 width: 256
                 color: Look.formPush
@@ -626,13 +666,14 @@ Rectangle {
             visible: card.saving
             anchors.fill: parent
             SaveName { y: 24; text: qsTr("Save As:") }
-            Field { id: saveBox; x: 129.5; y: 19; width: 232; height: 26 }
+            Field { id: saveBox; anchors.left: parent.left; anchors.leftMargin: 129.5; y: 19; width: 232; height: 26 }
             SaveName { y: 60.5; text: qsTr("Tags:") }
-            Field { id: tagsBox; x: 129.5; y: 55; width: 232; height: 27 }
+            Field { id: tagsBox; anchors.left: parent.left; anchors.leftMargin: 129.5; y: 55; width: 232; height: 27 }
             SaveName { y: 97; text: qsTr("Where:") }
             PrefPopup {
                 id: wherePopup
-                x: 130.5
+                anchors.left: parent.left
+                anchors.leftMargin: 130.5
                 y: 93
                 width: 198
                 height: 24
@@ -655,7 +696,8 @@ Rectangle {
                     }
                 }
                 Shape {
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     y: 5.5
                     width: 15
                     height: 13
@@ -675,7 +717,8 @@ Rectangle {
             }
             // Any other folder, in the panel that shows them all.
             Rectangle {
-                x: 336.5
+                anchors.left: parent.left
+                anchors.leftMargin: 336.5
                 y: 93
                 width: 24
                 height: 24
@@ -700,11 +743,12 @@ Rectangle {
             }
             Rectangle { y: 136.5; width: parent.width; height: 1; color: Look.saveRule }
             FormName { y: 162; text: qsTr("Name:") }
-            Field { id: volumeBox; x: 101; y: 157; width: 311; height: 24; small: true }
+            Field { id: volumeBox; anchors.left: parent.left; anchors.leftMargin: 101; y: 157; width: 311; height: 24; small: true }
             FormName { y: 189; text: qsTr("Size:") }
             Field {
                 id: sizeBox
-                x: 101
+                anchors.left: parent.left
+                anchors.leftMargin: 101
                 y: 184
                 width: 311
                 height: 24
@@ -720,7 +764,8 @@ Rectangle {
             }
             FormName { y: 215.5; text: qsTr("Format:") }
             PrefPopup {
-                x: 102
+                anchors.left: parent.left
+                anchors.leftMargin: 102
                 y: 212
                 width: 309
                 small: true
@@ -730,10 +775,11 @@ Rectangle {
                 current: sheets.format
                 onChosen: (value) => sheets.format = value
             }
-            Rectangle { x: 12; y: 238.5; width: 399; height: 1; color: Look.saveRule }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 12; y: 238.5; width: 399; height: 1; color: Look.saveRule }
             FormName { y: 250.5; text: qsTr("Encryption:") }
             PrefPopup {
-                x: 102
+                anchors.left: parent.left
+                anchors.leftMargin: 102
                 y: 247
                 width: 309
                 small: true
@@ -749,7 +795,8 @@ Rectangle {
             }
             FormName { y: 277.5; text: qsTr("Partitions:") }
             PrefPopup {
-                x: 102
+                anchors.left: parent.left
+                anchors.leftMargin: 102
                 y: 274
                 width: 309
                 small: true
@@ -761,7 +808,8 @@ Rectangle {
             }
             FormName { y: 304.5; text: qsTr("Image Format:") }
             PrefPopup {
-                x: 102
+                anchors.left: parent.left
+                anchors.leftMargin: 102
                 y: 301
                 width: 309
                 small: true
@@ -777,9 +825,11 @@ Rectangle {
             }
             Label {
                 visible: sheets.imageTrouble !== ""
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 325
-                width: parent.width - 40
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 text: sheets.localizeTrouble(sheets.imageTrouble)
@@ -793,12 +843,14 @@ Rectangle {
         Item {
             visible: sheets.mode === "unlock"
             anchors.fill: parent
-            FieldName { x: 160 - implicitWidth; y: 62; text: qsTr("Password:") }
-            Field { id: passwordBox; x: 167; y: 58; input.echoMode: TextInput.Password; input.Accessible.passwordEdit: true; input.enabled: !sheets.unlocking }
+            FieldName { width: 148; y: 62; text: qsTr("Password:") }
+            Field { id: passwordBox; anchors.left: parent.left; anchors.leftMargin: 167; y: 58; input.echoMode: TextInput.Password; input.Accessible.passwordEdit: true; input.enabled: !sheets.unlocking }
             Label {
                 visible: sheets.wrong
-                x: 167
+                anchors.left: parent.left
+                anchors.leftMargin: 167
                 y: 86
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("That password didn’t unlock it.")
                 style: Theme.text.footnote
                 color: Look.dark ? "#ff6961" : "#d70015"
@@ -811,7 +863,8 @@ Rectangle {
             anchors.fill: parent
             Rectangle {
                 id: track
-                x: 92
+                anchors.left: parent.left
+                anchors.leftMargin: 92
                 y: 50
                 width: 363
                 height: 8
@@ -820,35 +873,42 @@ Rectangle {
                 border.width: 0.5
                 border.color: Look.dark ? "#4b4a4a" : "#e3e3e3"
                 clip: true
-                Rectangle {
-                    id: runner
-                    visible: sheets.running
-                    x: Theme.reduceMotion ? (track.width - width) / 2 : 0
-                    width: 110
-                    height: parent.height
-                    radius: 4
-                    color: Theme.accent.bg
-                    SequentialAnimation on x {
-                        running: sheets.running && sheets.mode === "progress" && sheets.visible && !Theme.reduceMotion
-                        loops: Animation.Infinite
-                        NumberAnimation { from: -110; to: track.width; duration: 1400; easing.type: Easing.InOutSine }
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    Rectangle {
+                        id: runner
+                        visible: sheets.running
+                        x: Theme.reduceMotion ? (track.width - width) / 2 : 0
+                        width: 110
+                        height: parent.height
+                        radius: 4
+                        color: Theme.accent.bg
+                        SequentialAnimation on x {
+                            running: sheets.running && sheets.mode === "progress" && sheets.visible && !Theme.reduceMotion
+                            loops: Animation.Infinite
+                            NumberAnimation { from: -110; to: track.width; duration: 1400; easing.type: Easing.InOutSine }
+                        }
                     }
-                }
-                Rectangle {
-                    visible: !sheets.running
-                    x: 0
-                    y: 0
-                    width: 5
-                    height: parent.height
-                    radius: 4
-                    color: "#077bff"
+                    Rectangle {
+                        visible: !sheets.running
+                        anchors.left: parent.left
+                        y: 0
+                        width: 5
+                        height: parent.height
+                        radius: 4
+                        color: "#077bff"
+                    }
                 }
             }
             Label {
                 visible: !sheets.running
-                x: 92
+                anchors.left: parent.left
+                anchors.leftMargin: 92
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 72
-                width: card.width - x - 20
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.Wrap
                 text: sheets.doneTitle + (sheets.doneText !== "" ? " " + sheets.doneText : "")
                 style: Theme.text.footnote
@@ -856,12 +916,13 @@ Rectangle {
                 color: Theme.color.label.primary
             }
             Item {
-                x: 24
+                anchors.left: parent.left
+                anchors.leftMargin: 24
                 y: 101
                 width: showLabel.implicitWidth + 24
                 height: 18
                 Glyph {
-                    x: 0
+                    anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     name: sheets.details ? "chevronDown" : "chevronRight"
                     size: 11
@@ -869,7 +930,8 @@ Rectangle {
                 }
                 Label {
                     id: showLabel
-                    x: 18
+                    anchors.left: parent.left
+                    anchors.leftMargin: 18
                     anchors.verticalCenter: parent.verticalCenter
                     text: sheets.details ? qsTr("Hide Details") : qsTr("Show Details")
                     style: Theme.text.footnote
@@ -880,7 +942,8 @@ Rectangle {
             }
             Rectangle {
                 visible: sheets.details
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 132
                 width: 435
                 height: 148
@@ -900,6 +963,7 @@ Rectangle {
                     Label {
                         id: logText
                         width: log.width
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.Wrap
                         text: sheets.lines.join("\n")
                         style: Theme.text.footnote
@@ -946,13 +1010,16 @@ Rectangle {
         Column {
             id: alertBody
             visible: card.narrow
-            x: 23
-            width: card.width - 46
+            anchors.left: parent.left
+            anchors.leftMargin: 23
+            anchors.right: parent.right
+            anchors.rightMargin: 23
             topPadding: 102.5
             bottomPadding: 16
             spacing: 10
             Label {
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.Wrap
                 text: sheets.title
                 font.weight: 700
@@ -962,13 +1029,14 @@ Rectangle {
             Label {
                 width: parent.width
                 visible: sheets.detail !== ""
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.Wrap
                 text: sheets.detail
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 16
             }
             Row {
-                x: -7
+                anchors.horizontalCenter: parent.horizontalCenter
                 topPadding: 7
                 spacing: 8
                 Repeater {
