@@ -52,7 +52,7 @@ PreferencesWindow {
         anchors.leftMargin: 12
         width: rightEdge - 12
         y: topY
-        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont

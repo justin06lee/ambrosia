@@ -273,11 +273,9 @@ Item {
             acceptedButtons: Qt.AllButtons
         }
 
-        // Title bar (32pt): red active, yellow disabled, green active, bold title at x=84.
+        // Title bar (32pt): red active, yellow disabled, green active, bold title at leading 84pt.
         Item {
             id: titleBar
-            LayoutMirroring.enabled: false
-            LayoutMirroring.childrenInherit: true
             width: parent.width
             height: 32
             readonly property bool lightsHovered: closeHit.containsMouse || zoomHit.containsMouse || Theme.differentiateWithoutColor
@@ -295,9 +293,10 @@ Item {
                 onDoubleClicked: panel.zoomed = !panel.zoomed
             }
 
-            // Red close orb (x=9, y=9, 14x14) — macOS 27.3 spherical glass gradient.
+            // Red close orb (leading 9, y=9, 14x14) — macOS 27.3 spherical glass gradient.
             Rectangle {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 width: 14
                 height: 14
@@ -353,9 +352,10 @@ Item {
                     color: "#4c0000"
                 }
             }
-            // Yellow minimize orb: disabled in macOS Force Quit Applications (x=32, y=9).
+            // Yellow minimize orb: disabled in macOS Force Quit Applications (leading 32, y=9).
             Rectangle {
-                x: 32
+                anchors.left: parent.left
+                anchors.leftMargin: 32
                 y: 9
                 width: 14
                 height: 14
@@ -394,9 +394,10 @@ Item {
                     }
                 }
             }
-            // Green zoom orb (x=55, y=9, 14x14).
+            // Green zoom orb (leading 55, y=9, 14x14).
             Rectangle {
-                x: 55
+                anchors.left: parent.left
+                anchors.leftMargin: 55
                 y: 9
                 width: 14
                 height: 14
@@ -454,11 +455,13 @@ Item {
             }
 
             Text {
-                x: 84
-                width: parent.width - 100
+                anchors.left: parent.left
+                anchors.leftMargin: 84
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                horizontalAlignment: Tr.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: Tr.t("Force Quit Applications")
                 font.family: Theme.uiFont

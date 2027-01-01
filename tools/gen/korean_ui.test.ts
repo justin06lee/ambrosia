@@ -2245,7 +2245,8 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const inspector = readFileSync(join(ROOT, "preview-app/qml/InspectorWindow.qml"), "utf8");
         expect(inspector).toContain('name: qsTr("General Info")');
         expect(inspector).toContain('name: qsTr("Encryption")');
-        expect(inspector).toContain("horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight");
+        expect(inspector).toContain("horizontalAlignment: infoRow.wrapped ? Text.AlignLeft : Text.AlignRight");
+        expect(inspector).toContain("horizontalAlignment: Text.AlignRight");
         expect(inspector).not.toMatch(/^\s+x:\s*(?:6|10|parent\.width \* 0\.48)\b/m);
 
         const sizeCard = readFileSync(join(ROOT, "preview-app/qml/SizeCard.qml"), "utf8");
@@ -2544,5 +2545,34 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(tp).toContain("anchors.right: parent.right");
         expect(tp).toContain("anchors.rightMargin: 6");
         expect(tp).toContain("LayoutMirroring.enabled: false");
+    });
+
+    test("Round AIK: zero Qt 6 LayoutMirroring horizontalAlignment double-flips across all reachable QML + ForceQuit RTL titlebar anchors", () => {
+        const { reachableSet } = scanReachability(ROOT);
+        const hits: string[] = [];
+        for (const rel of [...reachableSet].sort()) {
+            if (!rel.endsWith(".qml")) continue;
+            const lines = readFileSync(join(ROOT, rel), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i]!;
+                if (/^\s*\/\//.test(line)) continue;
+                if (/horizontalAlignment:\s*[^;\n]*(?:isRtl|RightToLeft)/.test(line)) {
+                    hits.push(`${rel}:${i + 1}: ${line.trim()}`);
+                }
+            }
+        }
+        expect(hits, `Qt 6 LayoutMirroring already mirrors Text.AlignLeft/AlignRight — remove double-flip: ${hits.join(" | ")}`).toEqual([]);
+
+        const fq = readFileSync(join(ROOT, "shell/ForceQuit.qml"), "utf8");
+        expect(fq).not.toContain("LayoutMirroring.enabled: false");
+        expect(fq).toContain("anchors.leftMargin: 84");
+        expect(fq).toContain("anchors.leftMargin: 9");
+        expect(fq).toContain("anchors.leftMargin: 32");
+        expect(fq).toContain("anchors.leftMargin: 55");
+        expect(fq).not.toMatch(/^\s*x:\s*84\b/m);
+
+        const sizeCard = readFileSync(join(ROOT, "preview-app/qml/SizeCard.qml"), "utf8");
+        expect(sizeCard).toContain("Theme.hasArabicScript(text) ? 14 : 20.5");
+        expect(sizeCard).toContain("Theme.hasArabicScript(text) ? 256 : 262.5");
     });
 });

@@ -32,7 +32,7 @@ PreferencesWindow {
         anchors.leftMargin: 12
         width: edge - 12
         y: mid - height / 2 + 0.5
-        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -318,7 +318,7 @@ PreferencesWindow {
                 anchors.leftMargin: 181.5
                 y: 48
                 width: 220
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available. 3D object viewing is not supported.")
                 color: settings.colors.label.secondary

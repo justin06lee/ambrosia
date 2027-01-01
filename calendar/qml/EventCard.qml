@@ -390,7 +390,7 @@ Item {
         component Name: Label {
             anchors.left: parent.left
             width: 68
-            horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+            horizontalAlignment: Text.AlignRight
             font.pixelSize: 11
             color: Look.second
         }

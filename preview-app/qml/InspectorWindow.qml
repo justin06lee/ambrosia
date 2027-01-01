@@ -292,7 +292,7 @@ Item {
                                     anchors.right: parent.right
                                     anchors.rightMargin: 10
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32.5 : Math.round((36 - height) / 2) - 0.5)
-                                    horizontalAlignment: (infoRow.wrapped === Theme.isRtl) ? Text.AlignRight : Text.AlignLeft
+                                    horizontalAlignment: infoRow.wrapped ? Text.AlignLeft : Text.AlignRight
                                     elide: Text.ElideMiddle
                                     text: panel.copiedRow === infoRow.modelData.label ? qsTr("Copied") : infoRow.modelData.value
                                     textFormat: Text.PlainText
@@ -439,7 +439,7 @@ Item {
                                 anchors.right: parent.right
                                 anchors.rightMargin: 10
                                 y: (mRow.index > 0 ? 1 : 0) + Math.round((32 - height) / 2)
-                                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+                                horizontalAlignment: Text.AlignRight
                                 elide: Text.ElideRight
                                 text: panel.copiedRow === mRow.modelData[0] ? qsTr("Copied") : mRow.modelData[1]
                                 textFormat: Text.PlainText
