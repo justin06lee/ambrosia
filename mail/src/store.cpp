@@ -719,6 +719,18 @@ bool accountNameMatches(const QString &msgAccount, const QString &targetAccount)
     return msgAccount == targetAccount || (isLocalAccountName(msgAccount) && isLocalAccountName(targetAccount));
 }
 
+} // namespace
+
+QString MailStore::displayAccountName(const QString &name) const
+{
+    const QString trimmed = name.trimmed();
+    if (trimmed.isEmpty() || isLocalAccountName(trimmed))
+        return QCoreApplication::translate("Ambrosia", "On My Computer");
+    return trimmed;
+}
+
+namespace {
+
 QStringList tokenizeSearchQuery(const QString &query)
 {
     QStringList tokens;

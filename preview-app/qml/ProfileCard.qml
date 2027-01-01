@@ -31,7 +31,9 @@ Item {
     signal assigned(string profileName)
 
     function profileLabel(name) {
-        return name === "Existing Profile in Image" ? qsTr("Existing Profile in Image") : name;
+        return name === "Existing Profile in Image"
+            ? (App ? App.displayProfileName(name) : qsTr("Existing Profile in Image"))
+            : name;
     }
 
     readonly property color ground: dark ? "#322e2a" : "#ffffff"

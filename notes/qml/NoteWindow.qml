@@ -372,7 +372,7 @@ Window {
             pane.forceCloseSketch();
             if (!flush()) {
                 close.accepted = false;
-                const title = main.rowOf(was)?.title || "Untitled";
+                const title = main.rowOf(was)?.title || qsTr("Untitled");
                 alert.ask(
                     qsTr("The note “%1” could not be saved.").arg(title),
                     qsTr("Check that the Notes folder is writable and has free space. You can stay on this note, export a copy elsewhere, or discard your unsaved changes."),

@@ -141,6 +141,7 @@ public:
     // Tools ▸ Assign Profile…: assign a ColorSync / ICC QColorSpace to the picture.
     Q_INVOKABLE bool assignProfile(const QUrl &file, int quarterTurns, const QString &profileName);
     Q_INVOKABLE QString colorProfile(const QUrl &file) const;
+    Q_INVOKABLE QString displayProfileName(const QString &profileName) const;
     // Markup's marks drawn into the picture, in order (qml/markup.mjs
     // says what a mark is and how it is drawn; this draws the same). Words
     // are set in `family`.

@@ -88,6 +88,7 @@ PreferencesWindow {
             border.color: Qt.alpha(Theme.accent.bg, 0.65)
         }
         Text {
+            id: fbLbl
             anchors.centerIn: parent
             text: fb.text
             color: (fb.primary && settings.looksActive) ? "#ffffff" : settings.colors.label.primary
@@ -95,6 +96,7 @@ PreferencesWindow {
             font.pixelSize: 13
             renderType: Text.NativeRendering
         }
+        implicitWidth: Math.max(66, fbLbl.implicitWidth + 20)
         MouseArea {
             id: ma
             anchors.fill: parent
@@ -314,7 +316,7 @@ PreferencesWindow {
                 text: qsTr("Automatically adjusts song playback volume to the same level.")
             }
 
-            Rectangle { x: 20; y: 176.5; width: parent.width - 40; height: 1; color: settings.sepColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 176.5; height: 1; color: settings.sepColor }
 
             Label13 { anchors.left: parent.left; anchors.leftMargin: 143; y: 192; text: qsTr("Audio Quality"); font.weight: 600 }
             Check {
@@ -509,37 +511,37 @@ PreferencesWindow {
                 text: qsTr("Not available. Music reads embedded and local folder artwork.")
             }
 
-            Rectangle { x: 20; y: 167.5; width: 842; height: 1; color: settings.sepColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 167.5; height: 1; color: settings.sepColor }
 
             Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 180; width: 256; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("No remotes paired with this computer:") }
             FlatButton {
                 id: forgetRemotesBtn
-                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 175; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 175; width: Math.max(139, implicitWidth)
                 enabled: false // Unavailable: no paired remote devices backend
                 text: qsTr("Forget All Remotes")
                 onClicked: {}
             }
 
-            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 209; text: qsTr("Reset all dialog warnings:") }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 209; width: 256; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("Reset all dialog warnings:") }
             FlatButton {
                 id: resetMusicWarnBtn
-                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 205; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 205; width: Math.max(139, implicitWidth)
                 enabled: false // Unavailable: no suppressed Music dialog warnings
                 text: qsTr("Reset Warnings")
                 onClicked: {}
             }
 
-            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 240; text: qsTr("Reset Music Store cache:") }
+            Label13 { anchors.left: parent.left; anchors.leftMargin: 180; y: 240; width: 256; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("Reset Music Store cache:") }
             FlatButton {
                 id: resetMusicCacheBtn
-                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 236; width: 139
+                anchors.left: parent.left; anchors.leftMargin: 443.5; y: 236; width: Math.max(139, implicitWidth)
                 property bool done: false
                 text: done ? qsTr("Library Rescanned") : qsTr("Reset Cache")
                 onClicked: { Library.rescan(); done = true; resetMusicCacheTimer.restart(); }
                 Timer { id: resetMusicCacheTimer; interval: 2200; onTriggered: resetMusicCacheBtn.done = false }
             }
 
-            Rectangle { x: 20; y: 266.5; width: 842; height: 1; color: settings.sepColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 266.5; height: 1; color: settings.sepColor }
 
             RightLabel { rightEdge: 154; topY: 275; text: qsTr("Window:") }
             Check {
@@ -556,9 +558,10 @@ PreferencesWindow {
                 onToggled: Prefs.keepVideoOnTop = !Prefs.keepVideoOnTop
             }
 
-            Rectangle { x: 20; y: 320.5; width: 842; height: 1; color: settings.sepColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 320.5; height: 1; color: settings.sepColor }
 
             Check {
+                id: animArtCheck
                 objectName: "musicAnimatedArtCheck"
                 anchors.left: parent.left; anchors.leftMargin: 160; y: 323
                 text: qsTr("Animated Art")
@@ -566,7 +569,7 @@ PreferencesWindow {
                 enabled: false // Unavailable: no animated album-artwork playback backend
             }
             Caption11 {
-                anchors.left: parent.left; anchors.leftMargin: 278; y: 325
+                anchors.left: animArtCheck.right; anchors.leftMargin: 10; y: 325
                 color: settings.colors.label.secondary
                 opacity: 0.65
                 text: qsTr("Not available")

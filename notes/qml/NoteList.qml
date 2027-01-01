@@ -341,7 +341,7 @@ Item {
                 visible: !cell.modelData.heading
                 anchors.fill: parent
                 Accessible.role: Accessible.ListItem
-                Accessible.name: cell.modelData.heading ? "" : cell.modelData.row.title
+                Accessible.name: cell.modelData.heading ? "" : list.localizeTitle(cell.modelData.row.title)
 
                 Rectangle {
                     visible: cell.chosen

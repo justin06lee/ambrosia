@@ -244,7 +244,7 @@ Window {
         if (!entry) {
             const cmb = customMailboxes.find(m => m.name === n);
             if (cmb) entry = { key: "custom:" + cmb.id, icon: "folder", label: cmb.name };
-            else entry = { key: "account:" + n, icon: "folder", label: n };
+            else entry = { key: "account:" + n, icon: "folder", label: MailStore.displayAccountName(n) };
         }
         const builtin = ["inbox", "vip", "drafts", "sent", "flagged", "archive", "junk", "trash"];
         if (builtin.indexOf(entry.key) >= 0 && entry.label !== "Today") {
@@ -428,7 +428,7 @@ Window {
             flagged: qsTr("Flagged"), archive: qsTr("Archive"), junk: qsTr("Junk"), trash: qsTr("Trash"),
             unread: qsTr("Unread")
         };
-        if (mailbox.startsWith("account:")) return mailbox.slice(8);
+        if (mailbox.startsWith("account:")) return MailStore.displayAccountName(mailbox.slice(8));
         if (mailbox.startsWith("smart:")) {
             const sid = mailbox.slice(6);
             const smb = smartMailboxes.find(s => s.id === sid);
