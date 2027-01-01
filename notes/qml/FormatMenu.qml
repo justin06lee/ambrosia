@@ -47,6 +47,8 @@ Item {
 
     Rectangle {
         id: card
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         x: Math.max(8, Math.min(menu.width - width - 8, menu.center - width / 2))
         y: Look.toolbar + 2
         width: Look.formatWidth
@@ -70,51 +72,61 @@ Item {
         }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
-        // B I U S.
-        Repeater {
-            model: [
-                { what: "bold", label: qsTr("Bold"), text: "B", on: menu.hands.bold },
-                { what: "italic", label: qsTr("Italic"), text: "I", on: menu.hands.italic },
-                { what: "underline", label: qsTr("Underline"), text: "U", on: menu.hands.underline },
-                { what: "strike", label: qsTr("Strikethrough"), text: "S", on: menu.hands.strike },
-            ]
-            Item {
-                id: letter
-                required property var modelData
-                required property int index
-                x: Look.formatMarkX + index * Look.formatMarkPitch - width / 2
-                y: Look.formatMarkY - height / 2
-                width: 26
-                height: 26
-                Accessible.role: Accessible.Button
-                Accessible.name: modelData.label
-                Rectangle {
-                    anchors.fill: parent
-                    radius: 6
-                    color: Look.menuLit
-                    visible: letter.modelData.on || area.pressed
-                }
-                Label {
-                    anchors.centerIn: parent
-                    text: letter.modelData.text
-                    font.pixelSize: 16
-                    font.weight: letter.modelData.what === "bold" ? 800 : 500
-                    font.italic: letter.modelData.what === "italic"
-                    font.underline: letter.modelData.what === "underline"
-                    font.strikeout: letter.modelData.what === "strike"
-                    color: letter.modelData.on ? Look.tint : Look.title
-                }
-                MouseArea {
-                    id: area
-                    anchors.fill: parent
-                    onClicked: menu.window.format(letter.modelData.what, true)
+        // B I U S (kept physically LTR so Latin style-glyph buttons keep canonical order).
+        Item {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            y: Look.formatMarkY - 13
+            height: 26
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            Repeater {
+                model: [
+                    { what: "bold", label: qsTr("Bold"), text: "B", on: menu.hands.bold },
+                    { what: "italic", label: qsTr("Italic"), text: "I", on: menu.hands.italic },
+                    { what: "underline", label: qsTr("Underline"), text: "U", on: menu.hands.underline },
+                    { what: "strike", label: qsTr("Strikethrough"), text: "S", on: menu.hands.strike },
+                ]
+                Item {
+                    id: letter
+                    required property var modelData
+                    required property int index
+                    x: Look.formatMarkX + index * Look.formatMarkPitch - width / 2
+                    y: 0
+                    width: 26
+                    height: 26
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.label
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: 6
+                        color: Look.menuLit
+                        visible: letter.modelData.on || area.pressed
+                    }
+                    Label {
+                        anchors.centerIn: parent
+                        text: letter.modelData.text
+                        font.pixelSize: 16
+                        font.weight: letter.modelData.what === "bold" ? 800 : 500
+                        font.italic: letter.modelData.what === "italic"
+                        font.underline: letter.modelData.what === "underline"
+                        font.strikeout: letter.modelData.what === "strike"
+                        color: letter.modelData.on ? Look.tint : Look.title
+                    }
+                    MouseArea {
+                        id: area
+                        anchors.fill: parent
+                        onClicked: menu.window.format(letter.modelData.what, true)
+                    }
                 }
             }
         }
         Rectangle {
-            x: 13
+            anchors.left: parent.left
+            anchors.leftMargin: 13
+            anchors.right: parent.right
+            anchors.rightMargin: 13
             y: Look.formatRule
-            width: parent.width - 26
             height: 0.5
             color: Look.dark ? "#3affffff" : "#26000000"
         }
@@ -159,9 +171,11 @@ Item {
             }
         }
         Rectangle {
-            x: 13
+            anchors.left: parent.left
+            anchors.leftMargin: 13
+            anchors.right: parent.right
+            anchors.rightMargin: 13
             y: Look.formatRule + menu.hlBarH
-            width: parent.width - 26
             height: 0.5
             color: Look.dark ? "#3affffff" : "#26000000"
         }
@@ -173,9 +187,11 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool current: menu.hands.kind === modelData.kind
-                x: 5
+                anchors.left: parent.left
+                anchors.leftMargin: 5
+                anchors.right: parent.right
+                anchors.rightMargin: 5
                 y: Look.formatFirst + menu.hlBarH + index * Look.formatPitch - height / 2
-                width: card.width - 10
                 height: 28
                 Accessible.role: Accessible.MenuItem
                 Accessible.name: modelData.text
@@ -188,7 +204,8 @@ Item {
                 HoverHandler { id: over }
                 Glyph {
                     visible: line.current
-                    x: Look.formatCheckX - 5 - width / 2
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.formatCheckX - 5 - width / 2
                     anchors.verticalCenter: parent.verticalCenter
                     name: "check"
                     size: 14
@@ -196,7 +213,8 @@ Item {
                     color: Look.title
                 }
                 Label {
-                    x: Look.formatTextX - 5
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.formatTextX - 5
                     anchors.verticalCenter: parent.verticalCenter
                     text: line.modelData.text
                     font.family: line.modelData.mono ? Theme.monoFont : Theme.uiFont
@@ -214,17 +232,21 @@ Item {
             }
         }
         Rectangle {
-            x: 13
+            anchors.left: parent.left
+            anchors.leftMargin: 13
+            anchors.right: parent.right
+            anchors.rightMargin: 13
             y: Look.formatFirst + menu.hlBarH + (menu.kinds.length - 1) * Look.formatPitch + 21
-            width: parent.width - 26
             height: 0.5
             color: Look.dark ? "#3affffff" : "#26000000"
         }
         Item {
             id: quoted
-            x: 5
+            anchors.left: parent.left
+            anchors.leftMargin: 5
+            anchors.right: parent.right
+            anchors.rightMargin: 5
             y: menu.quoteY - height / 2
-            width: card.width - 10
             height: 28
             Accessible.role: Accessible.MenuItem
             Accessible.name: qsTr("Block Quote")
@@ -237,7 +259,8 @@ Item {
             HoverHandler { id: overQuote }
             Glyph {
                 visible: menu.hands.quote
-                x: Look.formatCheckX - 5 - width / 2
+                anchors.left: parent.left
+                anchors.leftMargin: Look.formatCheckX - 5 - width / 2
                 anchors.verticalCenter: parent.verticalCenter
                 name: "check"
                 size: 14
@@ -245,7 +268,8 @@ Item {
                 color: Look.title
             }
             Rectangle {
-                x: Look.formatTextX - 5
+                anchors.left: parent.left
+                anchors.leftMargin: Look.formatTextX - 5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 2.5
                 height: 15
@@ -253,7 +277,8 @@ Item {
                 color: Look.subtitle
             }
             Label {
-                x: Look.formatTextX + 4
+                anchors.left: parent.left
+                anchors.leftMargin: Look.formatTextX + 4
                 anchors.verticalCenter: parent.verticalCenter
                 text: qsTr("Block Quote")
                 font.pixelSize: 14

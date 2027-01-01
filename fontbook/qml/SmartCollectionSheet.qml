@@ -10,6 +10,8 @@ import "fontbook.mjs" as Book
 // pixel-matched to macOS 27.3 Golden Gate Font Book (650×400 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property bool dark: Look.dark
@@ -270,7 +272,8 @@ Item {
         // Bordered NSRuleEditor well (x=15.5..634, y=55..343.5)
         Rectangle {
             id: ruleBox
-            x: 15.5
+            anchors.left: parent.left
+            anchors.leftMargin: 15.5
             y: 55
             width: 618.5
             height: 288.5
@@ -282,9 +285,11 @@ Item {
             // Compound header row (Row 0, height 40 pt)
             Rectangle {
                 id: matchRow
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
+                anchors.right: parent.right
+                anchors.rightMargin: 1
                 y: 1
-                width: parent.width - 2
                 height: 39.5
                 color: sheet.rowBg
 
@@ -379,9 +384,11 @@ Item {
 
             // Scrollable criterion rows inside the bordered well
             Flickable {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
+                anchors.right: parent.right
+                anchors.rightMargin: 1
                 y: matchRow.y + matchRow.height
-                width: parent.width - 2
                 height: parent.height - y - 1
                 contentWidth: width
                 contentHeight: rowsCol.implicitHeight

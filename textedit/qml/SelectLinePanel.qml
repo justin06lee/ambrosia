@@ -83,7 +83,8 @@ Window {
             // AppKit's field in macOS 27.3 draws a point outside its frame:
             // 142.5 by 26, corners 8, true sRGB fill & focus ring.
             Rectangle {
-                x: 19
+                anchors.left: parent.left
+                anchors.leftMargin: 19
                 y: 19
                 width: 142.5
                 height: 26
@@ -157,7 +158,8 @@ Window {
             }
             Rectangle {
                 id: selectBtn
-                x: 170.5
+                anchors.left: parent.left
+                anchors.leftMargin: 170.5
                 y: 18
                 width: 62.5
                 height: 24

@@ -5,6 +5,8 @@ import Ambrosia
 // Pixel-matched against macOS 27.3 Golden Gate AppKit.framework in Dark and Light via pixeq.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 288
     implicitHeight: 148
     width: implicitWidth
@@ -55,7 +57,7 @@ Item {
         height: 14
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 14
             height: 14
@@ -85,7 +87,8 @@ Item {
         }
 
         Text {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 0
             height: 14
             text: parent.label
@@ -104,23 +107,24 @@ Item {
         }
     }
 
-    CheckItem { objectName: "selByFontFamily"; x: 20; y: 20; width: 130; label: qsTr("Select by font family"); checked: root.byFontFamily; onToggled: { root.byFontFamily = !root.byFontFamily; root.errorText = ""; } }
-    CheckItem { objectName: "selByFont"; x: 20; y: 40; width: 130; label: qsTr("Select by font"); checked: root.byFont; onToggled: { root.byFont = !root.byFont; root.errorText = ""; } }
-    CheckItem { objectName: "selByStyle"; x: 172.5; y: 20; width: 100; label: qsTr("Select by style"); checked: root.byStyle; onToggled: { root.byStyle = !root.byStyle; root.errorText = ""; } }
-    CheckItem { objectName: "selByRuler"; x: 172.5; y: 40; width: 100; label: qsTr("Select by ruler"); checked: root.byRuler; onToggled: { root.byRuler = !root.byRuler; root.errorText = ""; } }
+    CheckItem { objectName: "selByFontFamily"; anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 130; label: qsTr("Select by font family"); checked: root.byFontFamily; onToggled: { root.byFontFamily = !root.byFontFamily; root.errorText = ""; } }
+    CheckItem { objectName: "selByFont"; anchors.left: parent.left; anchors.leftMargin: 20; y: 40; width: 130; label: qsTr("Select by font"); checked: root.byFont; onToggled: { root.byFont = !root.byFont; root.errorText = ""; } }
+    CheckItem { objectName: "selByStyle"; anchors.left: parent.left; anchors.leftMargin: 172.5; y: 20; width: 100; label: qsTr("Select by style"); checked: root.byStyle; onToggled: { root.byStyle = !root.byStyle; root.errorText = ""; } }
+    CheckItem { objectName: "selByRuler"; anchors.left: parent.left; anchors.leftMargin: 172.5; y: 40; width: 100; label: qsTr("Select by ruler"); checked: root.byRuler; onToggled: { root.byRuler = !root.byRuler; root.errorText = ""; } }
 
     component RadioItem: Item {
         property string label: ""
         property bool selected: false
         property bool available: true
         signal chosen()
-        x: 17
+        anchors.left: parent.left
+        anchors.leftMargin: 17
         width: 220
         height: 14
         opacity: available ? 1.0 : 0.45
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 14
             height: 14
@@ -138,7 +142,8 @@ Item {
         }
 
         Text {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 0
             height: 14
             text: parent.label
@@ -164,7 +169,8 @@ Item {
     Text {
         objectName: "selStyleErrorLabel"
         visible: !root.matchNib && root.errorText !== ""
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 98
         width: root.width - 40
         text: root.errorText
@@ -178,7 +184,8 @@ Item {
     // Cancel (116, 112, 72x20)
     Rectangle {
         objectName: "selStyleCancelBtn"
-        x: 116
+        anchors.left: parent.left
+        anchors.leftMargin: 116
         y: 112
         width: 72
         height: 20
@@ -206,7 +213,8 @@ Item {
     // Select (196, 112, 72x20)
     Rectangle {
         objectName: "selStyleOkBtn"
-        x: 196
+        anchors.left: parent.left
+        anchors.leftMargin: 196
         y: 112
         width: 72
         height: 20

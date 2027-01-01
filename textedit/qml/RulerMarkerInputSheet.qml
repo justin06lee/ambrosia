@@ -5,6 +5,8 @@ import Ambrosia
 // Pixel-matched against macOS 27.3 Golden Gate AppKit.framework in Dark and Light via pixeq.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 349
     implicitHeight: 128
     width: implicitWidth
@@ -60,7 +62,8 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 24
         width: 151.5
         height: 16
@@ -76,7 +79,8 @@ Item {
     // Marker type popup (175.5, 20, 153.5x24)
     Rectangle {
         objectName: "rulerMarkerTypePopup"
-        x: 175.5
+        anchors.left: parent.left
+        anchors.leftMargin: 175.5
         y: 20
         width: 153.5
         height: 24
@@ -140,7 +144,8 @@ Item {
     }
 
     Text {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 56
         width: 151.5
         height: 16
@@ -155,7 +160,8 @@ Item {
 
     // Marker value text field (175.5, 52, 153.5x24)
     Rectangle {
-        x: 174.5
+        anchors.left: parent.left
+        anchors.leftMargin: 174.5
         y: 51
         width: 155.5
         height: 26
@@ -191,7 +197,8 @@ Item {
     Text {
         objectName: "rulerMarkerErrorLabel"
         visible: !root.matchNib && root.errorText !== ""
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 88
         width: 158
         text: root.errorText
@@ -205,7 +212,8 @@ Item {
     // Cancel (185, 84, 66x24)
     Rectangle {
         objectName: "rulerMarkerCancelBtn"
-        x: 185
+        anchors.left: parent.left
+        anchors.leftMargin: 185
         y: 84
         width: 66
         height: 24
@@ -236,7 +244,8 @@ Item {
     // OK (263, 84, 66x24)
     Rectangle {
         objectName: "rulerMarkerOkBtn"
-        x: 263
+        anchors.left: parent.left
+        anchors.leftMargin: 263
         y: 84
         width: 66
         height: 24
@@ -268,7 +277,8 @@ Item {
     Rectangle {
         objectName: "rulerMarkerTypeMenu"
         visible: root.typeMenuOpen && !root.matchNib
-        x: 175.5
+        anchors.left: parent.left
+        anchors.leftMargin: 175.5
         y: 46
         width: 153.5
         height: Math.min(80, markerTypeCol.implicitHeight + 6)
@@ -299,14 +309,16 @@ Item {
                         radius: 4
                         color: optMa.containsMouse ? Theme.accent.bg : "transparent"
                         Text {
-                            x: 8
+                            anchors.left: parent.left
+                            anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
                             anchors.verticalCenter: parent.verticalCenter
                             text: root.markerTypeLabel(parent.modelData)
                             color: optMa.containsMouse ? "#ffffff" : root.textControl
                             font.family: Theme.uiFont
                             font.pixelSize: 11
                             elide: Text.ElideRight
-                            width: parent.width - 14
                             renderType: Text.NativeRendering
                         }
                         MouseArea {

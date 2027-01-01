@@ -6,6 +6,8 @@ import Ambrosia
 // PrintingProgressPanel.nib (310×88 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 310
     implicitHeight: 88
@@ -79,7 +81,8 @@ Item {
 
         // Status label (20, 20.5, 270×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 270
             height: 16
@@ -95,7 +98,8 @@ Item {
 
         // Progress bar (20, 52, 196×8, r=4, nested 0.5pt rim)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 52
             width: 196
             height: 8
@@ -111,10 +115,10 @@ Item {
             }
 
             Rectangle {
-                x: 0
-                y: 0
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 width: Math.max(4, Math.round(196 * Math.max(0, Math.min(1, sheet.progress))))
-                height: 8
                 radius: 4
                 color: (!sheet.matchNib && sheet.activeControls && sheet.progress > 0) ? sheet.accentBlue : "#aaaaaa"
             }
@@ -122,7 +126,8 @@ Item {
 
         // Cancel button (224, 44, 66×24, r=7)
         Rectangle {
-            x: 224
+            anchors.left: parent.left
+            anchors.leftMargin: 224
             y: 44
             width: 66
             height: 24

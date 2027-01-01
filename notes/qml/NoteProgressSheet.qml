@@ -5,6 +5,8 @@ import Ambrosia
 // Notes operation progress sheet with heading, 440x8 progress bar, and Stop button.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 480
     implicitHeight: 116
 
@@ -38,7 +40,8 @@ Item {
 
     Text {
         objectName: "noteProgressStatus"
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 20
         width: 440
         text: root.statusText
@@ -53,7 +56,8 @@ Item {
 
     // 440x8 macOS 27.3 progress bar (x=20, y=50)
     Rectangle {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 50
         width: 440
         height: 8
@@ -61,19 +65,17 @@ Item {
         color: root.barRim
 
         Rectangle {
-            x: 0.5
-            y: 0.5
-            width: parent.width - 1
-            height: parent.height - 1
+            anchors.fill: parent
+            anchors.margins: 0.5
             radius: 3.5
             color: root.barTrack
             clip: true
 
             Rectangle {
-                x: 0
-                y: 0
+                anchors.left: parent.left
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 width: Math.max(3.5, Math.min(parent.width, parent.width * root.progress))
-                height: parent.height
                 radius: 3.5
                 color: root.barFill
             }
@@ -82,7 +84,8 @@ Item {
 
     // Stop button (x=407.5, y=72, w=52.5, h=24)
     Rectangle {
-        x: 407.5
+        anchors.left: parent.left
+        anchors.leftMargin: 407.5
         y: 72
         width: 52.5
         height: 24

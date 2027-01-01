@@ -6,6 +6,8 @@ import Ambrosia
 // PVMultiErrorAlert.nib (480×324 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -78,7 +80,8 @@ Item {
 
         // Scrollable error table well (x=20, y=20, w=440, h=243)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 440
             height: 243
@@ -99,9 +102,11 @@ Item {
                     height: 54
 
                     Text {
-                        x: 12
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
                         y: 8
-                        width: parent.width - 24
                         text: modelData.title || String(modelData)
                         textFormat: Text.PlainText
                         color: sheet.labelInk
@@ -113,9 +118,11 @@ Item {
                         elide: Text.ElideRight
                     }
                     Text {
-                        x: 12
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        anchors.right: parent.right
+                        anchors.rightMargin: 12
                         y: 28
-                        width: parent.width - 24
                         text: modelData.detail || ""
                         textFormat: Text.PlainText
                         color: sheet.mutedInk
@@ -137,7 +144,8 @@ Item {
 
         // Other button (x=20, y=280, w=66, h=24)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 280
             width: 66
             height: 24
@@ -168,7 +176,8 @@ Item {
 
         // Cancel button (x=316, y=280, w=66, h=24)
         Rectangle {
-            x: 316
+            anchors.left: parent.left
+            anchors.leftMargin: 316
             y: 280
             width: 66
             height: 24
@@ -195,7 +204,8 @@ Item {
 
         // OK button (x=394, y=280, w=66, h=24)
         Rectangle {
-            x: 394
+            anchors.left: parent.left
+            anchors.leftMargin: 394
             y: 280
             width: 66
             height: 24

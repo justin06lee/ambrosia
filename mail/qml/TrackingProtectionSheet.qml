@@ -6,6 +6,8 @@ import Ambrosia
 // macOS 27.3 Mail's MailTrackingProtectionInformationViewController.nib (480×273 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 480
     implicitHeight: 273
@@ -68,9 +70,9 @@ Item {
 
         // Scrollable top text region (480×220 pt)
         Flickable {
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 0
-            width: 480
             height: 220
             contentWidth: width
             contentHeight: infoBody.implicitHeight + 32
@@ -79,7 +81,8 @@ Item {
             Text {
                 id: infoBody
                 visible: !sheet.matchNib
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 16
                 width: 440
                 text: sheet.infoText
@@ -96,16 +99,17 @@ Item {
 
         // 1pt separator (y=219.5)
         Rectangle {
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 219.5
-            width: 480
             height: 1
             color: sheet.sepColor
         }
 
         // Pill OK button (x=421.5, y=233, w=46.5, h=28, radius=14)
         Rectangle {
-            x: 421.5
+            anchors.left: parent.left
+            anchors.leftMargin: 421.5
             y: 233
             width: 46.5
             height: 28

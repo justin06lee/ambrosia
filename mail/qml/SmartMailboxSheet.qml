@@ -193,8 +193,11 @@ Item {
 
     Rectangle {
         id: card
+        LayoutMirroring.enabled: Theme.isRtl
+        LayoutMirroring.childrenInherit: true
         anchors.centerIn: sheet.matchNib ? undefined : parent
-        x: 0; y: 0
+        anchors.left: sheet.matchNib ? parent.left : undefined
+        anchors.top: sheet.matchNib ? parent.top : undefined
         width: 647
         height: 194 + sheet.extraRowsHeight
         radius: sheet.matchNib ? 0 : 16
@@ -340,7 +343,7 @@ Item {
 
         // Bordered conditions box (x=20, y=92, w=607, h=28 + extraRowsHeight)
         Rectangle {
-            x: 20; y: 92; width: 607; height: 28 + sheet.extraRowsHeight
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 92; width: 607; height: 28 + sheet.extraRowsHeight
             color: sheet.dark ? "#1e1e1e" : "#ffffff"
             border.width: 1
             border.color: sheet.boxBorder

@@ -9,6 +9,8 @@ import TextEditor
 // is `accepted`, Escape `cancelled`, whichever of its fields has the keys.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark

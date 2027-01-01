@@ -9,6 +9,8 @@ import Ambrosia
 // Cancel and OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -33,8 +35,8 @@ Item {
     readonly property color disabledInk: dark ? "#6d6d6d" : "#c3c3c3"
 
     function ask(titleText, initialName, then) {
-        heading = titleText || "New Folder";
-        nameInput.text = initialName || "New Folder";
+        heading = titleText || qsTr("New Folder");
+        nameInput.text = initialName || qsTr("New Folder");
         onAccepted = then;
         visible = true;
         nameInput.forceActiveFocus();
@@ -94,7 +96,7 @@ Item {
 
         // Heading: x=20, y=20.5, 13 pt Bold
         Text {
-            x: 20; y: 20.5; width: 360
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5; width: 360
             text: sheet.heading
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -106,7 +108,7 @@ Item {
 
         // "Name:" label: x=20, y=56.5, 13 pt Regular
         Text {
-            x: 20; y: 56.5
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 56.5
             text: qsTr("Name:")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -118,7 +120,7 @@ Item {
 
         // Name field: x=70.5, y=51, w=310.5, h=26, radius=7
         Rectangle {
-            x: 70.5; y: 51; width: 310.5; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 70.5; y: 51; width: 310.5; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -171,7 +173,7 @@ Item {
 
         // Cancel: x=212, y=92, w=80, h=24, radius=7
         Rectangle {
-            x: 212; y: 92; width: 80; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 212; y: 92; width: 80; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -191,7 +193,7 @@ Item {
 
         // OK: x=300, y=92, w=80, h=24, radius=7
         Rectangle {
-            x: 300; y: 92; width: 80; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 300; y: 92; width: 80; height: 24; radius: 7
             color: (!sheet.activeControls || sheet.matchNib) ? sheet.btnFace
                 : !sheet.canSave ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

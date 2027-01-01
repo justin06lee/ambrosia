@@ -11,6 +11,8 @@ import "notes.mjs" as Logic
 // Escape doesn't; a link already there can be taken away.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property bool editing: false
@@ -82,7 +84,8 @@ Rectangle {
         Accessible.name: name
         Label {
             visible: entry.text === ""
-            x: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             text: field.hint
             color: Theme.color.label.tertiary
@@ -159,9 +162,11 @@ Rectangle {
 
         Column {
             id: column
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
+            anchors.right: parent.right
+            anchors.rightMargin: 18
             y: 18
-            width: parent.width - 36
             spacing: 10
 
             Label {
@@ -179,8 +184,9 @@ Rectangle {
             // Matching note suggestions for internal note-to-note links.
             Rectangle {
                 visible: sheet.suggestions.length > 0
-                x: 66
-                width: column.width - 66
+                anchors.left: parent.left
+                anchors.leftMargin: 66
+                anchors.right: parent.right
                 height: suggCol.implicitHeight + 6
                 radius: 7
                 color: Look.field
@@ -188,8 +194,11 @@ Rectangle {
                 border.color: Look.fieldRim
                 Column {
                     id: suggCol
-                    x: 3; y: 3
-                    width: parent.width - 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 3
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3
+                    y: 3
                     Repeater {
                         model: sheet.suggestions
                         delegate: Rectangle {
@@ -199,9 +208,11 @@ Rectangle {
                             radius: 5
                             color: suggMa.containsMouse ? Theme.accent.bg : "transparent"
                             Label {
-                                x: 7
+                                anchors.left: parent.left
+                                anchors.leftMargin: 7
+                                anchors.right: parent.right
+                                anchors.rightMargin: 7
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 14
                                 elide: Text.ElideRight
                                 text: (modelData.title || qsTr("Untitled Note")) + (modelData.folder && modelData.folder !== Logic.home ? "  —  " + modelData.folder : "")
                                 font.pixelSize: 12
@@ -233,6 +244,7 @@ Rectangle {
                 height: 24
                 PushButton {
                     visible: sheet.editing
+                    anchors.left: parent.left
                     height: 24
                     text: qsTr("Remove Link")
                     onClicked: sheet.done({ remove: true })

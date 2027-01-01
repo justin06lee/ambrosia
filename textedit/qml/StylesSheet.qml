@@ -12,6 +12,8 @@ import TextEditor
 // (Escape; none answers Return, as AppKit's).
 Sheet {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     cardWidth: 450
     cardHeight: 225
@@ -138,43 +140,46 @@ Sheet {
 
     // Document Styles | Favorite Styles.
     Rectangle {
-        x: 115.5
+        anchors.left: parent.left
+        anchors.leftMargin: 115.5
         y: 20
         width: 219
         height: 20
         radius: 5
         color: sheet.dark ? "#474340" : "#efefef"
         Accessible.role: Accessible.PageTabList
-        Repeater {
-            model: [qsTr("Document Styles"), qsTr("Favorite Styles")]
-            Rectangle {
-                id: part
-                required property string modelData
-                required property int index
-                readonly property bool on: sheet.favorites === (index === 1)
-                x: index * 109.5
-                y: 0
-                width: 109.5
-                height: 20
-                radius: 5
-                color: on ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : "transparent"
-                Accessible.role: Accessible.PageTab
-                Accessible.name: modelData
-                Words {
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: 0.5
-                    text: part.modelData
-                    font.weight: part.on && !sheet.matchNib ? 500 : 400
-                    color: part.on && !sheet.matchNib ? "#ffffff" : Theme.color.label.primary
+        Row {
+            anchors.fill: parent
+            Repeater {
+                model: [qsTr("Document Styles"), qsTr("Favorite Styles")]
+                Rectangle {
+                    id: part
+                    required property string modelData
+                    required property int index
+                    readonly property bool on: sheet.favorites === (index === 1)
+                    width: 109.5
+                    height: 20
+                    radius: 5
+                    color: on ? (sheet.matchNib ? (sheet.dark ? "#4f4d4d" : "#cdcdcd") : (Theme.accentName === "blue" ? (sheet.dark ? "#127eff" : "#0078fa") : Theme.accent.bg)) : "transparent"
+                    Accessible.role: Accessible.PageTab
+                    Accessible.name: modelData
+                    Words {
+                        anchors.centerIn: parent
+                        anchors.verticalCenterOffset: 0.5
+                        text: part.modelData
+                        font.weight: part.on && !sheet.matchNib ? 500 : 400
+                        color: part.on && !sheet.matchNib ? "#ffffff" : Theme.color.label.primary
+                    }
+                    MouseArea { anchors.fill: parent; onClicked: sheet.favorites = part.index === 1 }
                 }
-                MouseArea { anchors.fill: parent; onClicked: sheet.favorites = part.index === 1 }
             }
         }
     }
 
     // The style: a word in it on the document's paper, and what it is.
     Rectangle {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 48
         width: 410
         height: 95
@@ -198,7 +203,8 @@ Sheet {
         }
         Text {
             visible: !sheet.matchNib
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 72.5
             width: 372
             horizontalAlignment: Text.AlignHCenter
@@ -215,41 +221,49 @@ Sheet {
     }
 
     // Through the document's styles (five separate bordered pills as macOS 27.3).
+    // Step glyphs (|< < • > >|) stay physically LTR so direction matches icon arrows.
     Item {
         visible: sheet.matchNib || !sheet.favorites
-        x: sheet.matchNib ? 82 : 156
+        anchors.left: parent.left
+        anchors.leftMargin: sheet.matchNib ? 82 : 156
         y: 153.5
         width: 138
         height: 16
-        Repeater {
-            model: [
-                { to: "first", glyph: "stepFirst", name: "First style", can: sheet.at > 0 },
-                { to: "back", glyph: "stepBack", name: "Previous style", can: sheet.at > 0 },
-                { to: "here", glyph: "stepHere", name: "Style of the selection", can: true },
-                { to: "on", glyph: "stepOn", name: "Next style", can: sheet.at < sheet.found.length - 1 },
-                { to: "last", glyph: "stepLast", name: "Last style", can: sheet.at < sheet.found.length - 1 },
-            ]
-            Rectangle {
-                id: cell
-                required property var modelData
-                required property int index
-                x: index * 28
-                width: 26
-                height: 16
-                radius: 4
-                color: press.pressed && cell.modelData.can ? (sheet.dark ? "#54504c" : "#ebebeb") : (sheet.dark ? "#322e2a" : "#ffffff")
-                border.width: 1
-                border.color: sheet.dark ? "#4c4844" : "#ececec"
-                Accessible.role: Accessible.Button
-                Accessible.name: modelData.name
-                Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can || sheet.matchNib ? 1 : 0.6 }
-                MouseArea { id: press; anchors.fill: parent; onClicked: if (cell.modelData.can) sheet.step(cell.modelData.to) }
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        Row {
+            anchors.fill: parent
+            spacing: 2
+            Repeater {
+                model: [
+                    { to: "first", glyph: "stepFirst", name: "First style", can: sheet.at > 0 },
+                    { to: "back", glyph: "stepBack", name: "Previous style", can: sheet.at > 0 },
+                    { to: "here", glyph: "stepHere", name: "Style of the selection", can: true },
+                    { to: "on", glyph: "stepOn", name: "Next style", can: sheet.at < sheet.found.length - 1 },
+                    { to: "last", glyph: "stepLast", name: "Last style", can: sheet.at < sheet.found.length - 1 },
+                ]
+                Rectangle {
+                    id: cell
+                    required property var modelData
+                    required property int index
+                    width: 26
+                    height: 16
+                    radius: 4
+                    color: press.pressed && cell.modelData.can ? (sheet.dark ? "#54504c" : "#ebebeb") : (sheet.dark ? "#322e2a" : "#ffffff")
+                    border.width: 1
+                    border.color: sheet.dark ? "#4c4844" : "#ececec"
+                    Accessible.role: Accessible.Button
+                    Accessible.name: modelData.name
+                    Glyph { anchors.centerIn: parent; name: cell.modelData.glyph; size: 12; opacity: cell.modelData.can || sheet.matchNib ? 1 : 0.6 }
+                    MouseArea { id: press; anchors.fill: parent; onClicked: if (cell.modelData.can) sheet.step(cell.modelData.to) }
+                }
             }
         }
     }
     PopUp {
         visible: sheet.matchNib || sheet.favorites
-        x: sheet.matchNib ? 229 : 155
+        anchors.left: parent.left
+        anchors.leftMargin: sheet.matchNib ? 229 : 155
         y: 152
         width: 140
         height: 20
@@ -266,7 +280,8 @@ Sheet {
 
     PushButton {
         dark: sheet.dark
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 189
         width: (sheet.matchNib || sheet.favorites) ? 140 : 106
         small: true
@@ -278,7 +293,8 @@ Sheet {
     PushButton {
         objectName: "stylesSelectBtn"
         dark: sheet.dark
-        x: 198
+        anchors.left: parent.left
+        anchors.leftMargin: 198
         y: 189
         width: 72
         small: true
@@ -289,7 +305,8 @@ Sheet {
     }
     PushButton {
         dark: sheet.dark
-        x: 278
+        anchors.left: parent.left
+        anchors.leftMargin: 278
         y: 189
         width: 72
         small: true
@@ -299,7 +316,8 @@ Sheet {
     }
     PushButton {
         dark: sheet.dark
-        x: 358
+        anchors.left: parent.left
+        anchors.leftMargin: 358
         y: 189
         width: 72
         small: true

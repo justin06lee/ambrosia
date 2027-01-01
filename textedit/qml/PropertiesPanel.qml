@@ -80,7 +80,8 @@ Window {
     }
 
     component Name: Text {
-        x: 6
+        anchors.left: parent.left
+        anchors.leftMargin: 6
         width: 72.5
         height: 14
         horizontalAlignment: Text.AlignRight
@@ -96,7 +97,8 @@ Window {
     // A field's ground, with the ring of the one being typed in.
     component Well: Rectangle {
         property bool lit: false
-        x: 85.5
+        anchors.left: parent.left
+        anchors.leftMargin: 85.5
         width: 235.5
         height: 24
         radius: 6
@@ -348,7 +350,8 @@ Window {
     }
 
     Text {
-        x: 86.5
+        anchors.left: parent.left
+        anchors.leftMargin: 86.5
         y: 276.5
         width: 237.5
         height: 28

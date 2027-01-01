@@ -6,6 +6,8 @@ import Ambrosia
 // ICMAllowNotificationsWindowController.nib (480×600 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -68,13 +70,16 @@ Item {
         clip: true
 
         // Top hero notification-preview banner (x=0, y=0, w=480, h=265, live only)
+        // Decorative desktop illustration stays physically LTR.
         Item {
             visible: !sheet.matchNib
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 0
-            width: 480
             height: 265
             clip: true
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
 
             // Desktop backdrop vertical gradient
             Rectangle {
@@ -88,7 +93,7 @@ Item {
             // Cropped desktop window mockup (top-right corner at x=414.5, y=45, radius=27)
             // Drawn via Canvas so the top-right rounded corner clips the titlebar cleanly.
             Canvas {
-                x: 0
+                anchors.left: parent.left
                 y: 45
                 width: 414.5
                 height: 220
@@ -139,7 +144,8 @@ Item {
             // Floating notification preview pill (x=105.5, y=106, w=276, h=64.5, radius=22)
             Rectangle {
                 id: notifPill
-                x: 105.5
+                anchors.left: parent.left
+                anchors.leftMargin: 105.5
                 y: 106
                 width: 276
                 height: 64.5
@@ -148,7 +154,8 @@ Item {
 
                 // Original Ambrosia miniature Notes pad icon (x=12, y=11.5, w=40.5, h=41.5, r=10)
                 Canvas {
-                    x: 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
                     y: 11.5
                     width: 40.5
                     height: 41.5
@@ -221,7 +228,8 @@ Item {
 
                 // Title placeholder bar (x=64.5, y=11.5, w=77.5, h=13, r=4)
                 Rectangle {
-                    x: 64.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 64.5
                     y: 11.5
                     width: 77.5
                     height: 13
@@ -231,7 +239,8 @@ Item {
 
                 // Body placeholder line 1 (x=64.5, y=32.5, w=189.5, h=6.5, r=3.25)
                 Rectangle {
-                    x: 64.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 64.5
                     y: 32.5
                     width: 189.5
                     height: 6.5
@@ -241,7 +250,8 @@ Item {
 
                 // Body placeholder line 2 (x=64.5, y=47, w=189.5, h=6.5, r=3.25)
                 Rectangle {
-                    x: 64.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 64.5
                     y: 47
                     width: 189.5
                     height: 6.5
@@ -253,7 +263,8 @@ Item {
 
         // 26pt centered headline (x=20, y=301, w=440, h=31)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 301
             width: 440
             height: 31
@@ -270,7 +281,8 @@ Item {
 
         // 13pt centered subtitle (x=20, y=354.5, w=440, h=16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 354.5
             width: 440
             height: 16
@@ -287,16 +299,17 @@ Item {
 
         // 1pt horizontal separator (y=530.5)
         Rectangle {
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 530.5
-            width: 480
             height: 1
             color: sheet.sepColor
         }
 
         // Tahoe pill "Continue" button (x=377.5, y=552, w=82.5, h=28, radius=14)
         Rectangle {
-            x: 377.5
+            anchors.left: parent.left
+            anchors.leftMargin: 377.5
             y: 552
             width: 82.5
             height: 28

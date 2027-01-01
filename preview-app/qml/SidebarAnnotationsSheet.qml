@@ -7,6 +7,8 @@ import Ambrosia
 // PVSidebarAnnotationsParams.nib (280×102 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -86,12 +88,14 @@ Item {
 
         // "Show" checkbox (x=20, y=16, 16×16) + label (x=42, y=16)
         Item {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 16
             width: 58
             height: 16
 
             Rectangle {
+                anchors.left: parent.left
                 width: 16
                 height: 16
                 radius: 4.5
@@ -121,7 +125,8 @@ Item {
             }
 
             Text {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
                 y: 0.5
                 height: 16
                 text: qsTr("Show")
@@ -141,7 +146,8 @@ Item {
 
         // Outer-rim numeric field (83.5-1=82.5, 12-1=11, 36+2=38, 24+2=26, radius=7)
         Rectangle {
-            x: 82.5
+            anchors.left: parent.left
+            anchors.leftMargin: 82.5
             y: 11
             width: 38
             height: 26
@@ -193,7 +199,8 @@ Item {
 
         // "lines of note content" (NSTextField x=125.5 + 2pt = 127.5, y=16.5)
         Text {
-            x: 127.5
+            anchors.left: parent.left
+            anchors.leftMargin: 127.5
             y: 16.5
             height: 16
             text: qsTr("lines of note content")
@@ -208,7 +215,8 @@ Item {
         // Status note when unchecked (x=65.5, y=66)
         Text {
             visible: !sheet.limitLines
-            x: 65.5
+            anchors.left: parent.left
+            anchors.leftMargin: 65.5
             y: 66
             height: 16
             text: qsTr("Showing all note content")

@@ -11,6 +11,8 @@ import TextEditor
 // small controls all (11, buttons 20 tall). Return is OK, Escape Cancel.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -67,14 +69,16 @@ Rectangle {
         }
 
         Label {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             text: qsTr("Link destination:")
             style: Theme.text.caption
             color: sheet.dark ? "#e2e1e1" : "#2c2c2c"
         }
         Rectangle {
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 42
             width: 312
             height: 47
@@ -102,10 +106,8 @@ Rectangle {
             }
             TextEdit {
                 id: field
-                x: 4
-                y: 4
-                width: parent.width - 8
-                height: parent.height - 8
+                anchors.fill: parent
+                anchors.margins: 4
                 clip: true
                 wrapMode: TextEdit.WrapAnywhere
                 textFormat: TextEdit.PlainText
@@ -149,7 +151,8 @@ Rectangle {
         }
         PushButton {
             dark: sheet.dark
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 99
             width: 86.5
             small: true
@@ -159,7 +162,8 @@ Rectangle {
         }
         PushButton {
             dark: sheet.dark
-            x: 210
+            anchors.left: parent.left
+            anchors.leftMargin: 210
             y: 99
             width: 56
             small: true
@@ -169,7 +173,8 @@ Rectangle {
         }
         PushButton {
             dark: sheet.dark
-            x: 274
+            anchors.left: parent.left
+            anchors.leftMargin: 274
             y: 99
             width: 56
             small: true
