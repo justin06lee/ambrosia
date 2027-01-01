@@ -182,7 +182,9 @@ Window {
 
             Image {
                 visible: alert.icon !== "" && /^[a-z0-9._-]+$/i.test(alert.icon)
-                x: alert.centered ? 98 : 20
+                anchors.horizontalCenter: alert.centered ? parent.horizontalCenter : undefined
+                anchors.left: alert.centered ? undefined : parent.left
+                anchors.leftMargin: 20
                 y: 20
                 width: 64
                 height: 64
@@ -191,17 +193,21 @@ Window {
             }
             Column {
                 id: column
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
+                anchors.right: parent.right
+                anchors.rightMargin: 22
                 y: alert.icon !== "" ? 100 : 20
-                width: 216
                 Words { id: headText; text: alert.heading; font.weight: 700 }
                 Item { visible: alert.detail !== ""; width: 1; height: 9.5 }
                 Words { id: detailText; width: 216; visible: alert.detail !== ""; text: alert.detail }
                 Item { visible: alert.secret; width: 1; height: 14 }
                 Rectangle {
                     visible: alert.secret
-                    x: -6
-                    width: 228
+                    anchors.left: parent.left
+                    anchors.leftMargin: -6
+                    anchors.right: parent.right
+                    anchors.rightMargin: -6
                     height: 24
                     radius: 6
                     color: alert.field
@@ -218,8 +224,10 @@ Window {
                     }
                     TextInput {
                         id: input
-                        x: 7
-                        width: parent.width - (alert.secret && input.text.length > 0 ? 30 : 14)
+                        anchors.left: parent.left
+                        anchors.leftMargin: 7
+                        anchors.right: parent.right
+                        anchors.rightMargin: alert.secret && input.text.length > 0 ? 23 : 7
                         anchors.verticalCenter: parent.verticalCenter
                         clip: true
                         echoMode: alert.showSecret ? TextInput.Normal : TextInput.Password
@@ -315,7 +323,10 @@ Window {
                 }
                 Item { width: 1; height: 15.5 }
                 Row {
-                    x: -6
+                    anchors.left: parent.left
+                    anchors.leftMargin: -6
+                    anchors.right: parent.right
+                    anchors.rightMargin: -6
                     spacing: 8
                     visible: alert.shown.length <= 2
                     Repeater {
@@ -374,8 +385,10 @@ Window {
                     }
                 }
                 Column {
-                    x: -6
-                    width: 228
+                    anchors.left: parent.left
+                    anchors.leftMargin: -6
+                    anchors.right: parent.right
+                    anchors.rightMargin: -6
                     spacing: 6
                     visible: alert.shown.length >= 3
                     Repeater {

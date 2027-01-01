@@ -1051,9 +1051,11 @@ Item {
 
                     Column {
                         id: galleryCol
-                        x: 14
+                        anchors.left: parent.left
+                        anchors.leftMargin: 14
+                        anchors.right: parent.right
+                        anchors.rightMargin: 14
                         y: 12
-                        width: parent.width - 28
                         spacing: 6
 
                         Label {
@@ -2311,9 +2313,11 @@ Item {
 
         Column {
             id: nwCol
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 40
-            width: parent.width - 20
             spacing: 0
 
             Repeater {
@@ -2487,9 +2491,11 @@ Item {
         Column {
             id: mwCol
             visible: nc.mailSummary.items.length > 0
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 40
-            width: parent.width - 20
             spacing: 0
 
             Repeater {

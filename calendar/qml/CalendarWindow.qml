@@ -2429,7 +2429,8 @@ Window {
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dateSheet.finish(true); }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } dateSheet.finish(true); }
                 Image {
-                    x: 24
+                    anchors.left: parent.left
+                    anchors.leftMargin: 24
                     y: 18
                     width: 64
                     height: 64
@@ -2437,7 +2438,8 @@ Window {
                     source: App.calendarIcon
                 }
                 Label {
-                    x: 103
+                    anchors.left: parent.left
+                    anchors.leftMargin: 103
                     y: 17
                     text: qsTr("Go to date")
                     font.pixelSize: 13
@@ -2445,7 +2447,8 @@ Window {
                     color: Look.text
                 }
                 Label {
-                    x: 103
+                    anchors.left: parent.left
+                    anchors.leftMargin: 103
                     y: 43
                     text: qsTr("Date:")
                     font.pixelSize: 13
@@ -2453,7 +2456,8 @@ Window {
                 }
                 StepField {
                     id: dateField
-                    x: 141.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 141.5
                     y: 38.5
                     width: 91.5
                     height: 25
@@ -2466,16 +2470,19 @@ Window {
                 }
                 Rectangle {
                     id: dateStepper
-                    x: 236
+                    anchors.left: parent.left
+                    anchors.leftMargin: 236
                     y: 39
                     width: 20
                     height: 24
                     radius: 6
                     color: Look.dark ? "#363636" : "#efefef"
                     Rectangle {
-                        x: 2
+                        anchors.left: parent.left
+                        anchors.leftMargin: 2
+                        anchors.right: parent.right
+                        anchors.rightMargin: 2
                         y: 12
-                        width: 16
                         height: 0.5
                         color: Look.dark ? "#5b5b5b" : "#d5d5d5"
                     }
@@ -2507,7 +2514,8 @@ Window {
                     }
                 }
                 Row {
-                    x: 112
+                    anchors.left: parent.left
+                    anchors.leftMargin: 112
                     y: 83
                     spacing: 12
                     PushButton { text: qsTr("Cancel"); width: 72; height: 24; onClicked: dateSheet.finish(false) }

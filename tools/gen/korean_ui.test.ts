@@ -3071,4 +3071,50 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(offenders, `OS-wide modal sheets/cards/popovers regressed standalone numeric x:\n${offenders.join("\n")}`).toEqual([]);
     });
+
+    test("Round AIZ: MenuView Help search, OS-wide Alert dialogs, Calendar Go-to-Date, Mail search/compose & Notes import confirm RTL/i18n", () => {
+        // MenuView Help search magnifier & focus caret must use RTL-safe anchors (not raw x: 8 / x: 0)
+        const mv = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
+        expect(mv).not.toMatch(/id:\s*magnifier\s*\n\s*x:\s*8/);
+        expect(mv).toMatch(/id:\s*magnifier\s*\n\s*anchors\.left:\s*parent\.left/);
+
+        // kit/AlertWindow.qml + all 8 native-app Alert.qml files wire LayoutMirroring and avoid raw numeric x:
+        const alerts = [
+            "kit/AlertWindow.qml",
+            "activity-monitor/qml/Alert.qml",
+            "calendar/qml/Alert.qml",
+            "fontbook/qml/Alert.qml",
+            "notes/qml/Alert.qml",
+            "photos/qml/Alert.qml",
+            "preview-app/qml/Alert.qml",
+            "reminders/qml/Alert.qml",
+            "textedit/qml/Alert.qml",
+        ];
+        for (const rel of alerts) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+
+        // Calendar inline Go-to-Date card uses RTL-safe anchors (not raw x: 24 / 103 / 141.5 / 236 / 112)
+        const cal = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        const dateCardIdx = cal.indexOf("id: dateCard");
+        const dateCardSlice = cal.slice(dateCardIdx, dateCardIdx + 3600);
+        expect(dateCardSlice).not.toMatch(/^\s*x:\s*(?:24|103|141\.5|236|112)\b/m);
+        expect(dateCardSlice).toContain("anchors.leftMargin: 141.5");
+
+        // MailWindow [Compose] capsule & Search magnifier use RTL-safe anchors
+        const mail = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mail).not.toContain('Glyph {\n                        x: 10;');
+        expect(mail).toContain("anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter");
+        expect(mail).toContain("anchors.left: parent.left; anchors.leftMargin: 12; y: 10; width: 36");
+
+        // NotesWindow import confirm sheet localizes heading and anchors content
+        const notes = readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8");
+        expect(notes).toContain('qsTr("Import 1 file into Notes?")');
+        expect(notes).toContain('qsTr("Import %1 files into Notes?").arg(win.importPendingFiles.length)');
+        expect(notes).not.toContain('"Import 1 file into Notes?"\n');
+    });
 });
