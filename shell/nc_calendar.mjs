@@ -20,8 +20,8 @@ function parseStamp(raw) {
     return { date, time };
 }
 
-export function formatClock12(hhmm) {
-    if (!hhmm || typeof hhmm !== "string") return "All day";
+export function formatClock12(hhmm, tr = null) {
+    if (!hhmm || typeof hhmm !== "string") return (tr && typeof tr.t === "function") ? tr.t("All day") : "All day";
     const [hStr, mStr] = hhmm.split(":");
     const h = Number(hStr);
     const m = Number(mStr);
@@ -196,7 +196,8 @@ export function parseHiddenCalendars(confText) {
 }
 
 // Parse a list of raw calendar .ics strings and return events occurring on `todayIso` ("YYYY-MM-DD").
-export function parseTodayEvents(icsTexts, todayIso, clock24 = false, hiddenIds = null) {
+export function parseTodayEvents(icsTexts, todayIso, clock24 = false, hiddenIds = null, tr = null) {
+    const trFn = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
     const out = [];
     if (!Array.isArray(icsTexts)) return out;
     const hiddenSet = Array.isArray(hiddenIds) && hiddenIds.length > 0 ? new Set(hiddenIds) : null;
@@ -233,9 +234,9 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false, hiddenIds 
                     const continuation = cur.start.date < todayIso && !cur.rrule;
                     const effTime = continuation ? "" : cur.start.time;
                     out.push({
-                        title: cur.title || "Untitled Event",
+                        title: cur.title || trFn("Untitled Event"),
                         time: effTime,
-                        timeLabel: effTime ? (clock24 ? effTime : formatClock12(effTime)) : "All day",
+                        timeLabel: effTime ? (clock24 ? effTime : formatClock12(effTime, tr)) : trFn("All day"),
                         allDay: effTime === "",
                         color: cur.color,
                     });

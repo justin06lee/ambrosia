@@ -3416,4 +3416,64 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(sw).toContain("else if (event.key === Qt.Key_Left) step(strip.isArabic ? 1 : -1);");
         expect(sw).toContain("else if (event.key === Qt.Key_Right) step(strip.isArabic ? -1 : 1);");
     });
+
+    test("Round AJL: Shell .mjs helpers localize Clipboard History, Desktop Stacks, NC Calendar/Batteries/Weather & Settings Sync in KO & AR while keeping canonical keys and default EN behavior", async () => {
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        const makeTr = (dict: Record<string, string>) => ({
+            t: (s: string) => dict[s] ?? s,
+            fmt: (s: string, ...args: unknown[]) => {
+                let out = dict[s] ?? s;
+                args.forEach((a, i) => { out = out.replace(`%${i + 1}`, String(a)); });
+                return out;
+            },
+        });
+        const trKo = makeTr(ko);
+        const trAr = makeTr(ar);
+
+        const ClipHist = await import(join(ROOT, "shell/clipboard_history.mjs"));
+        const now = 1_700_000_000_000;
+        const clips = [{ text: "hello\nworld", kind: "", preview: "hello world", meta: "2 lines · 11 chars", ts: now - 120_000 }];
+        const koRes = ClipHist.searchClips(clips, "clip", now, undefined, trKo);
+        const arRes = ClipHist.searchClips(clips, "clip", now, undefined, trAr);
+        expect(koRes.items[0].detail).toContain("2분 전");
+        expect(koRes.items[0].detail).toContain("2줄 · 11자");
+        expect(arRes.items[0].detail).toContain("منذ 2 د");
+        expect(arRes.items[0].detail).toContain("2 أسطر · 11 حرفًا");
+        expect(ClipHist.searchClips(clips, "hello", now, undefined, trKo).items[0].detail).toContain("클립보드");
+        expect(ClipHist.searchClips(clips, "hello", now, undefined, trAr).items[0].detail).toContain("الحافظة");
+
+        const Stacks = await import(join(ROOT, "shell/desktop_stacks.mjs"));
+        const files = [
+            { name: "a.png", path: "/Desktop/a.png", kind: "image/png", modified: now },
+            { name: "b.png", path: "/Desktop/b.png", kind: "image/png", modified: now },
+        ];
+        const stackedAr = Stacks.buildDesktopItems([], files, true, {}, "kind", now, trAr);
+        expect(stackedAr[0].path).toBe("stack://Images");
+        expect(stackedAr[0].stackCategory).toBe("Images");
+        expect(stackedAr[0].displayName).toBe(ar["Images"]);
+
+        const NcCal = await import(join(ROOT, "shell/nc_calendar.mjs"));
+        const ics = ["BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:20270101\nDTEND;VALUE=DATE:20270102\nEND:VEVENT\nEND:VCALENDAR"];
+        const evKo = NcCal.parseTodayEvents(ics, "2027-01-01", false, null, trKo);
+        const evAr = NcCal.parseTodayEvents(ics, "2027-01-01", false, null, trAr);
+        expect(evKo[0].title).toBe(ko["Untitled Event"]);
+        expect(evKo[0].timeLabel).toBe(ko["All day"]);
+        expect(evAr[0].title).toBe(ar["Untitled Event"]);
+        expect(evAr[0].timeLabel).toBe(ar["All day"]);
+
+        const NcBat = await import(join(ROOT, "shell/nc_batteries.mjs"));
+        const upower = "Device: /org/freedesktop/UPower/devices/battery_BAT0\n  native-path: BAT0\n  battery\n  state: discharging\n  percentage: 82%\n";
+        expect(NcBat.parseUpowerDump(upower, trKo)[0].name).toBe(ko["This Computer"]);
+        expect(NcBat.parseUpowerDump(upower, trAr)[0].name).toBe(ar["This Computer"]);
+
+        const NcWeather = await import(join(ROOT, "shell/nc_weather.mjs"));
+        const wttr = JSON.stringify({ current_condition: [{ temp_C: "18", weatherCode: "113", weatherDesc: [{ value: "Sunny" }] }], weather: [{ date: "2027-01-01", maxtempC: "20", mintempC: "10", hourly: [] }] });
+        expect(NcWeather.parseWttrJson(wttr, false, false, trKo)!.city).toBe(ko["Local Weather"]);
+        expect(NcWeather.parseWttrJson(wttr, false, false, trAr)!.condition).toBe(ar["Sunny"]);
+
+        const SettingsSync = await import(join(ROOT, "shell/settings_sync.mjs"));
+        expect(SettingsSync.corruptRecoveryNotification("bak.json", true, trKo).title).toBe(ko["Settings Restored"]);
+        expect(SettingsSync.unreadableCorruptNotification(trAr).title).toBe(ar["Settings Couldn’t Be Opened"]);
+    });
 });

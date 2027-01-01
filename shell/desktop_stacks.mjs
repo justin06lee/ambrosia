@@ -110,7 +110,7 @@ export function normalizeStackGroup(groupBy) {
 // When `useStacks` is true, non-folder files sharing a group with 2+ items
 // collapse into a Stack entry (or expand inline with a collapse header when open).
 // `groupBy`: "kind" (default), "date" (or "modified"/"added"/"created"/"opened"), or "tags".
-export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy = "kind", nowMs = Date.now()) {
+export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy = "kind", nowMs = Date.now(), tr = null) {
     const out = (drives ?? []).slice();
     if (!useStacks)
         return out.concat(files ?? []);
@@ -169,8 +169,10 @@ export function buildDesktopItems(drives, files, useStacks, openStacks, groupBy 
             continue;
         }
         const isOpen = Object.prototype.hasOwnProperty.call(open, cat) && !!open[cat];
+        const displayName = (tr && typeof tr.t === "function") ? tr.t(cat) : cat;
         out.push({
             name: cat,
+            displayName,
             path: "stack://" + cat,
             kind: "application/x-ambrosia-stack",
             modified: members[0].modified ?? 0,

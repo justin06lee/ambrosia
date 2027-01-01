@@ -280,29 +280,41 @@ export function clipKind(text) {
     return "";
 }
 
-export function makeMeta(text) {
+function _tr(tr, s) {
+    return (tr && typeof tr.t === "function") ? tr.t(s) : s;
+}
+function _fmt(tr, s, ...args) {
+    if (tr && typeof tr.fmt === "function")
+        return tr.fmt(s, ...args);
+    let out = String(s);
+    for (let i = 0; i < args.length; ++i)
+        out = out.replace("%" + (i + 1), String(args[i]));
+    return out;
+}
+
+export function makeMeta(text, tr = null) {
     const s = String(text ?? "");
     const lines = s.split(/\r?\n/).length;
     if (lines > 1)
-        return `${lines} lines · ${s.length} chars`;
+        return _fmt(tr, "%1 lines · %2 chars", lines, s.length);
     const kind = clipKind(s);
-    const lenLabel = `${s.length} ${s.length === 1 ? "char" : "chars"}`;
-    return kind ? `${kind} · ${lenLabel}` : lenLabel;
+    const lenLabel = s.length === 1 ? _fmt(tr, "%1 char", s.length) : _fmt(tr, "%1 chars", s.length);
+    return kind ? `${_tr(tr, kind)} · ${lenLabel}` : lenLabel;
 }
 
-export function formatClipAge(ts, nowMs = Date.now()) {
+export function formatClipAge(ts, nowMs = Date.now(), tr = null) {
     const nTs = Number(ts || 0);
     const nNow = Number(nowMs);
     if (!Number.isFinite(nTs) || !Number.isFinite(nNow))
-        return "Just now";
+        return _tr(tr, "Just now");
     const diffSec = Math.max(0, Math.floor((nNow - nTs) / 1000));
     if (diffSec < 60)
-        return "Just now";
+        return _tr(tr, "Just now");
     const mins = Math.floor(diffSec / 60);
     if (mins < 60)
-        return `${mins}m ago`;
+        return _fmt(tr, "%1m ago", mins);
     const hours = Math.floor(mins / 60);
-    return `${hours}h ago`;
+    return _fmt(tr, "%1h ago", hours);
 }
 
 export function pruneClips(entries, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_AGE_MS) {
@@ -374,7 +386,30 @@ export function parseClipboardQuery(query) {
     return { explicit: false, filter: raw.toLowerCase() };
 }
 
-export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_AGE_MS) {
+function formatEntryMeta(e, tr) {
+    if (!tr) return e.meta || makeMeta(e.text);
+    if (e.kind === "Image") {
+        const mime = String(e.mime || "image/png");
+        const fmtName = mime.replace(/^image\//i, "").toUpperCase() || "IMAGE";
+        return _fmt(tr, "Image · %1 · %2", fmtName, formatBytes(e.byteSize));
+    }
+    if (e.kind === "Files") {
+        const cnt = parseUriList(e.text).length || 1;
+        return cnt === 1 ? _fmt(tr, "Files · %1 item", cnt) : _fmt(tr, "Files · %1 items", cnt);
+    }
+    return makeMeta(e.text, tr);
+}
+
+function formatEntryPreview(e, tr) {
+    if (tr && e.kind === "Image") {
+        const mime = String(e.mime || "image/png");
+        const fmtName = mime.replace(/^image\//i, "").toUpperCase() || "IMAGE";
+        return _fmt(tr, "Image (%1 · %2)", fmtName, formatBytes(e.byteSize));
+    }
+    return e.preview || makePreview(e.text);
+}
+
+export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAULT_MAX_AGE_MS, tr = null) {
     const { explicit, filter } = parseClipboardQuery(query);
     const live = pruneClips(entries, nowMs, maxAgeMs);
     if (live.length === 0)
@@ -406,8 +441,8 @@ export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAU
                 mime: e.mime || "",
                 byteSize: Number(e.byteSize || 0),
                 imagePath: e.imagePath || "",
-                preview: e.preview || makePreview(e.text),
-                detail: `${formatClipAge(e.ts, nowMs)} · ${e.meta || makeMeta(e.text)}`,
+                preview: formatEntryPreview(e, tr),
+                detail: `${formatClipAge(e.ts, nowMs, tr)} · ${formatEntryMeta(e, tr)}`,
                 rank: 9.2 - i * 0.01,
             })),
         };
@@ -422,8 +457,8 @@ export function searchClips(entries, query, nowMs = Date.now(), maxAgeMs = DEFAU
             kind: e.kind || "",
             mime: e.mime || "",
             imagePath: e.imagePath || "",
-            preview: e.preview || makePreview(e.text),
-            detail: `Clipboard · ${formatClipAge(e.ts, nowMs)}`,
+            preview: formatEntryPreview(e, tr),
+            detail: _fmt(tr, "Clipboard · %1", formatClipAge(e.ts, nowMs, tr)),
             rank: 1.8 - i * 0.05,
         })),
     };

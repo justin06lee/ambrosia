@@ -165,7 +165,7 @@ Item {
             list.sort((a, b) => byFolder(a, b) || tKey(a).localeCompare(tKey(b)) || byName(a, b));
         } else
             list.sort((a, b) => byFolder(a, b) || byName(a, b));
-        return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks, Settings.desktopStackGroup || "kind");
+        return Stacks.buildDesktopItems(drives, list, Settings.desktopStacks, openStacks, Settings.desktopStackGroup || "kind", Date.now(), Tr);
     }
     Connections {
         target: Settings
