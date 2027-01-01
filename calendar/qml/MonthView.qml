@@ -122,7 +122,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: Look.todayDiscEnd
                 y: Look.todayDiscTop
-                width: Math.max(Look.todayDisc, number.width + 12)
+                width: Math.max(Look.todayDisc, number.implicitWidth + 12)
                 height: Look.todayDisc
                 radius: height / 2
                 color: month.front ? Look.red : Look.todayOff
