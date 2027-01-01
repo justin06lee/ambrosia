@@ -112,12 +112,13 @@ Singleton {
         kind = "statusPopover";
     }
 
-    function openMenu(screen, owner, source, x, y) {
+    function openMenu(screen, owner, source, x, y, alignRight) {
         const target = defaultScreen(screen);
         if (!target) return;
         const level = levelFor(source);
         level.x = x;
         level.y = y;
+        level.alignRight = alignRight === true;
         searchOpen = false;
         query = "";
         helpPreview = null;
@@ -126,10 +127,11 @@ Singleton {
         levels = [level];
         kind = "menu";
     }
-    function setHelpPreview(owner, source, x, y, targetText) {
+    function setHelpPreview(owner, source, x, y, targetText, alignRight) {
         const level = levelFor(source);
         level.x = x;
         level.y = y;
+        level.alignRight = alignRight === true;
         helpPreview = { owner: owner, level: level, targetText: targetText };
     }
     function clearHelpPreview() {

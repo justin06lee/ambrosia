@@ -527,7 +527,8 @@ Item {
         // From the keyboard, the submenu starts with its first row selected.
         function openSubmenu(fromKeyboard) {
             Popups.openSubmenu(menu.depth, typeof modelData.submenu === "function" ? modelData.submenu : modelData,
-                menu.x + menu.width - menu.padding, menu.y + scroller.y + y - scroller.contentY, fromKeyboard === true);
+                Tr.isRtl ? (menu.x + menu.padding) : (menu.x + menu.width - menu.padding),
+                menu.y + scroller.y + y - scroller.contentY, fromKeyboard === true);
         }
 
         Rectangle {

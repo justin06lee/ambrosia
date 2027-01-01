@@ -233,7 +233,12 @@ PopupWindow {
                     break;
                 case Qt.Key_Right:
                     if (menu) {
-                        if (!menu.openCurrent()) Popups.step(1);
+                        if (Tr.isRtl) {
+                            if (depth > 1) Popups.closeSubmenus(depth - 2);
+                            else if (depth === 1) Popups.step(-1);
+                        } else {
+                            if (!menu.openCurrent()) Popups.step(1);
+                        }
                     } else if (stack.visible) {
                         stack.move(1, 0);
                     } else if (tilePopover.visible) {
@@ -247,9 +252,14 @@ PopupWindow {
                     }
                     break;
                 case Qt.Key_Left:
-                    if (depth > 1) Popups.closeSubmenus(depth - 2);
-                    else if (depth === 1) Popups.step(-1);
-                    else if (stack.visible) stack.move(-1, 0);
+                    if (menu) {
+                        if (Tr.isRtl) {
+                            if (!menu.openCurrent()) Popups.step(1);
+                        } else {
+                            if (depth > 1) Popups.closeSubmenus(depth - 2);
+                            else if (depth === 1) Popups.step(-1);
+                        }
+                    } else if (stack.visible) stack.move(-1, 0);
                     else if (tilePopover.visible) tilePopover.move(-1, 0);
                     else if (statusPopover.visible) statusPopover.stepHorizontal(-1);
                     else if (controlCenter.open) controlCenter.stepHorizontal(-1);
@@ -388,10 +398,22 @@ PopupWindow {
                 maxHeight: Math.max(240, area.height - 16)
                 keysTo: keys
                 lifted: overlay.bar.lifted ?? ({})
-                // Kept on screen; a submenu with no room on the right opens on the left.
-                x: !level ? 0 : Math.max(0, level.x + width > area.width && index > 0
-                    ? menus.itemAt(index - 1).x - width + padding
-                    : Math.min(level.x, area.width - width))
+                // Kept on screen; in LTR a submenu prefers the right and flips left on overflow,
+                // while in Arabic RTL it prefers the left and flips right only if < 0.
+                x: {
+                    if (!level) return 0;
+                    if (index > 0) {
+                        const parentMenu = menus.itemAt(index - 1);
+                        if (Tr.isRtl) {
+                            const leftX = parentMenu.x - width + padding;
+                            return leftX >= 0 ? leftX : Math.max(0, Math.min(area.width - width, parentMenu.x + parentMenu.width - padding));
+                        }
+                        return Math.max(0, level.x + width > area.width
+                            ? parentMenu.x - width + padding
+                            : Math.min(level.x, area.width - width));
+                    }
+                    return Math.max(0, Math.min(area.width - width, level.alignRight ? level.x - width : level.x));
+                }
                 y: !level ? 0 : Math.max(0, Math.min(level.y - (index > 0 ? padding : 0), area.height - height))
 
                 Connections {
@@ -424,14 +446,16 @@ PopupWindow {
             maxHeight: Math.max(240, area.height - 16)
             lifted: overlay.bar.lifted ?? ({})
             spotlightText: preview?.targetText ?? ""
-            x: !level ? 0 : Math.max(0, Math.min(level.x, area.width - width))
+            x: !level ? 0 : Math.max(0, Math.min(area.width - width, level.alignRight ? level.x - width : level.x))
             y: !level ? 0 : Math.max(0, Math.min(level.y, area.height - height))
         }
 
         Item {
             id: helpArrow
             visible: helpPreviewMenu.visible && helpPreviewMenu.spotlightY >= 0
-            readonly property bool pointRight: helpPreviewMenu.x >= 56
+            readonly property bool pointRight: Tr.isRtl
+                ? (helpPreviewMenu.x + helpPreviewMenu.width + 56 > area.width)
+                : (helpPreviewMenu.x >= 56)
             property real bounce: 0
             width: 38
             height: 26
@@ -507,13 +531,17 @@ PopupWindow {
         ControlCenter {
             id: controlCenter
             open: overlay.active && Popups.kind === "controlCenter"
-            anchors { top: parent.top; right: parent.right; topMargin: -2; rightMargin: 0 }
+            x: Tr.isRtl ? 0 : (parent.width - width)
+            anchors.top: parent.top
+            anchors.topMargin: -2
         }
 
         NotificationCenter {
             id: notificationCenter
             open: overlay.active && Popups.kind === "notificationCenter"
-            anchors { top: parent.top; right: parent.right; topMargin: 12; rightMargin: 16 }
+            x: Tr.isRtl ? 16 : (parent.width - width - 16)
+            anchors.top: parent.top
+            anchors.topMargin: 12
             maxHeight: area.height - 12 - 16
         }
 

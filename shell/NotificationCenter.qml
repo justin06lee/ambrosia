@@ -35,7 +35,7 @@ Item {
     // Up while open and while sliding/fading out (when Reduce Motion is on,
     // panel.x stays at 0 and cross-fades via opacity, so panel.x < width must
     // NOT keep Overlay open forever with ghost glass blur panes!).
-    readonly property bool shown: open || (Settings.reduceMotion ? panel.opacity > 0 : (slide.running || panel.x < width))
+    readonly property bool shown: open || (Settings.reduceMotion ? panel.opacity > 0 : (slide.running || Math.abs(panel.x) < width))
     // The cards' glass, for the window's blur: only what's in view.
     readonly property Region blurArea: Region {
         regions: {
@@ -674,7 +674,7 @@ Item {
         id: panel
         width: parent.width
         height: parent.height
-        x: (nc.open || Settings.reduceMotion) ? 0 : nc.width + Theme.space.s6
+        x: (nc.open || Settings.reduceMotion) ? 0 : (Tr.isRtl ? -(nc.width + Theme.space.s6) : (nc.width + Theme.space.s6))
         opacity: nc.open ? 1 : 0
         onXChanged: nc.moved()
         Behavior on x {
