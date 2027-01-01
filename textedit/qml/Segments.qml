@@ -20,9 +20,13 @@ Rectangle {
     border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
     border.color: Look.dark ? Qt.rgba(1, 1, 1, 0.28) : Qt.rgba(0, 0, 0, 0.24)
 
-    Repeater {
-        model: group.segments
-        Item {
+    Item {
+        anchors.fill: parent
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
+        Repeater {
+            model: group.segments
+            Item {
             id: segment
             required property var modelData
             required property int index
@@ -97,6 +101,7 @@ Rectangle {
                 anchors.fill: parent
                 onClicked: group.tapped(segment.modelData.key)
             }
+        }
         }
     }
 }

@@ -6,6 +6,8 @@ import Ambrosia
 // Golden Gate AppKit.framework NSSpellChecker.nib (431×265 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool allButtonsActive: false
@@ -56,7 +58,9 @@ Rectangle {
         property string label: ""
         property bool active: true
         signal clicked()
-        x: 309.5; width: 101.5; height: 20; radius: 5
+        anchors.left: parent.left
+        anchors.leftMargin: 309.5
+        width: 101.5; height: 20; radius: 5
         color: !active ? root.disabledFill : (btnMouse.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill)
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.fieldBorder
@@ -97,7 +101,9 @@ Rectangle {
 
     // Misspelled word text field
     Rectangle {
-        x: 19; y: 9; width: 277.5; height: 26; radius: 7
+        anchors.left: parent.left
+        anchors.leftMargin: 19
+        y: 9; width: 277.5; height: 26; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: root.fieldBorder
@@ -113,7 +119,12 @@ Rectangle {
 
         TextInput {
             id: wordInput
-            x: 8; y: 0; width: parent.width - 16; height: 26
+            anchors.left: parent.left
+            anchors.leftMargin: 8
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            y: 0; height: 26
+            horizontalAlignment: TextInput.AlignLeft
             text: root.word
             onTextChanged: root.word = text
             Accessible.role: Accessible.EditableText
@@ -163,7 +174,9 @@ Rectangle {
     // Grammar detail box (macOS 27.3 hides the grammar box when no grammar detail is present)
     Rectangle {
         visible: root.grammarDetail.length > 0
-        x: 20; y: 42; width: 275.5; height: 60
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        y: 42; width: 275.5; height: 60
         color: root.boxFill
         border.width: 1
         border.color: root.boxBorder
@@ -171,6 +184,7 @@ Rectangle {
         Text {
             anchors.fill: parent
             anchors.margins: 6
+            horizontalAlignment: Text.AlignLeft
             text: root.grammarDetail
             textFormat: Text.PlainText
             color: root.labelInk
@@ -185,7 +199,9 @@ Rectangle {
 
     // Suggestions list box
     Rectangle {
-        x: 20; y: 110; width: 275.5; height: 111
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        y: 110; width: 275.5; height: 111
         color: root.boxFill
         border.width: 1
         border.color: root.boxBorder
@@ -203,7 +219,13 @@ Rectangle {
                 Accessible.role: Accessible.ListItem
                 Accessible.name: modelData
                 Text {
-                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
                     text: modelData
                     textFormat: Text.PlainText
                     color: index === root.selectedGuess ? "#ffffff" : root.labelInk
@@ -228,7 +250,9 @@ Rectangle {
     // Language popup
     Rectangle {
         id: langPop
-        x: 20; y: 229; width: 275.5; height: 20; radius: 5
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        y: 229; width: 275.5; height: 20; radius: 5
         color: langArea.pressed ? (root.dark ? "#4a4848" : "#dcdcdc") : root.ctrlFill
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
         border.color: root.fieldBorder
@@ -251,7 +275,12 @@ Rectangle {
             border.color: root.focusRing
         }
         Text {
-            x: 10; y: 0; width: parent.width - 26; height: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            y: 0; height: 20
+            horizontalAlignment: Text.AlignLeft
             text: root.language
             elide: Text.ElideRight
             color: root.ctrlInk
@@ -322,7 +351,9 @@ Rectangle {
     // Check grammar small checkbox
     Item {
         id: checkGrammarRow
-        x: 309.5; y: 232; width: 110; height: 14
+        anchors.left: parent.left
+        anchors.leftMargin: 309.5
+        y: 232; width: 110; height: 14
         activeFocusOnTab: true
         Accessible.role: Accessible.CheckBox
         Accessible.name: qsTr("Check grammar")
@@ -332,6 +363,7 @@ Rectangle {
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.checkGrammar = !root.checkGrammar; event.accepted = true; }
 
         Rectangle {
+            anchors.left: parent.left
             width: 14; height: 14; radius: 3.5
             color: root.checkGrammar ? root.checkOnFill : root.checkOffFill
             Rectangle {
@@ -364,7 +396,12 @@ Rectangle {
         }
 
         Text {
-            x: 18; y: 0; height: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 18
+            anchors.right: parent.right
+            y: 0; height: 14
+            horizontalAlignment: Text.AlignLeft
+            elide: Text.ElideRight
             text: qsTr("Check grammar")
             color: root.labelInk
             font.family: Theme.uiFont

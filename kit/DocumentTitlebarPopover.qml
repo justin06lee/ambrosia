@@ -7,6 +7,8 @@ import Ambrosia
 // (320×124 pt without message, 320×150 pt with message).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property string message: ""
     property string documentName: ""
@@ -69,7 +71,10 @@ Rectangle {
 
     Text {
         visible: root.message.length > 0
-        x: 20; y: 10; width: 280; height: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 20
+        y: 10; width: 280; height: 16
+        horizontalAlignment: Text.AlignLeft
         text: root.message
         textFormat: Text.PlainText
         color: root.titleInk
@@ -85,7 +90,9 @@ Rectangle {
 
     // Name row
     Text {
-        x: 17; y: root.yShift + 23; width: 45.5; height: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 17
+        y: root.yShift + 23; width: 45.5; height: 16
         text: qsTr("Name:")
         color: root.labelInk
         font.family: Theme.uiFont
@@ -100,7 +107,9 @@ Rectangle {
     Rectangle {
         id: nameBox
         readonly property bool focused: nameInput.activeFocus || root.forceFocus
-        x: 70.5; y: root.yShift + 18; width: 230.5; height: 25; radius: 7
+        anchors.left: parent.left
+        anchors.leftMargin: 70.5
+        y: root.yShift + 18; width: 230.5; height: 25; radius: 7
         color: root.fieldFill
         border.width: 1
         border.color: focused ? root.focusInner : root.fieldBorder
@@ -118,7 +127,9 @@ Rectangle {
         // Visual selection highlight when requested by sheet/shot harness
         Rectangle {
             visible: root.nameSelected && root.documentName.length > 0
-            x: 7; y: 4.5
+            anchors.left: parent.left
+            anchors.leftMargin: 7
+            y: 4.5
             width: Math.min(parent.width - 14, nameMetrics.advanceWidth - 0.5)
             height: parent.height - 9.0
             radius: 0
@@ -137,7 +148,12 @@ Rectangle {
         TextInput {
             id: nameInput
             objectName: "nameInput"
-            x: 7; y: 0; width: parent.width - 14; height: parent.height
+            anchors.left: parent.left
+            anchors.leftMargin: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 7
+            y: 0; height: parent.height
+            horizontalAlignment: TextInput.AlignLeft
             topPadding: 0.5
             text: root.documentName
             onTextChanged: root.documentName = text
@@ -174,7 +190,9 @@ Rectangle {
 
     // Tags row
     Text {
-        x: 17; y: root.yShift + 56; width: 45.5; height: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 17
+        y: root.yShift + 56; width: 45.5; height: 16
         text: qsTr("Tags:")
         color: root.labelInk
         font.family: Theme.uiFont
@@ -188,7 +206,9 @@ Rectangle {
     }
     Rectangle {
         id: tagsBox
-        x: 70.5; y: root.yShift + 52; width: 230.5; height: 24; radius: 7
+        anchors.left: parent.left
+        anchors.leftMargin: 70.5
+        y: root.yShift + 52; width: 230.5; height: 24; radius: 7
         color: root.tagsFill
         border.width: 1
         border.color: tagsInput.activeFocus ? root.focusInner : root.fieldBorder
@@ -204,7 +224,12 @@ Rectangle {
         TextInput {
             id: tagsInput
             objectName: "tagsInput"
-            x: 8; y: 0; width: parent.width - 16; height: parent.height
+            anchors.left: parent.left
+            anchors.leftMargin: 8
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            y: 0; height: parent.height
+            horizontalAlignment: TextInput.AlignLeft
             text: root.tags
             onTextChanged: root.tags = text
             color: root.ctrlInk
@@ -241,7 +266,9 @@ Rectangle {
 
     // Where row
     Text {
-        x: 17.5; y: root.yShift + 88.5; width: 45.5; height: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 17.5
+        y: root.yShift + 88.5; width: 45.5; height: 16
         text: qsTr("Where:")
         color: root.labelInk
         font.family: Theme.uiFont
@@ -256,7 +283,9 @@ Rectangle {
     Rectangle {
         id: whereBtn
         objectName: "whereBtn"
-        x: 71.5; y: root.yShift + 85; width: 196.5; height: 24; radius: 6
+        anchors.left: parent.left
+        anchors.leftMargin: 71.5
+        y: root.yShift + 85; width: 196.5; height: 24; radius: 6
         color: root.ctrlFill
         enabled: root.canMove
         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
@@ -289,7 +318,9 @@ Rectangle {
 
         // Blue folder icon matching macOS 27.3 Where popup (169..209, y=181..205 at 2x)
         Canvas {
-            x: 12.5; y: 5.0; width: 15.5; height: 13.5
+            anchors.left: parent.left
+            anchors.leftMargin: 12.5
+            y: 5.0; width: 15.5; height: 13.5
             property bool darkMode: Theme.dark
             property bool active: root.canMove
             onDarkModeChanged: requestPaint()
@@ -378,7 +409,9 @@ Rectangle {
     Canvas {
         id: lockBtn
         objectName: "lockBtn"
-        x: 278.5; y: root.yShift + 88; width: 16; height: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 278.5
+        y: root.yShift + 88; width: 16; height: 16
         property bool isLocked: root.locked
         property color ink: Theme.dark ? "#7d7c7c" : "#c5c5c5"
         activeFocusOnTab: true
