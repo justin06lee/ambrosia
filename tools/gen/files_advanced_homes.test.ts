@@ -451,7 +451,8 @@ int main(int argc, char **argv) {
         const lp = readFileSync("files/qml/ListPane.qml", "utf8");
         expect(lp).toContain("readonly property real minNameEnd: Finder.nameText + 180");
         expect(lp).toContain("readonly property real tableRight: Math.max(stripeRight - 1, minNameEnd + secondaryW)");
-        expect(lp).toContain("readonly property real maxScrollX: Math.max(0, tableStripeRight + Finder.rowInsetRight - width)");
+        expect(lp).toContain("readonly property real tableW: tableStripeRight + Finder.rowInsetRight");
+        expect(lp).toContain("readonly property real maxScrollX: Math.max(0, tableW - width)");
         expect(lp).toContain("onMaxScrollXChanged: if (scrollX > maxScrollX) scrollX = maxScrollX");
 
         // Verify the exact Finder column layout math across wide (737pt), half-tile (523pt), and min-width (335pt) panes:

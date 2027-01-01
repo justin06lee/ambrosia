@@ -264,7 +264,7 @@ Item {
         expect(readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8")).toContain("session/org.ambrosia.menubar.desktop");
         // Reduce Motion must never keep NotificationCenter.shown true when closed (ghost blur overlay regression)
         const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
-        expect(nc).toContain("Settings.reduceMotion ? panel.opacity > 0 : (slide.running || panel.x < width)");
+        expect(nc).toContain("Settings.reduceMotion ? panel.opacity > 0 : (slide.running || Math.abs(panel.x) < width)");
     });
 
     test("Round AFQ: Welcome.qml acquires Exclusive focus cleanly on open, leaves Tab/Backtab unswallowed, and exposes Tab focus rings & Accessible.RadioButton on all Page 1/2 controls", () => {
