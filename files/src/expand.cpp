@@ -2,6 +2,7 @@
 
 #include <QCoreApplication>
 #include <QDateTime>
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -99,6 +100,11 @@ QString stemOf(const QString &name)
 // What went wrong, in libarchive's own words where it has any. A password
 // wanted (a zip's: libarchive says "passphrase") is `locked`, to be asked
 // for; one it has no way to use (7z's, rar's) is said in our words.
+QString trExpand(const char *s)
+{
+    return QCoreApplication::translate("Ambrosia", s);
+}
+
 QString why(struct archive *a, const QString &otherwise, bool *locked = nullptr)
 {
     const char *text = archive_error_string(a);
@@ -106,10 +112,10 @@ QString why(struct archive *a, const QString &otherwise, bool *locked = nullptr)
     if (said.contains(QLatin1String("assphrase"))) {
         if (locked)
             *locked = true;
-        return QStringLiteral("It is protected by a password.");
+        return trExpand("It is protected by a password.");
     }
     if (said.contains(QLatin1String("ncrypt")))
-        return QStringLiteral("It is protected by a password in a way Files can’t open.");
+        return trExpand("It is protected by a password in a way Files can’t open.");
     return said;
 }
 
@@ -124,14 +130,14 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     const QString targetPath = destDir.isEmpty() ? info.canonicalPath() : QFileInfo(destDir).canonicalFilePath();
     const QDir dir(targetPath.isEmpty() ? info.canonicalPath() : targetPath);
     if (!info.isFile() || !dir.exists()) {
-        result.error = QStringLiteral("The archive can’t be read.");
+        result.error = trExpand("The archive can’t be read.");
         return result;
     }
     // Everything lands in a folder of its own beside the archive first,
     // hidden by its name, and takes its place once it is whole.
     QTemporaryDir work(dir.filePath(QStringLiteral(".expanding-XXXXXX")));
     if (!work.isValid()) {
-        result.error = QStringLiteral("The folder it is in can’t be written to.");
+        result.error = trExpand("The folder it is in can’t be written to.");
         return result;
     }
     const QString root = work.path();
@@ -143,7 +149,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
             archive_read_free(in);
         if (out)
             archive_write_free(out);
-        result.error = QStringLiteral("Out of memory.");
+        result.error = trExpand("Out of memory.");
         return result;
     }
     archive_read_support_filter_all(in);
@@ -169,7 +175,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
 
     bool ok = archive_read_open_filename(in, QFile::encodeName(archive).constData(), 1 << 16) == ARCHIVE_OK;
     if (!ok)
-        result.error = why(in, QStringLiteral("It isn’t an archive this computer can read."));
+        result.error = why(in, trExpand("It isn’t an archive this computer can read."));
     bool stopped = false;
     while (ok) {
         struct archive_entry *entry = nullptr;
@@ -178,7 +184,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
             break;
         if (next < ARCHIVE_WARN) {
             ok = false;
-            result.error = why(in, QStringLiteral("The archive is damaged."), &result.locked);
+            result.error = why(in, trExpand("The archive is damaged."), &result.locked);
             break;
         }
         if (state->stop.load()) {
@@ -191,7 +197,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
             && (baseFmt == ARCHIVE_FORMAT_ZIP || baseFmt == ARCHIVE_FORMAT_7ZIP)) {
             ok = false;
             result.locked = true;
-            result.error = QStringLiteral("It is protected by a password.");
+            result.error = trExpand("It is protected by a password.");
             break;
         }
         const bool raw = archive_format(in) == ARCHIVE_FORMAT_RAW;
@@ -199,7 +205,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
         // something had compressed it.
         if (raw && archive_filter_count(in) < 2) {
             ok = false;
-            result.error = QStringLiteral("It isn’t an archive this computer can read.");
+            result.error = trExpand("It isn’t an archive this computer can read.");
             break;
         }
         const QString path = safePath(raw ? stemOf(info.fileName()) : entryPath(entry));
@@ -257,7 +263,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
             // failed only if the disk itself gave up.
             if (header <= ARCHIVE_FATAL) {
                 ok = false;
-                result.error = why(out, QStringLiteral("The disk can’t be written to."));
+                result.error = why(out, trExpand("The disk can’t be written to."));
                 break;
             }
             continue;
@@ -271,12 +277,12 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
                 break;
             if (read < ARCHIVE_WARN) {
                 ok = false;
-                result.error = why(in, QStringLiteral("The archive is damaged."), &result.locked);
+                result.error = why(in, trExpand("The archive is damaged."), &result.locked);
                 break;
             }
             if (archive_write_data_block(out, block, size, offset) < ARCHIVE_WARN) {
                 ok = false;
-                result.error = why(out, QStringLiteral("The disk may be full."));
+                result.error = why(out, trExpand("The disk may be full."));
                 break;
             }
             state->read.store(archive_filter_bytes(in, -1));
@@ -311,7 +317,7 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
     QFile::remove(made.filePath(QStringLiteral(".DS_Store")));
     const QStringList items = made.entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
     if (items.isEmpty()) {
-        result.error = QStringLiteral("There is nothing in it.");
+        result.error = trExpand("There is nothing in it.");
         return result;
     }
     if (items.size() == 1) {
@@ -319,14 +325,14 @@ ExpandJob::Result ExpandJob::expand(const QString &archive, const QString &passw
         const QFileInfo item(from);
         const QString to = dir.filePath(freeName(dir, items.first(), item.isDir() && !item.isSymLink()));
         if (!QDir().rename(from, to)) {
-            result.error = QStringLiteral("The folder it is in can’t be written to.");
+            result.error = trExpand("The folder it is in can’t be written to.");
             return result;
         }
         result.made = to;
     } else {
         const QString to = dir.filePath(freeName(dir, stemOf(info.fileName()), true));
         if (!QDir().rename(root, to)) {
-            result.error = QStringLiteral("The folder it is in can’t be written to.");
+            result.error = trExpand("The folder it is in can’t be written to.");
             return result;
         }
         work.setAutoRemove(false);
@@ -639,7 +645,7 @@ void CompressJob::start()
             setProcessedAmount(Bytes, totalAmount(Bytes));
         } else {
             setError(UserDefinedError);
-            setErrorText(QStringLiteral("The folder may not be one you can write to, or the disk may be full."));
+            setErrorText(tr("The folder may not be one you can write to, or the disk may be full."));
         }
         emitResult();
     });

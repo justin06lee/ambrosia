@@ -2141,4 +2141,62 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(violations, `Bare English inline UI arrays found:\n${violations.join("\n")}`).toEqual([]);
     });
+
+    test("Round AID: high-visibility C++ runtime strings in files/src/ and settings/src/ use tr()/translate() with 1:1 KO & AR catalog coverage", () => {
+        const filesCpp = [
+            "files/src/fileops.cpp", "files/src/folder_name.h", "files/src/app.cpp",
+            "files/src/prefs.cpp", "files/src/metadata.cpp", "files/src/iteminfo.cpp",
+            "files/src/format.cpp", "files/src/places.cpp", "files/src/tags.cpp",
+            "files/src/expand.cpp", "files/src/foldermodel.cpp",
+        ];
+        const settingsCpp = [
+            "settings/src/preferences.cpp", "settings/src/appleaccount.cpp",
+            "settings/src/privacy_path.h", "settings/src/printers_args.h",
+            "settings/src/network_order.h", "settings/src/keyboard.cpp",
+        ];
+
+        const fops = readFileSync(join(ROOT, "files/src/fileops.cpp"), "utf8");
+        expect(fops).toContain('tr("Clipboard is empty")');
+        expect(fops).toContain('tr("The folder “%1” couldn’t be created.")');
+        expect(fops).toContain('trFiles("Estimating time remaining…")');
+        expect(fops).not.toContain('QStringLiteral("Clipboard is empty")');
+        expect(fops).not.toContain('QStringLiteral("Estimating time remaining…")');
+
+        const infoCpp = readFileSync(join(ROOT, "files/src/iteminfo.cpp"), "utf8");
+        expect(infoCpp).toContain('QStringLiteral("privilegeLabel")');
+        expect(infoCpp).toContain('tr("You can read and write")');
+        expect(readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8")).toContain("privilegeLabel || parent.modelData.privilege");
+
+        const prefsCpp = readFileSync(join(ROOT, "settings/src/preferences.cpp"), "utf8");
+        expect(prefsCpp).toContain('QCoreApplication::translate("Ambrosia", "Settings Restored")');
+        expect(prefsCpp).toContain('tr("Couldn’t save settings (%1). Check disk space and permissions.")');
+
+        const extract = (relPaths: string[]) => {
+            const keys = new Set<string>();
+            for (const rel of relPaths) {
+                const src = readFileSync(join(ROOT, rel), "utf8");
+                for (const m of src.matchAll(/\b(?:tr|trFiles|trExpand|trMeta|trFolder)\(\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+                for (const m of src.matchAll(/QCoreApplication::translate\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+                if (rel === "files/src/format.cpp") {
+                    for (const m of src.matchAll(/QStringLiteral\("[^"]+"\),\s*QStringLiteral\("([^"]+)"\)/g))
+                        keys.add(m[1]!);
+                }
+            }
+            return [...keys];
+        };
+
+        const checkCatalog = (domain: string, keys: string[]) => {
+            const ko = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ko.ts`)).map(e => e.source));
+            const ar = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ar.ts`)).map(e => e.source));
+            const missingKo = keys.filter(k => !ko.has(k));
+            const missingAr = keys.filter(k => !ar.has(k));
+            expect(missingKo, `${domain} KO missing C++ keys: ${missingKo.join(", ")}`).toEqual([]);
+            expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
+        };
+
+        checkCatalog("files", extract(filesCpp));
+        checkCatalog("settings", extract(settingsCpp));
+    });
 });

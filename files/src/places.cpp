@@ -349,7 +349,7 @@ void Places::setupDone(Solid::ErrorType error, const QVariant &data, const QStri
     if (error == Solid::NoError && !mount.isEmpty())
         Q_EMIT opened(udi, QUrl::fromLocalFile(mount));
     else if (error != Solid::NoError && error != Solid::UserCanceled)
-        alert(QStringLiteral("The disk “%1” couldn’t be opened.").arg(nameOf(v->device)), data.toString());
+        alert(tr("The disk “%1” couldn’t be opened.").arg(nameOf(v->device)), data.toString());
 }
 
 void Places::eject(const QString &udi)
@@ -383,9 +383,9 @@ void Places::teardownDone(Solid::ErrorType error, const QVariant &data, const QS
     if (!asked)
         return;
     if (error == Solid::DeviceBusy) {
-        alert(QStringLiteral("The disk “%1” wasn’t ejected because one or more programs may be using it.").arg(nameOf(v->device)), QString());
+        alert(tr("The disk “%1” wasn’t ejected because one or more programs may be using it.").arg(nameOf(v->device)), QString());
     } else if (error != Solid::NoError && error != Solid::UserCanceled) {
-        alert(QStringLiteral("The disk “%1” couldn’t be ejected.").arg(nameOf(v->device)), data.toString());
+        alert(tr("The disk “%1” couldn’t be ejected.").arg(nameOf(v->device)), data.toString());
     } else if (error == Solid::NoError) {
         // Solid ejects a card and powers a drive down itself; a disc's tray
         // is left to whoever asked.

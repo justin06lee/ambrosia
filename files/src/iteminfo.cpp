@@ -101,9 +101,22 @@ QString privilege(bool read, bool write)
     return QStringLiteral("No Access");
 }
 
+QString privilegeLabel(bool read, bool write)
+{
+    if (read && write)
+        return QCoreApplication::translate("Ambrosia", "Read & Write");
+    if (read)
+        return QCoreApplication::translate("Ambrosia", "Read only");
+    if (write)
+        return QCoreApplication::translate("Ambrosia", "Write only (Drop Box)");
+    return QCoreApplication::translate("Ambrosia", "No Access");
+}
+
 QString items(qint64 count)
 {
-    return count == 1 ? QStringLiteral("1 item") : QStringLiteral("%1 items").arg(QLocale().toString(count));
+    return count == 1
+        ? QCoreApplication::translate("Ambrosia", "1 item")
+        : QCoreApplication::translate("Ambrosia", "%1 items").arg(QLocale().toString(count));
 }
 
 }
@@ -282,9 +295,9 @@ void ItemInfo::applyToEnclosed()
             const int failedCount = res.failed;
             QMetaObject::invokeMethod(QCoreApplication::instance(), [folderName, failedCount] {
                 const QString msg = failedCount == 1
-                    ? QStringLiteral("1 enclosed item in “%1” couldn’t be changed.").arg(folderName)
-                    : QStringLiteral("%1 enclosed items in “%2” couldn’t be changed.").arg(failedCount).arg(folderName);
-                App::tell({{QStringLiteral("heading"), QStringLiteral("Some permissions couldn’t be applied.")},
+                    ? QCoreApplication::translate("Ambrosia", "1 enclosed item in “%1” couldn’t be changed.").arg(folderName)
+                    : QCoreApplication::translate("Ambrosia", "%1 enclosed items in “%2” couldn’t be changed.").arg(failedCount).arg(folderName);
+                App::tell({{QStringLiteral("heading"), QCoreApplication::translate("Ambrosia", "Some permissions couldn’t be applied.")},
                            {QStringLiteral("detail"), msg}});
             }, Qt::QueuedConnection);
         }
@@ -375,7 +388,7 @@ void ItemInfo::read(bool recount)
 
     // From the computer down to the folder it is in: the path bar's names.
     if (m_url.scheme() == QLatin1String("trash")) {
-        m_where = QStringLiteral("Trash");
+        m_where = tr("Trash");
     } else if (path != QLatin1String("/")) {
         QStringList parts{QSysInfo::machineHostName()};
         parts += QFileInfo(path).absolutePath().split(QLatin1Char('/'), Qt::SkipEmptyParts);
@@ -499,19 +512,24 @@ void ItemInfo::read(bool recount)
     m_canChmod = m_url.isLocalFile() && sx.stx_uid == getuid();
     QString ownerName = owner ? QString::fromLocal8Bit(owner->pw_name) : QString::number(sx.stx_uid);
     if (sx.stx_uid == getuid())
-        ownerName += QStringLiteral(" (Me)");
+        ownerName = tr("%1 (Me)").arg(ownerName);
     m_permissions = {
-        QVariantMap{{QStringLiteral("who"), 0}, {QStringLiteral("name"), ownerName}, {QStringLiteral("privilege"), privilege(mode & S_IRUSR, mode & S_IWUSR)}},
+        QVariantMap{{QStringLiteral("who"), 0}, {QStringLiteral("name"), ownerName},
+                    {QStringLiteral("privilege"), privilege(mode & S_IRUSR, mode & S_IWUSR)},
+                    {QStringLiteral("privilegeLabel"), privilegeLabel(mode & S_IRUSR, mode & S_IWUSR)}},
         QVariantMap{{QStringLiteral("who"), 1}, {QStringLiteral("name"), grp ? QString::fromLocal8Bit(grp->gr_name) : QString::number(sx.stx_gid)},
-                    {QStringLiteral("privilege"), privilege(mode & S_IRGRP, mode & S_IWGRP)}},
-        QVariantMap{{QStringLiteral("who"), 2}, {QStringLiteral("name"), QStringLiteral("everyone")}, {QStringLiteral("privilege"), privilege(mode & S_IROTH, mode & S_IWOTH)}},
+                    {QStringLiteral("privilege"), privilege(mode & S_IRGRP, mode & S_IWGRP)},
+                    {QStringLiteral("privilegeLabel"), privilegeLabel(mode & S_IRGRP, mode & S_IWGRP)}},
+        QVariantMap{{QStringLiteral("who"), 2}, {QStringLiteral("name"), tr("everyone")},
+                    {QStringLiteral("privilege"), privilege(mode & S_IROTH, mode & S_IWOTH)},
+                    {QStringLiteral("privilegeLabel"), privilegeLabel(mode & S_IROTH, mode & S_IWOTH)}},
     };
     const bool canRead = ::access(native.constData(), R_OK) == 0;
     const bool canWrite = ::access(native.constData(), W_OK) == 0;
-    m_access = canRead && canWrite ? QStringLiteral("You can read and write")
-        : canRead                  ? QStringLiteral("You can only read")
-        : canWrite                 ? QStringLiteral("You can only write")
-                                   : QStringLiteral("You have no access");
+    m_access = canRead && canWrite ? tr("You can read and write")
+        : canRead                  ? tr("You can only read")
+        : canWrite                 ? tr("You can only write")
+                                   : tr("You have no access");
     Q_EMIT changed();
     Q_EMIT sizeChanged();
 }
@@ -644,9 +662,9 @@ QString ItemInfo::sizeDetail() const
         return QStringLiteral("--");
     QString text = Format::bytes(m_bytes);
     if (m_disk >= 0)
-        text += QStringLiteral(" (%1 on disk)").arg(Format::size(m_disk));
+        text = tr("%1 (%2 on disk)").arg(text, Format::size(m_disk));
     if (m_isDir)
-        text += QStringLiteral(" for ") + items(m_items);
+        text = tr("%1 for %2").arg(text, items(m_items));
     return text;
 }
 

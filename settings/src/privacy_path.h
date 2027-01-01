@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
 #include <QString>
@@ -23,7 +24,7 @@ inline FolderCheck resolveExcludedFolder(const QString &raw, const QString &home
     FolderCheck res;
     QString s = raw.trimmed();
     if (s.isEmpty()) {
-        res.error = QStringLiteral("Choose or enter a folder path.");
+        res.error = QCoreApplication::translate("Ambrosia", "Choose or enter a folder path.");
         return res;
     }
     if (s.startsWith(QLatin1String("file://")))
@@ -32,16 +33,16 @@ inline FolderCheck resolveExcludedFolder(const QString &raw, const QString &home
         s = homeDir;
     } else if (s.startsWith(QLatin1String("~/"))) {
         if (homeDir.isEmpty()) {
-            res.error = QStringLiteral("Couldn't determine your home folder.");
+            res.error = QCoreApplication::translate("Ambrosia", "Couldn't determine your home folder.");
             return res;
         }
         s = homeDir + s.mid(1);
     } else if (s.startsWith(QLatin1Char('~'))) {
-        res.error = QStringLiteral("Enter a full folder path starting with / or ~/.");
+        res.error = QCoreApplication::translate("Ambrosia", "Enter a full folder path starting with / or ~/.");
         return res;
     }
     if (!s.startsWith(QLatin1Char('/'))) {
-        res.error = QStringLiteral("Enter a full folder path starting with / or ~/.");
+        res.error = QCoreApplication::translate("Ambrosia", "Enter a full folder path starting with / or ~/.");
         return res;
     }
     QString cleaned = QDir::cleanPath(s);
@@ -49,11 +50,11 @@ inline FolderCheck resolveExcludedFolder(const QString &raw, const QString &home
         cleaned.chop(1);
     const QFileInfo fi(cleaned);
     if (!fi.exists()) {
-        res.error = QStringLiteral("That folder doesn't exist.");
+        res.error = QCoreApplication::translate("Ambrosia", "That folder doesn't exist.");
         return res;
     }
     if (!fi.isDir()) {
-        res.error = QStringLiteral("Only folders can be excluded from Spotlight.");
+        res.error = QCoreApplication::translate("Ambrosia", "Only folders can be excluded from Spotlight.");
         return res;
     }
     res.ok = true;

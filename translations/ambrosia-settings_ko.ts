@@ -1839,5 +1839,137 @@ located in the Utilities folder.</source>
       <source>Pairing Request</source>
       <translation>쌍으로 연결 요청</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 and %2</source>
+        <translation>%1 및 %2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 updated profiles could not be restored.</source>
+        <translation>업데이트된 프로파일 %2개 중 %1개를 복원할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Add Photo</source>
+        <translation>사진 추가</translation>
+    </message>
+    <message>
+        <source>Apple Account state file (%1) is corrupt. Use Sign Out &amp; Reset to recover without deleting local files.</source>
+        <translation>Apple 계정 상태 파일(%1)이 손상되었습니다. 로컬 파일을 삭제하지 않고 복구하려면 로그아웃 및 재설정을 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>Apple Account state file (%1) is too large. Use Sign Out &amp; Reset to recover without deleting local files.</source>
+        <translation>Apple 계정 상태 파일(%1)이 너무 큽니다. 로컬 파일을 삭제하지 않고 복구하려면 로그아웃 및 재설정을 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>Choose Folder to Exclude</source>
+        <translation>제외할 폴더 선택</translation>
+    </message>
+    <message>
+        <source>Choose or enter a folder path.</source>
+        <translation>폴더 경로를 선택하거나 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn't %1.</source>
+        <translation>%1을(를) 수행할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn't determine your home folder.</source>
+        <translation>홈 폴더를 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t read Apple Account state (%1). Use Sign Out &amp; Reset to recover without deleting local files.</source>
+        <translation>Apple 계정 상태(%1)를 읽을 수 없습니다. 로컬 파일을 삭제하지 않고 복구하려면 로그아웃 및 재설정을 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save settings (%1). Check disk space and permissions.</source>
+        <translation>설정을 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save settings: your settings file couldn’t be read or moved and was left unchanged.</source>
+        <translation>설정을 저장할 수 없습니다. 설정 파일을 읽거나 이동할 수 없어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save text replacements (%1). Check disk space and permissions.</source>
+        <translation>텍스트 대치를 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged.</source>
+        <translation>텍스트 대치를 저장할 수 없습니다. 파일을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Enter a full folder path starting with / or ~/.</source>
+        <translation>/ 또는 ~/로 시작하는 전체 폴더 경로를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Enter a printer address.</source>
+        <translation>프린터 주소를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Only AirPrint and IPP Everywhere (ipp://, ipps://, dnssd://) printers are supported without a PPD driver.</source>
+        <translation>PPD 드라이버 없이는 AirPrint 및 IPP Everywhere(ipp://, ipps://, dnssd://) 프린터만 지원됩니다.</translation>
+    </message>
+    <message>
+        <source>Only folders can be excluded from Spotlight.</source>
+        <translation>폴더만 Spotlight에서 제외할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Order saved; changes will take effect on reconnect.</source>
+        <translation>순서가 저장되었습니다. 변경사항은 다시 연결할 때 적용됩니다.</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.avif *.heic *.bmp *.tif *.tiff)</source>
+        <translation>사진 (*.png *.jpg *.jpeg *.webp *.avif *.heic *.bmp *.tif *.tiff)</translation>
+    </message>
+    <message>
+        <source>Previous order was restored.</source>
+        <translation>이전 순서가 복원되었습니다.</translation>
+    </message>
+    <message>
+        <source>Settings Reset to Defaults</source>
+        <translation>설정이 기본값으로 재설정됨</translation>
+    </message>
+    <message>
+        <source>Settings Restored</source>
+        <translation>설정 복원됨</translation>
+    </message>
+    <message>
+        <source>Sign out could not clear all saved credentials.</source>
+        <translation>로그아웃 시 저장된 모든 자격 증명을 지우지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Sign out could not clear all saved credentials: %1</source>
+        <translation>로그아웃 시 저장된 모든 자격 증명을 지우지 못했습니다: %1</translation>
+    </message>
+    <message>
+        <source>Sign-in failed</source>
+        <translation>로그인 실패</translation>
+    </message>
+    <message>
+        <source>That folder doesn't exist.</source>
+        <translation>해당 폴더가 존재하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>That isn't a printer's address.</source>
+        <translation>올바른 프린터 주소가 아닙니다.</translation>
+    </message>
+    <message>
+        <source>The printer command failed.</source>
+        <translation>프린터 명령이 실패했습니다.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.</source>
+        <translation>설정 파일이 손상되어 %1(으)로 옮겨졌습니다. 이제 기본 설정이 사용되며 변경사항이 계속 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.</source>
+        <translation>설정 파일이 손상되어 %1(으)로 옮겨졌습니다. 이전 설정이 복원되었으며 변경사항이 계속 저장됩니다.</translation>
+    </message>
+    <message>
+        <source>iCloud helper could not be started.</source>
+        <translation>iCloud 도우미를 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>iCloud operation failed (exit code %1).</source>
+        <translation>iCloud 작업에 실패했습니다(종료 코드 %1).</translation>
+    </message>
+</context>
 </TS>

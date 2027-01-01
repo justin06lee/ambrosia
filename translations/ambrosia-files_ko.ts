@@ -962,5 +962,949 @@ For help creating a good password, click the key.</source>
       <source>Tab bar, 1 tab</source>
       <translation>탭 막대, 탭 1개</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 (%2 on disk)</source>
+        <translation>%1 (디스크상 %2)</translation>
+    </message>
+    <message>
+        <source>%1 (Me)</source>
+        <translation>%1 (나)</translation>
+    </message>
+    <message>
+        <source>%1 Items</source>
+        <translation>%1개 항목</translation>
+    </message>
+    <message>
+        <source>%1 couldn’t be compressed.</source>
+        <translation>%1 항목을 압축할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>%1 for %2</source>
+        <translation>%1(%2)</translation>
+    </message>
+    <message>
+        <source>%1 of %2 — </source>
+        <translation>%1 / %2 — </translation>
+    </message>
+    <message>
+        <source>1 GB and Larger</source>
+        <translation>1GB 이상</translation>
+    </message>
+    <message>
+        <source>1 MB to 100 MB</source>
+        <translation>1MB ~ 100MB</translation>
+    </message>
+    <message>
+        <source>100 KB to 1 MB</source>
+        <translation>100KB ~ 1MB</translation>
+    </message>
+    <message>
+        <source>100 MB to 1 GB</source>
+        <translation>100MB ~ 1GB</translation>
+    </message>
+    <message>
+        <source>7-Zip archive</source>
+        <translation>7-Zip 아카이브</translation>
+    </message>
+    <message>
+        <source>AAC audio</source>
+        <translation>AAC 오디오</translation>
+    </message>
+    <message>
+        <source>AIFF audio</source>
+        <translation>AIFF 오디오</translation>
+    </message>
+    <message>
+        <source>AVIF image</source>
+        <translation>AVIF 이미지</translation>
+    </message>
+    <message>
+        <source>About %1 hours</source>
+        <translation>약 %1시간</translation>
+    </message>
+    <message>
+        <source>About %1 minutes</source>
+        <translation>약 %1분</translation>
+    </message>
+    <message>
+        <source>About %1 seconds</source>
+        <translation>약 %1초</translation>
+    </message>
+    <message>
+        <source>About a minute</source>
+        <translation>약 1분</translation>
+    </message>
+    <message>
+        <source>About an hour</source>
+        <translation>약 1시간</translation>
+    </message>
+    <message>
+        <source>Adobe Photoshop document</source>
+        <translation>Adobe Photoshop 문서</translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation>가상본</translation>
+    </message>
+    <message>
+        <source>Aliases</source>
+        <translation>가상본</translation>
+    </message>
+    <message>
+        <source>Alpha channel</source>
+        <translation>알파 채널</translation>
+    </message>
+    <message>
+        <source>Aperture value</source>
+        <translation>조리개 값</translation>
+    </message>
+    <message>
+        <source>Archive Utility</source>
+        <translation>아카이브 유틸리티</translation>
+    </message>
+    <message>
+        <source>Archives</source>
+        <translation>아카이브</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete %1 items?</source>
+        <translation>%1개의 항목을 삭제하겠습니까?</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete %1?</source>
+        <translation>%1 항목을 삭제하겠습니까?</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to permanently erase the items in the Trash?</source>
+        <translation>휴지통에 있는 항목을 영구적으로 지우겠습니까?</translation>
+    </message>
+    <message>
+        <source>Audio bit rate</source>
+        <translation>오디오 비트율</translation>
+    </message>
+    <message>
+        <source>Audio channels</source>
+        <translation>오디오 채널</translation>
+    </message>
+    <message>
+        <source>BitTorrent Document</source>
+        <translation>BitTorrent 문서</translation>
+    </message>
+    <message>
+        <source>Bits per sample</source>
+        <translation>샘플당 비트</translation>
+    </message>
+    <message>
+        <source>C Header Source</source>
+        <translation>C 헤더 소스</translation>
+    </message>
+    <message>
+        <source>C Source</source>
+        <translation>C 소스</translation>
+    </message>
+    <message>
+        <source>C++ Header Source</source>
+        <translation>C++ 헤더 소스</translation>
+    </message>
+    <message>
+        <source>C++ Source</source>
+        <translation>C++ 소스</translation>
+    </message>
+    <message>
+        <source>CSS style sheet</source>
+        <translation>CSS 스타일 시트</translation>
+    </message>
+    <message>
+        <source>Calendar Archive</source>
+        <translation>캘린더 아카이브</translation>
+    </message>
+    <message>
+        <source>Check that this folder is writable and has free space.</source>
+        <translation>이 폴더에 쓰기 권한과 여유 공간이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Check that “%1” is writable and has free disk space.</source>
+        <translation>“%1”에 쓰기 권한과 디스크 여유 공간이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: %1 files</source>
+        <translation>클립보드 내용: 파일 %1개</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: 1 file</source>
+        <translation>클립보드 내용: 파일 1개</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: image</source>
+        <translation>클립보드 내용: 이미지</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: image (%1 × %2)</source>
+        <translation>클립보드 내용: 이미지(%1 × %2)</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: rich text</source>
+        <translation>클립보드 내용: 리치 텍스트</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: text</source>
+        <translation>클립보드 내용: 텍스트</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: unknown</source>
+        <translation>클립보드 내용: 알 수 없음</translation>
+    </message>
+    <message>
+        <source>Clipboard is empty</source>
+        <translation>클립보드가 비어 있음</translation>
+    </message>
+    <message>
+        <source>Codecs</source>
+        <translation>코덱</translation>
+    </message>
+    <message>
+        <source>Color profile</source>
+        <translation>색상 프로파일</translation>
+    </message>
+    <message>
+        <source>Color space</source>
+        <translation>색상 공간</translation>
+    </message>
+    <message>
+        <source>Compressing %1 items</source>
+        <translation>%1개 항목 압축 중</translation>
+    </message>
+    <message>
+        <source>Compressing “%1”</source>
+        <translation>“%1” 압축 중</translation>
+    </message>
+    <message>
+        <source>Content created</source>
+        <translation>콘텐츠 생성일</translation>
+    </message>
+    <message>
+        <source>Copy of %1</source>
+        <translation>%1 복사</translation>
+    </message>
+    <message>
+        <source>Copying %1 to %2</source>
+        <translation>%1을(를) %2(으)로 복사 중</translation>
+    </message>
+    <message>
+        <source>Couldn’t reset corrupt setting.</source>
+        <translation>손상된 설정을 재설정할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Debian Package</source>
+        <translation>Debian 패키지</translation>
+    </message>
+    <message>
+        <source>Default view options couldn’t be saved.</source>
+        <translation>기본 보기 옵션을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>삭제</translation>
+    </message>
+    <message>
+        <source>Deleting %1</source>
+        <translation>%1 삭제 중</translation>
+    </message>
+    <message>
+        <source>Developer</source>
+        <translation>개발자</translation>
+    </message>
+    <message>
+        <source>Device make</source>
+        <translation>기기 제조업체</translation>
+    </message>
+    <message>
+        <source>Device model</source>
+        <translation>기기 모델</translation>
+    </message>
+    <message>
+        <source>Digital Negative image</source>
+        <translation>Digital Negative 이미지</translation>
+    </message>
+    <message>
+        <source>Dimensions</source>
+        <translation>크기</translation>
+    </message>
+    <message>
+        <source>Disk Image</source>
+        <translation>디스크 이미지</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>길이</translation>
+    </message>
+    <message>
+        <source>EPUB Publication</source>
+        <translation>EPUB 발행물</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>이전</translation>
+    </message>
+    <message>
+        <source>Earlier This Year</source>
+        <translation>올해 초</translation>
+    </message>
+    <message>
+        <source>Email Message</source>
+        <translation>이메일 메시지</translation>
+    </message>
+    <message>
+        <source>Empty Trash</source>
+        <translation>휴지통 비우기</translation>
+    </message>
+    <message>
+        <source>Encoding software</source>
+        <translation>인코딩 소프트웨어</translation>
+    </message>
+    <message>
+        <source>Enter the password for “%1”.</source>
+        <translation>“%1”의 암호를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Estimating time remaining…</source>
+        <translation>남은 시간 계산 중…</translation>
+    </message>
+    <message>
+        <source>Excel (.xls) Spreadsheet</source>
+        <translation>Excel(.xls) 스프레드시트</translation>
+    </message>
+    <message>
+        <source>Excel (.xlsx) Spreadsheet</source>
+        <translation>Excel(.xlsx) 스프레드시트</translation>
+    </message>
+    <message>
+        <source>Expanding “%1”</source>
+        <translation>“%1” 압축 해제 중</translation>
+    </message>
+    <message>
+        <source>Exposure time</source>
+        <translation>노출 시간</translation>
+    </message>
+    <message>
+        <source>F number</source>
+        <translation>F 값</translation>
+    </message>
+    <message>
+        <source>FLAC audio</source>
+        <translation>FLAC 오디오</translation>
+    </message>
+    <message>
+        <source>Files setting couldn’t be saved.</source>
+        <translation>Files 설정을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Flatpak Reference</source>
+        <translation>Flatpak 참조</translation>
+    </message>
+    <message>
+        <source>Focal length</source>
+        <translation>초점 거리</translation>
+    </message>
+    <message>
+        <source>Folder view options couldn’t be saved.</source>
+        <translation>폴더 보기 옵션을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Folder view settings couldn’t be saved.</source>
+        <translation>폴더 보기 설정을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>폴더</translation>
+    </message>
+    <message>
+        <source>GIF image</source>
+        <translation>GIF 이미지</translation>
+    </message>
+    <message>
+        <source>Go Source</source>
+        <translation>Go 소스</translation>
+    </message>
+    <message>
+        <source>HEIF encoding requires libheif (kimageformats HEIF plugin or heif-enc).</source>
+        <translation>HEIF 인코딩에는 libheif(kimageformats HEIF 플러그인 또는 heif-enc)가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>HEIF image</source>
+        <translation>HEIF 이미지</translation>
+    </message>
+    <message>
+        <source>HTML text</source>
+        <translation>HTML 텍스트</translation>
+    </message>
+    <message>
+        <source>ISO speed</source>
+        <translation>ISO 감도</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>이미지</translation>
+    </message>
+    <message>
+        <source>It is protected by a password in a way Files can’t open.</source>
+        <translation>Files에서 열 수 없는 방식으로 암호 보호되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>It is protected by a password.</source>
+        <translation>암호로 보호되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>It isn't a folder.</source>
+        <translation>폴더가 아닙니다.</translation>
+    </message>
+    <message>
+        <source>It isn’t an archive this computer can read.</source>
+        <translation>이 컴퓨터에서 읽을 수 있는 아카이브가 아닙니다.</translation>
+    </message>
+    <message>
+        <source>JPEG XL image</source>
+        <translation>JPEG XL 이미지</translation>
+    </message>
+    <message>
+        <source>JSON File</source>
+        <translation>JSON 파일</translation>
+    </message>
+    <message>
+        <source>JavaScript script</source>
+        <translation>JavaScript 스크립트</translation>
+    </message>
+    <message>
+        <source>Jupyter Notebook</source>
+        <translation>Jupyter Notebook</translation>
+    </message>
+    <message>
+        <source>Keynote Presentation</source>
+        <translation>Keynote 프레젠테이션</translation>
+    </message>
+    <message>
+        <source>Leave As Is</source>
+        <translation>그대로 두기</translation>
+    </message>
+    <message>
+        <source>Lens model</source>
+        <translation>렌즈 모델</translation>
+    </message>
+    <message>
+        <source>MP3 audio</source>
+        <translation>MP3 오디오</translation>
+    </message>
+    <message>
+        <source>MPEG-4 audio</source>
+        <translation>MPEG-4 오디오</translation>
+    </message>
+    <message>
+        <source>MPEG-4 movie</source>
+        <translation>MPEG-4 동영상</translation>
+    </message>
+    <message>
+        <source>Makefile</source>
+        <translation>Makefile</translation>
+    </message>
+    <message>
+        <source>Matroska video</source>
+        <translation>Matroska 비디오</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>이동</translation>
+    </message>
+    <message>
+        <source>Move of %1</source>
+        <translation>%1 이동</translation>
+    </message>
+    <message>
+        <source>Moving %1 to %2</source>
+        <translation>%1을(를) %2(으)로 이동 중</translation>
+    </message>
+    <message>
+        <source>Moving %1 to the Trash</source>
+        <translation>%1을(를) 휴지통으로 이동 중</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>아니요</translation>
+    </message>
+    <message>
+        <source>Numbers Spreadsheet</source>
+        <translation>Numbers 스프레드시트</translation>
+    </message>
+    <message>
+        <source>Ogg Vorbis audio</source>
+        <translation>Ogg Vorbis 오디오</translation>
+    </message>
+    <message>
+        <source>OpenDocument Presentation</source>
+        <translation>OpenDocument 프레젠테이션</translation>
+    </message>
+    <message>
+        <source>OpenDocument Spreadsheet</source>
+        <translation>OpenDocument 스프레드시트</translation>
+    </message>
+    <message>
+        <source>OpenDocument Text (.odt) Document</source>
+        <translation>OpenDocument 텍스트(.odt) 문서</translation>
+    </message>
+    <message>
+        <source>OpenType font</source>
+        <translation>OpenType 서체</translation>
+    </message>
+    <message>
+        <source>Opus audio</source>
+        <translation>Opus 오디오</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>기타</translation>
+    </message>
+    <message>
+        <source>Out of memory.</source>
+        <translation>메모리가 부족합니다.</translation>
+    </message>
+    <message>
+        <source>PDF Documents</source>
+        <translation>PDF 문서</translation>
+    </message>
+    <message>
+        <source>Packet Capture</source>
+        <translation>패킷 캡처</translation>
+    </message>
+    <message>
+        <source>Pages Document</source>
+        <translation>Pages 문서</translation>
+    </message>
+    <message>
+        <source>PowerPoint (.ppt) Presentation</source>
+        <translation>PowerPoint(.ppt) 프레젠테이션</translation>
+    </message>
+    <message>
+        <source>PowerPoint (.pptx) Presentation</source>
+        <translation>PowerPoint(.pptx) 프레젠테이션</translation>
+    </message>
+    <message>
+        <source>Preparing…</source>
+        <translation>준비 중…</translation>
+    </message>
+    <message>
+        <source>Previous 30 Days</source>
+        <translation>지난 30일</translation>
+    </message>
+    <message>
+        <source>Previous 7 Days</source>
+        <translation>지난 7일</translation>
+    </message>
+    <message>
+        <source>Python Script</source>
+        <translation>Python 스크립트</translation>
+    </message>
+    <message>
+        <source>QML Source</source>
+        <translation>QML 소스</translation>
+    </message>
+    <message>
+        <source>QuickTime movie</source>
+        <translation>QuickTime 동영상</translation>
+    </message>
+    <message>
+        <source>RPM Package</source>
+        <translation>RPM 패키지</translation>
+    </message>
+    <message>
+        <source>Read &amp; Write</source>
+        <translation>읽기 및 쓰기</translation>
+    </message>
+    <message>
+        <source>Recent folders couldn’t be cleared.</source>
+        <translation>최근 폴더 목록을 지울 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>%1 실행 복귀</translation>
+    </message>
+    <message>
+        <source>Reset Key</source>
+        <translation>키 재설정</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>해상도</translation>
+    </message>
+    <message>
+        <source>Rich Text Document with Attachments</source>
+        <translation>첨부 파일이 있는 리치 텍스트 문서</translation>
+    </message>
+    <message>
+        <source>Rust Source</source>
+        <translation>Rust 소스</translation>
+    </message>
+    <message>
+        <source>SQL Script</source>
+        <translation>SQL 스크립트</translation>
+    </message>
+    <message>
+        <source>SQLite Database</source>
+        <translation>SQLite 데이터베이스</translation>
+    </message>
+    <message>
+        <source>SVG image</source>
+        <translation>SVG 이미지</translation>
+    </message>
+    <message>
+        <source>Sample rate</source>
+        <translation>샘플링률</translation>
+    </message>
+    <message>
+        <source>Sidebar favorites couldn’t be saved.</source>
+        <translation>사이드바 즐겨찾기를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Sidebar setting couldn’t be saved.</source>
+        <translation>사이드바 설정을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Smart folders couldn’t be saved.</source>
+        <translation>스마트 폴더를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Some backgrounds couldn’t be removed.</source>
+        <translation>일부 배경을 제거할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Some pictures couldn’t be converted.</source>
+        <translation>일부 사진을 변환할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Stored %1 (key “%2”) in “%3” is corrupt and was left unchanged. You can back up that value beside the file and reset only that key without affecting your other Files settings.</source>
+        <translation>“%3”에 저장된 %1(키 “%2”)이(가) 손상되어 변경되지 않았습니다. 해당 값을 파일 옆에 백업하고 다른 Files 설정에 영향을 주지 않으면서 이 키만 재설정할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>TIFF image</source>
+        <translation>TIFF 이미지</translation>
+    </message>
+    <message>
+        <source>TOML Document</source>
+        <translation>TOML 문서</translation>
+    </message>
+    <message>
+        <source>Tag changes couldn’t be saved.</source>
+        <translation>태그 변경사항을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>That folder name is too long.</source>
+        <translation>폴더 이름이 너무 깁니다.</translation>
+    </message>
+    <message>
+        <source>That name can’t be used.</source>
+        <translation>이 이름은 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>That password didn’t open “%1”. Try again.</source>
+        <translation>해당 암호로 “%1”을(를) 열 수 없습니다. 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be created.</source>
+        <translation>PDF를 생성할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written.</source>
+        <translation>PDF를 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The archive can’t be read.</source>
+        <translation>아카이브를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The archive is damaged.</source>
+        <translation>아카이브가 손상되었습니다.</translation>
+    </message>
+    <message>
+        <source>The background couldn’t be removed.</source>
+        <translation>배경을 제거할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The backup file couldn’t be written beside “%1”, so key “%2” was left unchanged.</source>
+        <translation>“%1” 옆에 백업 파일을 쓸 수 없어 키 “%2”이(가) 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>The disk can’t be written to.</source>
+        <translation>디스크에 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The disk may be full.</source>
+        <translation>디스크가 가득 찼을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The disk “%1” couldn’t be ejected.</source>
+        <translation>“%1” 디스크를 추출할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The disk “%1” couldn’t be opened.</source>
+        <translation>“%1” 디스크를 열 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The disk “%1” wasn’t ejected because one or more programs may be using it.</source>
+        <translation>하나 이상의 프로그램에서 사용 중일 수 있어 “%1” 디스크를 추출하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>The folder can't be found.</source>
+        <translation>폴더를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The folder it is in can’t be written to.</source>
+        <translation>해당 항목이 있는 폴더에 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The folder may not be one you can write to, or the disk may be full.</source>
+        <translation>폴더에 쓰기 권한이 없거나 디스크가 가득 찼을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>The folder “%1” couldn’t be created.</source>
+        <translation>“%1” 폴더를 생성할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The items</source>
+        <translation>항목</translation>
+    </message>
+    <message>
+        <source>The items couldn’t be shared.</source>
+        <translation>항목을 공유할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The name “%1” can’t be used.</source>
+        <translation>“%1” 이름은 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The name “%1” is already taken. Please choose a different name.</source>
+        <translation>“%1” 이름은 이미 사용 중입니다. 다른 이름을 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>The picture couldn’t be converted.</source>
+        <translation>사진을 변환할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>There is nothing in it.</source>
+        <translation>항목이 비어 있습니다.</translation>
+    </message>
+    <message>
+        <source>These items will be deleted immediately. You can’t undo this action.</source>
+        <translation>이 항목들은 즉시 삭제됩니다. 이 동작은 취소할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This item will be deleted immediately. You can’t undo this action.</source>
+        <translation>이 항목은 즉시 삭제됩니다. 이 동작은 취소할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>TrueType font</source>
+        <translation>TrueType 서체</translation>
+    </message>
+    <message>
+        <source>Try using a name with fewer characters, or with no punctuation marks.</source>
+        <translation>문자 수를 줄이거나 구두점이 없는 이름을 사용해 보십시오.</translation>
+    </message>
+    <message>
+        <source>TypeScript Source</source>
+        <translation>TypeScript 소스</translation>
+    </message>
+    <message>
+        <source>Under 100 KB</source>
+        <translation>100KB 미만</translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation>%1 실행 취소</translation>
+    </message>
+    <message>
+        <source>Unix executable</source>
+        <translation>Unix 실행 파일</translation>
+    </message>
+    <message>
+        <source>Untitled Tag</source>
+        <translation>무제 태그</translation>
+    </message>
+    <message>
+        <source>WOFF2 Web Font</source>
+        <translation>WOFF2 웹 서체</translation>
+    </message>
+    <message>
+        <source>Waveform audio</source>
+        <translation>Waveform 오디오</translation>
+    </message>
+    <message>
+        <source>WebAssembly Module</source>
+        <translation>WebAssembly 모듈</translation>
+    </message>
+    <message>
+        <source>WebM video</source>
+        <translation>WebM 비디오</translation>
+    </message>
+    <message>
+        <source>WebP image</source>
+        <translation>WebP 이미지</translation>
+    </message>
+    <message>
+        <source>Windows BMP image</source>
+        <translation>Windows BMP 이미지</translation>
+    </message>
+    <message>
+        <source>Word 2007 (.docx) Document</source>
+        <translation>Word 2007(.docx) 문서</translation>
+    </message>
+    <message>
+        <source>Word 97 (.doc) Document</source>
+        <translation>Word 97(.doc) 문서</translation>
+    </message>
+    <message>
+        <source>X.509 Certificate</source>
+        <translation>X.509 인증서</translation>
+    </message>
+    <message>
+        <source>XML text</source>
+        <translation>XML 텍스트</translation>
+    </message>
+    <message>
+        <source>XZ archive</source>
+        <translation>XZ 아카이브</translation>
+    </message>
+    <message>
+        <source>XZ tar archive</source>
+        <translation>XZ tar 아카이브</translation>
+    </message>
+    <message>
+        <source>YAML Document</source>
+        <translation>YAML 문서</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>예</translation>
+    </message>
+    <message>
+        <source>You can only read</source>
+        <translation>읽기만 가능</translation>
+    </message>
+    <message>
+        <source>You can only write</source>
+        <translation>쓰기만 가능</translation>
+    </message>
+    <message>
+        <source>You can read and write</source>
+        <translation>읽기 및 쓰기 가능</translation>
+    </message>
+    <message>
+        <source>You can’t undo this action.</source>
+        <translation>이 동작은 취소할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>You don't have permission to see its contents.</source>
+        <translation>해당 콘텐츠를 볼 수 있는 권한이 없습니다.</translation>
+    </message>
+    <message>
+        <source>You have no access</source>
+        <translation>접근 권한 없음</translation>
+    </message>
+    <message>
+        <source>Zero Bytes</source>
+        <translation>0바이트</translation>
+    </message>
+    <message>
+        <source>Zstandard archive</source>
+        <translation>Zstandard 아카이브</translation>
+    </message>
+    <message>
+        <source>Zstandard tar archive</source>
+        <translation>Zstandard tar 아카이브</translation>
+    </message>
+    <message>
+        <source>bzip2 archive</source>
+        <translation>bzip2 아카이브</translation>
+    </message>
+    <message>
+        <source>comma-separated values</source>
+        <translation>쉼표로 구분된 값</translation>
+    </message>
+    <message>
+        <source>couldn’t save file</source>
+        <translation>파일을 저장할 수 없음</translation>
+    </message>
+    <message>
+        <source>everyone</source>
+        <translation>모든 사용자</translation>
+    </message>
+    <message>
+        <source>folder view data</source>
+        <translation>폴더 보기 데이터</translation>
+    </message>
+    <message>
+        <source>folder view options</source>
+        <translation>폴더 보기 옵션</translation>
+    </message>
+    <message>
+        <source>gzip compressed archive</source>
+        <translation>gzip 압축 아카이브</translation>
+    </message>
+    <message>
+        <source>gzip tar archive</source>
+        <translation>gzip tar 아카이브</translation>
+    </message>
+    <message>
+        <source>heif-enc failed to encode HEIF image.</source>
+        <translation>heif-enc가 HEIF 이미지를 인코딩하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>iCalendar Event</source>
+        <translation>iCalendar 이벤트</translation>
+    </message>
+    <message>
+        <source>smart folders</source>
+        <translation>스마트 폴더</translation>
+    </message>
+    <message>
+        <source>tab-separated values</source>
+        <translation>탭으로 구분된 값</translation>
+    </message>
+    <message>
+        <source>tar archive</source>
+        <translation>tar 아카이브</translation>
+    </message>
+    <message>
+        <source>vCard Contact</source>
+        <translation>vCard 연락처</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be expanded.</source>
+        <translation>“%1”의 압축을 해제할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be rotated.</source>
+        <translation>“%1”을(를) 회전할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” is not a regular file.</source>
+        <translation>“%1”은(는) 일반 파일이 아닙니다.</translation>
+    </message>
+    <message>
+        <source>“%1” is too large to convert.</source>
+        <translation>“%1”이(가) 너무 커서 변환할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” is too large to include.</source>
+        <translation>“%1”이(가) 너무 커서 포함할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” is too large to process.</source>
+        <translation>“%1”이(가) 너무 커서 처리할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>“%1” is unreadable or corrupt and was left unchanged. Fix or move that file aside to recover.</source>
+        <translation>“%1”을(를) 읽을 수 없거나 손상되어 변경되지 않았습니다. 복구하려면 해당 파일을 수정하거나 다른 곳으로 옮기십시오.</translation>
+    </message>
+    <message>
+        <source>“%1”: couldn’t pick a free filename</source>
+        <translation>“%1”: 사용할 수 있는 파일 이름을 선택할 수 없습니다</translation>
+    </message>
+</context>
 </TS>

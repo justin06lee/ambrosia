@@ -816,7 +816,7 @@ QVariantList App::shareWays(const QList<QUrl> &urls)
         connect(menu, &Purpose::Menu::finished, this, [](const QJsonObject &, int error, const QString &message) {
             // 1 is KIO's "the user called it off".
             if (error != 0 && error != 1)
-                tell({{QStringLiteral("heading"), QStringLiteral("The items couldn’t be shared.")}, {QStringLiteral("detail"), message}});
+                tell({{QStringLiteral("heading"), tr("The items couldn’t be shared.")}, {QStringLiteral("detail"), message}});
         });
     }
     m_shareUrls = urls;

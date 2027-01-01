@@ -220,24 +220,24 @@ bool Format::isPackage(const char *name, size_t length)
 QString Format::kind(const QString &name, bool dir)
 {
     if (isPackage(name))
-        return QStringLiteral("Rich Text Document with Attachments");
+        return QCoreApplication::translate("Ambrosia", "Rich Text Document with Attachments");
     if (dir) {
         if (name.endsWith(QLatin1String(".icbu"), Qt::CaseInsensitive))
-            return QStringLiteral("Calendar Archive");
+            return QCoreApplication::translate("Ambrosia", "Calendar Archive");
         return QCoreApplication::translate("Ambrosia", "Folder");
     }
     if (name.endsWith(QLatin1String(".icbu"), Qt::CaseInsensitive))
-        return QStringLiteral("Calendar Archive");
+        return QCoreApplication::translate("Ambrosia", "Calendar Archive");
     if (name.endsWith(QLatin1String(".pages"), Qt::CaseInsensitive))
-        return QStringLiteral("Pages Document");
+        return QCoreApplication::translate("Ambrosia", "Pages Document");
     if (name.endsWith(QLatin1String(".numbers"), Qt::CaseInsensitive))
-        return QStringLiteral("Numbers Spreadsheet");
+        return QCoreApplication::translate("Ambrosia", "Numbers Spreadsheet");
     if (name.endsWith(QLatin1String(".key"), Qt::CaseInsensitive))
-        return QStringLiteral("Keynote Presentation");
+        return QCoreApplication::translate("Ambrosia", "Keynote Presentation");
     if (name.endsWith(QLatin1String(".ipynb"), Qt::CaseInsensitive))
-        return QStringLiteral("Jupyter Notebook");
+        return QCoreApplication::translate("Ambrosia", "Jupyter Notebook");
     if (name.endsWith(QLatin1String(".pcap"), Qt::CaseInsensitive) || name.endsWith(QLatin1String(".pcapng"), Qt::CaseInsensitive))
-        return QStringLiteral("Packet Capture");
+        return QCoreApplication::translate("Ambrosia", "Packet Capture");
     static const QMimeDatabase mimes;
     const QMimeType mime = mimes.mimeTypeForFile(name, QMimeDatabase::MatchExtension);
     if (!mime.isValid() || mime.isDefault())

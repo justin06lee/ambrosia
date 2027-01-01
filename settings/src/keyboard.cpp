@@ -352,13 +352,13 @@ void Keyboard::addTextReplacement(const QString &replace, const QString &with)
         bool readOk = false;
         QJsonObject obj = loadReplacementsObject(&readOk);
         if (!readOk) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged."));
+            Q_EMIT saveError(tr("Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged."));
             return;
         }
         obj.insert(key, phrase);
         QString err;
         if (!saveReplacementsObject(obj, &err))
-            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements (%1). Check disk space and permissions.").arg(err));
+            Q_EMIT saveError(tr("Couldn’t save text replacements (%1). Check disk space and permissions.").arg(err));
     }
     Q_EMIT changed();
 }
@@ -372,13 +372,13 @@ void Keyboard::removeTextReplacement(const QString &replace)
         bool readOk = false;
         QJsonObject obj = loadReplacementsObject(&readOk);
         if (!readOk) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged."));
+            Q_EMIT saveError(tr("Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged."));
             return;
         }
         obj.remove(key);
         QString err;
         if (!saveReplacementsObject(obj, &err))
-            Q_EMIT saveError(QStringLiteral("Couldn’t save text replacements (%1). Check disk space and permissions.").arg(err));
+            Q_EMIT saveError(tr("Couldn’t save text replacements (%1). Check disk space and permissions.").arg(err));
     }
     Q_EMIT changed();
 }
