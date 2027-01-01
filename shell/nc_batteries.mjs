@@ -31,7 +31,30 @@ function defaultLabel(kind) {
     return DEFAULT_LABELS[kind] || "Battery";
 }
 
-function formatUpowerTime(raw) {
+function trText(tr, key) {
+    return (tr && typeof tr.t === "function") ? tr.t(key) : key;
+}
+
+function trFmt(tr, key, ...args) {
+    if (tr && typeof tr.fmt === "function")
+        return tr.fmt(key, ...args);
+    let out = key;
+    for (let i = 0; i < args.length; i++)
+        out = out.replace("%" + (i + 1), String(args[i]));
+    return out;
+}
+
+export function formatRemaining(totalMin, tr = null) {
+    const minsTotal = Math.max(0, Math.round(Number(totalMin) || 0));
+    if (minsTotal <= 0) return "";
+    const hrs = Math.floor(minsTotal / 60);
+    const mins = minsTotal % 60;
+    if (hrs > 0 && mins > 0) return trFmt(tr, "%1h %2m", hrs, mins);
+    if (hrs > 0) return trFmt(tr, "%1h", hrs);
+    return trFmt(tr, "%1m", mins);
+}
+
+function formatUpowerTime(raw, tr = null) {
     if (!raw) return "";
     const m = String(raw).trim().match(/^(\d+(?:[.,]\d+)?)\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)/i);
     if (!m) return "";
@@ -41,15 +64,11 @@ function formatUpowerTime(raw) {
     const totalMin = u.startsWith("h") ? Math.round(v * 60)
         : u.startsWith("m") ? Math.round(v)
         : Math.max(1, Math.round(v / 60));
-    const hrs = Math.floor(totalMin / 60);
-    const mins = totalMin % 60;
-    if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
-    if (hrs > 0) return `${hrs}h`;
-    return `${mins}m`;
+    return formatRemaining(totalMin, tr);
 }
 
 export function parseUpowerDump(rawText, tr = null) {
-    const trFn = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
+    const trFn = (s) => trText(tr, s);
     const blocks = String(rawText ?? "").split(/\n(?=Device:\s+)/);
     const out = [];
     for (const block of blocks) {
@@ -74,7 +93,7 @@ export function parseUpowerDump(rawText, tr = null) {
         const kind = kindOf(nativePath, devType, model);
         const name = model || trFn(defaultLabel(kind));
         const charging = state === "charging" || state === "pending-charge";
-        const timeLeft = formatUpowerTime(charging ? get("time to full") : get("time to empty"));
+        const timeLeft = formatUpowerTime(charging ? get("time to full") : get("time to empty"), tr);
         const entry = {
             name,
             kind,
@@ -176,7 +195,7 @@ const FRIENDLY_PROCESS_MAP = Object.assign(Object.create(null), {
 
 // Parse `ps -eo comm=,pcpu= --sort=-pcpu` into macOS Battery popover's
 // "Using Significant Energy" list (aggregates helper processes by friendly name).
-export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
+export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3, tr = null) {
     if (!psOutput || typeof psOutput !== "string")
         return [];
     const minPct = Number.isFinite(thresholdPct) ? thresholdPct : 12;
@@ -184,7 +203,7 @@ export function parseSignificantEnergy(psOutput, thresholdPct = 12, limit = 3) {
     const friendly = (comm) => {
         const clean = String(comm || "").trim().replace(/^ambrosia-/, "");
         if (!clean) return "";
-        if (FRIENDLY_PROCESS_MAP[clean]) return FRIENDLY_PROCESS_MAP[clean];
+        if (FRIENDLY_PROCESS_MAP[clean]) return trText(tr, FRIENDLY_PROCESS_MAP[clean]);
         return clean.charAt(0).toUpperCase() + clean.slice(1);
     };
     const ignore = new Set([

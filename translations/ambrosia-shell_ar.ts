@@ -2211,5 +2211,237 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>Dec</source>
       <translation>ديسمبر</translation>
     </message>
+    <message>
+      <source>+0HRS</source>
+      <translation>+0 س</translation>
+    </message>
+    <message>
+      <source>+1HR</source>
+      <translation>+1 س</translation>
+    </message>
+    <message>
+      <source>+%1HRS</source>
+      <translation>+%1 س</translation>
+    </message>
+    <message>
+      <source>-1HR</source>
+      <translation>-1 س</translation>
+    </message>
+    <message>
+      <source>-%1HRS</source>
+      <translation>-%1 س</translation>
+    </message>
+    <message>
+      <source>%1h %2m</source>
+      <translation>%1 س %2 د</translation>
+    </message>
+    <message>
+      <source>%1h</source>
+      <translation>%1 س</translation>
+    </message>
+    <message>
+      <source>%1m</source>
+      <translation>%1 د</translation>
+    </message>
+    <message>
+      <source>Cupertino</source>
+      <translation>كوبرتينو</translation>
+    </message>
+    <message>
+      <source>New York</source>
+      <translation>نيويورك</translation>
+    </message>
+    <message>
+      <source>London</source>
+      <translation>لندن</translation>
+    </message>
+    <message>
+      <source>Tokyo</source>
+      <translation>طوكيو</translation>
+    </message>
+    <message>
+      <source>Seoul</source>
+      <translation>سول</translation>
+    </message>
+    <message>
+      <source>Paris</source>
+      <translation>باريس</translation>
+    </message>
+    <message>
+      <source>Berlin</source>
+      <translation>برلين</translation>
+    </message>
+    <message>
+      <source>Sydney</source>
+      <translation>سيدني</translation>
+    </message>
+    <message>
+      <source>Singapore</source>
+      <translation>سنغافورة</translation>
+    </message>
+    <message>
+      <source>Hong Kong</source>
+      <translation>هونغ كونغ</translation>
+    </message>
+    <message>
+      <source>Chicago</source>
+      <translation>شيكاغو</translation>
+    </message>
+    <message>
+      <source>Toronto</source>
+      <translation>تورونتو</translation>
+    </message>
+    <message>
+      <source>Dubai</source>
+      <translation>دبي</translation>
+    </message>
+    <message>
+      <source>Mumbai</source>
+      <translation>مومباي</translation>
+    </message>
+    <message>
+      <source>San Francisco</source>
+      <translation>سان فرانسيسكو</translation>
+    </message>
+    <message>
+      <source>Seattle</source>
+      <translation>سياتل</translation>
+    </message>
+    <message>
+      <source>Los Angeles</source>
+      <translation>لوس أنجلوس</translation>
+    </message>
+    <message>
+      <source>Taipei</source>
+      <translation>تايبيه</translation>
+    </message>
+    <message>
+      <source>Bangkok</source>
+      <translation>بانكوك</translation>
+    </message>
+    <message>
+      <source>Amsterdam</source>
+      <translation>أمستردام</translation>
+    </message>
+    <message>
+      <source>Zurich</source>
+      <translation>زيورخ</translation>
+    </message>
+    <message>
+      <source>Istanbul</source>
+      <translation>إسطنبول</translation>
+    </message>
+    <message>
+      <source>São Paulo</source>
+      <translation>ساو باولو</translation>
+    </message>
+    <message>
+      <source>Auckland</source>
+      <translation>أوكلاند</translation>
+    </message>
+    <message>
+      <source>UTC</source>
+      <translation>التوقيت العالمي</translation>
+    </message>
+    <message>
+      <source>Honolulu</source>
+      <translation>هونولولو</translation>
+    </message>
+    <message>
+      <source>Vancouver</source>
+      <translation>فانكوفر</translation>
+    </message>
+    <message>
+      <source>Mexico City</source>
+      <translation>مكسيكو سيتي</translation>
+    </message>
+    <message>
+      <source>Madrid</source>
+      <translation>مدريد</translation>
+    </message>
+    <message>
+      <source>Cairo</source>
+      <translation>القاهرة</translation>
+    </message>
+    <message>
+      <source>Denver</source>
+      <translation>دنفر</translation>
+    </message>
+    <message>
+      <source>Austin</source>
+      <translation>أوستن</translation>
+    </message>
+    <message>
+      <source>Boston</source>
+      <translation>بوسطن</translation>
+    </message>
+    <message>
+      <source>Miami</source>
+      <translation>ميامي</translation>
+    </message>
+    <message>
+      <source>Anchorage</source>
+      <translation>أنكوراج</translation>
+    </message>
+    <message>
+      <source>Buenos Aires</source>
+      <translation>بوينس آيرس</translation>
+    </message>
+    <message>
+      <source>Dublin</source>
+      <translation>دبلن</translation>
+    </message>
+    <message>
+      <source>Lisbon</source>
+      <translation>لشبونة</translation>
+    </message>
+    <message>
+      <source>Rome</source>
+      <translation>روما</translation>
+    </message>
+    <message>
+      <source>Stockholm</source>
+      <translation>ستوكهولم</translation>
+    </message>
+    <message>
+      <source>Warsaw</source>
+      <translation>وارسو</translation>
+    </message>
+    <message>
+      <source>Tel Aviv</source>
+      <translation>تل أبيب</translation>
+    </message>
+    <message>
+      <source>Johannesburg</source>
+      <translation>جوهانسبرغ</translation>
+    </message>
+    <message>
+      <source>New Delhi</source>
+      <translation>نيودلهي</translation>
+    </message>
+    <message>
+      <source>Shanghai</source>
+      <translation>شنغهاي</translation>
+    </message>
+    <message>
+      <source>Beijing</source>
+      <translation>بكين</translation>
+    </message>
+    <message>
+      <source>Kuala Lumpur</source>
+      <translation>كوالالمبور</translation>
+    </message>
+    <message>
+      <source>Jakarta</source>
+      <translation>جاكرتا</translation>
+    </message>
+    <message>
+      <source>Manila</source>
+      <translation>مانيلا</translation>
+    </message>
+    <message>
+      <source>Melbourne</source>
+      <translation>ملبورن</translation>
+    </message>
 </context>
 </TS>

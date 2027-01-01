@@ -178,7 +178,7 @@ Item {
         else if (widgetId === "worldclock") {
             const cur = NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])).map(c => c.label);
             items.push({ text: Tr.t("Cities (4 Shown)"), submenu: () => NcClock.CITY_PRESETS.map(city => ({
-                text: city.name + " (" + city.label + ")",
+                text: NcClock.cityDisplayName(city, Tr) + " (" + city.label + ")",
                 checked: cur.includes(city.label),
                 action: () => {
                     const list = NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])).map(c => c.label);
@@ -2080,7 +2080,7 @@ Item {
     // macOS 27.3 World Clock medium widget: 4 analog dials with day/night faces.
     component WorldClockWidget: Item {
         id: wc
-        readonly property var clocks: NcClock.worldClocksFor(clock.date, NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])))
+        readonly property var clocks: NcClock.worldClocksFor(clock.date, NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])), undefined, Tr)
         width: nc.width
         height: 114
         onYChanged: nc.moved()
@@ -2201,7 +2201,7 @@ Item {
                     Label {
                         width: parent.width
                         horizontalAlignment: Text.AlignHCenter
-                        text: dialMouse.containsMouse ? NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24) : dialCol.modelData.offset
+                        text: dialMouse.containsMouse ? NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24, Tr) : dialCol.modelData.offset
                         font.pixelSize: 9
                         font.features: ({ "tnum": 1 })
                         color: dialMouse.containsMouse ? Theme.color.label.primary : Theme.color.label.secondary
@@ -2214,10 +2214,10 @@ Item {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
-                            const t = NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24);
+                            const t = NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24, Tr);
                             const rel = dialCol.modelData.dayRel === "Tomorrow" ? (" (" + Tr.t("Tomorrow") + ")")
                                 : dialCol.modelData.dayRel === "Yesterday" ? (" (" + Tr.t("Yesterday") + ")") : "";
-                            Session.copyText(dialCol.modelData.name + ": " + t + rel);
+                            Session.copyText((dialCol.modelData.displayName || Tr.t(dialCol.modelData.name)) + ": " + t + rel);
                         }
                         onDoubleClicked: { Popups.close(); Session.settings("datetime"); }
                     }

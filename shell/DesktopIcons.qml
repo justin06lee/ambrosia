@@ -31,8 +31,8 @@ Item {
     property string rawLsblk: ""
     property string rawMounts: ""
     property var finderPrefs: ({ hardDisks: false, externalDisks: true, optical: true, servers: false, foldersFirstDesktop: false })
-    readonly property var drives: Stacks.parseExternalDrives(rawLsblk, finderPrefs)
-        .concat(Stacks.parseNetworkMounts(rawMounts, finderPrefs))
+    readonly property var drives: Stacks.parseExternalDrives(rawLsblk, finderPrefs, Tr)
+        .concat(Stacks.parseNetworkMounts(rawMounts, finderPrefs, Tr))
     property var openStacks: ({})
     property var chosen: []
     // Something about to appear (a folder just made or renamed): chosen once it has.
