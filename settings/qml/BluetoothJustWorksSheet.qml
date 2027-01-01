@@ -5,6 +5,8 @@ import Ambrosia 1.0
 // Incoming Bluetooth "Just Works" connection request dialog.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 497
     implicitHeight: 159
     width: implicitWidth
@@ -138,7 +140,7 @@ Item {
         height: 16
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 16
             height: 16

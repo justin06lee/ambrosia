@@ -5,6 +5,8 @@ import Ambrosia
 
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 94
     implicitHeight: 48
     width: implicitWidth
@@ -21,7 +23,7 @@ Item {
     }
 
     Text {
-        x: 12.5; y: 8.5
+        anchors.left: parent.left; anchors.leftMargin: 12.5; y: 8.5
         text: root.category
         font.family: Theme.uiFont
         font.pixelSize: 13
@@ -30,7 +32,7 @@ Item {
     }
 
     Text {
-        x: 12.5; y: 26
+        anchors.left: parent.left; anchors.leftMargin: 12.5; y: 26
         text: root.sizeText
         font.family: Theme.uiFont
         font.pixelSize: 11

@@ -6,6 +6,8 @@ import Messages
 // macOS 26 sheet to connect Ambrosia Messages to a BlueBubbles Server relay.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property string errorText: ""
     signal closed()
 
@@ -145,7 +147,7 @@ Rectangle {
                 Text {
                     id: ph
                     visible: inp.text === ""
-                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering
                 }

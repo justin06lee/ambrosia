@@ -5,6 +5,8 @@ import Ambrosia 1.0
 // Bluetooth numeric comparison pairing dialog showing a 6-digit verification code.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 515
     implicitHeight: 231
     width: implicitWidth
@@ -152,7 +154,7 @@ Item {
         height: 16
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 16
             height: 16

@@ -7,6 +7,8 @@ import Photos
 // IPXLibraryRepairProgressController.nib (492×84 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 492
     implicitHeight: 84
@@ -106,7 +108,7 @@ Item {
 
         // 13pt status label (NSTextField x=18 + 2pt = 20, y=20.5, w=452, h=16)
         Text {
-            x: 20; y: 20.5; width: 452; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5; width: 452; height: 16
             text: sheet.matchNib ? "Repairing library permissions..." : sheet.statusText
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -118,7 +120,7 @@ Item {
 
         // 8pt progress bar (x=20, y=50, w=452, h=8, nested 0.5pt rim)
         Rectangle {
-            x: 20; y: 50; width: 452; height: 8; radius: 4
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 50; width: 452; height: 8; radius: 4
             color: sheet.trackRim
             clip: true
             Rectangle {
@@ -128,9 +130,8 @@ Item {
                 color: sheet.trackFill
             }
             Rectangle {
-                x: 0; y: 0
+                anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom
                 width: sheet.progress > 0 ? Math.max(4, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress)))) : 0
-                height: parent.height
                 radius: 4
                 color: sheet.barFill
             }
@@ -138,7 +139,7 @@ Item {
 
         Rectangle {
             visible: !sheet.matchNib && !sheet.running
-            x: 400; y: 74; width: 72; height: 24; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 400; y: 74; width: 72; height: 24; radius: 6
             color: doneMa.pressed ? sheet.btnPressed : sheet.btnFill
             Text {
                 anchors.centerIn: parent

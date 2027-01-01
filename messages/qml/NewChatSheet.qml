@@ -6,6 +6,8 @@ import Messages
 // Start a new iMessage conversation with live iCloud Contacts autocomplete.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     signal closed()
 
     anchors.fill: parent
@@ -55,6 +57,7 @@ Rectangle {
             spacing: 10
 
             Text {
+                width: parent.width
                 text: qsTr("New Message")
                 font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                 color: Look.ink
@@ -114,7 +117,7 @@ Rectangle {
                 }
                 Text {
                     visible: toIn.text === ""
-                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("To: Phone number or Apple ID")
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering
@@ -215,7 +218,7 @@ Rectangle {
                 }
                 Text {
                     visible: msgIn.text === ""
-                    x: 8; y: 8
+                    anchors.left: parent.left; anchors.leftMargin: 8; y: 8
                     text: "iMessage"
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.tertiary
                     renderType: Text.NativeRendering

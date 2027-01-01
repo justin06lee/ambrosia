@@ -5,6 +5,8 @@ import Photos
 // macOS 27.3 Photos Edit mode right-hand adjustment/filter/crop inspector panel.
 Rectangle {
     id: panel
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property string photoPath
     property bool dark: Theme.dark
@@ -56,6 +58,7 @@ Rectangle {
     color: panel.dark ? "#222120" : "#f5f5f5"
 
     Rectangle {
+        anchors.left: parent.left
         width: 0.5
         height: parent.height
         color: panel.dark ? "#3b3a39" : "#dcdcdc"
@@ -103,6 +106,8 @@ Rectangle {
             y: 17
             width: parent.width
             height: 16
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: parent.width
@@ -134,8 +139,9 @@ Rectangle {
     }
 
     Column {
-        x: 16; y: 12
-        width: parent.width - 32
+        anchors.left: parent.left; anchors.leftMargin: 16
+        anchors.right: parent.right; anchors.rightMargin: 16
+        y: 12
         height: parent.height - 24
         spacing: 12
 
@@ -298,7 +304,8 @@ Rectangle {
                     Keys.onSpacePressed: (e) => { panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
                     Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ crop: modelData.id }); e.accepted = true; }
                     Label {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.label
                         font.pixelSize: 12
@@ -313,10 +320,12 @@ Rectangle {
 
     // Bottom footer: Hold-to-Compare Original + Revert + Done
     Column {
-        x: 16
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        anchors.right: parent.right
+        anchors.rightMargin: 16
         anchors.bottom: parent.bottom
         anchors.bottomMargin: 12
-        width: parent.width - 32
         spacing: 6
         Rectangle {
             width: parent.width

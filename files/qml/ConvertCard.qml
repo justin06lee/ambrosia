@@ -7,6 +7,8 @@ import Ambrosia
 // Preserve Metadata checkbox (checked by default), and Cancel / Convert to <Format>.
 Rectangle {
     id: convert
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var finder
     property var urls: []
@@ -93,9 +95,11 @@ Rectangle {
 
         // Title ("Convert Image", 13pt Bold centered)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 18
-            width: parent.width - 40
             height: 16
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -239,9 +243,11 @@ Rectangle {
 
         // Subtle divider rule above action row (y=151)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 151
-            width: parent.width - 40
             height: 1
             color: convert.ruleColor
         }

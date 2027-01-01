@@ -3031,33 +3031,18 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const { reachableSet } = scanReachability(ROOT);
         const modalRe = /(Sheet|Card|Popover|Panel|Accessory|FormatMenu|OpenMailboxQuicklyBar|MusicPickerPane|SlideshowDurationPane|SlideshowMusicSettingsPane)\.qml$/;
         const physicalAllow = new Set([
-            "activity-monitor/qml/Panel.qml",
             "calculator/qml/ProgrammerPanel.qml",
-            "disk-utility/qml/CreateImageSheet.qml",
             "files/qml/ConnectToCard.qml",
-            "files/qml/ConvertCard.qml",
-            "files/qml/SaveSearchAccessory.qml",
             "files/qml/ViewOptionsCard.qml",
             "fontbook/qml/SampleCard.qml",
             "kit/ColorPanel.qml",
             "kit/SavePanel.qml",
-            "mail/qml/AccountSheet.qml",
-            "mail/qml/ComposeSheet.qml",
-            "messages/qml/ConnectSheet.qml",
-            "messages/qml/NewChatSheet.qml",
-            "photos/qml/EditPanel.qml",
-            "photos/qml/LibraryRepairSheet.qml",
-            "photos/qml/SmartAlbumSheet.qml",
             "preview-app/qml/AdjustColorCard.qml",
             "preview-app/qml/SizeCard.qml",
-            "reminders/qml/TemplatesSheet.qml",
             "settings/qml/AccessibilityVoiceSettingsSheet.qml",
             "settings/qml/AvatarCropEditorSheet.qml",
-            "settings/qml/BluetoothJustWorksSheet.qml",
-            "settings/qml/BluetoothNumericCompareSheet.qml",
             "settings/qml/HotCornersSheet.qml",
             "settings/qml/MouseKeysOptionsSheet.qml",
-            "settings/qml/StorageCategoryPopoverCard.qml",
             "shell/StatusPopover.qml",
             "shell/TilePopover.qml",
         ]);
@@ -3116,5 +3101,36 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(notes).toContain('qsTr("Import 1 file into Notes?")');
         expect(notes).toContain('qsTr("Import %1 files into Notes?").arg(win.importPendingFiles.length)');
         expect(notes).not.toContain('"Import 1 file into Notes?"\n');
+    });
+
+    test("Round AJA: shrink AIY modal allowlist (29 -> 14) by converting all 15 non-physical modal sheets/cards/panels to RTL-safe anchors", () => {
+        const ajaFiles = [
+            "photos/qml/LibraryRepairSheet.qml",
+            "photos/qml/EditPanel.qml",
+            "photos/qml/SmartAlbumSheet.qml",
+            "reminders/qml/TemplatesSheet.qml",
+            "files/qml/ConvertCard.qml",
+            "files/qml/SaveSearchAccessory.qml",
+            "messages/qml/ConnectSheet.qml",
+            "messages/qml/NewChatSheet.qml",
+            "mail/qml/AccountSheet.qml",
+            "mail/qml/ComposeSheet.qml",
+            "settings/qml/StorageCategoryPopoverCard.qml",
+            "settings/qml/BluetoothJustWorksSheet.qml",
+            "settings/qml/BluetoothNumericCompareSheet.qml",
+            "disk-utility/qml/CreateImageSheet.qml",
+            "activity-monitor/qml/Panel.qml",
+        ];
+        for (const rel of ajaFiles) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && !/PathLine|PathMove|PathQuad|PathCubic|startX/.test(l) && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // EditPanel keeps slider track physically LTR inside an inner wrapper
+        expect(readFileSync(join(ROOT, "photos/qml/EditPanel.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        // ComposeSheet anchors fromMenu to fromBtn.left
+        expect(readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8")).toContain("anchors.left: fromBtn.left");
     });
 });

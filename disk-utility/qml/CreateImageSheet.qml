@@ -7,6 +7,8 @@ import Ambrosia
 // CreateDiskImageAccessory.nib (448×202 pt accessory / 448×267 pt sheet, true sRGB Dark & Light).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -455,9 +457,9 @@ Item {
         // Full-width footer divider at y=186.5
         Rectangle {
             visible: !sheet.matchNib
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 186.5
-            width: parent.width
             height: 1
             color: sheet.sepColor
         }
