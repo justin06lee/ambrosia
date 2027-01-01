@@ -104,7 +104,55 @@ STAGED_UNITS=0
 STARTED_YDOTOOL=0
 STARTED_PTR=0
 STARTED_SESSION=0
+CLEANED=0
 START_TS="$(date '+%Y-%m-%d %H:%M:%S')"
+
+cleanup() {
+  local rc=$?
+  [ "$CLEANED" = "1" ] && return "$rc"
+  CLEANED=1
+  set +e
+  if [ "$STARTED_SESSION" = "1" ]; then
+    systemctl --user stop --job-mode=replace-irreversibly graphical-session.target plasma-workspace.target plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service ambrosia-menuview.service 2>/dev/null || true
+    systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY LANG LC_ALL LC_MESSAGES 2>/dev/null || true
+    sudo systemctl stop ambrosia-vm-session.service 2>/dev/null || true
+    sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
+    systemctl --user reset-failed 2>/dev/null || true
+    if [ -x /usr/lib/ambrosia/prune-quickshell-logs ]; then
+      /usr/lib/ambrosia/prune-quickshell-logs 2>/dev/null || true
+    elif [ -x "$(dirname "$0")/../session/prune-quickshell-logs" ]; then
+      "$(dirname "$0")/../session/prune-quickshell-logs" 2>/dev/null || true
+    fi
+  fi
+  if [ "$STARTED_PTR" = "1" ]; then
+    sudo systemctl stop ambrosia-vm-ptr.service 2>/dev/null || true
+    sudo rm -f "$VM_PTR_SOCK" 2>/dev/null || true
+  fi
+  if [ "$STARTED_YDOTOOL" = "1" ]; then
+    sudo systemctl stop ambrosia-ydotoold.service 2>/dev/null || true
+    sudo rm -f "$YDOTOOL_SOCKET" 2>/dev/null || true
+  fi
+  if [ "$STAGED_UNITS" = "1" ]; then
+    rm -f "$HOME/.config/systemd/user/ambrosia-shell.service" \
+          "$HOME/.config/systemd/user/plasma-core.target.wants/ambrosia-shell.service" \
+          "$HOME/.config/systemd/user/plasma-plasmashell.service.d/ambrosia.conf" \
+          "$HOME/.config/systemd/user/plasma-polkit-agent.service.d/ambrosia.conf" \
+          "$HOME/.config/systemd/user/plasma-ksplash.service.d/ambrosia.conf"
+    systemctl --user unset-environment QT_PLUGIN_PATH QML_IMPORT_PATH QML2_IMPORT_PATH AMBROSIA_SHELL AMBROSIA_WALLPAPERS 2>/dev/null || true
+    systemctl --user daemon-reload 2>/dev/null || true
+  fi
+  if [ -n "$SETTINGS_BAK" ] && [ -f "$SETTINGS_BAK" ]; then
+    mv -f "$SETTINGS_BAK" "$SETTINGS_PATH"
+  fi
+  if [ -n "${TMP_DIR:-}" ] && [ -d "$TMP_DIR" ]; then
+    rm -rf -- "$TMP_DIR"
+  fi
+  return "$rc"
+}
+trap cleanup EXIT
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM
+trap 'cleanup; exit 129' HUP
 
 # Back up existing settings.json if we are modifying it
 if [ "$ATTACH" = "0" ] && { [ "$NO_WELCOME" = "1" ] || [ -n "$THEME_MODE" ]; }; then
@@ -394,44 +442,6 @@ vm_key()    { YDOTOOL_SOCKET="$YDOTOOL_SOCKET" ydotool key "$@"; }
 vm_type()   { YDOTOOL_SOCKET="$YDOTOOL_SOCKET" ydotool type --key-delay 25 -- "$1"; }
 vm_wheel()  { YDOTOOL_SOCKET="$YDOTOOL_SOCKET" ydotool mousemove -w -x 0 -y "$1"; }
 EOF
-
-cleanup() {
-  set +e
-  if [ "$STARTED_SESSION" = "1" ]; then
-    systemctl --user stop --job-mode=replace-irreversibly graphical-session.target plasma-workspace.target plasma-workspace-wayland.target ambrosia-shell.service plasma-kwin_wayland.service ambrosia-menuview.service 2>/dev/null || true
-    systemctl --user unset-environment WAYLAND_DISPLAY DISPLAY 2>/dev/null || true
-    sudo systemctl stop ambrosia-vm-session.service 2>/dev/null || true
-    sudo systemctl reset-failed ambrosia-vm-session.service 2>/dev/null || true
-    systemctl --user reset-failed 2>/dev/null || true
-    if [ -x /usr/lib/ambrosia/prune-quickshell-logs ]; then
-      /usr/lib/ambrosia/prune-quickshell-logs 2>/dev/null || true
-    elif [ -x "$(dirname "$0")/../session/prune-quickshell-logs" ]; then
-      "$(dirname "$0")/../session/prune-quickshell-logs" 2>/dev/null || true
-    fi
-  fi
-  if [ "$STARTED_PTR" = "1" ]; then
-    sudo systemctl stop ambrosia-vm-ptr.service 2>/dev/null || true
-    sudo rm -f "$VM_PTR_SOCK" 2>/dev/null || true
-  fi
-  if [ "$STARTED_YDOTOOL" = "1" ]; then
-    sudo systemctl stop ambrosia-ydotoold.service 2>/dev/null || true
-    sudo rm -f "$YDOTOOL_SOCKET" 2>/dev/null || true
-  fi
-  if [ "$STAGED_UNITS" = "1" ]; then
-    rm -f "$HOME/.config/systemd/user/ambrosia-shell.service" \
-          "$HOME/.config/systemd/user/plasma-core.target.wants/ambrosia-shell.service" \
-          "$HOME/.config/systemd/user/plasma-plasmashell.service.d/ambrosia.conf" \
-          "$HOME/.config/systemd/user/plasma-polkit-agent.service.d/ambrosia.conf" \
-          "$HOME/.config/systemd/user/plasma-ksplash.service.d/ambrosia.conf"
-    systemctl --user unset-environment QT_PLUGIN_PATH QML_IMPORT_PATH QML2_IMPORT_PATH AMBROSIA_SHELL AMBROSIA_WALLPAPERS 2>/dev/null || true
-    systemctl --user daemon-reload 2>/dev/null || true
-  fi
-  if [ -n "$SETTINGS_BAK" ] && [ -f "$SETTINGS_BAK" ]; then
-    mv -f "$SETTINGS_BAK" "$SETTINGS_PATH"
-  fi
-  rm -rf "$TMP_DIR"
-}
-trap cleanup EXIT
 
 # Start input daemons (ydotoold for keyboard/wheel, vm-ptr-daemon for exact pixel mouse)
 if ! sudo systemctl is-active --quiet ambrosia-ydotoold.service; then
