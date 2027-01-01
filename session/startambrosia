@@ -189,6 +189,13 @@ export GDK_DEBUG=portals
 # loads ~/.config/ambrosia/{settings,timer-state}.json preferences & Live Activities.
 export QML_XHR_ALLOW_FILE_READ=1
 
+# When VoiceOver / screen reader accessibility is enabled in settings.json,
+# keep the Qt AT-SPI bridge active immediately from launch (in addition to
+# dynamic org.a11y.Status.IsEnabled activation by Orca / assistive tools).
+if [ -r "${config}/ambrosia/settings.json" ] && grep -q '"a11yVoiceOver"[[:space:]]*:[[:space:]]*true' "${config}/ambrosia/settings.json" 2>/dev/null; then
+  export QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1
+fi
+
 # Work around KWin 6 + Mesa kms_swrast failing GBM swapchain allocation on
 # virtio-gpu without 3D (virgl) acceleration (e.g. QEMU/UTM/Proxmox VMs):
 # virtio_gpu exposes /dev/dri/renderD* even with VIRTIO_GPU_F_VIRGL=0, so

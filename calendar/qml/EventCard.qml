@@ -388,8 +388,9 @@ Item {
             Rectangle { y: 6; width: parent.width; height: 0.5; color: Look.divider }
         }
         component Name: Label {
+            anchors.left: parent.left
             width: 68
-            horizontalAlignment: Text.AlignRight
+            horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
             font.pixelSize: 11
             color: Look.second
         }
@@ -437,9 +438,11 @@ Item {
 
         Column {
             id: column
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             y: 13
-            width: parent.width - 32
             spacing: 3
 
             Item {
@@ -502,7 +505,10 @@ Item {
                             width: parent.width; height: 22; radius: 4
                             color: locSugMa.containsMouse ? Theme.accent.bg : "transparent"
                             Label {
-                                x: 8; width: parent.width - 16
+                                anchors.left: parent.left
+                                anchors.leftMargin: 8
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: String(parent.modelData)
@@ -530,7 +536,8 @@ Item {
                 height: 22
                 Name { text: qsTr("all-day"); anchors.verticalCenter: parent.verticalCenter }
                 PrefCheck {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     box: 14
                     size: 12
@@ -551,7 +558,8 @@ Item {
                 Name { text: qsTr("starts"); anchors.verticalCenter: parent.verticalCenter }
                 StepField {
                     id: startDay
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "date"
                     value: card.span?.start.date ?? ""
@@ -563,7 +571,8 @@ Item {
                 }
                 StepField {
                     visible: !card.allDay
-                    x: startDay.x + startDay.width + 6
+                    anchors.left: startDay.right
+                    anchors.leftMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "time"
                     value: card.span?.start.time || "00:00"
@@ -580,7 +589,8 @@ Item {
                 Name { text: qsTr("ends"); anchors.verticalCenter: parent.verticalCenter }
                 StepField {
                     id: endDay
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "date"
                     value: card.span?.end.date ?? ""
@@ -591,7 +601,8 @@ Item {
                 }
                 StepField {
                     visible: !card.allDay
-                    x: endDay.x + endDay.width + 6
+                    anchors.left: endDay.right
+                    anchors.leftMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "time"
                     value: card.span?.end.time || "00:00"
@@ -607,9 +618,10 @@ Item {
                 height: 24
                 Name { text: qsTr("time zone"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: card.mapChoices(Logic.zoneChoices(card.eventZone), t => t === "Floating (Local)" ? qsTr("Floating (Local)") : t).concat([{}, { text: qsTr("Other…"), value: "__other__" }])
                     current: card.eventZone
@@ -627,9 +639,10 @@ Item {
                 height: 24
                 Name { text: qsTr("repeat"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: card.mapChoices(Logic.repeats, card.localizeRepeatText).concat(card.repeat === "custom" ? [{}, { text: qsTr("Custom"), value: "custom" }] : [])
                     current: card.repeat
@@ -646,7 +659,8 @@ Item {
                 Name { text: qsTr("end repeat"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
                     id: untilKind
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     width: 86
                     small: true
@@ -660,7 +674,8 @@ Item {
                 }
                 StepField {
                     visible: (card.rule?.until ?? "") !== ""
-                    x: untilKind.x + untilKind.width + 6
+                    anchors.left: untilKind.right
+                    anchors.leftMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     kind: "date"
                     value: card.rule?.until ?? ""
@@ -675,9 +690,11 @@ Item {
                 height: 24
                 Name { text: qsTr("alert"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
+                    anchors.rightMargin: card.alert !== null ? 22 : 0
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x - (card.alert !== null ? 22 : 0)
                     small: true
                     items: card.mapChoices(Logic.alertChoices(card.allDay, card.alert), card.localizeAlertText).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
                     current: card.alert ?? "none"
@@ -725,9 +742,11 @@ Item {
                     height: 24
                     Name { text: qsTr("alert %1").arg(parent.alertIndex + 1); anchors.verticalCenter: parent.verticalCenter }
                     PrefPopup {
-                        x: 78
+                        anchors.left: parent.left
+                        anchors.leftMargin: 78
+                        anchors.right: parent.right
+                        anchors.rightMargin: 22
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - x - 22
                         small: true
                         items: card.mapChoices(Logic.alertChoices(card.allDay, parent.modelData), card.localizeAlertText).concat([{}, { text: qsTr("Custom…"), value: "custom" }])
                         current: parent.modelData
@@ -774,7 +793,8 @@ Item {
                 border.width: 0.5
                 border.color: Look.divider
                 Row {
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
                     y: 7
                     spacing: 5
                     Rectangle {
@@ -834,9 +854,10 @@ Item {
                 height: 24
                 Name { text: qsTr("travel time"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: card.mapChoices(Logic.travelTimes, card.localizeTravelText)
                     current: card.travelMinutes
@@ -848,9 +869,10 @@ Item {
                 height: 24
                 Name { text: qsTr("calendar"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: card.window.order.map(each => ({ text: each.name, value: each.id }))
                     current: card.at?.calendar.id ?? ""
@@ -865,9 +887,10 @@ Item {
                 height: 24
                 Name { text: qsTr("show as"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: card.mapChoices(Logic.availabilities, card.localizeAvailabilityText)
                     current: card.availability
@@ -888,7 +911,8 @@ Item {
                         width: parent.width
                         height: visible ? 20 : 0
                         Rectangle {
-                            x: 0; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
                             width: 6; height: 6; radius: 3
                             color: modelData.status === "ACCEPTED" ? "#34c759"
                                  : modelData.status === "DECLINED" ? "#ff3b30"
@@ -896,8 +920,11 @@ Item {
                                  : Look.faint
                         }
                         Label {
-                            x: 11; anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 30
+                            anchors.left: parent.left
+                            anchors.leftMargin: 11
+                            anchors.right: parent.right
+                            anchors.rightMargin: 19
+                            anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             font.pixelSize: 12
                             color: Look.text
@@ -992,7 +1019,10 @@ Item {
                                 width: parent.width; height: 22; radius: 4
                                 color: attSugMa.containsMouse ? Theme.accent.bg : "transparent"
                                 Label {
-                                    x: 8; width: parent.width - 16
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 8
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 8
                                     anchors.verticalCenter: parent.verticalCenter
                                     elide: Text.ElideRight
                                     text: String(parent.modelData)
@@ -1023,7 +1053,9 @@ Item {
                 height: 20
                 Words {
                     id: urlField
-                    width: parent.width - (urlField.text.trim() !== "" ? 22 : 0)
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.rightMargin: urlField.text.trim() !== "" ? 22 : 0
                     hint: qsTr("Add URL")
                     font.pixelSize: 12
                     color: urlField.text.trim() !== "" ? Theme.accent.bg : Look.second

@@ -20,17 +20,17 @@ Item {
     property string tab: "general"
     readonly property var tabs: pdf
         ? [
-            { key: "general", glyph: "pageBlank", name: "General Info" },
-            { key: "more", glyph: "infoSerif", name: "More Info" },
-            { key: "keywords", glyph: "search", name: "Keywords" },
-            { key: "annotations", glyph: "highlighter", name: "Annotations" },
-            { key: "security", glyph: "lock", name: "Encryption" },
+            { key: "general", glyph: "pageBlank", name: qsTr("General Info") },
+            { key: "more", glyph: "infoSerif", name: qsTr("More Info") },
+            { key: "keywords", glyph: "search", name: qsTr("Keywords") },
+            { key: "annotations", glyph: "highlighter", name: qsTr("Annotations") },
+            { key: "security", glyph: "lock", name: qsTr("Encryption") },
         ]
         : [
-            { key: "general", glyph: "pageBlank", name: "General Info" },
-            { key: "more", glyph: "infoSerif", name: "More Info" },
-            { key: "keywords", glyph: "search", name: "Keywords" },
-            { key: "annotations", glyph: "highlighter", name: "Annotations" },
+            { key: "general", glyph: "pageBlank", name: qsTr("General Info") },
+            { key: "more", glyph: "infoSerif", name: qsTr("More Info") },
+            { key: "keywords", glyph: "search", name: qsTr("Keywords") },
+            { key: "annotations", glyph: "highlighter", name: qsTr("Annotations") },
         ]
     readonly property var pdfPerms: (pdf && window.doc && window.doc.permissions)
         ? window.doc.permissions
@@ -133,7 +133,7 @@ Item {
     clip: true
 
     Rectangle { anchors.fill: parent; color: panel.bg }
-    Rectangle { width: 0.5; height: parent.height; color: panel.leftRule }
+    Rectangle { anchors.left: parent.left; width: 0.5; height: parent.height; color: panel.leftRule }
     Rectangle { width: parent.width; height: 0.5; color: panel.topRule }
 
     // Block clicks/scrolls from leaking into the document canvas.
@@ -146,9 +146,11 @@ Item {
     // Top full-pill segmented control (x=10, y=10, 250×28, radius 14).
     Rectangle {
         id: segments
-        x: 10
+        anchors.left: parent.left
+        anchors.leftMargin: 10
+        anchors.right: parent.right
+        anchors.rightMargin: 10
         y: 10
-        width: panel.width - 20
         height: 28
         radius: 14
         color: panel.segTrack
@@ -174,7 +176,7 @@ Item {
                     }
                     Rectangle {
                         visible: segItem.index > 0 && !segItem.chosen && panel.tab !== panel.tabs[segItem.index - 1].key
-                        x: 0
+                        anchors.left: parent.left
                         y: 5
                         width: 1
                         height: 18
@@ -209,9 +211,11 @@ Item {
 
         Column {
             id: cardColumn
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 10
-            width: panel.width - 20
             spacing: 10
 
             Repeater {
@@ -259,15 +263,19 @@ Item {
 
                                 Rectangle {
                                     visible: infoRow.index > 0
-                                    x: 10
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
                                     y: 0
-                                    width: parent.width - 20
                                     height: 1
                                     color: panel.rowRule
                                 }
 
                                 Text {
-                                    x: 10
+                                    id: rowLabel
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 10.5 : Math.round((36 - height) / 2) - 0.5)
                                     text: infoRow.modelData.label
                                     font.family: Theme.uiFont
@@ -279,10 +287,12 @@ Item {
                                     renderType: Text.NativeRendering
                                 }
                                 Text {
-                                    x: infoRow.wrapped ? 10 : Math.max(10 + labelMetrics.advanceWidth + 4, parent.width - 10 - width)
-                                    width: infoRow.wrapped ? parent.width - 20 : Math.min(implicitWidth, parent.width - 20 - labelMetrics.advanceWidth - 4)
+                                    anchors.left: infoRow.wrapped ? parent.left : rowLabel.right
+                                    anchors.leftMargin: infoRow.wrapped ? 10 : 6
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 10
                                     y: (infoRow.index > 0 ? 1 : 0) + (infoRow.wrapped ? 32.5 : Math.round((36 - height) / 2) - 0.5)
-                                    horizontalAlignment: Text.AlignRight
+                                    horizontalAlignment: (infoRow.wrapped === Theme.isRtl) ? Text.AlignRight : Text.AlignLeft
                                     elide: Text.ElideMiddle
                                     text: panel.copiedRow === infoRow.modelData.label ? qsTr("Copied") : infoRow.modelData.value
                                     textFormat: Text.PlainText
@@ -335,8 +345,7 @@ Item {
             visible: panel.more.length > 0
             Row {
                 id: groupRow
-                x: 2
-                y: 2
+                anchors.centerIn: parent
                 Repeater {
                     model: panel.more
                     Rectangle {
@@ -366,9 +375,11 @@ Item {
 
         Flickable {
             id: moreTable
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: panel.more.length > 0 ? 34 : 8
-            width: panel.width - 20
             height: parent.height - y - 10
             contentHeight: moreCard.height
             clip: true
@@ -397,14 +408,18 @@ Item {
 
                             Rectangle {
                                 visible: mRow.index > 0
-                                x: 10
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
                                 y: 0
-                                width: parent.width - 20
                                 height: 1
                                 color: panel.rowRule
                             }
                             Text {
-                                x: 10
+                                id: mLabel
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
                                 y: (mRow.index > 0 ? 1 : 0) + Math.round((32 - height) / 2)
                                 width: parent.width * 0.46
                                 elide: Text.ElideRight
@@ -419,10 +434,12 @@ Item {
                                 renderType: Text.NativeRendering
                             }
                             Text {
-                                x: parent.width * 0.48
+                                anchors.left: mLabel.right
+                                anchors.leftMargin: 6
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
                                 y: (mRow.index > 0 ? 1 : 0) + Math.round((32 - height) / 2)
-                                width: parent.width * 0.52 - 10
-                                horizontalAlignment: Text.AlignRight
+                                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
                                 elide: Text.ElideRight
                                 text: panel.copiedRow === mRow.modelData[0] ? qsTr("Copied") : mRow.modelData[1]
                                 textFormat: Text.PlainText
@@ -471,8 +488,10 @@ Item {
 
             Rectangle {
                 id: kwCard
-                x: 10
-                width: panel.width - 20
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 height: Math.max(120, kwCol.height + 16)
                 radius: 10
                 color: panel.cardFill
@@ -488,9 +507,11 @@ Item {
                 }
                 Column {
                     id: kwCol
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     y: 8
-                    width: parent.width - 20
                     Repeater {
                         model: panel.keywords
                         Item {
@@ -594,8 +615,10 @@ Item {
 
             Rectangle {
                 id: annCard
-                x: 10
-                width: panel.width - 20
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 height: Math.max(120, annCol.height + 16)
                 radius: 10
                 color: panel.cardFill
@@ -611,9 +634,11 @@ Item {
                 }
                 Column {
                     id: annCol
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     y: 8
-                    width: parent.width - 20
                     spacing: 2
 
                     // Persistent PDF Highlights & Notes
@@ -630,7 +655,8 @@ Item {
                             color: onPage ? Qt.alpha(panel.segActive, Look.dark ? 0.25 : 0.14) : "transparent"
 
                             Rectangle {
-                                x: 6
+                                anchors.left: parent.left
+                                anchors.leftMargin: 6
                                 y: 9
                                 width: 8
                                 height: 8

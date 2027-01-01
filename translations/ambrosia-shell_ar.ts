@@ -2071,5 +2071,13 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>%1% CPU</source>
       <translation>‏%1% CPU</translation>
     </message>
-  </context>
+      <message>
+      <source>Ambrosia</source>
+      <translation>Ambrosia</translation>
+    </message>
+    <message>
+      <source>Input Sources</source>
+      <translation>مصادر الإدخال</translation>
+    </message>
+</context>
 </TS>

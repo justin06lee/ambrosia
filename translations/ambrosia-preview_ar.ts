@@ -632,5 +632,57 @@
       <source>Window background</source>
       <translation>خلفية النافذة</translation>
     </message>
-  </context>
+      <message>
+      <source>General Info</source>
+      <translation>معلومات عامة</translation>
+    </message>
+    <message>
+      <source>More Info</source>
+      <translation>المزيد من المعلومات</translation>
+    </message>
+    <message>
+      <source>Keywords</source>
+      <translation>الكلمات المفتاحية</translation>
+    </message>
+    <message>
+      <source>Annotations</source>
+      <translation>التعليقات التوضيحية</translation>
+    </message>
+    <message>
+      <source>Encryption</source>
+      <translation>التشفير</translation>
+    </message>
+    <message>
+      <source>0 bytes</source>
+      <translation>٠ بايت</translation>
+    </message>
+    <message>
+      <source>%1 bytes</source>
+      <translation>%1 بايت</translation>
+    </message>
+    <message>
+      <source>Width</source>
+      <translation>العرض</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>الارتفاع</translation>
+    </message>
+    <message>
+      <source>Resolution</source>
+      <translation>الدقة</translation>
+    </message>
+    <message>
+      <source>%1 percent</source>
+      <translation>%1 بالمائة</translation>
+    </message>
+    <message>
+      <source>%1 (was %2)</source>
+      <translation>%1 (كان %2)</translation>
+    </message>
+    <message>
+      <source>%1 × %2 pixels (was %3 × %4)</source>
+      <translation>%1 × %2 بكسل (كان %3 × %4)</translation>
+    </message>
+</context>
 </TS>

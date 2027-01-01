@@ -424,6 +424,7 @@ Item {
         ToolButton {
             width: 36.25
             glyph: "back"
+            label: qsTr("Back")
             glyphSize: 19
             pillWidth: 30
             enabled_: toolbar.finder.canGoBack
@@ -438,6 +439,7 @@ Item {
         ToolButton {
             width: 36.25
             glyph: "forward"
+            label: qsTr("Forward")
             glyphSize: 19
             pillWidth: 30
             enabled_: toolbar.finder.canGoForward
@@ -545,7 +547,12 @@ Item {
         anchors.rightMargin: Finder.capsuleGap
         y: Finder.toolbarTop
         padding: 2.5
-        readonly property var items: [["icon", "viewIcons"], ["list", "viewList"], ["column", "viewColumns"], ["gallery", "viewGallery"]]
+        readonly property var items: [
+            ["icon", "viewIcons", qsTr("as Icons")],
+            ["list", "viewList", qsTr("as List")],
+            ["column", "viewColumns", qsTr("as Columns")],
+            ["gallery", "viewGallery", qsTr("as Gallery")]
+        ]
         readonly property int selectedIndex: items.findIndex(v => v[0] === toolbar.finder.view)
         Repeater {
             model: viewSwitcher.items
@@ -554,6 +561,7 @@ Item {
                 required property int index
                 width: Finder.viewSegment
                 glyph: modelData[1]
+                label: modelData[2]
                 selected: toolbar.finder.view === modelData[0]
                 onClicked: toolbar.finder.view = modelData[0]
 
@@ -588,6 +596,7 @@ Item {
         ToolButton {
             width: 30
             glyph: toolbar.views.find(v => v.value === toolbar.finder.view)?.glyph ?? "viewList"
+            label: qsTr("View")
             onClicked: viewMenu.openOver(viewButton)
         }
         Glyph {
@@ -614,6 +623,7 @@ Item {
         ToolButton {
             width: 31
             glyph: "group"
+            label: qsTr("Group")
             glyphSize: 21
             enabled_: !toolbar.finder.searching
             onClicked: groupMenu.openOver(group)
@@ -648,6 +658,7 @@ Item {
         ToolButton {
             id: shareButton
             glyph: "share"
+            label: qsTr("Share")
             enabled_: toolbar.finder.hasSelection && toolbar.finder.local
             onClicked: {
                 const at = shareButton.mapToItem(null, 0, shareButton.height + 6);
@@ -658,6 +669,7 @@ Item {
             id: tagButton
             visible: !toolbar.compact
             glyph: "tag"
+            label: qsTr("Tags")
             enabled_: toolbar.finder.hasSelection && toolbar.finder.localItems
             onClicked: {
                 const at = tagButton.mapToItem(null, 0, tagButton.height + 6);
@@ -668,6 +680,7 @@ Item {
             id: moreButton
             visible: !toolbar.compact
             glyph: "more"
+            label: qsTr("Actions")
             onClicked: {
                 const at = moreButton.mapToItem(null, 0, moreButton.height + 6);
                 toolbar.finder.contextMenu(toolbar.finder.hasSelection ? toolbar.finder.shownRow : -1, at.x, at.y);
@@ -685,6 +698,7 @@ Item {
         width: Finder.control
         ToolButton {
             glyph: "overflow"
+            label: qsTr("More")
             glyphSize: 18
             onClicked: overflowMenu.openOver(overflow)
         }
@@ -720,6 +734,7 @@ Item {
         Capsule {
             ToolButton {
                 glyph: "search"
+                label: qsTr("Search")
                 glyphSize: 21
                 onClicked: toolbar.finder.openSearch()
             }

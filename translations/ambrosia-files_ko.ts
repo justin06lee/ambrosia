@@ -1906,5 +1906,13 @@ For help creating a good password, click the key.</source>
         <source>“%1”: couldn’t pick a free filename</source>
         <translation>“%1”: 사용할 수 있는 파일 이름을 선택할 수 없습니다</translation>
     </message>
+    <message>
+      <source>Actions</source>
+      <translation>동작</translation>
+    </message>
+    <message>
+      <source>More</source>
+      <translation>더 보기</translation>
+    </message>
 </context>
 </TS>

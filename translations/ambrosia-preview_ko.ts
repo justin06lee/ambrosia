@@ -632,5 +632,57 @@
       <source>Window background</source>
       <translation>윈도우 배경</translation>
     </message>
-  </context>
+      <message>
+      <source>General Info</source>
+      <translation>일반 정보</translation>
+    </message>
+    <message>
+      <source>More Info</source>
+      <translation>추가 정보</translation>
+    </message>
+    <message>
+      <source>Keywords</source>
+      <translation>키워드</translation>
+    </message>
+    <message>
+      <source>Annotations</source>
+      <translation>주석</translation>
+    </message>
+    <message>
+      <source>Encryption</source>
+      <translation>암호화</translation>
+    </message>
+    <message>
+      <source>0 bytes</source>
+      <translation>0바이트</translation>
+    </message>
+    <message>
+      <source>%1 bytes</source>
+      <translation>%1바이트</translation>
+    </message>
+    <message>
+      <source>Width</source>
+      <translation>너비</translation>
+    </message>
+    <message>
+      <source>Height</source>
+      <translation>높이</translation>
+    </message>
+    <message>
+      <source>Resolution</source>
+      <translation>해상도</translation>
+    </message>
+    <message>
+      <source>%1 percent</source>
+      <translation>%1%</translation>
+    </message>
+    <message>
+      <source>%1 (was %2)</source>
+      <translation>%1(원래 %2)</translation>
+    </message>
+    <message>
+      <source>%1 × %2 pixels (was %3 × %4)</source>
+      <translation>%1 × %2픽셀(원래 %3 × %4)</translation>
+    </message>
+</context>
 </TS>

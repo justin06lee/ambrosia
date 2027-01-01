@@ -792,5 +792,9 @@
       <source>Not available</source>
       <translation>غير متوفر</translation>
     </message>
-  </context>
+      <message>
+      <source>View Options</source>
+      <translation>خيارات العرض</translation>
+    </message>
+</context>
 </TS>
