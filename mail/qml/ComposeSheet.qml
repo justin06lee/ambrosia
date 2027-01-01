@@ -7,6 +7,8 @@ import "mathnotes.mjs" as MathNotes
 // macOS 26 Mail Compose overlay sheet (To, Cc, Subject, Body, Save Draft, Send).
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property string draftId: ""
     property string scheduledId: ""
     property string accountId: ""
@@ -357,10 +359,11 @@ Rectangle {
             Item {
                 width: parent.width; height: 28
                 Text {
+                    anchors.left: parent.left
+                    anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("New Message")
                     font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Bold
                     color: Look.ink
-                    anchors.verticalCenter: parent.verticalCenter
                     renderType: Text.NativeRendering
                 }
                 Row {
@@ -439,7 +442,7 @@ Rectangle {
                 property bool warning: false
                 signal accepted()
                 width: parent.width; height: 30
-                Text { id: lbl; width: 62; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.secondary; renderType: Text.NativeRendering }
+                Text { id: lbl; anchors.left: parent.left; width: 62; anchors.verticalCenter: parent.verticalCenter; font.family: Theme.uiFont; font.pixelSize: 13; color: Look.secondary; renderType: Text.NativeRendering }
                 TextInput {
                     id: ti
                     anchors { left: lbl.right; right: parent.right; verticalCenter: parent.verticalCenter }
@@ -543,6 +546,7 @@ Rectangle {
                 z: 12
                 Text {
                     id: fromLbl
+                    anchors.left: parent.left
                     width: 62
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("From:")
@@ -584,7 +588,7 @@ Rectangle {
                     id: fromMenu
                     objectName: "composeFromMenu"
                     visible: sheet.fromMenuOpen && sheet.configuredAccounts.length > 0
-                    x: fromBtn.x
+                    anchors.left: fromBtn.left
                     y: fromBtn.y + fromBtn.height + 2
                     width: fromBtn.width
                     height: fromMenuCol.implicitHeight + 8
@@ -595,7 +599,9 @@ Rectangle {
                     border.color: Look.sheetRim
                     Column {
                         id: fromMenuCol
-                        x: 4; y: 4; width: parent.width - 8
+                        anchors.left: parent.left; anchors.leftMargin: 4
+                        anchors.right: parent.right; anchors.rightMargin: 4
+                        y: 4
                         Repeater {
                             model: sheet.configuredAccounts
                             delegate: Rectangle {

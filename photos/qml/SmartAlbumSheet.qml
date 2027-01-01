@@ -8,6 +8,8 @@ import Ambrosia
 // predicate rows).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     objectName: "photosSmartAlbumSheet"
 
     implicitWidth: 634
@@ -335,7 +337,7 @@ Item {
 
         // Rule container box (x=23, y=73.5, w=588, h=10 empty / expands with rows)
         Rectangle {
-            x: 23; y: 73.5; width: 588; height: 10 + sheet.extraHeight
+            anchors.left: parent.left; anchors.leftMargin: 23; y: 73.5; width: 588; height: 10 + sheet.extraHeight
             radius: 5
             color: sheet.boxFill
 

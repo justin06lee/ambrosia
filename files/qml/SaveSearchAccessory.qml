@@ -5,6 +5,8 @@ import Ambrosia
 // Finder's NavSaveSearch.nib (131×30 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 131
     implicitHeight: 30
@@ -22,9 +24,10 @@ Rectangle {
     readonly property color checkOnTick: activeControls ? "#ffffff" : (dark ? "#e3e2e2" : "#212121")
 
     Item {
-        x: 10; y: 6; width: 118; height: 16
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 6; width: 118; height: 16
 
         Rectangle {
+            anchors.left: parent.left
             width: 16; height: 16; radius: 4.5
             color: root.addToSidebar ? root.checkOnFill : root.checkOffFill
 
@@ -49,7 +52,7 @@ Rectangle {
         }
 
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
             text: qsTr("Add To Sidebar")
             color: root.labelInk
             font.family: Theme.uiFont

@@ -7,6 +7,8 @@ import Reminders
 // File ▸ Save as Template… & File ▸ View Templates… sheet.
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property bool dark: Look.dark
@@ -89,9 +91,11 @@ Item {
 
         Column {
             id: body
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 18
-            width: parent.width - 40
             spacing: 12
 
             Label {
@@ -262,15 +266,18 @@ Item {
                                     color: rowHover.hovered ? (sheet.dark ? "#2c2b2a" : "#f2f2f2") : "transparent"
                                     HoverHandler { id: rowHover }
                                     Rectangle {
-                                        x: 8
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 8
                                         anchors.verticalCenter: parent.verticalCenter
                                         width: 10; height: 10; radius: 5
                                         color: Look.shown(modelData.color || "#007aff")
                                     }
                                     Column {
-                                        x: 24
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 24
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 154
                                         anchors.verticalCenter: parent.verticalCenter
-                                        width: parent.width - 178
                                         Label {
                                             width: parent.width
                                             elide: Text.ElideRight

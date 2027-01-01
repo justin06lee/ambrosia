@@ -11,6 +11,8 @@ import "monitor.mjs" as Monitor
 // name chooses), and the numbers the graph draws take its colors.
 Item {
     id: panel
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     function localizeBatteryTime(raw) {
         const s = String(raw ?? "");
@@ -123,17 +125,21 @@ Item {
             onClosed: panel.window.takeKeys()
         }
         Rectangle {
-            x: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 12.5
             y: 23
-            width: parent.width - 24.5
             height: 1
             color: Look.boxRule
         }
         Graph {
             id: drawing
-            x: 3
+            anchors.left: parent.left
+            anchors.leftMargin: 3
+            anchors.right: parent.right
+            anchors.rightMargin: 3
             y: 26
-            width: parent.width - 6
             height: parent.height - y - 2.5
         }
     }
