@@ -27,7 +27,9 @@ PreferencesWindow {
     component Name: Text {
         property real mid
         property real rightEdge: 312
-        x: rightEdge - implicitWidth
+        anchors.left: parent.left
+        width: rightEdge
+        horizontalAlignment: Text.AlignRight
         y: mid - height / 2 + 0.5
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -41,9 +43,11 @@ PreferencesWindow {
     Component {
         id: general
         Item {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             implicitHeight: 160.5
             PrefCheck {
-                x: 102.5; y: 22
+                anchors.left: parent.left; anchors.leftMargin: 102.5; y: 22
                 gap: 5
                 labelOffset: 0
                 dark: settings.dark
@@ -54,7 +58,7 @@ PreferencesWindow {
                 onToggled: Prefs.waterfallSample = !Prefs.waterfallSample
             }
             PrefCheck {
-                x: 102.5; y: 48.5
+                anchors.left: parent.left; anchors.leftMargin: 102.5; y: 48.5
                 gap: 5
                 labelOffset: 0
                 dark: settings.dark
@@ -65,12 +69,12 @@ PreferencesWindow {
                 onToggled: Prefs.trashDuplicates = !Prefs.trashDuplicates
             }
 
-            Rectangle { x: 22; y: 74.5; width: 556; height: 1; color: settings.ruleColor }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 22; y: 74.5; width: 556; height: 1; color: settings.ruleColor }
 
             Name { text: qsTr("Reset all dialog warnings:"); mid: 97.5 }
             Rectangle {
                 id: resetWarnBtn
-                x: 322.5; y: 85.5
+                anchors.left: parent.left; anchors.leftMargin: 322.5; y: 85.5
                 width: 119; height: 24
                 radius: 6
                 // Font Book currently has no suppressible "don't ask again" dialogs.
@@ -95,7 +99,7 @@ PreferencesWindow {
             Name { text: qsTr("Maximum search results:"); mid: 126.5 }
             Rectangle {
                 id: maxBox
-                x: 322; y: 114.5
+                anchors.left: parent.left; anchors.leftMargin: 322; y: 114.5
                 width: 25.5; height: 23
                 radius: 6
                 color: settings.dark ? "#191919" : "#ffffff"
@@ -169,9 +173,11 @@ PreferencesWindow {
     Component {
         id: sidebar
         Item {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             implicitHeight: 110
             PrefCheck {
-                x: 102.5; y: 24
+                anchors.left: parent.left; anchors.leftMargin: 102.5; y: 24
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -180,7 +186,7 @@ PreferencesWindow {
                 onToggled: Prefs.showLanguages = !Prefs.showLanguages
             }
             PrefCheck {
-                x: 102.5; y: 50
+                anchors.left: parent.left; anchors.leftMargin: 102.5; y: 50
                 dark: settings.dark
                 offFill: settings.checkOff
                 front: settings.looksActive
@@ -194,10 +200,12 @@ PreferencesWindow {
     Component {
         id: installation
         Item {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             implicitHeight: 110
             Name { text: qsTr("Default Install Location:"); mid: 40; rightEdge: 260 }
             PrefPopup {
-                x: 270; y: 28; width: 200
+                anchors.left: parent.left; anchors.leftMargin: 270; y: 28; width: 200
                 dark: settings.dark
                 color: settings.btnFill
                 items: [{ text: qsTr("Current User"), value: "user" }, { text: qsTr("All Users"), value: "system" }]
@@ -210,11 +218,13 @@ PreferencesWindow {
     Component {
         id: advanced
         Item {
+            LayoutMirroring.enabled: Theme.isRtl
+            LayoutMirroring.childrenInherit: true
             implicitHeight: 110
             Name { text: qsTr("Refresh Font Library:"); mid: 42; rightEdge: 260 }
             Rectangle {
                 id: resetFontsBtn
-                x: 270; y: 30; width: 118; height: 24; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 270; y: 30; width: 118; height: 24; radius: 6
                 property bool done: false
                 color: resetFontsMa.pressed ? (settings.dark ? "#474645" : "#dcdcdc") : settings.btnFill
                 Text {

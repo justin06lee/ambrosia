@@ -2668,4 +2668,29 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(vs).toContain('qsTr("No problems were found.")');
         expect(vs).toContain('qsTr("%1 font files passed. These files should be safe to use.")');
     });
+
+    test("Round AIP: last shared kit/ panel (SubstitutionsPanel, PreferencesWindow stripped title) and core views (Preview Sidebar, Calendar DayCard, FontBook SettingsWindow/FontFileWindow, Activity Monitor SampleContent) wire RTL-safe anchors", () => {
+        const mirrored = [
+            "kit/SubstitutionsPanel.qml",
+            "preview-app/qml/Sidebar.qml",
+            "calendar/qml/DayCard.qml",
+            "fontbook/qml/SettingsWindow.qml",
+            "fontbook/qml/FontFileWindow.qml",
+            "activity-monitor/qml/SampleContent.qml",
+        ];
+        for (const rel of mirrored) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // PreferencesWindow stripped title uses RTL-safe anchors.left instead of raw x: 84.5
+        const pw = readFileSync(join(ROOT, "kit/PreferencesWindow.qml"), "utf8");
+        expect(pw).toContain("anchors.leftMargin: prefs.stripped ? 84.5 : 0");
+        expect(pw).not.toContain("x: prefs.stripped ? 84.5");
+        // SampleContent keeps monospace stack trace text physically LTR
+        const sc = readFileSync(join(ROOT, "activity-monitor/qml/SampleContent.qml"), "utf8");
+        expect(sc).toContain("LayoutMirroring.enabled: false");
+    });
 });

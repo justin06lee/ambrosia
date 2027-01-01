@@ -181,10 +181,12 @@ Window {
                 }
             }
 
-            // Bold 13 pt title in the top 32 pt bar: centered over tabs, left-aligned
-            // at x = 84.5 after the traffic lights on single-page Settings windows.
+            // Bold 13 pt title in the top 32 pt bar: centered over tabs, leading-aligned
+            // at 84.5 pt after the traffic lights on single-page Settings windows.
             Text {
-                x: prefs.stripped ? 84.5 : Math.round((parent.width - width) / 2)
+                anchors.left: prefs.stripped ? parent.left : undefined
+                anchors.leftMargin: prefs.stripped ? 84.5 : 0
+                anchors.horizontalCenter: prefs.stripped ? undefined : parent.horizontalCenter
                 y: Math.round((prefs.titleBar - height) / 2) + (prefs.stripped ? 0.5 : -0.5)
                 text: prefs.title
                 textFormat: Text.PlainText

@@ -6,6 +6,8 @@ import Ambrosia
 // AppKit.framework NSSpellChecker.nib Substitutions window (359×126 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     implicitWidth: 359
@@ -48,6 +50,7 @@ Rectangle {
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } subChk.toggled(); event.accepted = true; }
 
         Rectangle {
+            anchors.left: parent.left
             width: 14; height: 14; radius: 3.5
             color: subChk.checked ? root.checkOnFill : root.checkOffFill
             Rectangle {
@@ -80,7 +83,12 @@ Rectangle {
         }
 
         Text {
-            x: 18; y: 0; height: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 18
+            anchors.right: parent.right
+            y: 0; height: 14
+            horizontalAlignment: Text.AlignLeft
+            elide: Text.ElideRight
             text: parent.label
             color: root.labelInk
             font.family: Theme.uiFont
@@ -124,7 +132,13 @@ Rectangle {
         }
 
         Text {
-            x: 10; y: 0; width: parent.width - 26; height: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            y: 0; height: 20
+            horizontalAlignment: Text.AlignLeft
+            elide: Text.ElideRight
             text: qPop.label
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -208,6 +222,9 @@ Rectangle {
         Text {
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
+            width: parent.width - 8
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
             text: parent.label
             color: root.ctrlInk
             font.family: Theme.uiFont
@@ -219,29 +236,29 @@ Rectangle {
         MouseArea { id: subBtnArea; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: parent.clicked() }
     }
 
-    SubCheck { x: 20; y: 20; width: 120; label: qsTr("Smart Dashes"); checked: root.smartDashes; onToggled: root.smartDashes = !root.smartDashes }
-    SubCheck { x: 20; y: 40; width: 120; label: qsTr("Smart Links"); checked: root.smartLinks; onToggled: root.smartLinks = !root.smartLinks }
-    SubCheck { x: 20; y: 60; width: 130; label: qsTr("Text Replacement"); checked: root.textReplacement; onToggled: root.textReplacement = !root.textReplacement }
+    SubCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 130; label: qsTr("Smart Dashes"); checked: root.smartDashes; onToggled: root.smartDashes = !root.smartDashes }
+    SubCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 40; width: 130; label: qsTr("Smart Links"); checked: root.smartLinks; onToggled: root.smartLinks = !root.smartLinks }
+    SubCheck { anchors.left: parent.left; anchors.leftMargin: 20; y: 60; width: 136; label: qsTr("Text Replacement"); checked: root.textReplacement; onToggled: root.textReplacement = !root.textReplacement }
 
-    SubCheck { x: 157.5; y: 20; width: 140; label: qsTr("Smart Quotes"); checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
+    SubCheck { anchors.left: parent.left; anchors.leftMargin: 157.5; y: 20; width: 180; label: qsTr("Smart Quotes"); checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
     QuotePopup {
-        x: 175.5; y: 42; width: 80
+        anchors.left: parent.left; anchors.leftMargin: 175.5; y: 42; width: 80
         accessibleName: qsTr("Double Quote Style")
         label: root.doubleQuoteStyle
         options: ["\u201cabc\u201d", "\u00ababc\u00bb", "\u201eabc\u201c", "\u201eabc\u201d", "\u00bbabc\u00ab", "\"abc\""]
         onPicked: (value) => root.doubleQuoteStyle = value
     }
     QuotePopup {
-        x: 263.5; y: 42; width: 75
+        anchors.left: parent.left; anchors.leftMargin: 263.5; y: 42; width: 75
         accessibleName: qsTr("Single Quote Style")
         label: root.singleQuoteStyle
         options: ["\u2018abc\u2019", "\u2039abc\u203a", "\u201aabc\u2018", "\u201aabc\u2019", "'abc'"]
         onPicked: (value) => root.singleQuoteStyle = value
     }
 
-    SubBtn { x: 20; width: 97.5; label: qsTr("Text Settings..."); onClicked: root.textSettingsClicked() }
-    SubBtn { x: 125.5; width: 78.5; label: qsTr("Replace All"); onClicked: root.replaceAllClicked() }
-    SubBtn { x: 212; width: 126.5; label: qsTr("Replace in Selection"); onClicked: root.replaceInSelectionClicked() }
+    SubBtn { anchors.left: parent.left; anchors.leftMargin: 20; width: 97.5; label: qsTr("Text Settings..."); onClicked: root.textSettingsClicked() }
+    SubBtn { anchors.left: parent.left; anchors.leftMargin: 125.5; width: 78.5; label: qsTr("Replace All"); onClicked: root.replaceAllClicked() }
+    SubBtn { anchors.left: parent.left; anchors.leftMargin: 212; width: 126.5; label: qsTr("Replace in Selection"); onClicked: root.replaceInSelectionClicked() }
 
     FocusTrap {
         active: root.visible

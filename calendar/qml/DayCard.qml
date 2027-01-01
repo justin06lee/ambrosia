@@ -12,6 +12,8 @@ import "calendar.mjs" as Logic
 // own was not looked at.)
 Item {
     id: card
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     readonly property string day: window.listed
@@ -87,26 +89,41 @@ Item {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
         Label {
-            x: 16
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
             y: 14
-            width: parent.width - 32
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: card.day === "" ? "" : Logic.localeWeekday(Logic.weekdayOf(card.day), "long") + ", " + Logic.localeMonth(Number(card.day.slice(5, 7)) - 1, false) + " " + Number(card.day.slice(8)) + ", " + card.day.slice(0, 4)
             font.weight: 600
             color: Look.text
         }
-        Rectangle { x: 16; y: 41; width: parent.width - 32; height: 0.5; color: Look.divider }
+        Rectangle {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
+            y: 41; height: 0.5; color: Look.divider
+        }
         Label {
             visible: card.items.length === 0
-            x: 16
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
             y: 50 + (box.rowHeight - height) / 2
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("No Events")
             color: Look.second
         }
         ListView {
-            x: 8
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
             y: 50
-            width: parent.width - 16
             height: box.shownRows * box.rowHeight
             clip: true
             interactive: card.items.length > box.shownRows

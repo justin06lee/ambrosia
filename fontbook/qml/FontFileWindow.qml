@@ -108,16 +108,20 @@ Window {
             }
             TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
             TrafficLights {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 window: win
                 zoomable: true
             }
             Label {
-                x: 84
+                anchors.left: parent.left
+                anchors.leftMargin: 84
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                width: parent.width - x - 16
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: win.told.family
                 weight: 700
@@ -127,7 +131,8 @@ Window {
         Rectangle { y: Look.titleBar; width: parent.width; height: 0.5; color: Look.previewTitleRule }
 
         PrefPopup {
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             y: 48
             width: 230
             below: true
@@ -138,7 +143,8 @@ Window {
             onChosen: (value) => win.styleAt = value
         }
         PrefPopup {
-            x: 254
+            anchors.left: parent.left
+            anchors.leftMargin: 254
             y: 48
             width: 230
             color: Look.popUp
@@ -156,9 +162,11 @@ Window {
             // As large as fits: a font with tall lines is drawn smaller.
             Text {
                 visible: win.showing === "sample"
-                x: 18
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 18
+                anchors.rightMargin: 18
                 y: 3.0
-                width: parent.width - 36
                 height: parent.height - 10
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
@@ -178,8 +186,9 @@ Window {
             }
             GridView {
                 visible: win.showing === "repertoire"
-                x: 20
-                width: parent.width - 20
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 20
                 height: parent.height
                 topMargin: 8
                 bottomMargin: 8
@@ -226,7 +235,8 @@ Window {
                 width: parent.width
                 height: 43
                 Glyph {
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 1
                     name: win.validationExpanded ? "chevronDown" : "chevronRight"
@@ -234,9 +244,11 @@ Window {
                     color: Look.dark ? "#a5a5a4" : "#6e6e6e"
                 }
                 Label {
-                    x: 36.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 36.5
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     style: Theme.text.caption
                     weight: 700
                     color: Theme.color.label.secondary
@@ -250,9 +262,12 @@ Window {
             }
             Label {
                 visible: win.validationExpanded
-                x: 34
+                anchors.left: parent.left
+                anchors.leftMargin: 34
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 y: 44
-                width: parent.width - 50
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 style: Theme.text.caption
                 color: Theme.color.label.secondary
@@ -273,14 +288,17 @@ Window {
             Label {
                 id: failed
                 visible: false
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("The font couldn’t be installed.")
                 color: Look.note
             }
             Row {
                 visible: win.alreadyInstalled && win.validationReady && !failed.visible
-                x: 16.5
+                anchors.left: parent.left
+                anchors.leftMargin: 16.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 spacing: 8.5
@@ -291,6 +309,7 @@ Window {
                     color: Theme.color.label.secondary
                 }
                 Label {
+                    horizontalAlignment: Text.AlignLeft
                     style: Theme.text.caption
                     weight: 400
                     color: Theme.color.label.secondary
