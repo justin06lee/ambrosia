@@ -6,6 +6,8 @@ import Ambrosia
 // IPXLibraryUpgradeConfirmViewController.nib (894×577 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 894
     implicitHeight: 577
@@ -68,7 +70,7 @@ Item {
 
         // 24pt centered Title (x=250, y=238, w=394, h=28)
         Text {
-            x: 250; y: 238; width: 394; height: 28
+            anchors.left: parent.left; anchors.leftMargin: 250; y: 238; width: 394; height: 28
             text: sheet.matchNib ? "Title" : sheet.titleText
             textFormat: Text.PlainText
             color: sheet.headingInk
@@ -80,7 +82,7 @@ Item {
 
         // 13pt centered Detail Text (x=250, y=278, w=394, h=16)
         Text {
-            x: 250; y: 278; width: 394; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 250; y: 278; width: 394; height: 16
             text: sheet.matchNib ? "Detail Text" : sheet.detailText
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -92,7 +94,7 @@ Item {
 
         // AlternateButton (x=321, y=315.5, w=120, h=24, radius=7)
         Rectangle {
-            x: 321; y: 315.5; width: 120; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 321; y: 315.5; width: 120; height: 24; radius: 7
             color: altA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "AlternateButton" : sheet.alternateLabel; color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
@@ -103,7 +105,7 @@ Item {
 
         // ConfirmButton (x=453, y=315.5, w=120, h=24, radius=7)
         Rectangle {
-            x: 453; y: 315.5; width: 120; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 453; y: 315.5; width: 120; height: 24; radius: 7
             color: confA.pressed
                 ? (sheet.activeControls ? "#0066dc" : sheet.ctrlPressed)
                 : (sheet.activeControls ? "#017aff" : sheet.ctrlFill)

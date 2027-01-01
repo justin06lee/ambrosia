@@ -5,6 +5,8 @@ import Ambrosia
 // IPXMusicPickerViewController.nib (239×376 pt) in Dark & Light.
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool hosted: false
@@ -51,7 +53,8 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Rectangle {
-        x: 23
+        anchors.left: parent.left
+        anchors.leftMargin: 23
         y: 10
         width: 152
         height: 24
@@ -113,7 +116,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 183
+        anchors.left: parent.left
+        anchors.leftMargin: 183
         y: 10
         width: 34
         height: 24
@@ -129,7 +133,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 21
+        anchors.left: parent.left
+        anchors.leftMargin: 21
         y: 43
         width: 197
         height: 22
@@ -140,7 +145,8 @@ Rectangle {
 
         Canvas {
             id: searchCanvas
-            x: 9
+            anchors.left: parent.left
+            anchors.leftMargin: 9
             y: 4.5
             width: 13
             height: 13
@@ -168,9 +174,11 @@ Rectangle {
         TextInput {
             id: searchInput
             objectName: "musicPickerSearchInput"
-            x: 25
+            anchors.left: parent.left
+            anchors.leftMargin: 25
+            anchors.right: parent.right
+            anchors.rightMargin: 8
             y: 0
-            width: parent.width - 33
             height: parent.height
             verticalAlignment: TextInput.AlignVCenter
             text: root.query
@@ -188,7 +196,11 @@ Rectangle {
         }
 
         Text {
-            x: 25
+            anchors.left: parent.left
+            anchors.leftMargin: 25
+            anchors.right: parent.right
+            anchors.rightMargin: 8
+            elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             visible: searchInput.text.length === 0
             text: root.placeholder
@@ -201,7 +213,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 0
+        anchors.left: parent.left
         y: 78
         width: 217
         height: root.height - 78 - ((root.scanning || root.truncated) ? 24 : 0)
@@ -223,9 +235,11 @@ Rectangle {
                      : "transparent"
 
                 Text {
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 20
                     elide: Text.ElideRight
                     text: modelData.title
                     textFormat: Text.PlainText
@@ -253,7 +267,8 @@ Rectangle {
     Text {
         objectName: "musicPickerStatusLabel"
         visible: root.scanning || root.truncated
-        x: 10
+        anchors.left: parent.left
+        anchors.leftMargin: 10
         y: root.height - 20
         width: 197
         elide: Text.ElideRight
@@ -271,7 +286,9 @@ Rectangle {
     // Library popup menu
     Rectangle {
         visible: root.menuOpen
-        x: 23; y: 36; width: 152
+        anchors.left: parent.left
+        anchors.leftMargin: 23
+        y: 36; width: 152
         height: libMenuCol.implicitHeight + 8
         radius: 7
         z: 20
@@ -281,7 +298,11 @@ Rectangle {
 
         Column {
             id: libMenuCol
-            x: 4; y: 4; width: parent.width - 8
+            anchors.left: parent.left
+            anchors.leftMargin: 4
+            anchors.right: parent.right
+            anchors.rightMargin: 4
+            y: 4
             Repeater {
                 model: root.libraries
                 delegate: Rectangle {
@@ -293,7 +314,12 @@ Rectangle {
                         ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg)
                         : "transparent"
                     Text {
-                        x: 8; anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        elide: Text.ElideRight
+                        anchors.verticalCenter: parent.verticalCenter
                         text: modelData
                         textFormat: Text.PlainText
                         color: libOptMa.containsMouse ? "#ffffff" : root.inkPrimary

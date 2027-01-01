@@ -2939,4 +2939,37 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         // QuickEventPopover places card against trailing edge of mirrored + button in RTL
         expect(readFileSync(join(ROOT, "calendar/qml/QuickEventPopover.qml"), "utf8")).toContain("Theme.isRtl ? (pop.anchorX - width + 24) : (pop.anchorX - 24)");
     });
+
+    test("Round AIX: all remaining Photos (8) & Music (9) sheets and panes wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const sheets = [
+            "photos/qml/MusicPickerPane.qml",
+            "photos/qml/CollectionPickerSheet.qml",
+            "photos/qml/SlideshowDurationPane.qml",
+            "photos/qml/SlideshowMusicSettingsPane.qml",
+            "photos/qml/StoryExportOptionsSheet.qml",
+            "photos/qml/ActionProgressSheet.qml",
+            "photos/qml/ExportSlideshowSheet.qml",
+            "photos/qml/LibraryUpgradeSheet.qml",
+            "music/qml/PrintSheet.qml",
+            "music/qml/HomeSharingSheet.qml",
+            "music/qml/OrganizeLibrarySheet.qml",
+            "music/qml/PcmEncoderSheet.qml",
+            "music/qml/SmartPlaylistSheet.qml",
+            "music/qml/PlaylistDescriptionSheet.qml",
+            "music/qml/PromptShortStringSheet.qml",
+            "music/qml/SelectStringSheet.qml",
+            "music/qml/ProgressSheet.qml",
+        ];
+        for (const rel of sheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // CollectionPickerSheet anchors popupDropdown to popupBtn.left (not popupBtn.x)
+        expect(readFileSync(join(ROOT, "photos/qml/CollectionPickerSheet.qml"), "utf8")).toContain("anchors.left: popupBtn.left");
+        // SlideshowDurationPane keeps Fast -> Slow duration slider physically LTR inside an inner wrapper
+        expect(readFileSync(join(ROOT, "photos/qml/SlideshowDurationPane.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+    });
 });

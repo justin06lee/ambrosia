@@ -5,6 +5,8 @@ import Ambrosia
 // macOS 27.3's IPXCollectionPicker.nib (418×169 pt) in Dark & Light.
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -63,7 +65,8 @@ Rectangle {
     readonly property color fieldBorder: dark ? "#3f3e3e" : "#e0e0e0"
 
     Text {
-        x: 25
+        anchors.left: parent.left
+        anchors.leftMargin: 25
         y: 20.5
         width: 370
         text: root.heading
@@ -76,7 +79,10 @@ Rectangle {
     }
 
     Text {
-        x: 119 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        width: 103
+        horizontalAlignment: Text.AlignRight
         y: 56.5
         text: root.itemLabel
         color: root.inkPrimary
@@ -89,7 +95,8 @@ Rectangle {
     Rectangle {
         id: popupBtn
         objectName: "collectionPickerPopup"
-        x: 127.5
+        anchors.left: parent.left
+        anchors.leftMargin: 127.5
         y: 52
         width: 220.5
         height: 24
@@ -146,7 +153,10 @@ Rectangle {
     }
 
     Text {
-        x: 119.5 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        width: 103.5
+        horizontalAlignment: Text.AlignRight
         y: 89.5
         text: root.nameLabel
         opacity: root.nameEditable ? 1.0 : 0.45
@@ -158,7 +168,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 126.5
+        anchors.left: parent.left
+        anchors.leftMargin: 126.5
         y: 85
         width: 222.5
         height: 24
@@ -191,7 +202,8 @@ Rectangle {
     Text {
         objectName: "collectionPickerErrorLabel"
         visible: root.errorText !== ""
-        x: 25
+        anchors.left: parent.left
+        anchors.leftMargin: 25
         y: 128
         width: 220
         elide: Text.ElideRight
@@ -203,7 +215,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 254
+        anchors.left: parent.left
+        anchors.leftMargin: 254
         y: 125
         width: 66
         height: 24
@@ -229,7 +242,8 @@ Rectangle {
     }
 
     Rectangle {
-        x: 332
+        anchors.left: parent.left
+        anchors.leftMargin: 332
         y: 125
         width: 66
         height: 24
@@ -260,7 +274,7 @@ Rectangle {
         objectName: "collectionPickerMenu"
         visible: root.menuOpen
         z: 10
-        x: popupBtn.x
+        anchors.left: popupBtn.left
         y: popupBtn.y + popupBtn.height + 2
         width: popupBtn.width
         height: Math.min(130, root.items.length * 22 + 8)
@@ -287,8 +301,10 @@ Rectangle {
                     color: index === root.currentIndex ? Theme.accent.bg : "transparent"
                 }
                 Text {
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     elide: Text.ElideRight
                     anchors.verticalCenter: parent.verticalCenter
                     text: modelData

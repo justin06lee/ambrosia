@@ -9,6 +9,8 @@ import Ambrosia
 // [order], Match only checked items, Live updating, ? help, Cancel / OK).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     objectName: "musicSmartPlaylistSheet"
 
     property bool dark: Theme.dark
@@ -395,20 +397,20 @@ Item {
 
         // Horizontal divider (x=38, y=56.5, w=664, h=1)
         Rectangle {
-            x: 38; y: 56.5; width: 664; height: 1
+            anchors.left: parent.left; anchors.leftMargin: 38; y: 56.5; width: 664; height: 1
             color: sheet.dividerColor
         }
 
         // NSPredicateEditor backdrop (x=38, y=58, w=664, h=8 + rulesHeight)
         Rectangle {
-            x: 38; y: 58; width: 664; height: sheet.showRules ? sheet.rulesHeight : 8
+            anchors.left: parent.left; anchors.leftMargin: 38; y: 58; width: 664; height: sheet.showRules ? sheet.rulesHeight : 8
             color: sheet.dark ? "#1f1f1f" : "#ffffff"
         }
 
         // Dynamic predicate rule rows (visible at runtime; collapsed for nib comparison)
         Column {
             visible: sheet.showRules
-            x: 38; y: 64; width: 664
+            anchors.left: parent.left; anchors.leftMargin: 38; y: 64; width: 664
             spacing: 4
             Repeater {
                 model: rulesModel
@@ -711,7 +713,7 @@ Item {
         Rectangle {
             visible: sheet.helpOpen
             z: 30
-            x: 20; y: 134 + sheet.rulesHeight; width: 260; height: 40; radius: 8
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 134 + sheet.rulesHeight; width: 260; height: 40; radius: 8
             color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
             border.width: 1; border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
@@ -727,7 +729,7 @@ Item {
         Rectangle {
             id: cancelBtn
             objectName: "musicSmartCancelBtn"
-            x: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 576; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -758,7 +760,7 @@ Item {
         Rectangle {
             id: okBtn
             objectName: "musicSmartOkBtn"
-            x: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 654; y: 180 + sheet.rulesHeight; width: 66; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0

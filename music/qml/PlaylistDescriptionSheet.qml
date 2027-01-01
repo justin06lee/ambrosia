@@ -8,6 +8,8 @@ import Ambrosia
 // 513×270 borderless description editor, Cancel and OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -98,7 +100,7 @@ Item {
 
         // Large 36 pt Bold title (x=20, y=10.5)
         Text {
-            x: 20; y: 10.5; width: 513
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 10.5; width: 513
             elide: Text.ElideRight
             text: sheet.heading
             font.family: Theme.uiFont
@@ -111,7 +113,7 @@ Item {
 
         // Borderless scrollable description editor (x=20, y=60, w=513, h=266)
         Rectangle {
-            x: 20; y: 60; width: 513; height: 266
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 60; width: 513; height: 266
             color: sheet.editorFill
             clip: true
 
@@ -122,7 +124,7 @@ Item {
 
                 Text {
                     visible: descEdit.text.length === 0 && sheet.activeControls && !sheet.matchNib
-                    x: 2; y: 2
+                    anchors.left: parent.left; anchors.leftMargin: 2; y: 2
                     text: qsTr("Add a description for this playlist…")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -169,7 +171,7 @@ Item {
 
         // Cancel button (x=351, y=346, w=74, h=24, r=7)
         Rectangle {
-            x: 351; y: 346; width: 74; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 351; y: 346; width: 74; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -185,7 +187,7 @@ Item {
 
         // OK button (x=459, y=346, w=74, h=24, r=7)
         Rectangle {
-            x: 459; y: 346; width: 74; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 459; y: 346; width: 74; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : "#017aff"
             Text {

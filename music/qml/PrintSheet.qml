@@ -6,6 +6,8 @@ import Ambrosia
 // Printing.nib (622×304 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -86,7 +88,7 @@ Item {
 
         // "Print:" label (x=18, y=20.5, w=47, AlignRight)
         Text {
-            x: 18; y: 20.5; width: 47; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 18; y: 20.5; width: 47; height: 16
             text: qsTr("Print:")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -102,8 +104,9 @@ Item {
             ]
             Item {
                 required property var modelData
-                x: 75.5; y: modelData.y; width: 200; height: 16
+                anchors.left: parent.left; anchors.leftMargin: 75.5; y: modelData.y; width: 200; height: 16
                 Rectangle {
+                    anchors.left: parent.left
                     width: 16; height: 16; radius: 8
                     color: sheet.printMode === modelData.idx ? sheet.accentBlue : sheet.radioOffFill
                     Rectangle {
@@ -112,7 +115,7 @@ Item {
                     }
                 }
                 Text {
-                    x: 22; y: 0.5; height: 16; text: modelData.label
+                    anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16; text: modelData.label
                     color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
                     verticalAlignment: Text.AlignVCenter
                 }
@@ -122,7 +125,7 @@ Item {
 
         // "Theme:" label (x=18, y=98.5, w=47.5, AlignRight)
         Text {
-            x: 18; y: 98.5; width: 47.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 18; y: 98.5; width: 47.5; height: 16
             text: qsTr("Theme:")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -133,7 +136,7 @@ Item {
         PopupButton {
             id: themePop
             objectName: "musicPrintThemePopup"
-            x: 75.5; y: 98; width: sheet.matchNib ? 57.5 : 180; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 75.5; y: 98; width: sheet.matchNib ? 57.5 : 180; height: 24; radius: 7
             dark: sheet.dark
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
@@ -146,7 +149,7 @@ Item {
 
         // Description box (x=75.5, y=142, w=20 in nib / 280 live, h=36, radius=10)
         Rectangle {
-            x: 75.5; y: 142; width: sheet.matchNib ? 20 : 280; height: 36; radius: 10
+            anchors.left: parent.left; anchors.leftMargin: 75.5; y: 142; width: sheet.matchNib ? 20 : 280; height: 36; radius: 10
             color: sheet.boxFill
             Text {
                 visible: !sheet.matchNib
@@ -162,7 +165,7 @@ Item {
         // Live preview card (x=382, y=20, w=220, h=220)
         Rectangle {
             visible: !sheet.matchNib
-            x: 382; y: 20; width: 220; height: 220; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 382; y: 20; width: 220; height: 220; radius: 6
             color: "#ffffff"; border.width: 1; border.color: Theme.dark ? "#3b3b3b" : "#d0d0d0"
             Text {
                 anchors.centerIn: parent
@@ -175,7 +178,7 @@ Item {
 
         // Page Setup… (x=20, y=260, w=104, h=24)
         Rectangle {
-            x: 20; y: 260; width: 104; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 260; width: 104; height: 24; radius: 7
             color: setupA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Page Setup..." : qsTr("Page Setup…"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: setupA; anchors.fill: parent; onClicked: { if (sheet.onPageSetup) sheet.onPageSetup(); } }
@@ -183,7 +186,7 @@ Item {
 
         // Cancel (x=450, y=260, w=70, h=24)
         Rectangle {
-            x: 450; y: 260; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 450; y: 260; width: 70; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -191,7 +194,7 @@ Item {
 
         // Print… (x=532, y=260, w=70, h=24)
         Rectangle {
-            x: 532; y: 260; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 532; y: 260; width: 70; height: 24; radius: 7
             color: printA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: sheet.matchNib ? "Print..." : qsTr("Print…"); color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
             MouseArea {
