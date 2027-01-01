@@ -256,9 +256,11 @@ Item {
     Rectangle {
         id: well
         visible: menu.search
-        x: 10
+        anchors.left: parent.left
+        anchors.leftMargin: 10
+        anchors.right: parent.right
+        anchors.rightMargin: 10
         y: 9
-        width: menu.width - 20
         height: menu.fieldHeight
         radius: height / 2
         color: Theme.dark ? "#202020" : "#fcfcfc"
@@ -269,7 +271,8 @@ Item {
 
         Icon {
             id: magnifier
-            x: 8
+            anchors.left: parent.left
+            anchors.leftMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             name: "search"
             size: 14
@@ -303,7 +306,7 @@ Item {
             // Keep macOS focus caret visible when Help search opens before platform focus settles.
             Rectangle {
                 visible: menu.searching && !field.activeFocus && field.text === ""
-                x: 0
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 width: 1.75
                 height: 15.5
@@ -312,6 +315,7 @@ Item {
             }
 
             Label {
+                anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 visible: field.text === ""

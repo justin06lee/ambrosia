@@ -872,5 +872,13 @@
       <source>Enter the password to remove encryption from “%1”.</source>
       <translation>أدخل كلمة السر لإزالة التشفير عن «%1».</translation>
     </message>
+    <message>
+      <source>Import 1 file into Notes?</source>
+      <translation>هل تريد استيراد ملف واحد إلى الملاحظات؟</translation>
+    </message>
+    <message>
+      <source>Import %1 files into Notes?</source>
+      <translation>هل تريد استيراد %1 ملفات إلى الملاحظات؟</translation>
+    </message>
 </context>
 </TS>

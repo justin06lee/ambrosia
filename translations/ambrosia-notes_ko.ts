@@ -872,5 +872,13 @@
       <source>Enter the password to remove encryption from “%1”.</source>
       <translation>“%1”의 암호화를 제거하려면 암호를 입력하십시오.</translation>
     </message>
+    <message>
+      <source>Import 1 file into Notes?</source>
+      <translation>메모로 파일 1개를 가져오겠습니까?</translation>
+    </message>
+    <message>
+      <source>Import %1 files into Notes?</source>
+      <translation>메모로 파일 %1개를 가져오겠습니까?</translation>
+    </message>
 </context>
 </TS>

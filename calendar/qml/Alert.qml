@@ -9,6 +9,8 @@ import Calendar
 // `cancel`.
 Rectangle {
     id: alert
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property string title
@@ -189,9 +191,11 @@ Rectangle {
         Column {
             id: column
             readonly property bool centered: titleText.lineCount <= 1 && (alert.detail === "" || detailText.lineCount <= 1)
-            x: 22
+            anchors.left: parent.left
+            anchors.leftMargin: 22
+            anchors.right: parent.right
+            anchors.rightMargin: 22
             y: 20
-            width: parent.width - 44
             spacing: 0
             Label {
                 id: titleText
@@ -220,7 +224,10 @@ Rectangle {
             }
             Item { width: 1; height: 16 }
             Row {
-                x: -6
+                anchors.left: parent.left
+                anchors.leftMargin: -6
+                anchors.right: parent.right
+                anchors.rightMargin: -6
                 spacing: 8
                 visible: alert.buttons.length === 2
                 PushButton {
@@ -245,8 +252,10 @@ Rectangle {
                 }
             }
             Column {
-                x: -6
-                width: 228
+                anchors.left: parent.left
+                anchors.leftMargin: -6
+                anchors.right: parent.right
+                anchors.rightMargin: -6
                 spacing: 6
                 visible: alert.buttons.length !== 2
                 Repeater {

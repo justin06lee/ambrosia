@@ -2298,10 +2298,12 @@ Window {
                 border.color: Look.rim
                 MouseArea { anchors.fill: parent }
                 Text {
-                    x: 20; y: 18; width: parent.width - 40
+                    anchors.left: parent.left; anchors.leftMargin: 20
+                    anchors.right: parent.right; anchors.rightMargin: 20
+                    y: 18
                     text: win.importPendingFiles.length === 1
-                        ? "Import 1 file into Notes?"
-                        : ("Import " + win.importPendingFiles.length + " files into Notes?")
+                        ? qsTr("Import 1 file into Notes?")
+                        : qsTr("Import %1 files into Notes?").arg(win.importPendingFiles.length)
                     font.family: Theme.uiFont
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -2311,8 +2313,9 @@ Window {
                 ImportNotesAccessory {
                     id: importAccessory
                     objectName: "notesImportAccessory"
-                    x: 8; y: 44
-                    width: parent.width - 16
+                    anchors.left: parent.left; anchors.leftMargin: 8
+                    anchors.right: parent.right; anchors.rightMargin: 8
+                    y: 44
                     height: 38
                     dark: Look.dark
                 }

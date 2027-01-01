@@ -2273,7 +2273,7 @@ Window {
 
                 // [Compose] floating circle capsule
                 Capsule {
-                    x: 12; y: 10; width: 36
+                    anchors.left: parent.left; anchors.leftMargin: 12; y: 10; width: 36
                     TBtn { anchors.centerIn: parent; glyph: "compose"; label: qsTr("New Message"); onAct: win.openCompose("", "", "", "") }
                 }
 
@@ -2329,7 +2329,7 @@ Window {
                     Behavior on width { NumberAnimation { duration: Theme.reduceMotion ? 0 : 160; easing.type: Easing.OutCubic } }
 
                     Glyph {
-                        x: 10; anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.leftMargin: 10; anchors.verticalCenter: parent.verticalCenter
                         name: "search"; width: 16; height: 16; color: Look.ink
                     }
                     TextInput {
