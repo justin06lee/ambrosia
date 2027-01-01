@@ -528,5 +528,141 @@
       <source>Favorite Styles</source>
       <translation>الأنماط المفضلة</translation>
     </message>
-  </context>
+      <message>
+      <source>It is a folder without a rich text document’s text in it.</source>
+      <translation>هذا مجلد لا يحتوي على نص مستند نص منسّق.</translation>
+    </message>
+    <message>
+      <source>The file could not be read.</source>
+      <translation>تعذّرت قراءة الملف.</translation>
+    </message>
+    <message>
+      <source>The file is too large for TextEdit to open.</source>
+      <translation>الملف كبير جدًا بحيث لا يمكن لمحرر النصوص فتحه.</translation>
+    </message>
+    <message>
+      <source>The file isn’t in a format that TextEdit can open.</source>
+      <translation>الملف ليس بتنسيق يمكن لمحرر النصوص فتحه.</translation>
+    </message>
+    <message>
+      <source>The file cannot be opened using text encoding %1.</source>
+      <translation>لا يمكن فتح الملف باستخدام ترميز النص %1.</translation>
+    </message>
+    <message>
+      <source>Invalid file path.</source>
+      <translation>مسار الملف غير صالح.</translation>
+    </message>
+    <message>
+      <source>The file is locked. Unlock it before saving.</source>
+      <translation>الملف مقفل. قم بفتح قفله قبل الحفظ.</translation>
+    </message>
+    <message>
+      <source>Could not write all bytes to file.</source>
+      <translation>تعذّرت كتابة جميع البايتات إلى الملف.</translation>
+    </message>
+    <message>
+      <source>Could not flush file to disk.</source>
+      <translation>تعذّر إفراغ الملف إلى القرص.</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>فتح</translation>
+    </message>
+    <message>
+      <source>Attach</source>
+      <translation>إرفاق</translation>
+    </message>
+    <message>
+      <source>Invalid path.</source>
+      <translation>مسار غير صالح.</translation>
+    </message>
+    <message>
+      <source>The original file could not be found.</source>
+      <translation>تعذّر العثور على الملف الأصلي.</translation>
+    </message>
+    <message>
+      <source>Could not replace existing package.</source>
+      <translation>تعذّر استبدال الحزمة الموجودة.</translation>
+    </message>
+    <message>
+      <source>Could not replace existing file.</source>
+      <translation>تعذّر استبدال الملف الموجود.</translation>
+    </message>
+    <message>
+      <source>The document could not be moved or renamed.</source>
+      <translation>تعذّر نقل المستند أو إعادة تسميته.</translation>
+    </message>
+    <message>
+      <source>It can only be saved in a folder of this computer.</source>
+      <translation>لا يمكن حفظه إلا في مجلد على هذا الكمبيوتر.</translation>
+    </message>
+    <message>
+      <source>The folder “%1” can’t be written in.</source>
+      <translation>لا يمكن الكتابة في المجلد “%1”.</translation>
+    </message>
+    <message>
+      <source>The file “%1” couldn’t be written.</source>
+      <translation>تعذّرت كتابة الملف “%1”.</translation>
+    </message>
+    <message>
+      <source>“%1” couldn’t be replaced.</source>
+      <translation>تعذّر استبدال “%1”.</translation>
+    </message>
+    <message>
+      <source>“%1” couldn’t be put in the folder “%2”.</source>
+      <translation>تعذّر وضع “%1” في المجلد “%2”.</translation>
+    </message>
+    <message>
+      <source>There is no document to save.</source>
+      <translation>لا يوجد مستند لحفظه.</translation>
+    </message>
+    <message>
+      <source>DOCX/ODT saving requires KArchive.</source>
+      <translation>يتطلب حفظ DOCX/ODT وجود KArchive.</translation>
+    </message>
+    <message>
+      <source>The document couldn’t be put together.</source>
+      <translation>تعذّر تجميع المستند.</translation>
+    </message>
+    <message>
+      <source>The document couldn’t be written completely.</source>
+      <translation>تعذّرت كتابة المستند بالكامل.</translation>
+    </message>
+    <message>
+      <source>Centered</source>
+      <translation>توسيط</translation>
+    </message>
+    <message>
+      <source>Right aligned</source>
+      <translation>محاذاة لليمين</translation>
+    </message>
+    <message>
+      <source>Justified</source>
+      <translation>ضبط</translation>
+    </message>
+    <message>
+      <source>Left aligned</source>
+      <translation>محاذاة لليسار</translation>
+    </message>
+    <message>
+      <source>%1, Spacing %2×</source>
+      <translation>%1، التباعد %2×</translation>
+    </message>
+    <message>
+      <source>Enter a marker position.</source>
+      <translation>أدخل موضع العلامة.</translation>
+    </message>
+    <message>
+      <source>Enter a valid number.</source>
+      <translation>أدخل رقمًا صالحًا.</translation>
+    </message>
+    <message>
+      <source>Position cannot be negative.</source>
+      <translation>لا يمكن أن يكون الموضع سالبًا.</translation>
+    </message>
+    <message>
+      <source>Position exceeds the text margin.</source>
+      <translation>يتجاوز الموضع هامش النص.</translation>
+    </message>
+</context>
 </TS>

@@ -686,5 +686,37 @@ You can make regular lists into Smart Lists. Select the list, then choose File &
       <source>URL</source>
       <translation>URL</translation>
     </message>
-  </context>
+      <message>
+      <source>Page %1</source>
+      <translation>%1페이지</translation>
+    </message>
+    <message>
+      <source>Printed %1</source>
+      <translation>프린트됨: %1</translation>
+    </message>
+    <message>
+      <source>The file “%1” could not be read.</source>
+      <translation>“%1” 파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is empty and contains no reminders.</source>
+      <translation>“%1” 파일이 비어 있으며 미리 알림이 포함되어 있지 않습니다.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is too large for Reminders to read.</source>
+      <translation>“%1” 파일이 너무 커서 미리 알림에서 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>“%1” isn’t a valid reminders file.</source>
+      <translation>“%1”은(는) 유효한 미리 알림 파일이 아닙니다.</translation>
+    </message>
+    <message>
+      <source>Complete</source>
+      <translation>완료</translation>
+    </message>
+    <message>
+      <source>In an Hour</source>
+      <translation>1시간 후</translation>
+    </message>
+</context>
 </TS>

@@ -188,7 +188,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     {
     QPdfWriter writer(tmpDest);
     writer.setResolution(72);
-    const QString title = model.value(QStringLiteral("title"), QStringLiteral("Reminders")).toString();
+    const QString title = model.value(QStringLiteral("title"), tr("Reminders")).toString();
     writer.setTitle(title);
     writer.setCreator(QStringLiteral("Ambrosia Reminders"));
     writer.setPageLayout(QPageLayout(QPageSize(pagePts, QPageSize::Point),
@@ -228,7 +228,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QColor(QStringLiteral("#777777")));
         painter.drawText(QRectF(body.right() - 100.0, body.top(), 100.0, 26.0),
                          Qt::AlignRight | Qt::AlignVCenter,
-                         num > 1 ? QStringLiteral("Page %1").arg(num) : QStringLiteral("Reminders"));
+                         num > 1 ? tr("Page %1").arg(num) : tr("Reminders"));
 
         painter.setPen(QPen(QColor(QStringLiteral("#dcdcdc")), 0.6));
         painter.drawLine(QPointF(body.left(), body.top() + 30.0), QPointF(body.right(), body.top() + 30.0));
@@ -237,7 +237,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QColor(QStringLiteral("#888888")));
         painter.drawText(QRectF(body.left(), H - margin + 6.0, body.width(), 14.0),
                          Qt::AlignRight | Qt::AlignVCenter,
-                         QStringLiteral("Printed %1").arg(printedAt));
+                         tr("Printed %1").arg(printedAt));
     };
 
     drawHeaderFooter(pageNum);
@@ -373,7 +373,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setFont(makeFont(11.0));
         painter.setPen(QColor(QStringLiteral("#888888")));
         painter.drawText(QRectF(body.left(), y + 10.0, body.width(), 24.0),
-                         Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("No Reminders"));
+                         Qt::AlignLeft | Qt::AlignVCenter, tr("No Reminders"));
     }
     painter.end();
     }
@@ -463,33 +463,33 @@ QVariantMap App::readIcsFile(const QUrl &url) const
     const QString displayName = info.fileName().isEmpty() ? path : info.fileName();
     constexpr qint64 maxBytes = 16 * 1024 * 1024;
     if (path.isEmpty() || !info.isFile())
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” could not be read.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("The file “%1” could not be read.").arg(displayName)}};
     if (info.size() == 0)
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is empty and contains no reminders.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("The file “%1” is empty and contains no reminders.").arg(displayName)}};
     if (info.size() > maxBytes)
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is too large for Reminders to read.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("The file “%1” is too large for Reminders to read.").arg(displayName)}};
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly))
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” could not be read.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("The file “%1” could not be read.").arg(displayName)}};
     const QByteArray raw = file.read(maxBytes + 1);
     if (raw.size() > maxBytes)
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("The file “%1” is too large for Reminders to read.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("The file “%1” is too large for Reminders to read.").arg(displayName)}};
     const auto marked = QStringConverter::encodingForData(raw);
     const bool isWideBom = marked.has_value()
         && (*marked == QStringConverter::Utf16 || *marked == QStringConverter::Utf16LE
             || *marked == QStringConverter::Utf16BE || *marked == QStringConverter::Utf32
             || *marked == QStringConverter::Utf32LE || *marked == QStringConverter::Utf32BE);
     if (raw.contains('\0') && !isWideBom)
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid reminders file.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("“%1” isn’t a valid reminders file.").arg(displayName)}};
     QStringDecoder decoder(marked.value_or(QStringConverter::Utf8));
     QString text = decoder.decode(raw);
     if (decoder.hasError()) {
         if (isWideBom)
-            return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid reminders file.").arg(displayName)}};
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("“%1” isn’t a valid reminders file.").arg(displayName)}};
         text = QString::fromLatin1(raw);
     }
     if (text.contains(QChar(0)))
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), QStringLiteral("“%1” isn’t a valid reminders file.").arg(displayName)}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("name"), displayName}, {QStringLiteral("error"), tr("“%1” isn’t a valid reminders file.").arg(displayName)}};
     return {
         {QStringLiteral("ok"), true},
         {QStringLiteral("name"), info.completeBaseName()},

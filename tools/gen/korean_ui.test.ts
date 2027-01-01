@@ -2335,4 +2335,55 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "kit/share.h",
         ]));
     });
+
+    test("Round AIG: Wave 1 native apps (TextEdit, Notes, Calendar, Reminders, Calculator) localize user-facing C++ runtime strings with 1:1 KO & AR catalog coverage", () => {
+        const groups: Record<string, string[]> = {
+            textedit: [
+                "textedit/src/app.cpp",
+                "textedit/src/attachments.cpp",
+                "textedit/src/docx.cpp",
+                "textedit/src/editor.cpp",
+                "textedit/src/ruler_marker.h",
+            ],
+            notes: [
+                "notes/src/app.cpp",
+                "notes/src/editor.cpp",
+                "notes/src/store.cpp",
+            ],
+            calendar: [
+                "calendar/src/app.cpp",
+                "calendar/src/watch.cpp",
+            ],
+            reminders: [
+                "reminders/src/app.cpp",
+                "reminders/src/watch.cpp",
+            ],
+            calculator: [
+                "calculator/src/app.cpp",
+            ],
+        };
+
+        expect(readFileSync(join(ROOT, "calendar/src/watch.cpp"), "utf8")).toContain('tr("Snooze 5 min")');
+        expect(readFileSync(join(ROOT, "reminders/src/watch.cpp"), "utf8")).toContain('tr("In an Hour")');
+        expect(readFileSync(join(ROOT, "calculator/src/app.cpp"), "utf8")).toContain("kitFormatMediumDate");
+        expect(readFileSync(join(ROOT, "textedit/src/ruler_marker.h"), "utf8")).toContain('QCoreApplication::translate("Ambrosia", "Enter a marker position.")');
+        expect(readFileSync(join(ROOT, "notes/src/editor.cpp"), "utf8")).toContain('trKind("PDF Document")');
+
+        for (const [domain, files] of Object.entries(groups)) {
+            const keys = new Set<string>();
+            for (const rel of files) {
+                const src = readFileSync(join(ROOT, rel), "utf8");
+                for (const m of src.matchAll(/\b(?:tr|trKind)\(\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+                for (const m of src.matchAll(/QCoreApplication::translate\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(m[1]!);
+            }
+            const ko = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ko.ts`)).map(e => e.source));
+            const ar = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ar.ts`)).map(e => e.source));
+            const missingKo = [...keys].filter(k => !ko.has(k));
+            const missingAr = [...keys].filter(k => !ar.has(k));
+            expect(missingKo, `${domain} KO missing C++ keys: ${missingKo.join(", ")}`).toEqual([]);
+            expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
+        }
+    });
 });

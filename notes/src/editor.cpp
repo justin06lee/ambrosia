@@ -4,6 +4,7 @@
 #include <QAbstractTextDocumentLayout>
 #include <QBuffer>
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -2341,24 +2342,25 @@ struct FileBadge {
 
 FileBadge attachmentBadgeFor(const QString &name)
 {
+    auto trKind = [](const char *s) { return QCoreApplication::translate("Ambrosia", s); };
     const QString ext = QFileInfo(name).suffix().toLower();
     if (ext == QLatin1String("pdf"))
-        return { QStringLiteral("PDF"), QStringLiteral("PDF Document"), QColor(QStringLiteral("#e5484d")) };
+        return { QStringLiteral("PDF"), trKind("PDF Document"), QColor(QStringLiteral("#e5484d")) };
     if (ext == QLatin1String("doc") || ext == QLatin1String("docx") || ext == QLatin1String("odt") || ext == QLatin1String("rtf"))
-        return { ext.toUpper().left(4), QStringLiteral("Document"), QColor(QStringLiteral("#007aff")) };
+        return { ext.toUpper().left(4), trKind("Document"), QColor(QStringLiteral("#007aff")) };
     if (ext == QLatin1String("txt") || ext == QLatin1String("md") || ext == QLatin1String("json") || ext == QLatin1String("csv"))
-        return { ext.toUpper().left(4), QStringLiteral("Text File"), QColor(QStringLiteral("#0a84ff")) };
+        return { ext.toUpper().left(4), trKind("Text File"), QColor(QStringLiteral("#0a84ff")) };
     if (ext == QLatin1String("xls") || ext == QLatin1String("xlsx") || ext == QLatin1String("ods") || ext == QLatin1String("numbers"))
-        return { ext.toUpper().left(4), QStringLiteral("Spreadsheet"), QColor(QStringLiteral("#2e9d5b")) };
+        return { ext.toUpper().left(4), trKind("Spreadsheet"), QColor(QStringLiteral("#2e9d5b")) };
     if (ext == QLatin1String("ppt") || ext == QLatin1String("pptx") || ext == QLatin1String("key") || ext == QLatin1String("odp"))
-        return { ext.toUpper().left(4), QStringLiteral("Presentation"), QColor(QStringLiteral("#d97706")) };
+        return { ext.toUpper().left(4), trKind("Presentation"), QColor(QStringLiteral("#d97706")) };
     if (ext == QLatin1String("zip") || ext == QLatin1String("tar") || ext == QLatin1String("gz") || ext == QLatin1String("7z") || ext == QLatin1String("xz"))
-        return { ext.toUpper().left(4), QStringLiteral("Archive"), QColor(QStringLiteral("#8e55ea")) };
+        return { ext.toUpper().left(4), trKind("Archive"), QColor(QStringLiteral("#8e55ea")) };
     if (ext == QLatin1String("mp3") || ext == QLatin1String("wav") || ext == QLatin1String("m4a") || ext == QLatin1String("flac") || ext == QLatin1String("ogg"))
-        return { ext.toUpper().left(4), QStringLiteral("Audio"), QColor(QStringLiteral("#e93d82")) };
+        return { ext.toUpper().left(4), trKind("Audio"), QColor(QStringLiteral("#e93d82")) };
     if (ext == QLatin1String("mp4") || ext == QLatin1String("mov") || ext == QLatin1String("mkv") || ext == QLatin1String("webm"))
-        return { ext.toUpper().left(4), QStringLiteral("Video"), QColor(QStringLiteral("#7c3aed")) };
-    return { ext.isEmpty() ? QStringLiteral("FILE") : ext.toUpper().left(4), QStringLiteral("File"), QColor(QStringLiteral("#6e737a")) };
+        return { ext.toUpper().left(4), trKind("Video"), QColor(QStringLiteral("#7c3aed")) };
+    return { ext.isEmpty() ? QStringLiteral("FILE") : ext.toUpper().left(4), trKind("File"), QColor(QStringLiteral("#6e737a")) };
 }
 
 bool isRasterImageFile(const QString &path)
@@ -2450,7 +2452,9 @@ void drawAttachmentCard(QPainter *painter, const QRectF &rect, const QString &st
         QPdfDocument pdf;
         if (pdf.load(filePath) == QPdfDocument::Error::None && pdf.pageCount() > 0) {
             const int pages = pdf.pageCount();
-            subtitle += pages == 1 ? QStringLiteral(" · 1 page") : QStringLiteral(" · %1 pages").arg(pages);
+            subtitle += QStringLiteral(" · ")
+                + (pages == 1 ? QCoreApplication::translate("Ambrosia", "1 page")
+                              : QCoreApplication::translate("Ambrosia", "%1 pages").arg(pages));
         }
 #endif
     }

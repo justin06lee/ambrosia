@@ -745,5 +745,89 @@
       <source>Importing Calendar Data…</source>
       <translation>캘린더 데이터 가져오는 중…</translation>
     </message>
-  </context>
+      <message>
+      <source>The file “%1” could not be read.</source>
+      <translation>“%1” 파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is empty. No events have been added to your Calendar.</source>
+      <translation>“%1” 파일이 비어 있습니다. 캘린더에 이벤트가 추가되지 않았습니다.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is too large for Calendar to read.</source>
+      <translation>“%1” 파일이 너무 커서 캘린더에서 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>“%1” isn’t a valid calendar file. No events have been added to your Calendar.</source>
+      <translation>“%1”은(는) 유효한 캘린더 파일이 아닙니다. 캘린더에 이벤트가 추가되지 않았습니다.</translation>
+    </message>
+    <message>
+      <source>Calendar files (*.ics)</source>
+      <translation>캘린더 파일 (*.ics)</translation>
+    </message>
+    <message>
+      <source>Export Calendar Archive</source>
+      <translation>캘린더 아카이브 내보내기</translation>
+    </message>
+    <message>
+      <source>Calendar Archive (*.icbu)</source>
+      <translation>캘린더 아카이브 (*.icbu)</translation>
+    </message>
+    <message>
+      <source>Page %1</source>
+      <translation>%1페이지</translation>
+    </message>
+    <message>
+      <source>Printed %1</source>
+      <translation>프린트됨: %1</translation>
+    </message>
+    <message>
+      <source>+%1 more</source>
+      <translation>+%1개 더 보기</translation>
+    </message>
+    <message>
+      <source>No events in this period.</source>
+      <translation>이 기간에 이벤트가 없습니다.</translation>
+    </message>
+    <message>
+      <source>No events</source>
+      <translation>이벤트 없음</translation>
+    </message>
+    <message>
+      <source>Snooze 5 min</source>
+      <translation>5분 후 다시 알림</translation>
+    </message>
+    <message>
+      <source>Snooze 15 min</source>
+      <translation>15분 후 다시 알림</translation>
+    </message>
+    <message>
+      <source>Snooze 1 hr</source>
+      <translation>1시간 후 다시 알림</translation>
+    </message>
+    <message>
+      <source>Tomorrow</source>
+      <translation>내일</translation>
+    </message>
+    <message>
+      <source>Publishing calendars isn’t available.</source>
+      <translation>캘린더 발행 기능을 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file.</source>
+      <translation>원격 서버로 캘린더를 발행하는 기능은 아직 지원되지 않습니다. 파일 ▸ 내보내기…를 사용하여 .ics 파일로 저장하십시오.</translation>
+    </message>
+    <message>
+      <source>Calendar can’t read this calendar file.</source>
+      <translation>캘린더에서 이 캘린더 파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The calendar couldn’t be exported.</source>
+      <translation>캘린더를 내보낼 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file couldn’t be written there.</source>
+      <translation>해당 위치에 파일을 쓸 수 없습니다.</translation>
+    </message>
+</context>
 </TS>

@@ -796,5 +796,73 @@
       <source>View Options</source>
       <translation>보기 옵션</translation>
     </message>
+    <message>
+      <source>Attach</source>
+      <translation>첨부</translation>
+    </message>
+    <message>
+      <source>All Files (*);;Pictures (%1);;PDF Documents (*.pdf)</source>
+      <translation>모든 파일 (*);;이미지 (%1);;PDF 문서 (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Import to Notes</source>
+      <translation>메모로 가져오기</translation>
+    </message>
+    <message>
+      <source>Notes Documents (*.md *.markdown *.txt *.html *.htm);;All Files (*)</source>
+      <translation>메모 문서 (*.md *.markdown *.txt *.html *.htm);;모든 파일 (*)</translation>
+    </message>
+    <message>
+      <source>PDF Document</source>
+      <translation>PDF 문서</translation>
+    </message>
+    <message>
+      <source>Document</source>
+      <translation>문서</translation>
+    </message>
+    <message>
+      <source>Text File</source>
+      <translation>텍스트 파일</translation>
+    </message>
+    <message>
+      <source>Spreadsheet</source>
+      <translation>스프레드시트</translation>
+    </message>
+    <message>
+      <source>Presentation</source>
+      <translation>프레젠테이션</translation>
+    </message>
+    <message>
+      <source>Archive</source>
+      <translation>아카이브</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>오디오</translation>
+    </message>
+    <message>
+      <source>Video</source>
+      <translation>비디오</translation>
+    </message>
+    <message>
+      <source>1 page</source>
+      <translation>1페이지</translation>
+    </message>
+    <message>
+      <source>%1 pages</source>
+      <translation>%1페이지</translation>
+    </message>
+    <message>
+      <source>The file could not be read.</source>
+      <translation>파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file is too large to import into Notes.</source>
+      <translation>파일이 너무 커서 메모로 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file isn’t in a format that Notes can import.</source>
+      <translation>메모에서 가져올 수 있는 포맷의 파일이 아닙니다.</translation>
+    </message>
 </context>
 </TS>

@@ -113,12 +113,12 @@ void App::choosePictures(QQuickWindow *asker)
         if (format != "pdf")
             patterns << QStringLiteral("*.") + QString::fromLatin1(format);
     }
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Attach"));
+    auto *dialog = new QFileDialog(nullptr, tr("Attach"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Attach"));
-    dialog->setNameFilter(QStringLiteral("All Files (*);;Pictures (%1);;PDF Documents (*.pdf)").arg(patterns.join(QLatin1Char(' '))));
+    dialog->setLabelText(QFileDialog::Accept, tr("Attach"));
+    dialog->setNameFilter(tr("All Files (*);;Pictures (%1);;PDF Documents (*.pdf)").arg(patterns.join(QLatin1Char(' '))));
     const QStringList docs = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
     if (!docs.isEmpty() && QFileInfo(docs.first()).isDir())
         dialog->setDirectory(docs.first());
@@ -146,11 +146,11 @@ void App::choosePictures(QQuickWindow *asker)
 
 void App::chooseImportFiles()
 {
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import to Notes"));
+    auto *dialog = new QFileDialog(nullptr, tr("Import to Notes"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setNameFilter(QStringLiteral("Notes Documents (*.md *.markdown *.txt *.html *.htm);;All Files (*)"));
+    dialog->setNameFilter(tr("Notes Documents (*.md *.markdown *.txt *.html *.htm);;All Files (*)"));
     const QStringList docs = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
     if (!docs.isEmpty() && QFileInfo(docs.first()).isDir())
         dialog->setDirectory(docs.first());

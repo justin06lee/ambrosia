@@ -513,10 +513,10 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
 {
     const QString rawTarget = to.toLocalFile();
     if (!text_() || rawTarget.isEmpty())
-        return QStringLiteral("It can only be saved in a folder of this computer.");
+        return tr("It can only be saved in a folder of this computer.");
     const QString target = DocMeta::resolveSaveTarget(rawTarget);
     if (DocMeta::isLocked(target) || (QFileInfo(target).isDir() && DocMeta::isLocked(target + QStringLiteral("/TXT.rtf"))))
-        return QStringLiteral("The file is locked. Unlock it before saving.");
+        return tr("The file is locked. Unlock it before saving.");
     const QFileInfo info(target);
     const QDir parent = info.dir();
     // Made whole under a name of its own beside where it goes.
@@ -527,12 +527,12 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
             making = parent.filePath(name);
     }
     if (making.isEmpty())
-        return QStringLiteral("The folder “%1” can’t be written in.").arg(parent.dirName());
+        return tr("The folder “%1” can’t be written in.").arg(parent.dirName());
     const auto put = [&making](const QString &name, const QByteArray &bytes) {
         QFile file(making + QLatin1Char('/') + name);
         if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.flush()
             || (file.handle() >= 0 && ::fsync(file.handle()) != 0))
-            return file.errorString().isEmpty() ? QStringLiteral("The file “%1” couldn’t be written.").arg(name) : file.errorString();
+            return file.errorString().isEmpty() ? tr("The file “%1” couldn’t be written.").arg(name) : file.errorString();
         return QString();
     };
     QString failure = put(QStringLiteral("TXT.rtf"), rtf.toLatin1());
@@ -547,10 +547,10 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
         if (existedDir || info.exists() || info.isSymLink()) {
             old = making + QStringLiteral(".old");
             if (!QDir().rename(target, old))
-                failure = QStringLiteral("“%1” couldn’t be replaced.").arg(info.fileName());
+                failure = tr("“%1” couldn’t be replaced.").arg(info.fileName());
         }
         if (failure.isEmpty() && !QDir().rename(making, target)) {
-            failure = QStringLiteral("“%1” couldn’t be put in the folder “%2”.").arg(info.fileName(), parent.dirName());
+            failure = tr("“%1” couldn’t be put in the folder “%2”.").arg(info.fileName(), parent.dirName());
             if (!old.isEmpty())
                 QDir().rename(old, target);
         }
@@ -571,7 +571,7 @@ QString Editor::writePackage(const QUrl &to, const QString &rtf) const
 QString Editor::writeDocx(const QUrl &to, const QVariantMap &written) const
 {
     if (!text_())
-        return QStringLiteral("There is no document to save.");
+        return tr("There is no document to save.");
     // Each picture docx.mjs named, by the name model() gave it.
     const QHash<QString, QString> named = names();
     QList<std::pair<QString, QByteArray>> files;

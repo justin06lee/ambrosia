@@ -528,5 +528,141 @@
       <source>Favorite Styles</source>
       <translation>즐겨찾는 스타일</translation>
     </message>
-  </context>
+      <message>
+      <source>It is a folder without a rich text document’s text in it.</source>
+      <translation>리치 텍스트 문서의 텍스트가 없는 폴더입니다.</translation>
+    </message>
+    <message>
+      <source>The file could not be read.</source>
+      <translation>파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file is too large for TextEdit to open.</source>
+      <translation>파일이 너무 커서 텍스트 편집기에서 열 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file isn’t in a format that TextEdit can open.</source>
+      <translation>텍스트 편집기에서 열 수 있는 포맷의 파일이 아닙니다.</translation>
+    </message>
+    <message>
+      <source>The file cannot be opened using text encoding %1.</source>
+      <translation>텍스트 인코딩 %1을(를) 사용하여 파일을 열 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Invalid file path.</source>
+      <translation>유효하지 않은 파일 경로입니다.</translation>
+    </message>
+    <message>
+      <source>The file is locked. Unlock it before saving.</source>
+      <translation>파일이 잠겨 있습니다. 저장하기 전에 잠금을 해제하십시오.</translation>
+    </message>
+    <message>
+      <source>Could not write all bytes to file.</source>
+      <translation>파일에 모든 바이트를 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Could not flush file to disk.</source>
+      <translation>파일을 디스크에 저장하지 못했습니다.</translation>
+    </message>
+    <message>
+      <source>Open</source>
+      <translation>열기</translation>
+    </message>
+    <message>
+      <source>Attach</source>
+      <translation>첨부</translation>
+    </message>
+    <message>
+      <source>Invalid path.</source>
+      <translation>유효하지 않은 경로입니다.</translation>
+    </message>
+    <message>
+      <source>The original file could not be found.</source>
+      <translation>원본 파일을 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Could not replace existing package.</source>
+      <translation>기존 패키지를 대치할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Could not replace existing file.</source>
+      <translation>기존 파일을 대치할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The document could not be moved or renamed.</source>
+      <translation>문서를 이동하거나 이름을 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>It can only be saved in a folder of this computer.</source>
+      <translation>이 컴퓨터의 폴더에만 저장할 수 있습니다.</translation>
+    </message>
+    <message>
+      <source>The folder “%1” can’t be written in.</source>
+      <translation>“%1” 폴더에 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The file “%1” couldn’t be written.</source>
+      <translation>“%1” 파일을 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>“%1” couldn’t be replaced.</source>
+      <translation>“%1” 항목을 대치할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>“%1” couldn’t be put in the folder “%2”.</source>
+      <translation>“%1” 항목을 “%2” 폴더에 넣을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>There is no document to save.</source>
+      <translation>저장할 문서가 없습니다.</translation>
+    </message>
+    <message>
+      <source>DOCX/ODT saving requires KArchive.</source>
+      <translation>DOCX/ODT 저장에는 KArchive가 필요합니다.</translation>
+    </message>
+    <message>
+      <source>The document couldn’t be put together.</source>
+      <translation>문서를 구성할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>The document couldn’t be written completely.</source>
+      <translation>문서를 완전히 쓸 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Centered</source>
+      <translation>가운데 정렬</translation>
+    </message>
+    <message>
+      <source>Right aligned</source>
+      <translation>오른쪽 정렬</translation>
+    </message>
+    <message>
+      <source>Justified</source>
+      <translation>양쪽 정렬</translation>
+    </message>
+    <message>
+      <source>Left aligned</source>
+      <translation>왼쪽 정렬</translation>
+    </message>
+    <message>
+      <source>%1, Spacing %2×</source>
+      <translation>%1, 줄 간격 %2×</translation>
+    </message>
+    <message>
+      <source>Enter a marker position.</source>
+      <translation>표시자 위치를 입력하십시오.</translation>
+    </message>
+    <message>
+      <source>Enter a valid number.</source>
+      <translation>유효한 숫자를 입력하십시오.</translation>
+    </message>
+    <message>
+      <source>Position cannot be negative.</source>
+      <translation>위치는 음수일 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Position exceeds the text margin.</source>
+      <translation>위치가 텍스트 여백을 초과합니다.</translation>
+    </message>
+</context>
 </TS>

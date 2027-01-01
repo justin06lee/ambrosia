@@ -1,5 +1,7 @@
 #include "docx.h"
 
+#include <QCoreApplication>
+
 #if __has_include(<KZip>)
 #include <KArchiveDirectory>
 #include <KArchiveFile>
@@ -185,10 +187,10 @@ QString Docx::write(const QString &target, const QVariantMap &parts, const QList
     Q_UNUSED(target);
     Q_UNUSED(parts);
     Q_UNUSED(files);
-    return QStringLiteral("DOCX/ODT saving requires KArchive.");
+    return QCoreApplication::translate("Ambrosia", "DOCX/ODT saving requires KArchive.");
 #else
     if (target.isEmpty())
-        return QStringLiteral("It can only be saved in a folder of this computer.");
+        return QCoreApplication::translate("Ambrosia", "It can only be saved in a folder of this computer.");
     // Made whole in memory, then put in its place at once.
     QBuffer buffer;
     {
@@ -218,7 +220,7 @@ QString Docx::write(const QString &target, const QVariantMap &parts, const QList
             fine = zip.writeFile(file.first, file.second, 0100644, QString(), QString(), now, now, now);
         }
         if (!fine || !zip.close())
-            return zip.errorString().isEmpty() ? QStringLiteral("The document couldn’t be put together.") : zip.errorString();
+            return zip.errorString().isEmpty() ? QCoreApplication::translate("Ambrosia", "The document couldn’t be put together.") : zip.errorString();
     }
     QSaveFile out(target);
     if (!out.open(QIODevice::WriteOnly))
@@ -226,7 +228,7 @@ QString Docx::write(const QString &target, const QVariantMap &parts, const QList
     const QByteArray &payload = buffer.data();
     if (out.write(payload) != payload.size()) {
         out.cancelWriting();
-        return out.errorString().isEmpty() ? QStringLiteral("The document couldn’t be written completely.") : out.errorString();
+        return out.errorString().isEmpty() ? QCoreApplication::translate("Ambrosia", "The document couldn’t be written completely.") : out.errorString();
     }
     if (!out.commit())
         return out.errorString();

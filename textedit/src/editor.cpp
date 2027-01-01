@@ -1845,9 +1845,11 @@ QVariantMap Editor::rulerHere() const
     // As AppKit says a ruler: how it is aligned, and its line height in
     // times (none set: 0.0).
     const Qt::Alignment aligned = format.alignment() & Qt::AlignHorizontal_Mask;
-    const QString said = (aligned & Qt::AlignHCenter ? QStringLiteral("Centered") : aligned & Qt::AlignRight ? QStringLiteral("Right aligned")
-                          : aligned & Qt::AlignJustify ? QStringLiteral("Justified") : QStringLiteral("Left aligned"))
-        + QStringLiteral(", Spacing ") + QString::number(format.doubleProperty(Para::Multiple), 'f', 1) + QStringLiteral("×");
+    const QString alignLabel = aligned & Qt::AlignHCenter ? tr("Centered")
+        : aligned & Qt::AlignRight ? tr("Right aligned")
+        : aligned & Qt::AlignJustify ? tr("Justified")
+        : tr("Left aligned");
+    const QString said = tr("%1, Spacing %2×").arg(alignLabel, QString::number(format.doubleProperty(Para::Multiple), 'f', 1));
     return {{QStringLiteral("props"), props}, {QStringLiteral("tabs"), stops}, {QStringLiteral("said"), said}};
 }
 
