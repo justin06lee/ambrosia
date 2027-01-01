@@ -12,6 +12,8 @@ import "reminders.mjs" as Logic
 Rectangle {
     id: sheet
     objectName: "remListSheet"
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property bool dark: Theme.dark
@@ -206,9 +208,12 @@ Rectangle {
 
         // Headline ("New List" / "Edit Smart List" / "“X” Info") at (20, 20)
         Label {
-            x: 20
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 20
+            anchors.rightMargin: 20
             y: 20
-            width: parent.width - 40
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheet.editingSmartId !== "" ? qsTr("Edit Smart List")
                 : sheet.smartMode ? qsTr("New Smart List")
@@ -223,7 +228,9 @@ Rectangle {
 
         // Name row: "Name:" (20, 60) + input (71.5, 56, 391.5×24)
         Label {
-            x: 20
+            id: nameLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 60
             text: qsTr("Name:")
             textFormat: Text.PlainText
@@ -235,9 +242,11 @@ Rectangle {
         }
         Rectangle {
             id: nameBox
-            x: 71.5
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(71.5, nameLabel.implicitWidth + 28)
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 56
-            width: 391.5
             height: 24
             radius: 6
             color: sheet.dark ? "#1d1c1c" : "#ffffff"
@@ -258,9 +267,12 @@ Rectangle {
             TextInput {
                 id: name
                 objectName: "remListNameInput"
-                x: 7
-                width: parent.width - 14
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: TextInput.AlignLeft
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -304,7 +316,9 @@ Rectangle {
 
         // Color & Icon row (y=96..136)
         Label {
-            x: 23
+            id: colorLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 23
             y: 96
             text: qsTr("Color:")
             textFormat: Text.PlainText
@@ -315,7 +329,8 @@ Rectangle {
             color: sheet.inkPrimary
         }
         Grid {
-            x: 71.5
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(71.5, colorLabel.implicitWidth + 31)
             y: 96
             width: 168
             height: 40
@@ -359,7 +374,8 @@ Rectangle {
 
         // Vertical divider between Color and Icon (x=280, y=96, h=40)
         Rectangle {
-            x: 280
+            anchors.left: parent.left
+            anchors.leftMargin: 280
             y: 96
             width: 1
             height: 40
@@ -367,7 +383,9 @@ Rectangle {
         }
 
         Label {
-            x: 320.5
+            id: iconLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 320.5
             y: 96
             text: qsTr("Icon:")
             textFormat: Text.PlainText
@@ -382,7 +400,8 @@ Rectangle {
         Rectangle {
             id: iconBadge
             objectName: "remListIconBadge"
-            x: 362
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(362, 320.5 + iconLabel.implicitWidth + 10)
             y: 96
             width: 40
             height: 40
@@ -431,7 +450,8 @@ Rectangle {
 
         // Horizontal divider 1 (x=20, y=152, w=443)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 152
             width: 443
             height: 1
@@ -440,7 +460,9 @@ Rectangle {
 
         // List Type row (y=161)
         Label {
-            x: 20
+            id: listTypeLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 165
             text: qsTr("List Type:")
             textFormat: Text.PlainText
@@ -454,7 +476,8 @@ Rectangle {
         PopupButton {
             id: typePopup
             objectName: "remListTypePopup"
-            x: 87
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(87, 20 + listTypeLabel.implicitWidth + 9)
             y: 161
             width: 110
             height: 24
@@ -475,9 +498,11 @@ Rectangle {
         // Standard mode subtitle ("Organize using tags and other filters.")
         Label {
             visible: !sheet.smartMode
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 189
             width: 443
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Organize using tags and other filters.")
             textFormat: Text.PlainText
             font.pixelSize: 11
@@ -490,7 +515,8 @@ Rectangle {
         // Smart List filter rules section (visible when List Type is Smart List)
         Column {
             visible: sheet.smartMode
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 198
             width: 443
             spacing: 10
@@ -516,6 +542,7 @@ Rectangle {
                         id: tagsField
                         objectName: "remListTagsInput"
                         anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                        horizontalAlignment: TextInput.AlignLeft
                         verticalAlignment: TextInput.AlignVCenter; clip: true
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
                         selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
@@ -545,7 +572,7 @@ Rectangle {
                             Platform.MenuItem { text: qsTr("Select All"); enabled: tagsField.text.length > 0; onTriggered: tagsField.selectAll() }
                         }
                     }
-                    Label { visible: tagsField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: "#work #urgent"; color: Look.second; opacity: 0.6 }
+                    Label { visible: tagsField.text === ""; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 7; anchors.rightMargin: 7; horizontalAlignment: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; text: "#work #urgent"; color: Look.second; opacity: 0.6 }
                 }
             }
             Row {
@@ -588,6 +615,7 @@ Rectangle {
                     TextInput {
                         id: textField
                         anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                        horizontalAlignment: TextInput.AlignLeft
                         verticalAlignment: TextInput.AlignVCenter; clip: true
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.text
                         selectionColor: Look.selection; selectedTextColor: Look.text; selectByMouse: true
@@ -617,7 +645,7 @@ Rectangle {
                             Platform.MenuItem { text: qsTr("Select All"); enabled: textField.text.length > 0; onTriggered: textField.selectAll() }
                         }
                     }
-                    Label { visible: textField.text === ""; x: 7; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Optional text"); color: Look.second; opacity: 0.6 }
+                    Label { visible: textField.text === ""; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 7; anchors.rightMargin: 7; horizontalAlignment: Text.AlignLeft; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Optional text"); color: Look.second; opacity: 0.6 }
                 }
                 Item {
                     anchors.verticalCenter: parent.verticalCenter
@@ -648,7 +676,8 @@ Rectangle {
 
         // Horizontal divider 2 (x=20, y=height-57, w=443)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: parent.height - 57
             width: 443
             height: 1
@@ -658,7 +687,8 @@ Rectangle {
         // Bottom buttons: Cancel (319, h-40, 66×24) & OK (397, h-40, 66×24)
         PushButton {
             objectName: "remListCancelBtn"
-            x: 319
+            anchors.left: parent.left
+            anchors.leftMargin: 319
             y: parent.height - 40
             width: 66
             height: 24
@@ -668,7 +698,8 @@ Rectangle {
         }
         PushButton {
             objectName: "remListOkBtn"
-            x: 397
+            anchors.left: parent.left
+            anchors.leftMargin: 397
             y: parent.height - 40
             width: 66
             height: 24

@@ -1318,5 +1318,9 @@
     <source>Width</source>
     <translation>العرض</translation>
   </message>
+  <message>
+    <source>The original photos will be adjusted to the new date and time.</source>
+    <translation>سيتم تعديل الصور الأصلية إلى التاريخ والوقت الجديدين.</translation>
+  </message>
 </context>
 </TS>

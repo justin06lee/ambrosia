@@ -7,6 +7,8 @@ import Ambrosia
 Item {
     id: root
     objectName: "notesSmartComposer"
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property string folderName: "New Smart Folder"
@@ -137,7 +139,9 @@ Item {
         color: root.ground
 
         Text {
-            x: 20; y: 20.5
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20.5
             text: qsTr("New Folder")
             color: root.headingInk
             font.family: Theme.uiFont
@@ -148,7 +152,10 @@ Item {
         }
 
         Text {
-            x: 20; y: 56.5
+            id: sfNameLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 56.5
             text: qsTr("Name:")
             color: root.headingInk
             font.family: Theme.uiFont
@@ -159,8 +166,12 @@ Item {
 
         // Folder name field (70.5, 51, 628.5x26, r=6)
         Rectangle {
-            x: 70.5; y: 51
-            width: 628.5; height: 26
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(70.5, 20 + sfNameLabel.implicitWidth + 10)
+            anchors.right: parent.right
+            anchors.rightMargin: 19
+            y: 51
+            height: 26
             radius: 6
             color: root.fieldBg
             border.width: 1
@@ -170,6 +181,7 @@ Item {
                 anchors.fill: parent
                 anchors.topMargin: 1
                 anchors.leftMargin: 7; anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 text: root.folderName
                 onTextEdited: root.folderName = text
@@ -221,7 +233,9 @@ Item {
         Item {
             id: makeSmartCheck
             objectName: "notesSmartToggleCheck"
-            x: 20; y: 92; width: 220; height: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 92; width: 280; height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: qsTr("Make into Smart Folder")
@@ -233,6 +247,7 @@ Item {
                 event.accepted = true;
             }
             Rectangle {
+                anchors.left: parent.left
                 width: 16; height: 16; radius: 4
                 color: root.makeSmart ? root.chkOn : root.chkOff
                 Rectangle {
@@ -252,7 +267,9 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5
+                anchors.left: parent.left
+                anchors.leftMargin: 22
+                y: 0.5
                 text: qsTr("Make into Smart Folder")
                 color: root.ink
                 font.family: Theme.uiFont
@@ -264,7 +281,9 @@ Item {
         }
 
         Text {
-            x: 40; y: 110.5
+            anchors.left: parent.left
+            anchors.leftMargin: 40
+            y: 110.5
             text: qsTr("Organize using tags and other filters.")
             color: root.subInk
             font.family: Theme.uiFont
@@ -274,50 +293,58 @@ Item {
         }
 
         // Upper divider (20, 141.5, 678x1)
-        Rectangle { x: 20; y: 141.5; width: 678; height: 1; color: root.divider }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 141.5; width: 678; height: 1; color: root.divider }
 
-        Text {
-            x: 20; y: 163.5
-            text: qsTr("Include notes matching")
-            color: root.headingInk
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.variableAxes: ({ opsz: 13 })
-            renderType: Text.NativeRendering
-        }
+        Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 159
+            spacing: 8
 
-        // all / any popup (169.5, 159, 69x24, r=6)
-        PopupButton {
-            objectName: "notesSmartMatchPopup"
-            x: 169.5; y: 159; width: 69; height: 24; radius: 6
-            dark: root.dark
-            fillColor: root.btnBg
-            pressedColor: root.btnPressed
-            inkColor: root.ink
-            accessibleLabel: qsTr("Match mode")
-            items: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
-            current: root.matchMode
-            onChosen: (v) => root.matchMode = v
-            onMenuOpenChanged: root._openPopups += menuOpen ? 1 : -1
-        }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Include notes matching")
+                color: root.headingInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
+            }
 
-        Text {
-            x: 246.5; y: 163.5
-            text: qsTr("of the following filters:")
-            color: root.headingInk
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.variableAxes: ({ opsz: 13 })
-            renderType: Text.NativeRendering
+            // all / any popup (69x24, r=6)
+            PopupButton {
+                objectName: "notesSmartMatchPopup"
+                width: 69; height: 24; radius: 6
+                dark: root.dark
+                fillColor: root.btnBg
+                pressedColor: root.btnPressed
+                inkColor: root.ink
+                accessibleLabel: qsTr("Match mode")
+                items: [{ text: qsTr("all"), value: "all" }, { text: qsTr("any"), value: "any" }]
+                current: root.matchMode
+                onChosen: (v) => root.matchMode = v
+                onMenuOpenChanged: root._openPopups += menuOpen ? 1 : -1
+            }
+
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("of the following filters:")
+                color: root.headingInk
+                font.family: Theme.uiFont
+                font.pixelSize: 13
+                font.variableAxes: ({ opsz: 13 })
+                renderType: Text.NativeRendering
+            }
         }
 
         // Lower divider (20, 198.5, 678x1)
-        Rectangle { x: 20; y: 198.5; width: 678; height: 1; color: root.divider }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 198.5; width: 678; height: 1; color: root.divider }
 
         // Live Smart Folder filter rules (shown when makeSmart is enabled)
         Column {
             visible: root.makeSmart
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 207
             width: 678
             spacing: 4
@@ -333,7 +360,8 @@ Item {
 
                     PopupButton {
                         objectName: "notesSmartRuleKind_" + ruleRow.index
-                        x: 0; y: 0; width: 168; height: 24; small: true; radius: 6
+                        anchors.left: parent.left
+                        y: 0; width: 168; height: 24; small: true; radius: 6
                         dark: root.dark
                         fillColor: root.btnBg
                         pressedColor: root.btnPressed
@@ -346,7 +374,9 @@ Item {
                     }
 
                     Rectangle {
-                        x: 176; y: 0; width: 444; height: 24; radius: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 176
+                        y: 0; width: 444; height: 24; radius: 6
                         color: root.fieldBg
                         border.width: 1
                         border.color: root.fieldRim
@@ -355,6 +385,7 @@ Item {
                             objectName: "notesSmartRuleInput_" + ruleRow.index
                             anchors.fill: parent
                             anchors.leftMargin: 7; anchors.rightMargin: 7
+                            horizontalAlignment: TextInput.AlignLeft
                             verticalAlignment: TextInput.AlignVCenter
                             text: ruleRow.value
                             onTextEdited: root.setRuleValue(ruleRow.index, text)
@@ -399,7 +430,10 @@ Item {
                             }
                             Text {
                                 visible: parent.text === ""
+                                anchors.left: parent.left
+                                anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignLeft
                                 text: root.kindPlaceholder(ruleRow.kind)
                                 color: root.dark ? "#777777" : "#999999"
                                 font: parent.font
@@ -409,14 +443,18 @@ Item {
                     }
 
                     Rectangle {
-                        x: 626; y: 0; width: 24; height: 24; radius: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 626
+                        y: 0; width: 24; height: 24; radius: 6
                         color: addMa.pressed ? root.btnPressed : root.btnBg
                         opacity: rulesModel.count < 3 ? 1.0 : 0.4
                         Text { anchors.centerIn: parent; text: "+"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; renderType: Text.NativeRendering }
                         MouseArea { id: addMa; anchors.fill: parent; enabled: rulesModel.count < 3; onClicked: root.addRule() }
                     }
                     Rectangle {
-                        x: 654; y: 0; width: 24; height: 24; radius: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 654
+                        y: 0; width: 24; height: 24; radius: 6
                         color: remMa.pressed ? root.btnPressed : root.btnBg
                         opacity: rulesModel.count > 1 ? 1.0 : 0.4
                         Text { anchors.centerIn: parent; text: "−"; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 14; renderType: Text.NativeRendering }
@@ -429,7 +467,9 @@ Item {
         Rectangle {
             id: cancelBtn
             objectName: "notesSmartCancelBtn"
-            x: 530; y: 286; width: 80; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 530
+            y: 286; width: 80; height: 24; radius: 6
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim
@@ -451,7 +491,9 @@ Item {
         Rectangle {
             id: okBtn
             objectName: "notesSmartOkBtn"
-            x: 618; y: 286; width: 80; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 618
+            y: 286; width: 80; height: 24; radius: 6
             color: okMa.pressed ? root.btnPressed : root.btnBg
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: root.fieldRim

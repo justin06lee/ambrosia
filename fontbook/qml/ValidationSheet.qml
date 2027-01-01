@@ -10,6 +10,8 @@ import FontBook
 // pixel-matched to macOS 27.3 Golden Gate Font Book Font Validation (640×502 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property bool dark: Look.dark
@@ -148,15 +150,15 @@ Item {
     readonly property string summaryHeadline: {
         const errs = Number(report?.errors ?? 0);
         const warns = Number(report?.warnings ?? 0);
-        if (errs > 0) return "Serious problems were found.";
-        if (warns > 0) return "Minor problems were found.";
-        return "No problems were found.";
+        if (errs > 0) return qsTr("Serious problems were found.");
+        if (warns > 0) return qsTr("Minor problems were found.");
+        return qsTr("No problems were found.");
     }
 
     readonly property string passedSentence: {
         const n = Number(report?.passed ?? 0);
-        if (n === 1) return "1 font file passed. This file should be safe to use.";
-        return n + " font files passed. These files should be safe to use.";
+        if (n === 1) return qsTr("1 font file passed. This file should be safe to use.");
+        return qsTr("%1 font files passed. These files should be safe to use.").arg(n);
     }
 
     readonly property color cardBg: dark ? "#252221" : "#ffffff"
@@ -230,7 +232,8 @@ Item {
         // Top 52 pt macOS 27.3 toolbar
         Rectangle {
             id: toolbar
-            x: 0; y: 0
+            anchors.left: parent.left
+            y: 0
             width: parent.width
             height: 52
             topLeftRadius: 14
@@ -239,7 +242,8 @@ Item {
 
             // Traffic lights (red closes the validation sheet)
             Row {
-                x: 18
+                anchors.left: parent.left
+                anchors.leftMargin: 18
                 y: 18.5
                 spacing: 7.5
                 Repeater {
@@ -267,7 +271,8 @@ Item {
             }
 
             Label {
-                x: 108.5
+                anchors.left: parent.left
+                anchors.leftMargin: 108.5
                 anchors.verticalCenter: parent.verticalCenter
                 text: sheet.mode === "validate" ? qsTr("Font Validation") : qsTr("Manage Duplicates")
                 textFormat: Text.PlainText
@@ -282,7 +287,8 @@ Item {
             Rectangle {
                 id: filterCap
                 visible: sheet.mode === "validate"
-                x: 272.5
+                anchors.left: parent.left
+                anchors.leftMargin: 272.5
                 y: 8
                 width: 171.5
                 height: 36
@@ -296,12 +302,15 @@ Item {
                 Keys.onSpacePressed: filterMenu.open(filterAnchor)
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } filterMenu.open(filterAnchor); }
 
-                Item { id: filterAnchor; x: 0; y: parent.height + 2; width: 1; height: 1 }
+                Item { id: filterAnchor; anchors.left: parent.left; y: parent.height + 2; width: 1; height: 1 }
 
                 Label {
-                    x: 13
-                    width: parent.width - 36
+                    anchors.left: parent.left
+                    anchors.leftMargin: 13
+                    anchors.right: parent.right
+                    anchors.rightMargin: 23
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: sheet.filterLabel
                     textFormat: Text.PlainText
@@ -364,7 +373,8 @@ Item {
             Rectangle {
                 id: searchCap
                 visible: sheet.mode === "validate"
-                x: 451.5
+                anchors.left: parent.left
+                anchors.leftMargin: 451.5
                 y: 8
                 width: 180.5
                 height: 36
@@ -374,7 +384,8 @@ Item {
                 border.color: searchInput.activeFocus ? Theme.accent.bg : sheet.capBorder
 
                 Shape {
-                    x: 11.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 11.5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 14
                     height: 14
@@ -398,7 +409,8 @@ Item {
 
                 Label {
                     visible: searchInput.text.length === 0
-                    x: 33
+                    anchors.left: parent.left
+                    anchors.leftMargin: 35
                     anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Search")
                     textFormat: Text.PlainText
@@ -411,9 +423,12 @@ Item {
 
                 TextInput {
                     id: searchInput
-                    x: 33
-                    width: parent.width - (text.length > 0 ? 56 : 44)
+                    anchors.left: parent.left
+                    anchors.leftMargin: 33
+                    anchors.right: parent.right
+                    anchors.rightMargin: text.length > 0 ? 23 : 11
                     height: parent.height
+                    horizontalAlignment: TextInput.AlignLeft
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     text: sheet.searchQuery
@@ -470,7 +485,8 @@ Item {
         Rectangle {
             id: valBox
             visible: sheet.mode === "validate"
-            x: 19.5
+            anchors.left: parent.left
+            anchors.leftMargin: 19.5
             y: 72
             width: 600.5
             height: 270
@@ -489,9 +505,11 @@ Item {
 
                 // Background alternating rounded-pill zebra bands (every odd row, 24 pt tall)
                 Column {
-                    x: 9.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9.5
                     y: 17
-                    width: parent.width - 19
                     spacing: 0
                     Repeater {
                         model: Math.max(10, sheet.filteredResults.length)
@@ -507,9 +525,11 @@ Item {
 
                 Column {
                     id: valRowsCol
-                    x: 9.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: 9.5
+                    anchors.right: parent.right
+                    anchors.rightMargin: 9.5
                     y: 13
-                    width: parent.width - 19
                     spacing: 0
 
                     Repeater {
@@ -535,7 +555,8 @@ Item {
 
                                 // Disclosure chevron (>)
                                 Item {
-                                    x: 4
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 4
                                     y: 4
                                     width: 16
                                     height: 16
@@ -543,7 +564,7 @@ Item {
                                         anchors.centerIn: parent
                                         width: 8
                                         height: 8
-                                        rotation: resRow.isExpanded ? 90 : 0
+                                        rotation: resRow.isExpanded ? 90 : (Theme.isRtl ? 180 : 0)
                                         preferredRendererType: Shape.CurveRenderer
                                         ShapePath {
                                             strokeColor: sheet.dark ? "#9c9a98" : "#6b6b6b"
@@ -563,7 +584,8 @@ Item {
 
                                 // Row checkbox (disabled for system fonts, checkable for user fonts)
                                 Rectangle {
-                                    x: 17
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 17
                                     y: 4.5
                                     width: 15
                                     height: 15
@@ -595,9 +617,12 @@ Item {
 
                                 // Font filename
                                 Label {
-                                    x: 39
-                                    width: parent.width - 74
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 39
+                                    anchors.right: parent.right
+                                    anchors.rightMargin: 35
                                     anchors.verticalCenter: parent.verticalCenter
+                                    horizontalAlignment: Text.AlignLeft
                                     elide: Text.ElideRight
                                     text: resRow.modelData.name || resRow.modelData.family || ""
                                     textFormat: Text.PlainText
@@ -649,15 +674,18 @@ Item {
                             Column {
                                 id: issueCol
                                 visible: resRow.isExpanded
-                                x: 39
+                                anchors.left: parent.left
+                                anchors.leftMargin: 39
+                                anchors.right: parent.right
+                                anchors.rightMargin: 35
                                 y: 24
-                                width: parent.width - 74
                                 spacing: 2
                                 Repeater {
                                     model: resRow.issueList
                                     delegate: Label {
                                         required property string modelData
                                         width: issueCol.width
+                                        horizontalAlignment: Text.AlignLeft
                                         wrapMode: Text.WordWrap
                                         text: modelData
                                         textFormat: Text.PlainText
@@ -677,7 +705,8 @@ Item {
         // Validation controls & summary below the list box (y=348..450)
         Item {
             visible: sheet.mode === "validate"
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 347.5
             width: 600
             height: 100
@@ -685,13 +714,15 @@ Item {
             // "Select all fonts" checkbox row
             Item {
                 id: selectAllRow
-                x: 0; y: 0
+                anchors.left: parent.left
+                y: 0
                 width: 160
                 height: 16
                 readonly property bool canSelect: sheet.removableResults.length > 0
 
                 Rectangle {
-                    x: 0; y: 0
+                    anchors.left: parent.left
+                    y: 0
                     width: 15
                     height: 15
                     radius: 4
@@ -715,8 +746,10 @@ Item {
                 }
 
                 Label {
-                    x: 19
+                    anchors.left: parent.left
+                    anchors.leftMargin: 19
                     y: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Select all fonts")
                     textFormat: Text.PlainText
                     font.pixelSize: 11
@@ -735,9 +768,10 @@ Item {
             }
 
             Label {
-                x: 0
+                anchors.left: parent.left
                 y: 19.5
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Fonts installed either as part of the system or by system utilities cannot be selected for removal.")
                 textFormat: Text.PlainText
@@ -749,9 +783,10 @@ Item {
             }
 
             Label {
-                x: 0
+                anchors.left: parent.left
                 y: 53.5
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 text: sheet.summaryHeadline
                 textFormat: Text.PlainText
                 font.pixelSize: 11
@@ -762,7 +797,8 @@ Item {
             }
 
             Row {
-                x: 3
+                anchors.left: parent.left
+                anchors.leftMargin: 3
                 y: 77
                 spacing: 11.5
                 Rectangle {
@@ -822,7 +858,8 @@ Item {
         // Duplicates list (mode === "duplicates") in the same 640×502 frame
         Rectangle {
             visible: sheet.mode === "duplicates"
-            x: 19.5
+            anchors.left: parent.left
+            anchors.leftMargin: 19.5
             y: 72
             width: 600.5
             height: 356
@@ -870,7 +907,8 @@ Item {
                                 model: modelData.copies || []
                                 delegate: Row {
                                     required property var modelData
-                                    x: 10
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 10
                                     width: dupCol.width - 10
                                     spacing: 8
                                     Label {
@@ -899,7 +937,8 @@ Item {
         // Bottom footer: circular '?' help button (left) + Remove Checked / Done (right)
         Rectangle {
             id: helpBtn
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 458
             width: 24
             height: 24
@@ -930,7 +969,8 @@ Item {
         // Inline help popover above '?' button
         Rectangle {
             visible: sheet.helpOpen
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 382
             width: 340
             height: helpText.implicitHeight + 18
@@ -941,8 +981,12 @@ Item {
             z: 20
             Label {
                 id: helpText
-                x: 10; y: 9
-                width: parent.width - 20
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 10
+                y: 9
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Green check: font passed validation. Yellow warning: minor problems found. Red error: serious problems found; user-installed fonts can be checked and removed.")
                 textFormat: Text.PlainText
@@ -956,7 +1000,8 @@ Item {
             id: removeBtn
             visible: sheet.mode === "validate"
             readonly property bool canRemove: sheet.checkedFiles.length > 0
-            x: 490.5
+            anchors.left: parent.left
+            anchors.leftMargin: 490.5
             y: 458
             width: 129.5
             height: 24

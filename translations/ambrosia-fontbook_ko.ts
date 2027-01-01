@@ -761,5 +761,25 @@ already installed</source><translation>이 서체의 버전이
         <source>“%1” is too large for Font Book to read.</source>
         <translation>“%1” 파일이 너무 커서 서체 관리자에서 읽을 수 없습니다.</translation>
     </message>
+    <message>
+        <source>Serious problems were found.</source>
+        <translation>심각한 문제가 발견되었습니다.</translation>
+    </message>
+    <message>
+        <source>Minor problems were found.</source>
+        <translation>경미한 문제가 발견되었습니다.</translation>
+    </message>
+    <message>
+        <source>No problems were found.</source>
+        <translation>발견된 문제가 없습니다.</translation>
+    </message>
+    <message>
+        <source>1 font file passed. This file should be safe to use.</source>
+        <translation>1개의 서체 파일이 통과했습니다. 이 파일은 안전하게 사용할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>%1 font files passed. These files should be safe to use.</source>
+        <translation>%1개의 서체 파일이 통과했습니다. 이 파일은 안전하게 사용할 수 있습니다.</translation>
+    </message>
 </context>
 </TS>

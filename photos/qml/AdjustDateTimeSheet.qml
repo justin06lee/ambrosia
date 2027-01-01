@@ -7,6 +7,8 @@ import Ambrosia
 // IPXAdjustAssetsDateTimeViewController.nib (611×582 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 611
     implicitHeight: 582
@@ -181,7 +183,9 @@ Item {
         // Top-left photo thumbnail preview (x=16, y=16, 228×170)
         Rectangle {
             visible: sheet.showPreview
-            x: 16; y: 16; width: 228; height: 170; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            y: 16; width: 228; height: 170; radius: 6
             color: Theme.dark ? "#141414" : "#f0f0f0"
             border.width: 1; border.color: Theme.dark ? "#303030" : "#dcdcdc"
             clip: true
@@ -196,7 +200,10 @@ Item {
 
         // Heading & photo title
         Text {
-            x: 258; y: 16.5; width: 341
+            anchors.left: parent.left
+            anchors.leftMargin: 258
+            y: 16.5; width: 341
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Adjust date and time of selected photos")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -204,7 +211,10 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 258; y: 48.5; width: 341; elide: Text.ElideRight
+            anchors.left: parent.left
+            anchors.leftMargin: 258
+            y: 48.5; width: 341; elide: Text.ElideRight
+            horizontalAlignment: Text.AlignLeft
             text: sheet.photoTitle
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -215,7 +225,9 @@ Item {
 
         // Original date row
         Text {
-            x: 248; y: 78.5; width: 66.5
+            anchors.left: parent.left
+            anchors.leftMargin: 248
+            y: 78.5; width: 66.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Original:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -224,7 +236,13 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 334; y: 78.5; width: 250
+            anchors.left: parent.left
+            anchors.leftMargin: 334
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            y: 78.5
+            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignLeft
             text: sheet.originalDateText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 }); font.features: ({ "tnum": 1 })
@@ -234,7 +252,9 @@ Item {
 
         // Adjusted date row + DatePicker + Stepper
         Text {
-            x: 248; y: 100; width: 66.5; height: 26
+            anchors.left: parent.left
+            anchors.leftMargin: 248
+            y: 100; width: 66.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Adjusted:")
@@ -244,13 +264,16 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 322.5; y: 99.5; width: 165; height: 26; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 322.5
+            y: 99.5; width: Theme.isRtl ? 236 : 165; height: 26; radius: 7
             color: sheet.dpFill
             border.width: 1
             border.color: adjInput.activeFocus ? "#017aff" : sheet.dpRim
             TextInput {
                 id: adjInput
-                anchors.fill: parent; anchors.leftMargin: 10.5; anchors.rightMargin: 1; anchors.topMargin: 1
+                anchors.fill: parent; anchors.leftMargin: 10.5; anchors.rightMargin: Theme.isRtl ? 8 : 1; anchors.topMargin: 1
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.adjustedDateText
                 onTextEdited: {
@@ -260,11 +283,11 @@ Item {
                         sheet.adjustedMs = parsed;
                         sheet.deltaText = Number.isFinite(sheet.originalMs) && sheet.originalMs > 0
                             ? sheet.formatDeltaText((parsed - sheet.originalMs) / 60000)
-                            : "The original photos will be adjusted to the new date and time.";
+                            : qsTr("The original photos will be adjusted to the new date and time.");
                     } else {
                         sheet.deltaText = text === sheet.originalDateText
-                            ? "The original photos will not be adjusted."
-                            : "The original photos will be adjusted to the new date and time.";
+                            ? qsTr("The original photos will not be adjusted.")
+                            : qsTr("The original photos will be adjusted to the new date and time.");
                     }
                 }
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -305,12 +328,18 @@ Item {
             }
         }
         Rectangle {
-            x: 490.5; y: 100.5; width: 19.5; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.isRtl ? 561.5 : 490.5
+            y: 100.5; width: 19.5; height: 24; radius: 6
             color: sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
             Rectangle {
-                x: 3; y: 11.5; width: parent.width - 6; height: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 3
+                anchors.right: parent.right
+                anchors.rightMargin: 3
+                y: 11.5; height: 1
                 color: sheet.dark ? "#555353" : "#cbcbcb"
             }
             Canvas {
@@ -339,7 +368,10 @@ Item {
 
         // Delta caption
         Text {
-            x: 323.5; y: 141; width: 280
+            anchors.left: parent.left
+            anchors.leftMargin: 323.5
+            y: 141; width: 280
+            horizontalAlignment: Text.AlignLeft
             text: sheet.deltaText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 11 })
@@ -350,12 +382,16 @@ Item {
         // Interactive world time zone band map (x=16, y=220, 578×244)
         Rectangle {
             visible: sheet.showMap
-            x: 16; y: 220; width: 578; height: 244; radius: 8
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            y: 220; width: 578; height: 244; radius: 8
             color: Theme.dark ? "#132234" : "#cfe3f6"
             border.width: 1; border.color: Theme.dark ? "#2c3c4f" : "#b5cde4"
             clip: true
 
             Row {
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
                 anchors.fill: parent
                 Repeater {
                     model: 24
@@ -387,7 +423,9 @@ Item {
 
         // Time Zone row
         Text {
-            x: 132; y: 473.5; width: 84.5
+            anchors.left: parent.left
+            anchors.leftMargin: 132
+            y: 473.5; width: 84.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Time Zone:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -396,7 +434,10 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 225; y: 473.5; width: 245; elide: Text.ElideRight
+            anchors.left: parent.left
+            anchors.leftMargin: 225
+            y: 473.5; width: 245; elide: Text.ElideRight
+            horizontalAlignment: Text.AlignLeft
             text: sheet.timeZoneText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
             font.variableAxes: ({ opsz: 13 })
@@ -406,7 +447,9 @@ Item {
 
         // Closest City row + ComboBox
         Text {
-            x: 132; y: 493.5; width: 84.5; height: 26
+            anchors.left: parent.left
+            anchors.leftMargin: 132
+            y: 493.5; width: 84.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Closest City:")
@@ -417,7 +460,9 @@ Item {
         }
         Rectangle {
             id: cityCombo
-            x: 224; y: 493; width: 247; height: 26; radius: 7.5
+            anchors.left: parent.left
+            anchors.leftMargin: 224
+            y: 493; width: 247; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: cityInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -425,6 +470,7 @@ Item {
             TextInput {
                 id: cityInput
                 anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 32
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.closestCity
                 onTextChanged: sheet.closestCity = text
@@ -491,7 +537,9 @@ Item {
 
         // Bottom buttons: Revert, Cancel, Adjust
         Rectangle {
-            x: 20; y: 538; width: 63.5; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 538; width: 63.5; height: 24; radius: 7
             color: revMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -514,7 +562,9 @@ Item {
         }
 
         Rectangle {
-            x: 443; y: 538; width: 68; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 443
+            y: 538; width: 68; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: sheet.fieldRim
@@ -531,7 +581,9 @@ Item {
         }
 
         Rectangle {
-            x: 523; y: 538; width: 68; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 523
+            y: 538; width: 68; height: 24; radius: 7
             color: adjMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
@@ -555,7 +607,8 @@ Item {
         // City dropdown popup
         Rectangle {
             visible: sheet.cityMenuOpen
-            x: cityCombo.x; y: cityCombo.y - 184
+            anchors.left: cityCombo.left
+            y: cityCombo.y - 184
             width: cityCombo.width; height: 180; radius: 8; z: 25
             color: Theme.dark ? "#2a2a2a" : "#ffffff"
             border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
@@ -572,7 +625,13 @@ Item {
                             width: cityCol.width; height: 22; radius: 4
                             color: cMa.containsMouse ? "#017aff" : "transparent"
                             Text {
-                                x: 10; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignLeft
+                                elide: Text.ElideRight
                                 text: modelData.city
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: cMa.containsMouse ? "#ffffff" : sheet.labelInk

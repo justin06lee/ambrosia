@@ -761,5 +761,25 @@ already installed</source><translation>يوجد إصدار من هذا الخط
         <source>“%1” is too large for Font Book to read.</source>
         <translation>«%1» كبير جداً بحيث لا يمكن لدفتر الخطوط قراءته.</translation>
     </message>
+    <message>
+        <source>Serious problems were found.</source>
+        <translation>تم العثور على مشاكل خطيرة.</translation>
+    </message>
+    <message>
+        <source>Minor problems were found.</source>
+        <translation>تم العثور على مشاكل بسيطة.</translation>
+    </message>
+    <message>
+        <source>No problems were found.</source>
+        <translation>لم يتم العثور على أي مشاكل.</translation>
+    </message>
+    <message>
+        <source>1 font file passed. This file should be safe to use.</source>
+        <translation>اجتاز ملف خط واحد الفحص. يُفترض أن يكون هذا الملف آمنًا للاستخدام.</translation>
+    </message>
+    <message>
+        <source>%1 font files passed. These files should be safe to use.</source>
+        <translation>اجتاز %1 من ملفات الخطوط الفحص. يُفترض أن تكون هذه الملفات آمنة للاستخدام.</translation>
+    </message>
 </context>
 </TS>

@@ -9,6 +9,8 @@ import Ambrosia
 // decrypt the note back to plaintext Markdown.
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -131,7 +133,10 @@ Item {
 
         // Heading
         Text {
-            x: 20; y: 20; width: 360
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20; width: 360
+            horizontalAlignment: Text.AlignLeft
             text: sheet.isSet ? qsTr("Lock Note") : qsTr("Remove Lock")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -142,11 +147,14 @@ Item {
 
         // Subtitle
         Text {
-            x: 20; y: 40; width: 360
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 40; width: 360
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheet.isSet
-                ? ("Set a password to encrypt “" + sheet.noteTitle + "” on disk.")
-                : ("Enter the password to remove encryption from “" + sheet.noteTitle + "”.")
+                ? qsTr("Set a password to encrypt “%1” on disk.").arg(sheet.noteTitle)
+                : qsTr("Enter the password to remove encryption from “%1”.").arg(sheet.noteTitle)
             font.family: Theme.uiFont
             font.pixelSize: 12
             color: sheet.mutedInk
@@ -155,7 +163,9 @@ Item {
 
         // Password row
         Text {
-            x: 20; y: 74; width: 78
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 74; width: 78
             horizontalAlignment: Text.AlignRight
             text: qsTr("Password:")
             font.family: Theme.uiFont
@@ -164,7 +174,9 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 106; y: 69; width: 274; height: 26; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 106
+            y: 69; width: 274; height: 26; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -173,6 +185,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.role: Accessible.EditableText
@@ -222,7 +235,9 @@ Item {
         // Verify row (set mode)
         Text {
             visible: sheet.isSet
-            x: 20; y: 110; width: 78
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 110; width: 78
             horizontalAlignment: Text.AlignRight
             text: qsTr("Verify:")
             font.family: Theme.uiFont
@@ -232,7 +247,9 @@ Item {
         }
         Rectangle {
             visible: sheet.isSet
-            x: 106; y: 105; width: 274; height: 26; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 106
+            y: 105; width: 274; height: 26; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: verifyInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -241,6 +258,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.role: Accessible.EditableText
@@ -290,7 +308,9 @@ Item {
         // Hint row (set mode)
         Text {
             visible: sheet.isSet
-            x: 20; y: 146; width: 78
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 146; width: 78
             horizontalAlignment: Text.AlignRight
             text: qsTr("Hint:")
             font.family: Theme.uiFont
@@ -300,7 +320,9 @@ Item {
         }
         Rectangle {
             visible: sheet.isSet
-            x: 106; y: 141; width: 274; height: 26; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 106
+            y: 141; width: 274; height: 26; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: hintInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -309,6 +331,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -349,7 +372,10 @@ Item {
                 }
                 Text {
                     visible: hintInput.text === ""
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Optional")
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -361,9 +387,11 @@ Item {
 
         // Validation / error line
         Text {
-            x: 106
+            anchors.left: parent.left
+            anchors.leftMargin: 106
             y: sheet.isSet ? 176 : 104
             width: 274
+            horizontalAlignment: Text.AlignLeft
             visible: text !== ""
             text: sheet.errorText !== "" ? sheet.errorText : (sheet.mismatch ? qsTr("Passwords do not match.") : "")
             textFormat: Text.PlainText
@@ -375,7 +403,8 @@ Item {
 
         // Cancel button
         Rectangle {
-            x: 184
+            anchors.left: parent.left
+            anchors.leftMargin: 184
             y: card.height - 44
             width: 84
             height: 24
@@ -396,7 +425,8 @@ Item {
 
         // Primary action button
         Rectangle {
-            x: 276
+            anchors.left: parent.left
+            anchors.leftMargin: 276
             y: card.height - 44
             width: 104
             height: 24
