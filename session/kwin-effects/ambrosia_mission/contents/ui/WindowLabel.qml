@@ -5,6 +5,8 @@ import Ambrosia
 // on a capsule.
 Item {
     id: label
+    LayoutMirroring.enabled: Qt.locale().name.startsWith("ar")
+    LayoutMirroring.childrenInherit: true
 
     property string text
     // Draws the app's icon, filling its parent.
@@ -33,8 +35,9 @@ Item {
     }
 
     Loader {
-        x: label.pad
-        y: (label.height - height) / 2
+        anchors.left: parent.left
+        anchors.leftMargin: label.pad
+        anchors.verticalCenter: parent.verticalCenter
         width: label.iconSize
         height: label.iconSize
         sourceComponent: label.icon
@@ -42,9 +45,12 @@ Item {
 
     Label {
         id: title
-        x: label.pad + label.iconSize + Theme.space.s2
-        width: label.width - x - label.pad
+        anchors.left: parent.left
+        anchors.leftMargin: label.pad + label.iconSize + Theme.space.s2
+        anchors.right: parent.right
+        anchors.rightMargin: label.pad
         height: label.height
+        horizontalAlignment: Text.AlignLeft
         text: label.text
         style: Theme.text.callout
         elide: Text.ElideRight

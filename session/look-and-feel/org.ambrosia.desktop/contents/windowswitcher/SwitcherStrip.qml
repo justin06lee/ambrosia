@@ -10,6 +10,8 @@ import "icons.js" as Icons
 // selection halo hugging the visible tile, and a crisp bold label at the foot.
 Item {
     id: strip
+    LayoutMirroring.enabled: isArabic
+    LayoutMirroring.childrenInherit: true
 
     // Rows with at least a `caption`.
     property var model
@@ -81,13 +83,17 @@ Item {
 
     WheelHandler {
         onWheel: event => {
-            const d = event.angleDelta.x !== 0 ? -event.angleDelta.x : -event.angleDelta.y;
+            const rawX = strip.isArabic ? event.angleDelta.x : -event.angleDelta.x;
+            const d = event.angleDelta.x !== 0 ? rawX : -event.angleDelta.y;
             if (d !== 0) strip.stepped(d > 0 ? 1 : -1);
         }
     }
 
     Row {
-        x: strip.margin
+        LayoutMirroring.enabled: false
+        layoutDirection: strip.isArabic ? Qt.RightToLeft : Qt.LeftToRight
+        anchors.left: parent.left
+        anchors.leftMargin: strip.margin
         y: strip.vPad
         spacing: strip.gap
 
