@@ -1140,5 +1140,29 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>Welcome to Mail</source>
         <translation>Mail에 오신 것을 환영합니다</translation>
     </message>
+    <message>
+        <source>Choose a location for the new mailbox, then enter a name for it.</source>
+        <translation>새로운 메일상자의 위치를 선택한 다음 이름을 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Quota information is up to date.</source>
+        <translation>할당량 정보가 최신 상태입니다.</translation>
+    </message>
+    <message>
+        <source>Overall</source>
+        <translation>전체</translation>
+    </message>
+    <message>
+        <source>Local Mail Store</source>
+        <translation>로컬 메일 저장소</translation>
+    </message>
+    <message>
+        <source>%1 (1 message)</source>
+        <translation>%1 (메시지 1개)</translation>
+    </message>
+    <message>
+        <source>%1 (%2 messages)</source>
+        <translation>%1 (메시지 %2개)</translation>
+    </message>
 </context>
 </TS>

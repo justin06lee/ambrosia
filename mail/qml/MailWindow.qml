@@ -1094,7 +1094,10 @@ Window {
         }
         imapQuotaSheet.quotaOptions = qOpts;
         imapQuotaSheet.selectedQuota = "Overall";
-        imapQuotaSheet.open(rows, formatQuotaBytes(totalBytes) + " (" + msgs.length + " messages)", "Local Mail Store");
+        const usedLabel = msgs.length === 1
+            ? qsTr("%1 (1 message)").arg(formatQuotaBytes(totalBytes))
+            : qsTr("%1 (%2 messages)").arg(formatQuotaBytes(totalBytes)).arg(msgs.length);
+        imapQuotaSheet.open(rows, usedLabel, qsTr("Local Mail Store"));
     }
     function openDynamicError(title, detail, secText, priText, onSec, onPri) { dynamicErrorSheet.open(title, detail, secText, priText, onSec, onPri); }
     function openTrackingProtection() { trackingProtectionSheet.open(); }

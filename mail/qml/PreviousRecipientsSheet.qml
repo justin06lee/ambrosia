@@ -9,6 +9,8 @@ import Mail
 // 4-column Name / Email / Last Used table, Remove From List and Add to Contacts).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 408
     implicitHeight: 340
@@ -163,7 +165,7 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: sheet.matchNib ? undefined : parent
-        x: 0; y: 0
+        y: 0
         width: 408
         height: 340
         radius: sheet.matchNib ? 0 : 16
@@ -192,7 +194,7 @@ Item {
 
         // Top-left circular ? help button (x=20.5, y=5.5, 24×24, r=12)
         Rectangle {
-            x: 20.5; y: 5.5; width: 24; height: 24; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 20.5; y: 5.5; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -207,14 +209,14 @@ Item {
 
         // Top-right pill Search field (x=226, y=4, w=163, h=26, r=13)
         Rectangle {
-            x: 226; y: 4; width: 163; height: 26; radius: 13
+            anchors.left: parent.left; anchors.leftMargin: 226; y: 4; width: 163; height: 26; radius: 13
             color: sheet.fieldFill
             border.width: 1
             border.color: searchInput.activeFocus ? "#017aff" : sheet.fieldRim
 
             // Search magnifying glass icon
             Canvas {
-                x: 8; y: 6; width: 14; height: 14
+                anchors.left: parent.left; anchors.leftMargin: 8; y: 6; width: 14; height: 14
                 property color iconColor: sheet.placeholderInk
                 onIconColorChanged: requestPaint()
                 onPaint: {
@@ -234,9 +236,11 @@ Item {
 
             Text {
                 visible: searchInput.text.length === 0
-                x: 25
+                anchors.left: parent.left; anchors.leftMargin: 25
+                anchors.right: parent.right; anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 1.5
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Search")
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 font.variableAxes: ({ opsz: 12 })
@@ -249,6 +253,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 25
                 anchors.rightMargin: 10
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 12
                 font.variableAxes: ({ opsz: 12 })
@@ -278,18 +283,19 @@ Item {
         }
 
         // Full-width table (y=34..276)
-        Rectangle { x: 0; y: 34; width: parent.width; height: 242; color: sheet.dark ? "#1e1e1e" : "#ffffff" }
-        Rectangle { x: 0; y: 34; width: parent.width; height: 1; color: sheet.boxBorder }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 34; height: 242; color: sheet.dark ? "#1e1e1e" : "#ffffff" }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 34; height: 1; color: sheet.boxBorder }
         Rectangle { anchors.right: parent.right; y: 34; width: 1; height: 242; color: sheet.boxBorder }
-        Rectangle { x: 0; y: 275; width: parent.width; height: 1; color: sheet.boxBorder }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 275; height: 1; color: sheet.boxBorder }
 
         // Table header row (y=35..62)
         Item {
-            x: 0; y: 35; width: parent.width - 1; height: 27
+            anchors.left: parent.left; anchors.right: parent.right; anchors.rightMargin: 1; y: 35; height: 27
 
-            Rectangle { x: 27; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 27; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
             Text {
-                x: 33; width: 112; elide: Text.ElideRight
+                anchors.left: parent.left; anchors.leftMargin: 33; width: 112; elide: Text.ElideRight
+                horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Name")
@@ -298,9 +304,10 @@ Item {
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            Rectangle { x: 149; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 149; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
             Text {
-                x: 155; width: 82; elide: Text.ElideRight
+                anchors.left: parent.left; anchors.leftMargin: 155; width: 82; elide: Text.ElideRight
+                horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Email")
@@ -309,9 +316,10 @@ Item {
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            Rectangle { x: 241; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 241; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
             Text {
-                x: 247; width: 138; elide: Text.ElideRight
+                anchors.left: parent.left; anchors.leftMargin: 247; width: 138; elide: Text.ElideRight
+                horizontalAlignment: Text.AlignLeft
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Last Used")
@@ -320,17 +328,17 @@ Item {
                 color: sheet.bodyInk
                 renderType: Text.NativeRendering
             }
-            Rectangle { x: 389; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 389; y: 6.5; width: 1; height: 15; radius: 0.5; color: sheet.hdrSep }
         }
 
         // Header bottom hairline (y=62..63 + 0.5pt sub)
-        Rectangle { x: 0; y: 62; width: parent.width - 1; height: 1; color: sheet.hdrLine }
-        Rectangle { x: 0; y: 63; width: parent.width - 1; height: 0.5; color: sheet.hdrLineSub }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.rightMargin: 1; y: 62; height: 1; color: sheet.hdrLine }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; anchors.rightMargin: 1; y: 63; height: 0.5; color: sheet.hdrLineSub }
 
         // Recipient list rows (y=63.5..275)
         ListView {
             visible: sheet.showRows
-            x: 0; y: 63.5; width: parent.width - 1; height: 211.5
+            anchors.left: parent.left; anchors.right: parent.right; anchors.rightMargin: 1; y: 63.5; height: 211.5
             clip: true
             model: sheet.filtered
                 ScrollKeeper { scopeKey: "recipients" }
@@ -345,14 +353,15 @@ Item {
 
                 Text {
                     visible: !!rRow.modelData.inContacts
-                    x: 8; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                     text: "•"
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: rRow.sel ? "#ffffff" : sheet.placeholderInk
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 33; width: 115; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 33; width: 115; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     text: rRow.modelData.name
                     textFormat: Text.PlainText
@@ -361,7 +370,8 @@ Item {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 158; width: 86; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 158; width: 86; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     text: rRow.modelData.email
                     textFormat: Text.PlainText
@@ -370,7 +380,8 @@ Item {
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 253; width: 140; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 253; width: 140; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     text: rRow.modelData.lastUsed
                     textFormat: Text.PlainText
@@ -390,11 +401,12 @@ Item {
         Rectangle {
             visible: sheet.helpOpen
             z: 30
-            x: 20; y: 36; width: 260; height: 44; radius: 8
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 36; width: 260; height: 44; radius: 8
             color: sheet.dark ? "#2c2c2c" : "#f9f9f9"
             border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Mail remembers addresses you have sent email to so they auto-complete when composing.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
@@ -406,7 +418,10 @@ Item {
         Text {
             objectName: "previousRecipientsStatusNote"
             visible: !sheet.matchNib && sheet.statusNote !== ""
-            x: 20; y: 279; width: parent.width - 40
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.leftMargin: 20; anchors.rightMargin: 20
+            y: 279
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheet.statusNote
             textFormat: Text.PlainText
@@ -418,7 +433,7 @@ Item {
 
         // Remove From List button (x=20, y=296, w=132.5, h=24, r=7)
         Rectangle {
-            x: 20; y: 296; width: 132.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 296; width: 132.5; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -442,7 +457,7 @@ Item {
 
         // Add to Contacts button (x=265.5, y=296, w=122.5, h=24, r=7)
         Rectangle {
-            x: 265.5; y: 296; width: 122.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 265.5; y: 296; width: 122.5; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.hasSelection ? sheet.btnDisabled
                 : addMa.pressed ? sheet.btnPressed : sheet.btnFace

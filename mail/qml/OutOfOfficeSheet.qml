@@ -8,6 +8,8 @@ import Mail
 // OofPanel.nib (562×449 pt sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 562
     implicitHeight: 449
@@ -138,7 +140,9 @@ Item {
         color: sheet.ctrlFill
 
         Rectangle {
-            x: 1; y: 9.5; width: parent.width - 2; height: 1
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.leftMargin: 1; anchors.rightMargin: 1
+            y: 9.5; height: 1
             color: sheet.stepperDiv
         }
 
@@ -175,7 +179,7 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: sheet.matchNib ? undefined : parent
-        x: 0; y: 0
+        y: 0
         width: 562
         height: 449
         radius: sheet.matchNib ? 0 : 16
@@ -204,9 +208,9 @@ Item {
 
         // Row 1: Send Out of Office replies checkbox + schedule popup + spinner
         Item {
-            x: 20; y: 24; width: 185; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 24; width: 185; height: 16
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.oofEnabled ? sheet.checkChecked : sheet.checkUnchecked
                 Canvas {
                     visible: sheet.oofEnabled
@@ -230,7 +234,8 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16
+                anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
+                horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: qsTr("Send Out of Office replies:")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -243,13 +248,16 @@ Item {
 
         Rectangle {
             id: modePop
-            x: 211; y: 20; width: 148; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 211; y: 20; width: 148; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left; anchors.leftMargin: 12
+                anchors.right: parent.right; anchors.rightMargin: 20
+                anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                width: parent.width - 32; elide: Text.ElideRight
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
                 text: sheet.scheduleMode
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -282,7 +290,7 @@ Item {
         // 8-spoke macOS progress spinner (x=367, y=24, 16×16)
         Canvas {
             visible: sheet.showSpinner
-            x: 367; y: 24; width: 16; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 367; y: 24; width: 16; height: 16
             property bool darkMode: sheet.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
@@ -307,7 +315,8 @@ Item {
 
         // Row 2: Starting + DatePicker + Stepper, Ending + DatePicker + Stepper
         Text {
-            x: 20; y: 49; height: 22
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 49; height: 22
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Starting")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
@@ -316,7 +325,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 69; y: 49; width: 126.5; height: 22; radius: 5.5
+            anchors.left: parent.left; anchors.leftMargin: 69; y: 49; width: 126.5; height: 22; radius: 5.5
             color: sheet.dpFill
             border.width: 1
             border.color: startInput.activeFocus ? "#017aff" : sheet.dpRim
@@ -328,6 +337,7 @@ Item {
             TextInput {
                 id: startInput
                 anchors.fill: parent; anchors.leftMargin: 11.5; anchors.rightMargin: 4
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.startText
                 onTextChanged: sheet.startText = text
@@ -348,10 +358,11 @@ Item {
                 }
             }
         }
-        DateStepper { x: 198.5; y: 50; onStepUp: sheet.stepOofDate("start", 1); onStepDown: sheet.stepOofDate("start", -1) }
+        DateStepper { anchors.left: parent.left; anchors.leftMargin: 198.5; y: 50; onStepUp: sheet.stepOofDate("start", 1); onStepDown: sheet.stepOofDate("start", -1) }
 
         Text {
-            x: 236; y: 49; height: 22
+            anchors.left: parent.left; anchors.leftMargin: 236; y: 49; height: 22
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Ending")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
@@ -360,7 +371,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 278.5; y: 49; width: 126.5; height: 22; radius: 5.5
+            anchors.left: parent.left; anchors.leftMargin: 278.5; y: 49; width: 126.5; height: 22; radius: 5.5
             color: sheet.dpFill
             border.width: 1
             border.color: endInput.activeFocus ? "#017aff" : sheet.dpRim
@@ -372,6 +383,7 @@ Item {
             TextInput {
                 id: endInput
                 anchors.fill: parent; anchors.leftMargin: 11.5; anchors.rightMargin: 4
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.endText
                 onTextChanged: sheet.endText = text
@@ -392,11 +404,12 @@ Item {
                 }
             }
         }
-        DateStepper { x: 408; y: 50; onStepUp: sheet.stepOofDate("end", 1); onStepDown: sheet.stepOofDate("end", -1) }
+        DateStepper { anchors.left: parent.left; anchors.leftMargin: 408; y: 50; onStepUp: sheet.stepOofDate("end", 1); onStepDown: sheet.stepOofDate("end", -1) }
 
         // Internal Reply section
         Text {
-            x: 20; y: 78.5; width: 140
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 78.5; width: 140
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Internal Reply:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
@@ -405,7 +418,7 @@ Item {
         }
         Rectangle {
             visible: sheet.showEditors
-            x: 20; y: 99; width: 522; height: 149; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 99; width: 522; height: 149; radius: 6
             color: sheet.dpFill
             border.width: 1
             border.color: internalEdit.activeFocus ? "#017aff" : sheet.boxBorder
@@ -416,6 +429,7 @@ Item {
                 TextEdit {
                     id: internalEdit
                     width: parent.width; wrapMode: TextEdit.Wrap
+                    horizontalAlignment: TextEdit.AlignLeft
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: sheet.headingInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
@@ -432,7 +446,8 @@ Item {
 
         // External Reply section
         Text {
-            x: 20; y: 258; width: 140
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 258; width: 140
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("External Reply:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
             font.variableAxes: ({ opsz: 13 })
@@ -441,7 +456,7 @@ Item {
         }
         Rectangle {
             visible: sheet.showEditors
-            x: 20; y: 280; width: 522; height: 149; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 280; width: 522; height: 149; radius: 6
             color: sheet.dpFill
             border.width: 1
             border.color: externalEdit.activeFocus ? "#017aff" : sheet.boxBorder
@@ -452,6 +467,7 @@ Item {
                 TextEdit {
                     id: externalEdit
                     width: parent.width; wrapMode: TextEdit.Wrap
+                    horizontalAlignment: TextEdit.AlignLeft
                     font.family: Theme.uiFont; font.pixelSize: 13
                     color: sheet.headingInk
                     selectionColor: Theme.textHighlight; selectedTextColor: sheet.headingInk
@@ -469,7 +485,7 @@ Item {
         // Dropdown menu for schedule mode
         Rectangle {
             visible: sheet.menuOpen
-            x: modePop.x; y: modePop.y + modePop.height + 4
+            anchors.left: modePop.left; y: modePop.y + modePop.height + 4
             width: modePop.width
             height: modeCol.implicitHeight + 8
             radius: 8; z: 20
@@ -486,13 +502,15 @@ Item {
                         width: modeCol.width; height: 22; radius: 4
                         color: mMa.containsMouse ? "#017aff" : "transparent"
                         Text {
-                            x: 8; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter
                             text: modelData === sheet.scheduleMode ? "✓" : ""
                             font.family: Theme.uiFont; font.pixelSize: 11
                             color: mMa.containsMouse ? "#ffffff" : sheet.labelInk
                         }
                         Text {
-                            x: 24; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.leftMargin: 24; anchors.right: parent.right; anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: mMa.containsMouse ? "#ffffff" : sheet.labelInk

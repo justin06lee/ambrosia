@@ -5,6 +5,8 @@ import Ambrosia
 // SMTPSettings.nib (471×507 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 471
     implicitHeight: 507
@@ -136,7 +138,9 @@ Rectangle {
 
         Text {
             visible: !fld.editable || fld.value.length === 0
-            x: 6.5; y: 0; width: parent.width - 13; height: parent.height
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.leftMargin: 6.5; anchors.rightMargin: 6.5
+            y: 0; height: parent.height
             text: (!fld.editable && fld.value.length > 0) ? fld.value : fld.placeholder
             color: (!fld.editable && fld.value.length > 0) ? root.labelInk : root.phInk
             font.family: Theme.uiFont
@@ -152,7 +156,9 @@ Rectangle {
             objectName: fld.inputName
             visible: fld.editable
             enabled: fld.editable
-            x: 6.5; y: 0; width: parent.width - 13; height: parent.height
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.leftMargin: 6.5; anchors.rightMargin: 6.5
+            y: 0; height: parent.height
             text: fld.value
             color: root.labelInk
             font.family: Theme.uiFont
@@ -167,26 +173,26 @@ Rectangle {
 
     // SMTP Servers Table (x=20, y=16, w=431, h=142)
     Rectangle {
-        x: 20; y: 16; width: 431; height: 142
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 16; width: 431; height: 142
         color: root.tableFill
         border.width: 1
         border.color: root.tableBorder
 
         Item {
-            x: 1; y: 1; width: 429; height: 27
-            Text { x: 10.5; y: 6.5; width: 96; height: 15; text: qsTr("Description"); color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Rectangle { x: 109.5; y: 6; width: 1; height: 16; color: root.colDivider }
-            Text { x: 115.5; y: 6.5; width: 96; height: 15; text: qsTr("Server Name"); color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Rectangle { x: 215; y: 6; width: 1; height: 16; color: root.colDivider }
-            Text { x: 221; y: 6.5; width: 178; height: 15; text: qsTr("In Use By Account"); color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-            Rectangle { x: 404.5; y: 6; width: 1; height: 16; color: root.colDivider }
+            anchors.left: parent.left; anchors.leftMargin: 1; y: 1; width: 429; height: 27
+            Text { anchors.left: parent.left; anchors.leftMargin: 10.5; y: 6.5; width: 96; height: 15; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("Description"); color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 109.5; y: 6; width: 1; height: 16; color: root.colDivider }
+            Text { anchors.left: parent.left; anchors.leftMargin: 115.5; y: 6.5; width: 96; height: 15; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("Server Name"); color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 215; y: 6; width: 1; height: 16; color: root.colDivider }
+            Text { anchors.left: parent.left; anchors.leftMargin: 221; y: 6.5; width: 178; height: 15; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("In Use By Account"); color: root.headerInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 404.5; y: 6; width: 1; height: 16; color: root.colDivider }
         }
-        Rectangle { x: 1; y: 28; width: 429; height: 1; color: root.headerLine }
-        Rectangle { x: 1; y: 29; width: 429; height: 0.5; color: root.headerShadow }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 28; width: 429; height: 1; color: root.headerLine }
+        Rectangle { anchors.left: parent.left; anchors.leftMargin: 1; y: 29; width: 429; height: 0.5; color: root.headerShadow }
 
         ListView {
             visible: !root.matchNib
-            x: 1; y: 30; width: 429; height: 111
+            anchors.left: parent.left; anchors.leftMargin: 1; y: 30; width: 429; height: 111
             clip: true
             model: root.servers
                     ScrollKeeper { scopeKey: "smtp" }
@@ -202,7 +208,8 @@ Rectangle {
                     color: parent.isSel ? Theme.accent.bg : "transparent"
                 }
                 Text {
-                    x: 10; width: 96; height: parent.height
+                    anchors.left: parent.left; anchors.leftMargin: 10; width: 96; height: parent.height
+                    horizontalAlignment: Text.AlignLeft
                     text: String(modelData.description || modelData.accountName || "")
                     color: parent.isSel ? "#ffffff" : root.labelInk
                     elide: Text.ElideRight
@@ -210,7 +217,8 @@ Rectangle {
                     verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 115; width: 96; height: parent.height
+                    anchors.left: parent.left; anchors.leftMargin: 115; width: 96; height: parent.height
+                    horizontalAlignment: Text.AlignLeft
                     text: root.serverRevision >= 0 ? String(modelData.host || "") : ""
                     color: parent.isSel ? "#ffffff" : root.labelInk
                     elide: Text.ElideRight
@@ -218,7 +226,8 @@ Rectangle {
                     verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 221; width: 196; height: parent.height
+                    anchors.left: parent.left; anchors.leftMargin: 221; width: 196; height: parent.height
+                    horizontalAlignment: Text.AlignLeft
                     text: String(modelData.accountName || "")
                     color: parent.isSel ? "#ffffff" : root.labelInk
                     elide: Text.ElideRight
@@ -235,26 +244,31 @@ Rectangle {
 
     // Segmented + | - control (standalone SMTP add/remove is tied to Accounts)
     Rectangle {
-        x: 20; y: 166; width: 48; height: 24; radius: 7
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 166; width: 48; height: 24; radius: 7
         color: root.btnFill
         opacity: root.matchNib ? 1.0 : 0.45
         Item {
-            x: 0; y: 0; width: 24; height: 24
-            Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
-            Rectangle { anchors.centerIn: parent; width: 1.25; height: 10; radius: 0.6; color: root.btnInk }
-            MouseArea { anchors.fill: parent; enabled: root.matchNib; onClicked: root.addServerClicked() }
-        }
-        Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: root.segDiv }
-        Item {
-            x: 24; y: 0; width: 24; height: 24
-            Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
-            MouseArea { anchors.fill: parent; enabled: root.matchNib; onClicked: root.removeServerClicked() }
+            anchors.fill: parent
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            Item {
+                anchors.left: parent.left; y: 0; width: 24; height: 24
+                Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
+                Rectangle { anchors.centerIn: parent; width: 1.25; height: 10; radius: 0.6; color: root.btnInk }
+                MouseArea { anchors.fill: parent; enabled: root.matchNib; onClicked: root.addServerClicked() }
+            }
+            Rectangle { anchors.left: parent.left; anchors.leftMargin: 23.5; y: 5; width: 1; height: 14; color: root.segDiv }
+            Item {
+                anchors.left: parent.left; anchors.leftMargin: 24; y: 0; width: 24; height: 24
+                Rectangle { anchors.centerIn: parent; width: 10; height: 1.25; radius: 0.6; color: root.btnInk }
+                MouseArea { anchors.fill: parent; enabled: root.matchNib; onClicked: root.removeServerClicked() }
+            }
         }
     }
 
     // Tabbed details box (x=20, y=207, w=431, h=244, r=5, double 0.5pt rim)
     Rectangle {
-        x: 20; y: 207; width: 431; height: 244; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 207; width: 431; height: 244; radius: 5
         color: root.boxBorderOuter
         Rectangle {
             anchors.fill: parent; anchors.margins: 0.5; radius: 4.5
@@ -269,32 +283,32 @@ Rectangle {
     // Tab pill strip centered at top of box (x=144.5, y=197.5, w=182, h=20, r=5)
     Rectangle {
         visible: root.showTabPill
-        x: 144.5; y: 197.5; width: 182; height: 20; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 144.5; y: 197.5; width: 182; height: 20; radius: 5
         color: root.matchNib ? root.color : root.btnFill
         Rectangle {
             visible: !root.matchNib
-            x: root.activeTab === 0 ? 1 : 109; y: 1; width: root.activeTab === 0 ? 108 : 72; height: 18; radius: 4
+            anchors.left: parent.left; anchors.leftMargin: root.activeTab === 0 ? 1 : 109; y: 1; width: root.activeTab === 0 ? 108 : 72; height: 18; radius: 4
             color: root.dark ? "#545454" : "#ffffff"
         }
-        Text { visible: !root.matchNib; x: 1; y: 0; width: 108; height: 20; text: qsTr("Account Information"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Text { visible: !root.matchNib; x: 109; y: 0; width: 72; height: 20; text: qsTr("Advanced"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        Text { visible: !root.matchNib; anchors.left: parent.left; anchors.leftMargin: 1; y: 0; width: 108; height: 20; text: qsTr("Account Information"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
+        Text { visible: !root.matchNib; anchors.left: parent.left; anchors.leftMargin: 109; y: 0; width: 72; height: 20; text: qsTr("Advanced"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Medium; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight }
     }
 
     // Form rows inside box
-    Text { x: 75; y: 233; width: 106.5; height: 16; text: qsTr("Description:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    SmtpField { x: 189; y: 229; width: 242.5; value: root.descriptionText; placeholder: root.hasSelection ? "" : qsTr("No Selection") }
+    Text { anchors.left: parent.left; anchors.leftMargin: 75; y: 233; width: 106.5; height: 16; text: qsTr("Description:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    SmtpField { anchors.left: parent.left; anchors.leftMargin: 189; y: 229; width: 242.5; value: root.descriptionText; placeholder: root.hasSelection ? "" : qsTr("No Selection") }
 
-    Rectangle { x: 40; y: 259.5; width: 391; height: 1; color: root.innerDiv }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 40; y: 259.5; width: 391; height: 1; color: root.innerDiv }
 
-    Text { x: 75; y: 272; width: 106.5; height: 16; text: qsTr("User Name:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    SmtpField { x: 189; y: 268; width: 242.5; value: root.userNameText; placeholder: root.hasSelection ? "" : qsTr("No Selection") }
+    Text { anchors.left: parent.left; anchors.leftMargin: 75; y: 272; width: 106.5; height: 16; text: qsTr("User Name:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    SmtpField { anchors.left: parent.left; anchors.leftMargin: 189; y: 268; width: 242.5; value: root.userNameText; placeholder: root.hasSelection ? "" : qsTr("No Selection") }
 
-    Text { x: 75; y: 302; width: 106.5; height: 16; text: qsTr("Password:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-    SmtpField { x: 189; y: 298; width: 242.5; value: root.passwordText; placeholder: root.hasSelection ? "" : qsTr("No Selection") }
+    Text { anchors.left: parent.left; anchors.leftMargin: 75; y: 302; width: 106.5; height: 16; text: qsTr("Password:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    SmtpField { anchors.left: parent.left; anchors.leftMargin: 189; y: 298; width: 242.5; value: root.passwordText; placeholder: root.hasSelection ? "" : qsTr("No Selection") }
 
-    Text { x: 75; y: 332; width: 106.5; height: 16; text: qsTr("Host Name:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { anchors.left: parent.left; anchors.leftMargin: 75; y: 332; width: 106.5; height: 16; text: qsTr("Host Name:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SmtpField {
-        x: 189; y: 328; width: 242.5
+        anchors.left: parent.left; anchors.leftMargin: 189; y: 328; width: 242.5
         value: root.hostNameText
         placeholder: root.hasSelection ? "smtp.example.com" : qsTr("No Selection")
         editable: root.hasSelection
@@ -304,9 +318,10 @@ Rectangle {
 
     // Automatically manage connection settings (disabled: manual host/port/TLS edited below)
     Item {
-        x: 190; y: 359; width: 240; height: 14
+        anchors.left: parent.left; anchors.leftMargin: 190; y: 359; width: 240; height: 14
         opacity: root.matchNib ? 1.0 : 0.45
         Rectangle {
+            anchors.left: parent.left
             width: 14; height: 14; radius: 4
             color: (root.hasSelection && root.autoManage) ? root.checkOnFill : root.checkOffFill
             Canvas {
@@ -323,12 +338,12 @@ Rectangle {
                 }
             }
         }
-        Text { x: 17.5; y: 0; height: 14; text: qsTr("Automatically manage connection settings"); color: root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { anchors.left: parent.left; anchors.leftMargin: 17.5; anchors.right: parent.right; y: 0; height: 14; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("Automatically manage connection settings"); color: root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     }
 
-    Text { x: 75; y: 384; width: 106.5; height: 16; text: qsTr("Port:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { anchors.left: parent.left; anchors.leftMargin: 75; y: 384; width: 106.5; height: 16; text: qsTr("Port:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     SmtpField {
-        x: 189; y: 380; width: 148
+        anchors.left: parent.left; anchors.leftMargin: 189; y: 380; width: 148
         value: root.portText
         placeholder: root.hasSelection ? "465" : "0"
         rightAlign: true
@@ -338,8 +353,9 @@ Rectangle {
     }
 
     Item {
-        x: 344; y: 385; width: 90; height: 14
+        anchors.left: parent.left; anchors.leftMargin: 344; y: 385; width: 90; height: 14
         Rectangle {
+            anchors.left: parent.left
             width: 14; height: 14; radius: 4
             color: (root.hasSelection && root.useTls) ? root.checkOnFill : root.checkOffFill
             Canvas {
@@ -356,13 +372,14 @@ Rectangle {
                 }
             }
         }
-        Text { x: 17.5; y: 0; height: 14; text: qsTr("Use TLS/SSL"); color: root.hasSelection ? root.headerInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { anchors.left: parent.left; anchors.leftMargin: 17.5; anchors.right: parent.right; y: 0; height: 14; horizontalAlignment: Text.AlignLeft; elide: Text.ElideRight; text: qsTr("Use TLS/SSL"); color: root.hasSelection ? root.headerInk : root.disabledInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         MouseArea { objectName: "smtpTlsCheck"; anchors.fill: parent; enabled: root.hasSelection; onClicked: { root.useTls = !root.useTls; root.syncCurrentToServers(); } }
     }
 
     Text {
         visible: !root.matchNib
-        x: 190; y: 433; width: 242
+        anchors.left: parent.left; anchors.leftMargin: 190; y: 433; width: 242
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: qsTr("TLS required (Implicit TLS on 465; STARTTLS on 587).")
         color: root.phInk
@@ -370,13 +387,16 @@ Rectangle {
         renderType: Text.NativeRendering
     }
 
-    Text { x: 75; y: 413; width: 106.5; height: 16; text: qsTr("Authentication:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+    Text { anchors.left: parent.left; anchors.leftMargin: 75; y: 413; width: 106.5; height: 16; text: qsTr("Authentication:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
     Rectangle {
-        x: 190; y: 411; width: 240.5; height: 20; radius: 5
+        anchors.left: parent.left; anchors.leftMargin: 190; y: 411; width: 240.5; height: 20; radius: 5
         color: root.hasSelection ? root.boxPopFill : root.disPopFill
         Text {
             visible: root.hasSelection
-            x: 10; y: 0; width: parent.width - 26; height: parent.height
+            anchors.left: parent.left; anchors.leftMargin: 10
+            anchors.right: parent.right; anchors.rightMargin: 20
+            y: 0; height: parent.height
+            horizontalAlignment: Text.AlignLeft
             text: root.authMethod
             color: root.btnInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.variableAxes: ({ opsz: 11 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter
@@ -401,7 +421,8 @@ Rectangle {
     Text {
         objectName: "smtpErrorLabel"
         visible: root.errorText !== ""
-        x: 54; y: 468; width: 245
+        anchors.left: parent.left; anchors.leftMargin: 54; y: 468; width: 245
+        horizontalAlignment: Text.AlignLeft
         elide: Text.ElideRight
         text: root.errorText
         color: Theme.color.palette.red
@@ -411,17 +432,17 @@ Rectangle {
 
     // Bottom buttons: Help ?, Cancel, OK (y=463)
     Rectangle {
-        x: 20; y: 463; width: 24; height: 24; radius: 12; color: root.btnFill
+        anchors.left: parent.left; anchors.leftMargin: 20; y: 463; width: 24; height: 24; radius: 12; color: root.btnFill
         Text { anchors.centerIn: parent; text: "?"; color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 15; font.weight: Font.Medium; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.helpClicked() }
     }
     Rectangle {
-        x: 307; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
+        anchors.left: parent.left; anchors.leftMargin: 307; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { objectName: "smtpCancelBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelled() }
     }
     Rectangle {
-        x: 385; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
+        anchors.left: parent.left; anchors.leftMargin: 385; y: 463; width: 66; height: 24; radius: 7; color: root.btnFill
         Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: root.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering }
         MouseArea { objectName: "smtpOkBtn"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.accepted() }
     }

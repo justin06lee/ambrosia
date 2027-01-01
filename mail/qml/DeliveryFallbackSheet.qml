@@ -7,6 +7,8 @@ import Mail
 // DeliveryFallbackPanel.nib (547×260 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 547
     implicitHeight: 260
@@ -120,7 +122,9 @@ Item {
         // Mail app icon badge (x=20, y=20, 64×64)
         Rectangle {
             visible: sheet.useAppIcon
-            x: 20; y: 20; width: 64; height: 64; radius: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20; width: 64; height: 64; radius: 14
             gradient: Gradient {
                 GradientStop { position: 0.0; color: "#2ea8ff" }
                 GradientStop { position: 1.0; color: "#0066e6" }
@@ -148,7 +152,10 @@ Item {
 
         // Heading (x=95, y=20)
         Text {
-            x: 95; y: 20; width: 432
+            anchors.left: parent.left
+            anchors.leftMargin: 95
+            y: 20; width: 432
+            horizontalAlignment: Text.AlignLeft
             text: sheet.headingText
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
@@ -159,7 +166,10 @@ Item {
 
         // Explanation text (x=100, y=40, w=428)
         Text {
-            x: 100; y: 40; width: 428
+            anchors.left: parent.left
+            anchors.leftMargin: 100
+            y: 40; width: 428
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
             text: sheet.detailText
             textFormat: Text.PlainText
@@ -171,7 +181,9 @@ Item {
 
         // Outgoing servers scroll box (x=95, y=74, 290×122)
         Rectangle {
-            x: 95; y: 74; width: 290; height: 122
+            anchors.left: parent.left
+            anchors.leftMargin: 95
+            y: 74; width: 290; height: 122
             color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
@@ -193,8 +205,12 @@ Item {
                     color: sel ? "#017aff" : "transparent"
 
                     Text {
-                        x: 8; anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 70; elide: Text.ElideRight
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.width - 70
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
                         text: srvRow.modelData.name
                         textFormat: Text.PlainText
                         font.family: Theme.uiFont; font.pixelSize: 12
@@ -220,7 +236,9 @@ Item {
 
         // Right-side small buttons (x=393, w=134, h=20, r=5.5)
         Rectangle {
-            x: 393; y: 83; width: 134; height: 20; radius: 5.5
+            anchors.left: parent.left
+            anchors.leftMargin: 393
+            y: 83; width: 134; height: 20; radius: 5.5
             color: smtpMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -238,7 +256,9 @@ Item {
         }
 
         Rectangle {
-            x: 393; y: 113; width: 134; height: 20; radius: 5.5
+            anchors.left: parent.left
+            anchors.leftMargin: 393
+            y: 113; width: 134; height: 20; radius: 5.5
             color: docMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -257,7 +277,9 @@ Item {
 
         // Bottom-left ? help button (x=20, y=216, 24×24, r=12)
         Rectangle {
-            x: 20; y: 216; width: 24; height: 24; radius: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 216; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -272,7 +294,9 @@ Item {
 
         // Bottom buttons: Edit Message, Try Later, Try With Selected Server
         Rectangle {
-            x: 95; y: 216; width: 105.5; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 95
+            y: 216; width: 105.5; height: 24; radius: 7
             color: editMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -290,7 +314,9 @@ Item {
         }
 
         Rectangle {
-            x: 262.5; y: 216; width: 78; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 262.5
+            y: 216; width: 78; height: 24; radius: 7
             color: laterMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -308,7 +334,9 @@ Item {
         }
 
         Rectangle {
-            x: 352.5; y: 216; width: 174.5; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 352.5
+            y: 216; width: 174.5; height: 24; radius: 7
             color: retryMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
@@ -335,11 +363,14 @@ Item {
         // Help popover
         Rectangle {
             visible: sheet.helpOpen
-            x: 20; y: 156; width: 280; height: 54; radius: 8; z: 25
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 156; width: 280; height: 54; radius: 8; z: 25
             color: Theme.dark ? "#2a2a2a" : "#ffffff"
             border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Choose another outgoing SMTP server or run Connection Doctor to diagnose mail server connectivity.")
                 font.family: Theme.uiFont; font.pixelSize: 11

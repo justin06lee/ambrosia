@@ -7,6 +7,8 @@ import Mail
 // NewFavoritePanel.nib (418×165 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 418
     implicitHeight: 165
@@ -20,6 +22,22 @@ Item {
     property string selectedMailbox: ""
     property bool menuOpen: false
     property bool helpOpen: false
+
+    function localizeMailbox(name) {
+        switch (String(name || "")) {
+        case "All Inboxes": return qsTr("All Inboxes");
+        case "All Sent": return qsTr("All Sent");
+        case "All Drafts": return qsTr("All Drafts");
+        case "Flagged": return qsTr("Flagged");
+        case "Unread": return qsTr("Unread");
+        case "VIP": return qsTr("VIP");
+        case "Today": return qsTr("Today");
+        case "Trash": return qsTr("Trash");
+        case "Archive": return qsTr("Archive");
+        case "Junk": return qsTr("Junk");
+        default: return String(name || "");
+        }
+    }
 
     signal added(string mailboxName)
 
@@ -79,7 +97,7 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: sheet.matchNib ? undefined : parent
-        x: 0; y: 0
+        y: 0
         width: 418
         height: 165
         radius: sheet.matchNib ? 0 : 16
@@ -105,7 +123,9 @@ Item {
         // 64×64 macOS 27.3 blue folder icon (x=20, y=20)
         Canvas {
             visible: sheet.useAppIcon
-            x: 20; y: 20; width: 64; height: 64
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20; width: 64; height: 64
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
@@ -142,7 +162,10 @@ Item {
 
         // Title: Add Favorite (x=109.5, y=20.5)
         Text {
-            x: 109.5; y: 20.5; width: 290
+            anchors.left: parent.left
+            anchors.leftMargin: 109.5
+            y: 20.5; width: 290
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Add Favorite")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -152,7 +175,10 @@ Item {
 
         // Subtitle: Select a mailbox to add to your favorites. (x=109.5, y=49.5)
         Text {
-            x: 109.5; y: 49.5; width: 292
+            anchors.left: parent.left
+            anchors.leftMargin: 109.5
+            y: 49.5; width: 292
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Select a mailbox to add to your favorites.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
@@ -162,9 +188,12 @@ Item {
 
         // Row: Mailbox to Add: + popup
         Text {
-            x: 14; y: 87; width: 87.5; height: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            y: 87; width: Theme.isRtl ? 142 : 87.5; height: 24
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
+            elide: Text.ElideRight
             text: qsTr("Mailbox to Add:")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
@@ -174,14 +203,20 @@ Item {
 
         Rectangle {
             id: mbPop
-            x: 109.5; y: 86; width: 288.5; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.isRtl ? 164 : 109.5
+            y: 86; width: Theme.isRtl ? 234 : 288.5; height: 24; radius: 7
             color: popMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
 
             Text {
-                x: 12; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
-                width: parent.width - 32; elide: Text.ElideRight
-                text: sheet.selectedMailbox
+                width: parent.width - 32
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
+                text: sheet.localizeMailbox(sheet.selectedMailbox)
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 400
                 font.variableAxes: ({ opsz: 12 })
@@ -213,7 +248,9 @@ Item {
 
         // Bottom-left ? help button (x=20, y=121, 24×24, r=12)
         Rectangle {
-            x: 20; y: 121; width: 24; height: 24; radius: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 121; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -228,7 +265,9 @@ Item {
 
         // Bottom-right Cancel & OK
         Rectangle {
-            x: 254; y: 121; width: 66; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 254
+            y: 121; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -243,7 +282,9 @@ Item {
         }
 
         Rectangle {
-            x: 332; y: 121; width: 66; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 332
+            y: 121; width: 66; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill
@@ -269,11 +310,14 @@ Item {
         // Help popover
         Rectangle {
             visible: sheet.helpOpen
-            x: 20; y: 66; width: 240; height: 48; radius: 8; z: 25
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 66; width: 240; height: 48; radius: 8; z: 25
             color: Theme.dark ? "#2a2a2a" : "#ffffff"
             border.width: 1; border.color: Theme.dark ? "#444444" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Favorite mailboxes appear at the top of the Mail sidebar for quick access.")
                 font.family: Theme.uiFont; font.pixelSize: 11
@@ -285,7 +329,8 @@ Item {
         // Dropdown list of mailboxes
         Rectangle {
             visible: sheet.menuOpen
-            x: mbPop.x; y: mbPop.y + mbPop.height + 4
+            anchors.left: mbPop.left
+            y: mbPop.y + mbPop.height + 4
             width: mbPop.width
             height: Math.min(180, mbCol.implicitHeight + 8)
             radius: 8; z: 20
@@ -305,14 +350,22 @@ Item {
                             width: mbCol.width; height: 22; radius: 4
                             color: rowMa.containsMouse ? "#017aff" : "transparent"
                             Text {
-                                x: 8; anchors.verticalCenter: parent.verticalCenter
+                                anchors.left: parent.left
+                                anchors.leftMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
                                 text: modelData === sheet.selectedMailbox ? "✓" : ""
                                 font.family: Theme.uiFont; font.pixelSize: 11
                                 color: rowMa.containsMouse ? "#ffffff" : sheet.bodyInk
                             }
                             Text {
-                                x: 24; anchors.verticalCenter: parent.verticalCenter
-                                text: modelData
+                                anchors.left: parent.left
+                                anchors.leftMargin: 24
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
+                                anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignLeft
+                                elide: Text.ElideRight
+                                text: sheet.localizeMailbox(modelData)
                                 textFormat: Text.PlainText
                                 font.family: Theme.uiFont; font.pixelSize: 12
                                 color: rowMa.containsMouse ? "#ffffff" : sheet.bodyInk
