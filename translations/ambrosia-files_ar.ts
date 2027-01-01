@@ -1934,5 +1934,9 @@ For help creating a good password, click the key.</source>
       <source>Close Quick Look</source>
       <translation>إغلاق المعاينة السريعة</translation>
     </message>
+    <message>
+      <source>No items</source>
+      <translation>لا توجد عناصر</translation>
+    </message>
 </context>
 </TS>

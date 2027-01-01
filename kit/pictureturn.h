@@ -550,14 +550,14 @@ inline bool turnJpegOrientationTagOnly(const QString &path, int quarterTurns, QS
     const QFileInfo rawInfo(path);
     if (!rawInfo.isFile()) {
         if (why)
-            *why = QStringLiteral("Not a regular file.");
+            *why = QCoreApplication::translate("Ambrosia", "Not a regular file.");
         return false;
     }
     const QString targetPath = resolveTargetPath(path);
     const QFileInfo targetInfo(targetPath);
     if (targetPath.isEmpty() || !targetInfo.isFile()) {
         if (why)
-            *why = QStringLiteral("Not a regular file.");
+            *why = QCoreApplication::translate("Ambrosia", "Not a regular file.");
         return false;
     }
     if (DocMeta::isLocked(targetPath)) {
@@ -683,7 +683,7 @@ inline bool turnJpegOrientationTagOnly(const QString &path, int quarterTurns, QS
         const qint64 got = rf.read(buf.data(), want);
         if (got <= 0 || wf.write(buf.constData(), got) != got) {
             if (why)
-                *why = wf.errorString().isEmpty() ? QStringLiteral("Failed to copy HDR photo.") : wf.errorString();
+                *why = wf.errorString().isEmpty() ? QCoreApplication::translate("Ambrosia", "Failed to copy HDR photo.") : wf.errorString();
             wf.close();
             QFile::remove(made);
             return false;
@@ -693,7 +693,7 @@ inline bool turnJpegOrientationTagOnly(const QString &path, int quarterTurns, QS
     rf.close();
     if (!wf.seek(patchOffset) || wf.write(patchBytes, 2) != 2 || !wf.flush()) {
         if (why)
-            *why = wf.errorString().isEmpty() ? QStringLiteral("Failed to update orientation tag.") : wf.errorString();
+            *why = wf.errorString().isEmpty() ? QCoreApplication::translate("Ambrosia", "Failed to update orientation tag.") : wf.errorString();
         wf.close();
         QFile::remove(made);
         return false;
@@ -1444,14 +1444,14 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     const QFileInfo rawInfo(path);
     if (!rawInfo.isFile()) {
         if (why)
-            *why = QStringLiteral("Not a regular file.");
+            *why = QCoreApplication::translate("Ambrosia", "Not a regular file.");
         return false;
     }
     const QString targetPath = resolveTargetPath(path);
     const QFileInfo targetInfo(targetPath);
     if (targetPath.isEmpty() || !targetInfo.isFile()) {
         if (why)
-            *why = QStringLiteral("Not a regular file.");
+            *why = QCoreApplication::translate("Ambrosia", "Not a regular file.");
         return false;
     }
     if (DocMeta::isLocked(targetPath)) {
@@ -1468,7 +1468,7 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     const QByteArray fmt = !detected.isEmpty() ? detected : format.toLower();
     if (fmt.isEmpty() || !QImageWriter::supportedImageFormats().contains(fmt)) {
         if (why)
-            *why = QStringLiteral("Unsupported image format.");
+            *why = QCoreApplication::translate("Ambrosia", "Unsupported image format.");
         return false;
     }
     if (fmt == "jpeg" && jpegHasGainMap(targetPath))
@@ -1491,7 +1491,7 @@ inline bool turnInPlace(const QString &path, int quarterTurns, const QByteArray 
     if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
                               || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
         if (why)
-            *why = QStringLiteral("Image dimensions are too large to rotate.");
+            *why = QCoreApplication::translate("Ambrosia", "Image dimensions are too large to rotate.");
         return false;
     }
     QImage picture = reader.read();
