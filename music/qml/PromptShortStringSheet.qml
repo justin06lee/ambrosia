@@ -7,6 +7,8 @@ import Ambrosia
 // macOS 27.3 Music's PromptForShortString.nib (360×105 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -100,7 +102,8 @@ Item {
 
         // Prompt label (20, 10.5, 320×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 10.5
             width: 320
             height: 16
@@ -116,7 +119,8 @@ Item {
 
         // Outer-rim text field (19, 28, 322×24, r=7)
         Rectangle {
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 28
             width: 322
             height: 24
@@ -127,9 +131,11 @@ Item {
 
             TextInput {
                 id: valInput
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
+                anchors.rightMargin: 6
                 y: 0
-                width: parent.width - 12
                 height: parent.height
                 text: sheet.valueText
                 onTextEdited: sheet.valueText = text
@@ -170,7 +176,8 @@ Item {
         // Cancel button (182, 59, 66×24, r=7)
         Rectangle {
             objectName: "cancelBtn"
-            x: 182
+            anchors.left: parent.left
+            anchors.leftMargin: 182
             y: 59
             width: 66
             height: 24
@@ -206,7 +213,8 @@ Item {
         // OK button (256, 59, 84×24, r=7)
         Rectangle {
             objectName: "okBtn"
-            x: 256
+            anchors.left: parent.left
+            anchors.leftMargin: 256
             y: 59
             width: 84
             height: 24

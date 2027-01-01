@@ -6,6 +6,8 @@ import Ambrosia
 // ProgressDialog.nib (340×99 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -82,7 +84,8 @@ Item {
 
         // Top heading (20, 8, 300×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 8
             width: 300
             height: 16
@@ -98,7 +101,8 @@ Item {
 
         // Small progress bar (20, 38, 220×6, r=3, nested 0.5pt rim)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 38
             width: 220
             height: 6
@@ -107,16 +111,14 @@ Item {
             clip: true
 
             Rectangle {
-                x: 0.5
-                y: 0.5
-                width: parent.width - 1
-                height: parent.height - 1
+                anchors.fill: parent
+                anchors.margins: 0.5
                 radius: 2.5
                 color: sheet.dark ? "#3b3a3a" : "#f3f3f3"
             }
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: Math.max(3, Math.round(220 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 6
@@ -127,7 +129,8 @@ Item {
 
         // Stop button (250, 29, 70×24, r=7)
         Rectangle {
-            x: 250
+            anchors.left: parent.left
+            anchors.leftMargin: 250
             y: 29
             width: 70
             height: 24
@@ -154,7 +157,8 @@ Item {
 
         // Time remaining label (20, 63.5, 300×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 63.5
             width: 300
             height: 16

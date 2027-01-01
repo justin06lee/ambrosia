@@ -6,6 +6,8 @@ import Ambrosia
 // IPXSlideshowExportViewController.nib (454×98 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 454
     implicitHeight: 98
@@ -34,7 +36,7 @@ Item {
 
     function start(thumbSrc, title, onDone, onAbort, isLive) {
         previewSource = thumbSrc || "";
-        statusText = title || "Exporting Slideshow…";
+        statusText = title || qsTr("Exporting Slideshow…");
         progress = isLive ? 0.08 : 0;
         liveJob = !!isLive;
         onFinished = onDone || null;
@@ -126,7 +128,8 @@ Item {
 
         // Slide thumbnail preview (20, 17, 95×63 pt; blank until set).
         Item {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 17
             width: 95
             height: 63
@@ -145,7 +148,8 @@ Item {
 
         // Status label ("Exporting Slideshow...", 133, 20, 207×15 pt, 12pt Regular; 2pt NSTextField inset).
         Text {
-            x: 135
+            anchors.left: parent.left
+            anchors.leftMargin: 135
             y: 20
             width: 205
             height: 15
@@ -164,7 +168,8 @@ Item {
         // Progress indicator (135, 43, 203×8 pt nested 0.5pt rim + track + fill).
         Rectangle {
             id: track
-            x: 135
+            anchors.left: parent.left
+            anchors.leftMargin: 135
             y: 43
             width: 203
             height: 8
@@ -180,7 +185,7 @@ Item {
             }
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
                 height: parent.height
@@ -192,7 +197,8 @@ Item {
         // Cancel button (358, 35, 76×24 pt, radius 7).
         Rectangle {
             id: cancelBtn
-            x: 358
+            anchors.left: parent.left
+            anchors.leftMargin: 358
             y: 35
             width: 76
             height: 24

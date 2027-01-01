@@ -6,6 +6,8 @@ import Ambrosia
 // HomeSharingServerSettings.nib (352×183 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -79,7 +81,7 @@ Item {
         height: 16
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
             color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Canvas {
                 visible: cb.checked
@@ -103,7 +105,7 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -141,7 +143,7 @@ Item {
         // Prompt heading (hidden in bare nib state where NSTextField is unset)
         Text {
             visible: !sheet.matchNib
-            x: 20; y: 14; width: 312
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 14; width: 312
             wrapMode: Text.WordWrap
             text: qsTr("Automatically copy new purchases from “%1” for:").arg(sheet.libraryName)
             textFormat: Text.PlainText
@@ -153,19 +155,19 @@ Item {
 
         // Left column: Music, Movies, TV Shows
         CheckBoxRow {
-            x: 41; y: 54; width: 95
+            anchors.left: parent.left; anchors.leftMargin: 41; y: 54; width: 95
             label: qsTr("Music")
             checked: sheet.copyMusic
             onToggled: sheet.copyMusic = !sheet.copyMusic
         }
         CheckBoxRow {
-            x: 41; y: 76.5; width: 95
+            anchors.left: parent.left; anchors.leftMargin: 41; y: 76.5; width: 95
             label: qsTr("Movies")
             checked: sheet.copyMovies
             onToggled: sheet.copyMovies = !sheet.copyMovies
         }
         CheckBoxRow {
-            x: 41; y: 100.5; width: 110
+            anchors.left: parent.left; anchors.leftMargin: 41; y: 100.5; width: 110
             label: qsTr("TV Shows")
             checked: sheet.copyTvShows
             onToggled: sheet.copyTvShows = !sheet.copyTvShows
@@ -173,13 +175,13 @@ Item {
 
         // Right column: Audiobooks, Apps
         CheckBoxRow {
-            x: 184.5; y: 53; width: 120
+            anchors.left: parent.left; anchors.leftMargin: 184.5; y: 53; width: 120
             label: qsTr("Audiobooks")
             checked: sheet.copyAudiobooks
             onToggled: sheet.copyAudiobooks = !sheet.copyAudiobooks
         }
         CheckBoxRow {
-            x: 184.5; y: 77; width: 100
+            anchors.left: parent.left; anchors.leftMargin: 184.5; y: 77; width: 100
             label: qsTr("Apps")
             checked: sheet.copyApps
             onToggled: sheet.copyApps = !sheet.copyApps
@@ -187,7 +189,7 @@ Item {
 
         // Bottom buttons: Cancel & OK
         Rectangle {
-            x: 180; y: 150; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 180; y: 150; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -202,7 +204,7 @@ Item {
         }
 
         Rectangle {
-            x: 262; y: 150; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 262; y: 150; width: 70; height: 24; radius: 7
             color: okMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

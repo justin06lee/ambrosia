@@ -6,6 +6,8 @@ import Ambrosia
 // IPXStoryExportOptionsViewController.nib (369×110 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 369
     implicitHeight: matchNib ? 110 : 154
@@ -121,7 +123,8 @@ Item {
 
             // Row 1: Orientation (lbl 20, 27, 71.5×16; popup 97, 26.5, 252×24)
             Text {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 27
                 width: 71.5
                 height: 16
@@ -137,7 +140,8 @@ Item {
             }
 
             PopUp {
-                x: 97
+                anchors.left: parent.left
+                anchors.leftMargin: 97
                 y: 26.5
                 value: sheet.selectedOrientation
                 options: sheet.orientationOptions
@@ -146,7 +150,8 @@ Item {
 
             // Row 2: Aspect (lbl 20, 60, 71.5×16; popup 97, 59.5, 252×24)
             Text {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 60
                 width: 71.5
                 height: 16
@@ -162,7 +167,8 @@ Item {
             }
 
             PopUp {
-                x: 97
+                anchors.left: parent.left
+                anchors.leftMargin: 97
                 y: 59.5
                 value: sheet.selectedAspect
                 options: sheet.aspectOptions
@@ -178,7 +184,8 @@ Item {
             visible: !sheet.matchNib
 
             Rectangle {
-                x: 205
+                anchors.left: parent.left
+                anchors.leftMargin: 205
                 y: 6
                 width: 66
                 height: 24
@@ -203,7 +210,8 @@ Item {
             }
 
             Rectangle {
-                x: 281
+                anchors.left: parent.left
+                anchors.leftMargin: 281
                 y: 6
                 width: 68
                 height: 24

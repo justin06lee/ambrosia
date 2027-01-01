@@ -6,6 +6,8 @@ import Ambrosia
 // SelectString.nib (354×297 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -89,7 +91,8 @@ Item {
 
         // Multiline label (19, 10.5, 316×16)
         Text {
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 10.5
             width: 316
             height: 16
@@ -105,7 +108,8 @@ Item {
 
         // Bordered scroll table box (20, 34, 314×189)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 34
             width: 314
             height: 189
@@ -127,8 +131,10 @@ Item {
                     color: index === sheet.selectedIndex ? sheet.accentBlue : "transparent"
 
                     Text {
-                        x: 8
-                        width: parent.width - 16
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
                         height: parent.height
                         text: String(modelData)
                         textFormat: Text.PlainText
@@ -155,7 +161,8 @@ Item {
 
         // Cancel button (176, 247, 66×24, r=7)
         Rectangle {
-            x: 176
+            anchors.left: parent.left
+            anchors.leftMargin: 176
             y: 247
             width: 66
             height: 24
@@ -182,7 +189,8 @@ Item {
 
         // OK button (250, 247, 84×24, r=7)
         Rectangle {
-            x: 250
+            anchors.left: parent.left
+            anchors.leftMargin: 250
             y: 247
             width: 84
             height: 24

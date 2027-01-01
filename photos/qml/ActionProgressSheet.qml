@@ -6,6 +6,8 @@ import Ambrosia
 // IPXActionProgressController.nib (445×68 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 445
     implicitHeight: 68
@@ -77,7 +79,8 @@ Item {
 
         // 48×48 Photos icon placeholder (hidden in nib match mode)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 10
             width: 48
             height: 48
@@ -90,7 +93,8 @@ Item {
 
         // Bold 13pt action heading (76, y=0, w=333, h=17)
         Text {
-            x: 76
+            anchors.left: parent.left
+            anchors.leftMargin: 76
             y: 0
             width: 333
             height: 17
@@ -107,7 +111,8 @@ Item {
 
         // Progress bar (76, 30, 329×8, r=4, nested 0.5pt rim)
         Rectangle {
-            x: 76
+            anchors.left: parent.left
+            anchors.leftMargin: 76
             y: 30
             width: 329
             height: 8
@@ -123,7 +128,7 @@ Item {
             }
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: sheet.progress > 0 ? Math.max(4, Math.round(329 * Math.max(0, Math.min(1, sheet.progress)))) : 3.5
                 height: 8
@@ -134,7 +139,8 @@ Item {
 
         // Circular cancel (×) button (416.5, 27.5, 13×13, r=6.5)
         Rectangle {
-            x: 416.5
+            anchors.left: parent.left
+            anchors.leftMargin: 416.5
             y: 27.5
             width: 13
             height: 13

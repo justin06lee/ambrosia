@@ -5,6 +5,8 @@ import Ambrosia
 // IPXSlideshowSettingsMusicViewController.nib (239×719 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 239
     implicitHeight: 719
@@ -28,7 +30,7 @@ Rectangle {
 
     // SELECTED MUSIC heading (x=24, y=78.5, h=16)
     Text {
-        x: 24; y: 78.5; width: 191; height: 16
+        anchors.left: parent.left; anchors.leftMargin: 24; y: 78.5; width: 191; height: 16
         text: qsTr("SELECTED MUSIC")
         color: root.headingInk
         font.family: Theme.uiFont
@@ -40,7 +42,7 @@ Rectangle {
 
     // Selected tracks list (x=22, y=104, w=195, h=236)
     ListView {
-        x: 22; y: 104; width: 195; height: 236
+        anchors.left: parent.left; anchors.leftMargin: 22; y: 104; width: 195; height: 236
         clip: true
         model: root.selectedTracks
         delegate: Rectangle {
@@ -48,13 +50,15 @@ Rectangle {
             required property int index
             width: ListView.view.width; height: 28; color: "transparent"
             Text {
-                x: 4; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left; anchors.leftMargin: 4
+                anchors.right: parent.right; anchors.rightMargin: 24
+                anchors.verticalCenter: parent.verticalCenter
                 text: modelData.title || ""
                 textFormat: Text.PlainText
                 color: root.headingInk
                 font.family: Theme.uiFont; font.pixelSize: 12
                 font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
-                elide: Text.ElideRight; width: parent.width - 28
+                elide: Text.ElideRight
             }
             Rectangle {
                 objectName: "slideshowRemoveTrack_" + index
@@ -83,7 +87,7 @@ Rectangle {
 
     // MUSIC LIBRARY heading (x=24, y=377.5, h=17) + toggle pill (x=188, y=371, 29×23.5, r=6)
     Text {
-        x: 24; y: 377.5; width: 158; height: 17
+        anchors.left: parent.left; anchors.leftMargin: 24; y: 377.5; width: 158; height: 17
         text: qsTr("MUSIC LIBRARY")
         color: root.headingInk
         font.family: Theme.uiFont
@@ -94,7 +98,7 @@ Rectangle {
     }
 
     Rectangle {
-        x: 188; y: 371; width: 29; height: 23.5; radius: 6
+        anchors.left: parent.left; anchors.leftMargin: 188; y: 371; width: 29; height: 23.5; radius: 6
         color: root.btnFill
 
         MouseArea {
@@ -112,14 +116,14 @@ Rectangle {
     // Optional embedded MusicPickerPane slot when hosted inside PhotosWindow
     Item {
         id: librarySlot
-        x: 0; y: 405; width: root.width; height: Math.max(0, root.height - 405)
+        anchors.left: parent.left; anchors.right: parent.right; y: 405; height: Math.max(0, root.height - 405)
         visible: root.libraryExpanded && children.length > 0
         clip: true
     }
 
     // Music library list (x=22, y=405, w=195, h=255)
     ListView {
-        x: 22; y: 405; width: 195; height: Math.max(0, root.height - 464)
+        anchors.left: parent.left; anchors.leftMargin: 22; y: 405; width: 195; height: Math.max(0, root.height - 464)
         visible: root.libraryExpanded && librarySlot.children.length === 0
         clip: true
         model: root.libraryTracks
@@ -128,13 +132,15 @@ Rectangle {
             required property int index
             width: ListView.view.width; height: 28; color: "transparent"
             Text {
-                x: 4; anchors.verticalCenter: parent.verticalCenter
+                anchors.left: parent.left; anchors.leftMargin: 4
+                anchors.right: parent.right; anchors.rightMargin: 4
+                anchors.verticalCenter: parent.verticalCenter
                 text: modelData.title || ""
                 textFormat: Text.PlainText
                 color: root.headingInk
                 font.family: Theme.uiFont; font.pixelSize: 12
                 font.variableAxes: ({ "opsz": 12 }); renderType: Text.NativeRendering
-                elide: Text.ElideRight; width: parent.width - 8
+                elide: Text.ElideRight
             }
             MouseArea { anchors.fill: parent; onClicked: root.trackAdded(index) }
         }

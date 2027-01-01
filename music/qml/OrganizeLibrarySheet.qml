@@ -8,6 +8,8 @@ import Ambrosia
 // description, Cancel and OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -103,7 +105,7 @@ Item {
             width: 420; height: 16
 
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
                 color: parent.checked ? "#017aff" : sheet.chkFill
                 Canvas {
                     visible: parent.parent.checked
@@ -125,7 +127,8 @@ Item {
                 }
             }
             Text {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: parent.label
@@ -144,13 +147,13 @@ Item {
 
         // Consolidate files (x=20, y=13)
         CheckRow {
-            x: 20; y: 13
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 13
             label: qsTr("Consolidate files")
             checked: sheet.consolidate
             onToggled: sheet.consolidate = !sheet.consolidate
         }
         Text {
-            x: 39; y: 33.5; width: 400
+            anchors.left: parent.left; anchors.leftMargin: 39; y: 33.5; width: 400
             wrapMode: Text.WordWrap
             text: sheet.consolidateDesc
             font.family: Theme.uiFont
@@ -165,13 +168,13 @@ Item {
 
         // Upgrade to iTunes Media organization (x=20, y=89)
         CheckRow {
-            x: 20; y: 89
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 89
             label: qsTr("Upgrade to iTunes Media organization")
             checked: sheet.reorganize
             onToggled: sheet.reorganize = !sheet.reorganize
         }
         Text {
-            x: 39; y: 113.5; width: 400
+            anchors.left: parent.left; anchors.leftMargin: 39; y: 113.5; width: 400
             wrapMode: Text.WordWrap
             text: sheet.reorganizeDesc
             font.family: Theme.uiFont
@@ -186,7 +189,7 @@ Item {
 
         // Cancel button (x=288, y=181, w=70, h=24, r=7)
         Rectangle {
-            x: 288; y: 181; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 288; y: 181; width: 70; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -202,7 +205,7 @@ Item {
 
         // OK button (x=370, y=181, w=70, h=24, r=7)
         Rectangle {
-            x: 370; y: 181; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 370; y: 181; width: 70; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.canConfirm && !sheet.matchNib) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"
