@@ -7,6 +7,8 @@ import Ambrosia
 // Burn.nib (488×261 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -134,7 +136,8 @@ Item {
 
         // Bold 13pt heading (x=98, y=20.5, w=345)
         Text {
-            x: 98; y: 20.5; width: 345
+            anchors.left: parent.left; anchors.leftMargin: 98; y: 20.5; width: 345
+            horizontalAlignment: Text.AlignLeft
             text: sheet.headingText
             textFormat: Text.PlainText
             color: sheet.headingInk
@@ -144,7 +147,8 @@ Item {
 
         // 11pt body (x=98, y=60.5, w=370)
         Text {
-            x: 98; y: 60.5; width: 370
+            anchors.left: parent.left; anchors.leftMargin: 98; y: 60.5; width: 370
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("You can use this disc on any Ambrosia, Linux, or Windows computer. To eject the disc without burning it, click Eject.")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
@@ -153,17 +157,18 @@ Item {
 
         // Disc Name:
         Text {
-            x: 106.5; y: 109.5; width: 71; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 109.5; width: 157.5; height: 16
             text: qsTr("Disc Name:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
-            x: 185; y: 104; width: 219; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 185; y: 104; width: 219; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
             TextInput {
                 id: discInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                horizontalAlignment: TextInput.AlignLeft
                 text: sheet.discName; onTextChanged: sheet.discName = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
@@ -182,7 +187,7 @@ Item {
 
         // Burn Speed:
         Text {
-            x: 101; y: 143.5; width: 77; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 143.5; width: 158; height: 16
             text: qsTr("Burn Speed:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
@@ -190,7 +195,7 @@ Item {
         PopupButton {
             id: spdPop
             objectName: "filesBurnSpeedPopup"
-            x: 186; y: 139; width: 217; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 186; y: 139; width: 217; height: 24; radius: 7
             dark: sheet.dark
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
@@ -203,8 +208,9 @@ Item {
 
         // Save Burn Folder To: checkbox (x=31, y=177) + field (185, 172, 219, 26)
         Item {
-            x: 31; y: 177; width: 150; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 31; y: 177; width: 150; height: 16
             Rectangle {
+                anchors.left: parent.left
                 width: 16; height: 16; radius: 4.5
                 color: sheet.saveBurnFolder ? sheet.chkOnFill : sheet.chkOffFill
                 Canvas {
@@ -219,18 +225,21 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: qsTr("Save Burn Folder To:")
+                anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
+                horizontalAlignment: Text.AlignLeft
+                text: qsTr("Save Burn Folder To:")
                 color: sheet.checkInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
             }
             MouseArea { anchors.fill: parent; onClicked: sheet.saveBurnFolder = !sheet.saveBurnFolder }
         }
         Rectangle {
-            x: 185; y: 172; width: 219; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 185; y: 172; width: 219; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
             TextInput {
                 id: burnPathInput
                 anchors.fill: parent; anchors.leftMargin: 6; anchors.rightMargin: 6
+                horizontalAlignment: TextInput.AlignLeft
                 text: sheet.burnFolderPath; onTextChanged: sheet.burnFolderPath = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
@@ -248,7 +257,7 @@ Item {
 
         // Eject (20, 217, 54.5×24)
         Rectangle {
-            x: 20; y: 217; width: 54.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 217; width: 54.5; height: 24; radius: 7
             color: ejA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Eject"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea {
@@ -259,7 +268,7 @@ Item {
 
         // Cancel (337.5, 217, 66×24)
         Rectangle {
-            x: 337.5; y: 217; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 337.5; y: 217; width: 66; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -267,7 +276,7 @@ Item {
 
         // Burn (415.5, 217, 52.5×24)
         Rectangle {
-            x: 415.5; y: 217; width: 52.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 415.5; y: 217; width: 52.5; height: 24; radius: 7
             color: burnA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Burn"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: burnA; anchors.fill: parent; onClicked: sheet.submit() }

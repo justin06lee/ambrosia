@@ -9,6 +9,8 @@ import TextEditor
 // the marker of the item it is under is written first; over Cancel and OK.
 Sheet {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     cardWidth: 228
     cardHeight: 161
@@ -57,13 +59,14 @@ Sheet {
         font.weight: 400
     }
 
-    Words { x: 20; y: 16.5; text: qsTr("Prefix") }
-    Words { x: 74.5; y: 16.5; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: qsTr("Bullet/Number") }
-    Words { x: 177.5; y: 16.5; text: qsTr("Suffix") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 20; y: 16.5; horizontalAlignment: Text.AlignLeft; text: qsTr("Prefix") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 74.5; y: 16.5; width: 79.5; horizontalAlignment: Text.AlignHCenter; text: qsTr("Bullet/Number") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 177.5; y: 16.5; horizontalAlignment: Text.AlignLeft; text: qsTr("Suffix") }
     SheetField {
         id: prefix
         dark: sheet.dark
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 33
         width: 37
         align: TextInput.AlignRight
@@ -71,7 +74,8 @@ Sheet {
         next: suffix
     }
     PopUp {
-        x: 64
+        anchors.left: parent.left
+        anchors.leftMargin: 64
         y: 35
         width: 100
         height: 20
@@ -95,22 +99,26 @@ Sheet {
     SheetField {
         id: suffix
         dark: sheet.dark
-        x: 171
+        anchors.left: parent.left
+        anchors.leftMargin: 171
         y: 33
         width: 37
         next: prefix
     }
 
-    Words { x: 20; y: 70.5; text: qsTr("Start at:"); opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
+    Words { anchors.left: parent.left; anchors.leftMargin: 20; y: 70.5; horizontalAlignment: Text.AlignLeft; text: qsTr("Start at:"); opacity: sheet.matchNib || sheet.counted ? 1 : 0.45 }
     Words {
         visible: sheet.matchNib || sheet.counted
-        x: 185 - implicitWidth
+        anchors.left: parent.left
+        width: 185
+        horizontalAlignment: Text.AlignRight
         y: 70.5
         text: String(sheet.start)
     }
     SheetStepper {
         dark: sheet.dark
-        x: 191
+        anchors.left: parent.left
+        anchors.leftMargin: 191
         y: 67
         width: 17
         height: 20
@@ -119,12 +127,15 @@ Sheet {
         onStep: (by) => sheet.start = Math.max(1, Math.min(10000, sheet.start + by))
     }
     Words {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 95.5
+        horizontalAlignment: Text.AlignLeft
         text: qsTr("Prepend enclosing list marker")
     }
     Rectangle {
-        x: 194
+        anchors.left: parent.left
+        anchors.leftMargin: 194
         y: 95
         width: 14
         height: 14
@@ -146,7 +157,8 @@ Sheet {
 
     PushButton {
         dark: sheet.dark
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 125
         width: 90
         small: true
@@ -156,7 +168,8 @@ Sheet {
     }
     PushButton {
         dark: sheet.dark
-        x: 118
+        anchors.left: parent.left
+        anchors.leftMargin: 118
         y: 125
         width: 90
         small: true

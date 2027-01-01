@@ -8,6 +8,8 @@ import Ambrosia
 // with click/keyboard selection, per-card close button, and a "+ New Tab" card.
 Rectangle {
     id: overview
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var finder
     property var tabItems: []
@@ -303,7 +305,8 @@ Rectangle {
 
                             // Subtle 3-dot traffic light motif
                             Row {
-                                x: 10
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 4
                                 Repeater {
@@ -320,9 +323,12 @@ Rectangle {
 
                             // Tab title
                             Text {
-                                x: 42
-                                width: parent.width - (overview.tabItems.length > 1 ? 68 : 52)
+                                anchors.left: parent.left
+                                anchors.leftMargin: 42
+                                anchors.right: parent.right
+                                anchors.rightMargin: overview.tabItems.length > 1 ? 26 : 10
                                 anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignLeft
                                 textFormat: Text.PlainText
                                 text: tabCardWrap.modelData.name || qsTr("Folder")
                                 elide: Text.ElideRight
@@ -389,7 +395,8 @@ Rectangle {
                                 color: overview.cardSideBg
 
                                 Column {
-                                    x: 7
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 7
                                     y: 8
                                     spacing: 6
                                     Repeater {
@@ -466,12 +473,14 @@ Rectangle {
                                             radius: 2.5
                                             color: (index % 2 === 1) ? (Theme.dark ? "#2e2d2d" : "#f4f5f5") : "transparent"
                                             Rectangle {
-                                                x: 5; anchors.verticalCenter: parent.verticalCenter
+                                                anchors.left: parent.left; anchors.leftMargin: 5
+                                                anchors.verticalCenter: parent.verticalCenter
                                                 width: 7; height: 6; radius: 1.5
                                                 color: index < 2 ? "#4da3f5" : (Theme.dark ? "#5f5d5d" : "#c8c8cc")
                                             }
                                             Rectangle {
-                                                x: 18; anchors.verticalCenter: parent.verticalCenter
+                                                anchors.left: parent.left; anchors.leftMargin: 18
+                                                anchors.verticalCenter: parent.verticalCenter
                                                 width: 58 + (index % 3) * 14; height: 3; radius: 1.5
                                                 color: Theme.dark ? "#6b6969" : "#c4c4c8"
                                             }
@@ -496,7 +505,9 @@ Rectangle {
                                             width: parent.width / 3
                                             height: parent.height
                                             Column {
-                                                x: 6; y: 8; width: parent.width - 12; spacing: 6
+                                                anchors.left: parent.left; anchors.right: parent.right
+                                                anchors.leftMargin: 6; anchors.rightMargin: 6
+                                                y: 8; spacing: 6
                                                 Repeater {
                                                     model: index === 2 ? 3 : 5
                                                     Rectangle {
@@ -567,9 +578,12 @@ Rectangle {
                             }
 
                             Text {
-                                x: 10
-                                width: parent.width - 66
+                                anchors.left: parent.left
+                                anchors.leftMargin: 10
+                                anchors.right: parent.right
+                                anchors.rightMargin: 56
                                 anchors.verticalCenter: parent.verticalCenter
+                                horizontalAlignment: Text.AlignLeft
                                 textFormat: Text.PlainText
                                 text: overview.shortPath(tabCardWrap.modelData.url)
                                 elide: Text.ElideMiddle

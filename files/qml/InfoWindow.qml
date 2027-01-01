@@ -267,8 +267,10 @@ Window {
     // A box a field is edited in.
     component Box: Rectangle {
         property bool focused: false
-        x: 12
-        width: (parent ? parent.width : 0) - 24
+        anchors.left: parent ? parent.left : undefined
+        anchors.right: parent ? parent.right : undefined
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         radius: 5
         color: Theme.dark ? "#181818" : "#ffffff"
         border.width: 1
@@ -286,7 +288,7 @@ Window {
 
     Rectangle {
         id: frame
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.enabled: Theme.isRtl
         LayoutMirroring.childrenInherit: true
         anchors.fill: parent
         radius: Finder.infoRadius
@@ -297,8 +299,8 @@ Window {
         // The title bar: elevated macOS 26 Dark bar (#32302d) / white Light bar,
         // traffic lights, item icon, and bold title.
         Rectangle {
-            width: parent.width
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 0
             height: win.titleBar
             topLeftRadius: Finder.infoRadius
@@ -461,9 +463,11 @@ Window {
                     }
                     // Its tags, a token each, then a field for another (top-aligned placeholder like macOS 26).
                     TagField {
-                        x: 4
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 4
+                        anchors.rightMargin: 4
                         y: 83 - win.titleBar
-                        width: parent.width - 8
                         height: 33
                         inset: 1.5
                         boxRadius: 0
@@ -544,6 +548,7 @@ Window {
                             anchors.fill: parent
                             anchors.leftMargin: 6
                             anchors.rightMargin: 6
+                            horizontalAlignment: TextInput.AlignLeft
                             verticalAlignment: TextInput.AlignVCenter
                             clip: true
                             readOnly: !info.url.toString().startsWith("file:")
@@ -594,6 +599,7 @@ Window {
                             id: comments
                             anchors.fill: parent
                             anchors.margins: 5
+                            horizontalAlignment: TextEdit.AlignLeft
                             clip: true
                             text: info.comment
                             wrapMode: TextEdit.Wrap
@@ -637,8 +643,10 @@ Window {
                         onTriggered: openWithSection.appliedFlash = false
                     }
                     Rectangle {
-                        x: 12
-                        width: parent.width - 24
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
                         height: 22
                         radius: 5
                         color: openWithMa.pressed ? (Theme.dark ? "#3d3c3a" : "#e5e5e5") : (Theme.dark ? "#333230" : "#ffffff")
@@ -657,6 +665,7 @@ Window {
                             Label {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width - 20
+                                horizontalAlignment: Text.AlignLeft
                                 elide: Text.ElideRight
                                 font.pixelSize: 11
                                 text: openWithSection.shownApp.id === info.appId ? qsTr("%1 (default)").arg(openWithSection.shownApp.name) : openWithSection.shownApp.name
@@ -679,8 +688,11 @@ Window {
                     Item { width: 1; height: 6; visible: (info.openWithApps ?? []).length > 1 }
                     Label {
                         visible: (info.openWithApps ?? []).length > 1
-                        x: 12
-                        width: parent.width - 24
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        horizontalAlignment: Text.AlignLeft
                         font.pixelSize: 10
                         color: Theme.color.label.secondary
                         wrapMode: Text.WordWrap
@@ -749,17 +761,17 @@ Window {
                             id: picMask
                             visible: false
                             layer.enabled: true
-                            x: picture.x
-                            width: picture.width
-                            height: picture.height
+                            anchors.fill: picture
                             radius: 7
                             color: "black"
                         }
                         Image {
                             id: picture
                             visible: info.preview === "image"
-                            x: 16
-                            width: parent.width - 32
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 16
+                            anchors.rightMargin: 16
                             height: info.pictureSize.width > 0 ? Math.min(480, width * info.pictureSize.height / info.pictureSize.width) : 0
                             source: visible ? (info.thumb !== "" ? info.thumb : info.fileUrl) : ""
                             asynchronous: true
@@ -778,8 +790,10 @@ Window {
                         // Text, on a page of a letter's shape.
                         Rectangle {
                             visible: info.preview === "text"
-                            x: 16.5
-                            width: parent.width - 33
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 16.5
+                            anchors.rightMargin: 16.5
                             height: parent.height
                             radius: 6
                             color: Theme.dark ? "#1e1e1e" : "#ffffff"
@@ -838,9 +852,11 @@ Window {
                         height: 18 * (1 + info.permissions.length) + 2
                         color: "transparent"
                         Column {
-                            x: 1
+                            anchors.left: parent.left
+                            anchors.right: parent.right
+                            anchors.leftMargin: 1
+                            anchors.rightMargin: 1
                             y: 1
-                            width: parent.width - 2
                             Repeater {
                                 model: [{ name: qsTr("Name"), privilege: qsTr("Privilege"), head: true }].concat(info.permissions)
                                 Rectangle {
@@ -850,8 +866,10 @@ Window {
                                     height: 18
                                     color: index % 2 === 0 ? "transparent" : Finder.stripe
                                     Label {
-                                        x: 8
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 8
                                         width: Math.max(0, Math.round(parent.width * 0.58) - 14)
+                                        horizontalAlignment: Text.AlignLeft
                                         elide: Text.ElideRight
                                         anchors.verticalCenter: parent.verticalCenter
                                         font.pixelSize: 11
@@ -859,8 +877,11 @@ Window {
                                         color: parent.modelData.head ? Theme.color.label.secondary : Theme.color.label.primary
                                     }
                                     Label {
-                                        x: Math.round(parent.width * 0.58)
-                                        width: parent.width - x - (info.canChangePermissions && !parent.modelData.head ? 16 : 6)
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: Math.round(parent.width * 0.58)
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: info.canChangePermissions && !parent.modelData.head ? 16 : 6
+                                        horizontalAlignment: Text.AlignLeft
                                         anchors.verticalCenter: parent.verticalCenter
                                         elide: Text.ElideRight
                                         font.pixelSize: 11
@@ -876,8 +897,9 @@ Window {
                                     }
                                     MouseArea {
                                         visible: info.canChangePermissions && !parent.modelData.head
-                                        x: Math.round(parent.width * 0.54)
-                                        width: parent.width - x
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: Math.round(parent.width * 0.54)
+                                        anchors.right: parent.right
                                         height: parent.height
                                         cursorShape: Qt.PointingHandCursor
                                         onClicked: {
@@ -909,7 +931,8 @@ Window {
                         Rectangle {
                             id: applyActionBtn
                             objectName: "applyActionBtn"
-                            x: 12
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
                             y: 4
                             width: 34
                             height: 20
@@ -968,10 +991,15 @@ Window {
                 border.color: Theme.dark ? "#4a4846" : "#d8d8d8"
                 Column {
                     id: confirmCol
-                    x: 12; y: 12; width: parent.width - 24
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    y: 12
                     spacing: 10
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.WordWrap
                         font.pixelSize: 12
                         font.weight: 600
@@ -979,6 +1007,7 @@ Window {
                     }
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.WordWrap
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
@@ -1026,10 +1055,15 @@ Window {
                 border.color: Theme.dark ? "#4a4846" : "#d8d8d8"
                 Column {
                     id: errCol
-                    x: 12; y: 12; width: parent.width - 24
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 12
+                    anchors.rightMargin: 12
+                    y: 12
                     spacing: 10
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.WordWrap
                         font.pixelSize: 12
                         font.weight: 600
@@ -1038,6 +1072,7 @@ Window {
                     Label {
                         objectName: "applyErrorDetail"
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         wrapMode: Text.WordWrap
                         font.pixelSize: 11
                         color: Theme.color.label.secondary
