@@ -43,7 +43,7 @@ PreferencesWindow {
         anchors.leftMargin: 12
         width: 108.5
         y: topY
-        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -62,7 +62,7 @@ PreferencesWindow {
     }
 
     component SubNote: Text {
-        horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+        horizontalAlignment: Text.AlignLeft
         color: settings.colors.label.primary
         font.family: Theme.uiFont
         font.pixelSize: 11
@@ -83,7 +83,7 @@ PreferencesWindow {
                 anchors.leftMargin: 129.5
                 y: 23
                 width: 424
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideMiddle
                 text: Library.root
                 textFormat: Text.PlainText

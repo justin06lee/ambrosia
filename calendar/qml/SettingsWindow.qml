@@ -42,7 +42,7 @@ PreferencesWindow {
         anchors.leftMargin: 12
         width: rightEdge - 12
         y: mid - height / 2 + 0.5
-        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -356,7 +356,7 @@ PreferencesWindow {
                 }
                 Text {
                     anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 110
-                    horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.WordWrap
                     text: qsTr("Manage iCloud and CalDAV calendar accounts in System Settings ▸ Apple Account.")
                     font.family: Theme.uiFont; font.pixelSize: 11
@@ -444,7 +444,7 @@ PreferencesWindow {
             Text {
                 anchors.left: parent.left; anchors.leftMargin: 36; y: 275
                 width: 465
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available. Time to Leave requires location services and live traffic routing.")
                 color: settings.colors.label.secondary
@@ -482,7 +482,7 @@ PreferencesWindow {
             Text {
                 anchors.left: parent.left; anchors.leftMargin: 36; y: 374
                 width: 445
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available — shared calendar and invitation server notifications are not supported.")
                 color: settings.colors.label.secondary
@@ -615,7 +615,7 @@ PreferencesWindow {
             Text {
                 anchors.left: parent.left; anchors.leftMargin: 36; y: 260
                 width: 445
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Not available — events edit inline and iTIP email updates are not sent.")
                 color: settings.colors.label.secondary
                 opacity: 0.65

@@ -132,7 +132,7 @@ PreferencesWindow {
                 anchors.leftMargin: 53.5
                 y: 253.5
                 width: 280
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
@@ -168,7 +168,7 @@ PreferencesWindow {
                 anchors.leftMargin: 51
                 y: 353.5
                 width: 292
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 lineHeightMode: Text.FixedHeight
                 lineHeight: 13
@@ -351,7 +351,7 @@ PreferencesWindow {
                                 anchors.leftMargin: 33.5
                                 width: 262
                                 anchors.verticalCenter: parent.verticalCenter
-                                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                                horizontalAlignment: Text.AlignLeft
                                 visible: page.editing !== row.name
                                 text: row.modelData.label ?? Tags.displayName(row.name)
                                 textFormat: Text.PlainText

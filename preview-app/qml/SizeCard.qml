@@ -189,7 +189,7 @@ Rectangle {
             anchors.rightMargin: 7
             topPadding: 0.5
             verticalAlignment: TextInput.AlignVCenter
-            horizontalAlignment: Theme.isRtl ? TextInput.AlignRight : TextInput.AlignLeft
+            horizontalAlignment: TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13, text)
@@ -266,8 +266,8 @@ Rectangle {
         Text {
             anchors.left: parent.left
             anchors.leftMargin: 31
-            y: 20.5
-            z: 1
+            y: Theme.hasArabicScript(text) ? 14 : 20.5
+            z: 2
             text: qsTr("Image Dimensions")
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -295,7 +295,7 @@ Rectangle {
                 anchors.leftMargin: 9
                 y: 20.5 + Math.round((24 - height) / 2)
                 width: 72
-                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+                horizontalAlignment: Text.AlignRight
                 text: qsTr("Fit into:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -341,7 +341,7 @@ Rectangle {
                 anchors.leftMargin: 9
                 y: 63.5 + Math.round((26 - height) / 2)
                 width: 72
-                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+                horizontalAlignment: Text.AlignRight
                 text: qsTr("Width:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -368,7 +368,7 @@ Rectangle {
                 anchors.leftMargin: 9
                 y: 97.5 + Math.round((26 - height) / 2)
                 width: 72
-                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+                horizontalAlignment: Text.AlignRight
                 text: qsTr("Height:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -446,7 +446,7 @@ Rectangle {
                 anchors.leftMargin: 5
                 y: 131.5 + Math.round((26 - height) / 2)
                 width: 76
-                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+                horizontalAlignment: Text.AlignRight
                 text: qsTr("Resolution:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -513,8 +513,8 @@ Rectangle {
         Text {
             anchors.left: parent.left
             anchors.leftMargin: 31
-            y: 262.5
-            z: 1
+            y: Theme.hasArabicScript(text) ? 256 : 262.5
+            z: 2
             text: qsTr("Resulting Size")
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -541,7 +541,7 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.rightMargin: 16
                 y: 10.5
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
                     : qsTr("%1 percent").arg(Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))))
                 font.family: Theme.uiFont
@@ -557,7 +557,7 @@ Rectangle {
                 anchors.right: parent.right
                 anchors.rightMargin: 16
                 y: 50.5
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
                     : (sheet.originalBytes > 0
                         ? qsTr("%1 (was %2)").arg(sheet.formatBytes(sheet.estimatedBytes)).arg(sheet.formatBytes(sheet.originalBytes))

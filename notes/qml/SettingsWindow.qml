@@ -29,7 +29,7 @@ PreferencesWindow {
         anchors.leftMargin: 12
         width: 137
         y: mid - height / 2
-        horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
+        horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -42,7 +42,7 @@ PreferencesWindow {
         anchors.left: parent.left
         anchors.leftMargin: 177
         width: 350
-        horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+        horizontalAlignment: Text.AlignLeft
         wrapMode: Text.WordWrap
         color: settings.colors.label.secondary
         font.family: Theme.uiFont
@@ -93,7 +93,7 @@ PreferencesWindow {
             Text {
                 anchors.left: parent.left; anchors.leftMargin: 163; y: 109
                 width: 360
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: qsTr("Not available. Notes are stored locally; iCloud sync is read-only.")
                 color: settings.colors.label.secondary
@@ -351,7 +351,7 @@ PreferencesWindow {
                 visible: changePwBtn.notice !== ""
                 anchors.left: parent.left; anchors.leftMargin: 157; y: 608 + settings.darkExtra
                 width: 371
-                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
+                horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.WordWrap
                 text: changePwBtn.notice
                 color: settings.colors.label.secondary
