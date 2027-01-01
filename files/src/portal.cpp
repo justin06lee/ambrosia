@@ -168,9 +168,9 @@ QVariantMap Portal::samplePanel(const QString &kind)
         panel.insert(QStringLiteral("name"), QStringLiteral("Untitled.txt"));
     if (kind == QLatin1String("open")) {
         panel.insert(QStringLiteral("filters"),
-                     QVariantList{QVariantMap{{QStringLiteral("text"), QStringLiteral("Images")}, {QStringLiteral("value"), 0},
+                     QVariantList{QVariantMap{{QStringLiteral("text"), QCoreApplication::translate("Ambrosia", "Images")}, {QStringLiteral("value"), 0},
                                               {QStringLiteral("globs"), QStringList{}}, {QStringLiteral("mimes"), QStringList{QStringLiteral("image/*")}}},
-                                  QVariantMap{{QStringLiteral("text"), QStringLiteral("All Files")}, {QStringLiteral("value"), 1},
+                                  QVariantMap{{QStringLiteral("text"), QCoreApplication::translate("Ambrosia", "All Files")}, {QStringLiteral("value"), 1},
                                               {QStringLiteral("globs"), QStringList{QStringLiteral("*")}}, {QStringLiteral("mimes"), QStringList{}}}});
         panel.insert(QStringLiteral("filter"), 0);
     }

@@ -1918,5 +1918,21 @@ For help creating a good password, click the key.</source>
       <source>Example: %1</source>
       <translation>예제: %1</translation>
     </message>
+    <message>
+      <source>New Folder With Items</source>
+      <translation>항목이 있는 새로운 폴더</translation>
+    </message>
+    <message>
+      <source>New Folder With Items %1</source>
+      <translation>항목이 있는 새로운 폴더 %1</translation>
+    </message>
+    <message>
+      <source>All Files</source>
+      <translation>모든 파일</translation>
+    </message>
+    <message>
+      <source>Close Quick Look</source>
+      <translation>훑어보기 닫기</translation>
+    </message>
 </context>
 </TS>

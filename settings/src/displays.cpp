@@ -10,6 +10,7 @@
 #include <KScreen/Mode>
 #include <KScreen/Output>
 #include <KScreen/SetConfigOperation>
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusInterface>
 #include <QDBusMessage>
@@ -37,26 +38,26 @@ constexpr double scales[] = {2.0, 1.75, 1.5, 1.25, 1.0};
 QString nameOf(const OutputPtr &output)
 {
     if (output->type() == Output::Panel)
-        return QStringLiteral("Built-in Display");
+        return QCoreApplication::translate("Ambrosia", "Built-in Display");
     if (output->edid()) {
         const QString model = output->edid()->name().trimmed();
         if (!model.isEmpty())
             return model;
         const QString vendor = output->edid()->vendor().trimmed();
         if (!vendor.isEmpty())
-            return vendor + QStringLiteral(" Display");
+            return QCoreApplication::translate("Ambrosia", "%1 Display").arg(vendor);
     }
     const QString port = output->name().trimmed();
-    return port.isEmpty() ? QStringLiteral("Display") : port;
+    return port.isEmpty() ? QCoreApplication::translate("Ambrosia", "Display") : port;
 }
 
 QString hertz(float rate)
 {
     if (!std::isfinite(rate) || rate <= 0.0f)
-        return QStringLiteral("60 Hertz");
+        return QCoreApplication::translate("Ambrosia", "%1 Hertz").arg(60);
     const double rounded = std::round(rate);
-    return (std::abs(rate - rounded) < 0.005 ? QString::number(int(rounded)) : QString::number(rate, 'f', 2))
-        + QStringLiteral(" Hertz");
+    const QString value = std::abs(rate - rounded) < 0.005 ? QString::number(int(rounded)) : QString::number(rate, 'f', 2);
+    return QCoreApplication::translate("Ambrosia", "%1 Hertz").arg(value);
 }
 
 QString rotationName(Output::Rotation rotation)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 
 namespace ambrosia::wifi
@@ -59,23 +60,23 @@ inline QString securityDisplayName(const QString &sec)
 {
     const QString s = sec.trimmed().toLower();
     if (s.isEmpty() || s == QLatin1String("none"))
-        return QStringLiteral("None (Unsecured)");
+        return QCoreApplication::translate("Ambrosia", "None (Unsecured)");
     if (s == QLatin1String("owe"))
-        return QStringLiteral("Enhanced Open (OWE)");
+        return QCoreApplication::translate("Ambrosia", "Enhanced Open (OWE)");
     if (s == QLatin1String("wep"))
-        return QStringLiteral("WEP");
+        return QCoreApplication::translate("Ambrosia", "WEP");
     if (s == QLatin1String("dynamic-wep"))
-        return QStringLiteral("Dynamic WEP");
+        return QCoreApplication::translate("Ambrosia", "Dynamic WEP");
     if (s == QLatin1String("wpa-wpa2"))
-        return QStringLiteral("WPA/WPA2 Personal");
+        return QCoreApplication::translate("Ambrosia", "WPA/WPA2 Personal");
     if (s == QLatin1String("wpa"))
-        return QStringLiteral("WPA2/WPA3 Personal");
+        return QCoreApplication::translate("Ambrosia", "WPA2/WPA3 Personal");
     if (s == QLatin1String("sae"))
-        return QStringLiteral("WPA3 Personal");
+        return QCoreApplication::translate("Ambrosia", "WPA3 Personal");
     if (s == QLatin1String("enterprise") || s == QLatin1String("wpa-wpa2-enterprise"))
-        return QStringLiteral("WPA2 Enterprise");
+        return QCoreApplication::translate("Ambrosia", "WPA2 Enterprise");
     if (s == QLatin1String("enterprise3"))
-        return QStringLiteral("WPA3 Enterprise");
+        return QCoreApplication::translate("Ambrosia", "WPA3 Enterprise");
     return sec;
 }
 }
