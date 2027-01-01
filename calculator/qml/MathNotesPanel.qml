@@ -34,9 +34,11 @@ Item {
     // Subtle header row below Calculator's traffic lights & mode button
     Item {
         id: header
-        x: 16
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
         y: 48
-        width: parent.width - 32
         height: 28
 
         Text {
@@ -185,9 +187,11 @@ Item {
 
     // Main scratchpad well
     Rectangle {
-        x: 12
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 12
+        anchors.rightMargin: 12
         y: 82
-        width: parent.width - 24
         height: parent.height - 96
         radius: 14
         color: "#1e1c1b"
@@ -198,6 +202,8 @@ Item {
         Flickable {
             id: flick
             anchors { fill: parent; margins: 12 }
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             contentWidth: width
             contentHeight: Math.max(height, Math.max(editor.contentHeight, resultCol.implicitHeight) + 24)
             clip: true
@@ -206,9 +212,11 @@ Item {
             // Subtle placeholder example when empty
             Text {
                 visible: editor.text.length === 0
-                x: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 2
+                anchors.right: parent.right
+                anchors.rightMargin: 2
                 y: 2
-                width: flick.width - 4
                 text: "rent = 1850\nutilities = 140\nrent + utilities =\n(rent + utilities) * 12 ="
                 color: "#5f5d5b"
                 font.family: Theme.monoFont
@@ -218,9 +226,11 @@ Item {
 
             TextEdit {
                 id: editor
-                x: 2
+                anchors.left: parent.left
+                anchors.leftMargin: 2
+                anchors.right: resultCol.left
+                anchors.rightMargin: 4
                 y: 2
-                width: flick.width - 118
                 height: Math.max(flick.height, contentHeight + 24)
                 text: panel.window.mathNotesText
                 onTextChanged: {

@@ -149,9 +149,14 @@ Page {
                     }
 
                     // Soft cirrus cloud band
-                    Rectangle { x: 18; y: 18; width: 112; height: 18; radius: 9; color: "#58ffffff" }
-                    Rectangle { x: 52; y: 30; width: 138; height: 14; radius: 7; color: "#44ffffff" }
-                    Rectangle { x: 130; y: 14; width: 92; height: 14; radius: 7; color: "#48ffffff" }
+                    Item {
+                        anchors.fill: parent
+                        LayoutMirroring.enabled: false
+                        LayoutMirroring.childrenInherit: true
+                        Rectangle { anchors.left: parent.left; anchors.leftMargin: 18; y: 18; width: 112; height: 18; radius: 9; color: "#58ffffff" }
+                        Rectangle { anchors.left: parent.left; anchors.leftMargin: 52; y: 30; width: 138; height: 14; radius: 7; color: "#44ffffff" }
+                        Rectangle { anchors.left: parent.left; anchors.leftMargin: 130; y: 14; width: 92; height: 14; radius: 7; color: "#48ffffff" }
+                    }
 
                     // Distant sunlit ridge silhouette
                     Shape {
@@ -270,13 +275,19 @@ Page {
 
                     // Bottom caption bar (matches macOS 27.3 Light/Dark Liquid Glass card footer)
                     Rectangle {
-                        x: 0; y: parent.height - (Look.dark ? 78 : 34); width: parent.width; height: Look.dark ? 78 : 34
+                        anchors.left: parent.left; anchors.right: parent.right
+                        y: parent.height - (Look.dark ? 78 : 34); height: Look.dark ? 78 : 34
                         color: Look.dark ? "#14120f" : "#e9e5df"
                         Column {
-                            x: 14
+                            anchors.left: parent.left
+                            anchors.leftMargin: 14
+                            anchors.right: parent.right
+                            anchors.rightMargin: 18
                             y: Look.dark ? 15 : 14
                             spacing: Look.dark ? 4 : 2
                             Text {
+                                width: parent.width
+                                elide: Text.ElideRight
                                 text: qsTr("Welcome to Ambrosia")
                                 font.family: Theme.uiFont
                                 font.pixelSize: Look.dark ? 15 : 14
@@ -287,6 +298,8 @@ Page {
                             }
                             Text {
                                 visible: Look.dark
+                                width: parent.width
+                                elide: Text.ElideRight
                                 text: qsTr("Open-source desktop")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 13
@@ -296,6 +309,8 @@ Page {
                             }
                             Text {
                                 visible: Look.dark
+                                width: parent.width
+                                elide: Text.ElideRight
                                 text: qsTr("Built on Arch Linux with Liquid Glass")
                                 font.family: Theme.uiFont
                                 font.pixelSize: 12
@@ -321,7 +336,8 @@ Page {
                 // Miniature Liquid Glass toolbar pills sampling the live blurred scene
                 Row {
                     id: previewToolbar
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
                     y: 8
                     spacing: 6
                     readonly property real frost: Look.dark ? (0.24 + page.glassTint * 0.40) : (0.34 + page.glassTint * 0.46)
@@ -409,8 +425,10 @@ Page {
                         // Overlapping tabs glyph
                         Item {
                             anchors.centerIn: parent; width: 18; height: 18
-                            Rectangle { x: 0; y: 4.5; width: 13; height: 13; radius: 3; color: "transparent"; border.width: 1.7; border.color: previewToolbar.pillInk }
-                            Rectangle { x: 5; y: 0; width: 13; height: 13; radius: 3; color: "transparent"; border.width: 1.7; border.color: previewToolbar.pillInk; opacity: 0.85 }
+                            LayoutMirroring.enabled: false
+                            LayoutMirroring.childrenInherit: true
+                            Rectangle { anchors.left: parent.left; y: 4.5; width: 13; height: 13; radius: 3; color: "transparent"; border.width: 1.7; border.color: previewToolbar.pillInk }
+                            Rectangle { anchors.left: parent.left; anchors.leftMargin: 5; y: 0; width: 13; height: 13; radius: 3; color: "transparent"; border.width: 1.7; border.color: previewToolbar.pillInk; opacity: 0.85 }
                         }
                     }
 
@@ -435,7 +453,8 @@ Page {
                             border.width: 0.85; border.color: previewToolbar.pillRim
                         }
                         Row {
-                            x: 12
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
                             spacing: 6.5
                             Glyph { name: "search"; size: 16.5; color: previewToolbar.searchPlaceholderInk; anchors.verticalCenter: parent.verticalCenter }
@@ -471,7 +490,8 @@ Page {
 
             // Clear-to-Tinted Liquid Glass slider
             Slider {
-                x: 191
+                anchors.left: parent.left
+                anchors.leftMargin: 191
                 y: 203
                 trackWidth: 219
                 ticks: 2
@@ -534,14 +554,17 @@ Page {
                         }
                         Rectangle {
                             visible: swatch.activeFocus && swatch.focusReason === Qt.TabFocusReason
-                            x: -2; y: 0; width: 32; height: 32; radius: 16
+                            anchors.horizontalCenter: swatchDot.horizontalCenter
+                            y: 0; width: 32; height: 32; radius: 16
                             color: "transparent"; border.width: 2; border.color: Look.focusRing
                         }
 
                         // Solid accent swatch (all except Multicolor)
                         Rectangle {
+                            id: swatchDot
                             visible: !swatch.isMulti
-                            x: 2
+                            anchors.left: parent.left
+                            anchors.leftMargin: 2
                             y: 4
                             width: 24
                             height: 24
@@ -551,7 +574,8 @@ Page {
                         // Multicolor smooth continuous rainbow wheel swatch
                         Item {
                             visible: swatch.isMulti
-                            x: 2
+                            anchors.left: parent.left
+                            anchors.leftMargin: 2
                             y: 4
                             width: 24
                             height: 24
@@ -610,7 +634,7 @@ Page {
                         // Active selection ring
                         Rectangle {
                             visible: swatch.chosen
-                            x: -1.5
+                            anchors.horizontalCenter: swatchDot.horizontalCenter
                             y: 0.5
                             width: 31
                             height: 31
@@ -621,7 +645,7 @@ Page {
                         }
                         Label {
                             visible: swatch.chosen
-                            x: 14 - width / 2
+                            anchors.horizontalCenter: swatchDot.horizontalCenter
                             y: 32
                             text: swatch.modelData.name
                             style: Theme.text.caption
@@ -748,25 +772,30 @@ Page {
                             border.width: 0.5
                             border.color: styleTile.modelData.id === "clear" ? "#66ffffff" : "#22ffffff"
                             // Sun disc + layered cumulus cloud silhouette
-                            Rectangle {
-                                x: 13.5; y: 5.5; width: 10.5; height: 10.5; radius: 5.25
-                                gradient: Gradient {
-                                    GradientStop { position: 0.0; color: Qt.lighter(styleTile.modelData.sun, 1.12) }
-                                    GradientStop { position: 1.0; color: Qt.darker(styleTile.modelData.sun, 1.10) }
+                            Item {
+                                anchors.fill: parent
+                                LayoutMirroring.enabled: false
+                                LayoutMirroring.childrenInherit: true
+                                Rectangle {
+                                    anchors.left: parent.left; anchors.leftMargin: 13.5; y: 5.5; width: 10.5; height: 10.5; radius: 5.25
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: Qt.lighter(styleTile.modelData.sun, 1.12) }
+                                        GradientStop { position: 1.0; color: Qt.darker(styleTile.modelData.sun, 1.10) }
+                                    }
                                 }
-                            }
-                            Rectangle {
-                                x: 8.5; y: 9.5; width: 11; height: 11; radius: 5.5
-                                color: styleTile.modelData.fg
-                                opacity: styleTile.modelData.id === "clear" ? 0.78 : 0.96
-                            }
-                            Rectangle {
-                                x: 4.5; y: 12.5; width: 18; height: 9.5; radius: 4.75
-                                gradient: Gradient {
-                                    GradientStop { position: 0.0; color: styleTile.modelData.fg }
-                                    GradientStop { position: 1.0; color: Qt.darker(styleTile.modelData.fg, 1.18) }
+                                Rectangle {
+                                    anchors.left: parent.left; anchors.leftMargin: 8.5; y: 9.5; width: 11; height: 11; radius: 5.5
+                                    color: styleTile.modelData.fg
+                                    opacity: styleTile.modelData.id === "clear" ? 0.78 : 0.96
                                 }
-                                opacity: styleTile.modelData.id === "clear" ? 0.80 : 0.98
+                                Rectangle {
+                                    anchors.left: parent.left; anchors.leftMargin: 4.5; y: 12.5; width: 18; height: 9.5; radius: 4.75
+                                    gradient: Gradient {
+                                        GradientStop { position: 0.0; color: styleTile.modelData.fg }
+                                        GradientStop { position: 1.0; color: Qt.darker(styleTile.modelData.fg, 1.18) }
+                                    }
+                                    opacity: styleTile.modelData.id === "clear" ? 0.80 : 0.98
+                                }
                             }
                         }
                         Label {

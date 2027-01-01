@@ -2826,4 +2826,49 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(readFileSync(join(ROOT, "music/qml/BurnSettingsSheet.qml"), "utf8")).toContain("anchors.left: sheet.openMenu === \"speed\" ? speedPop.left : gapPop.left");
         expect(readFileSync(join(ROOT, "music/qml/ConvertID3Sheet.qml"), "utf8")).toContain("anchors.left: versionPop.left");
     });
+
+    test("Round AIU: everyday Shell, Settings pages & native core views wire Arabic RTL anchors without numeric x: collisions", () => {
+        const stackList = readFileSync(join(ROOT, "shell/StackList.qml"), "utf8");
+        expect(stackList).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(stackList).toContain("LayoutMirroring.childrenInherit: true");
+        expect(stackList).toContain("rotation: Tr.isRtl ? 0 : 180");
+        expect(stackList).toContain("rotation: Tr.isRtl ? 180 : 0");
+
+        const zeroNumericX = [
+            "shell/StackList.qml",
+            "settings/qml/MenuBarPage.qml",
+            "settings/qml/AppearancePage.qml",
+            "settings/qml/KeyboardPage.qml",
+            "settings/qml/WiFiPage.qml",
+            "settings/qml/AccessibilityOptionsPage.qml",
+            "reminders/qml/SettingsWindow.qml",
+            "reminders/qml/ColumnsPane.qml",
+            "files/qml/TabBar.qml",
+            "files/qml/SearchField.qml",
+            "files/qml/SettingsWindow.qml",
+            "calculator/qml/ConvertDisplay.qml",
+            "calculator/qml/MathNotesPanel.qml",
+        ];
+        for (const rel of zeroNumericX) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+
+        // DisplaysPage: leading/trailing add-display glyphs and list-mode rows anchored; scale tiles remain centered
+        const displays = readFileSync(join(ROOT, "settings/qml/DisplaysPage.qml"), "utf8");
+        expect(displays).not.toMatch(/^\s*x:\s*(12|36|38)\b/m);
+        // TabBar: logicalX mirrors tabAt + close-button hit-testing alongside anchored tabs
+        const tabBar = readFileSync(join(ROOT, "files/qml/TabBar.qml"), "utf8");
+        expect(tabBar).toContain("function logicalX(x)");
+        expect(tabBar).toContain("anchors.right: plusBtn.left");
+        // WeekView: single-day heading, all-day/timed event labels, accent bar, reminder ticks, and RTL day-panel mirroring
+        const weekView = readFileSync(join(ROOT, "calendar/qml/WeekView.qml"), "utf8");
+        expect(weekView).not.toMatch(/^\s*x:\s*(3|4|6|15|20)\b/m);
+        expect(weekView).toContain("anchors.leftMargin: bar.reminder ? 19 : 6");
+        expect(weekView).toContain("anchors.leftMargin: block.reminder ? 19 : 7");
+        expect(weekView).toContain("readonly property real dayOffset: (single && Theme.isRtl) ? (width - columnsRight) : 0");
+        // MathNotesPanel: scratchpad Flickable stays physically LTR to prevent equation/result collision
+        expect(readFileSync(join(ROOT, "calculator/qml/MathNotesPanel.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+    });
 });

@@ -19,7 +19,10 @@ PreferencesWindow {
 
     component Name: Text {
         property real mid
-        x: 196 - implicitWidth
+        anchors.left: parent.left
+        anchors.leftMargin: 16
+        width: 180
+        horizontalAlignment: Text.AlignRight
         y: mid - height / 2
         color: settings.colors.label.primary
         font.family: Theme.uiFont
@@ -33,7 +36,7 @@ PreferencesWindow {
             implicitHeight: 104
             Name { text: qsTr("Default list:"); mid: 32 }
             PrefPopup {
-                x: 205; y: 20; width: 170
+                anchors.left: parent.left; anchors.leftMargin: 205; y: 20; width: 170
                 dark: settings.dark
                 items: Prefs.listNames
                 current: Prefs.listNames.some(item => item.value === Prefs.defaultList) ? Prefs.defaultList : Prefs.listNames[0]?.value
@@ -43,7 +46,7 @@ PreferencesWindow {
             Name { text: qsTr("Today Notification:"); mid: 64 }
             PrefCheck {
                 id: today
-                x: 205; y: 56
+                anchors.left: parent.left; anchors.leftMargin: 205; y: 56
                 dark: settings.dark
                 front: settings.looksActive
                 text: ""
@@ -51,7 +54,7 @@ PreferencesWindow {
                 onToggled: Prefs.todayNotify = !Prefs.todayNotify
             }
             StepField {
-                x: 229; y: 54
+                anchors.left: parent.left; anchors.leftMargin: 229; y: 54
                 kind: "time"
                 value: Prefs.todayAt
                 opacity: Prefs.todayNotify ? 1 : 0.45

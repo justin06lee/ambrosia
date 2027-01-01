@@ -79,8 +79,9 @@ Page {
             Label {
                 anchors.left: parent.left
                 anchors.leftMargin: Look.boxPadding
+                anchors.right: wifiSignal.left
+                anchors.rightMargin: 8
                 y: 10
-                width: 300
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: WiFi.current.ssid ?? ""
@@ -113,7 +114,9 @@ Page {
                 onClicked: wifiNoticeSheet.open = true
             }
             NetworkSignal {
-                x: 318
+                id: wifiSignal
+                anchors.left: parent.left
+                anchors.leftMargin: 318
                 y: 15
                 pitch: 25
                 secure: WiFi.current.secure ?? false

@@ -400,13 +400,13 @@ Page {
                 height: 24
                 color: Theme.dark ? "#2b2a2a" : "#f5f5f5"
                 Text {
-                    x: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("Replace")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                     color: Theme.color.label.secondary
                 }
                 Text {
-                    x: 150; width: parent.width - 160; anchors.verticalCenter: parent.verticalCenter
+                    anchors.left: parent.left; anchors.leftMargin: 150; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                     text: qsTr("With")
                     font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.DemiBold
                     color: Theme.color.label.secondary
@@ -455,7 +455,7 @@ Page {
                     color: sel ? Theme.accent.bg : (index % 2 === 1 ? (Theme.dark ? "#242424" : "#f9f9f9") : "transparent")
 
                     Text {
-                        x: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.leftMargin: 10; width: 130; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: modelData.replace
                         textFormat: Text.PlainText
@@ -463,7 +463,7 @@ Page {
                         color: sel ? "#ffffff" : Theme.color.label.primary
                     }
                     Text {
-                        x: 150; width: parent.width - 160; anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left; anchors.leftMargin: 150; anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideRight
                         text: modelData.with
                         textFormat: Text.PlainText
@@ -515,7 +515,7 @@ Page {
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: qsTr("Select All"); enabled: repKeyField.text.length > 0; onTriggered: repKeyField.selectAll() }
                     }
-                    Text { visible: repKeyField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Replace"); font: repKeyField.font; color: Theme.color.label.tertiary }
+                    Text { visible: repKeyField.text === ""; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: qsTr("Replace"); font: repKeyField.font; color: Theme.color.label.tertiary }
                 }
             }
             Rectangle {
@@ -552,7 +552,7 @@ Page {
                         Platform.MenuSeparator {}
                         Platform.MenuItem { text: qsTr("Select All"); enabled: repValField.text.length > 0; onTriggered: repValField.selectAll() }
                     }
-                    Text { visible: repValField.text === ""; anchors.verticalCenter: parent.verticalCenter; text: qsTr("With phrase"); font: repValField.font; color: Theme.color.label.tertiary }
+                    Text { visible: repValField.text === ""; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: qsTr("With phrase"); font: repValField.font; color: Theme.color.label.tertiary }
                 }
             }
             PushButton {

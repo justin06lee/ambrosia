@@ -40,8 +40,10 @@ Item {
 
     Rectangle {
         id: trough
-        x: 8
-        width: bar.width - 8 - 8 - 28 - 4
+        anchors.left: parent.left
+        anchors.leftMargin: 8
+        anchors.right: plusBtn.left
+        anchors.rightMargin: 4
         height: 28
         radius: 14
         color: Finder.tabTrough
@@ -51,13 +53,17 @@ Item {
             : Finder.tabRim
         readonly property real share: Math.max(1, (width - 4) / Math.max(1, bar.count))
 
+        function logicalX(x) {
+            return bar.LayoutMirroring.enabled ? (width - x) : x;
+        }
         function tabAt(x) {
             if (bar.count <= 0) return -1;
-            return Math.max(0, Math.min(bar.count - 1, Math.floor((x - 2) / share)));
+            return Math.max(0, Math.min(bar.count - 1, Math.floor((logicalX(x) - 2) / share)));
         }
 
         Rectangle {
-            x: 2 + bar.front * trough.share
+            anchors.left: parent.left
+            anchors.leftMargin: 2 + bar.front * trough.share
             y: 2
             width: trough.share
             height: 24
@@ -75,7 +81,8 @@ Item {
                 required property int index
                 readonly property bool front: index === bar.front
                 readonly property bool under: area.over === index
-                x: 2 + index * trough.share
+                anchors.left: parent.left
+                anchors.leftMargin: 2 + index * trough.share
                 y: 2
                 width: trough.share
                 height: 24
@@ -87,15 +94,18 @@ Item {
                 // front.
                 Rectangle {
                     visible: tab.index > 0 && !tab.front && tab.index - 1 !== bar.front
-                    x: -0.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: -0.5
                     y: 4
                     width: 1
                     height: 16
                     color: Finder.tabRule
                 }
                 Label {
-                    x: 26
-                    width: parent.width - 52
+                    anchors.left: parent.left
+                    anchors.leftMargin: 26
+                    anchors.right: parent.right
+                    anchors.rightMargin: 26
                     anchors.verticalCenter: parent.verticalCenter
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
@@ -110,7 +120,8 @@ Item {
                 // Close, while the pointer is over the tab.
                 Item {
                     visible: tab.under && !area.dragged
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
                     y: 3
                     width: 18
                     height: 18
@@ -157,7 +168,7 @@ Item {
 
             function look(x, y) {
                 over = containsMouse ? trough.tabAt(x) : -1;
-                const within = x - 2 - over * trough.share;
+                const within = trough.logicalX(x) - 2 - over * trough.share;
                 overClose = over >= 0 && within >= 4 && within <= 22 && y >= 5 && y <= 23;
             }
             onEntered: look(mouseX, mouseY)

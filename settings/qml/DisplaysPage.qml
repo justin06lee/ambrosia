@@ -31,9 +31,9 @@ Item {
     // Fixed display band pinned below the toolbar (y=0..158); cards scroll beneath it.
     Item {
         id: band
-        x: 0
+        anchors.left: parent.left
+        anchors.right: parent.right
         y: 0
-        width: page.width
         height: Look.displayBand
 
         Rectangle {
@@ -44,9 +44,9 @@ Item {
             }
         }
         Rectangle {
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: Look.displayBand - 1
-            width: parent.width
             height: 1
             color: Look.bandRule
         }
@@ -88,7 +88,7 @@ Item {
 
                         // Outer bezel
                         Rectangle {
-                            x: 0
+                            anchors.left: parent.left
                             y: 0
                             width: 120
                             height: 70
@@ -177,14 +177,16 @@ Item {
                 radius: Look.pushRadius + 2; color: "transparent"; border.width: 2; border.color: Look.focusRing
             }
             Glyph {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 name: "plus"
                 size: 15
                 color: Theme.color.label.primary
             }
             Glyph {
-                x: 38
+                anchors.right: parent.right
+                anchors.rightMargin: 9
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronDown"
                 size: 13
@@ -216,9 +218,9 @@ Item {
 
     Page {
         id: scrollPage
-        x: 0
+        anchors.left: parent.left
+        anchors.right: parent.right
         y: Look.displayBand
-        width: page.width
         height: Math.max(0, page.height - Look.displayBand)
         underToolbar: false
         topPad: 22.5
@@ -313,14 +315,19 @@ Item {
                 height: 36
                 Glyph {
                     visible: size.chosen
-                    x: 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     name: "tick"
                     size: 16
                 }
                 Label {
-                    x: 36
+                    anchors.left: parent.left
+                    anchors.leftMargin: 36
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
                     text: Math.abs(size.modelData.scale - (page.display?.defaultScale ?? 0)) < 0.01
                         ? qsTr("%1 × %2 (Default)").arg(size.modelData.width).arg(size.modelData.height)
                         : qsTr("%1 × %2").arg(size.modelData.width).arg(size.modelData.height)

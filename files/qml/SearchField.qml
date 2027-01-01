@@ -70,8 +70,10 @@ Item {
         Rectangle {
             width: mode.implicitWidth + 17
             height: Finder.tokenHeight
-            topLeftRadius: 4
-            bottomLeftRadius: 4
+            topLeftRadius: Theme.isRtl ? 0 : 4
+            bottomLeftRadius: Theme.isRtl ? 0 : 4
+            topRightRadius: Theme.isRtl ? 4 : 0
+            bottomRightRadius: Theme.isRtl ? 4 : 0
             color: Finder.tokenMode
             Label {
                 id: mode
@@ -97,8 +99,10 @@ Item {
         Rectangle {
             width: words.implicitWidth + 8
             height: Finder.tokenHeight
-            topRightRadius: 4
-            bottomRightRadius: 4
+            topRightRadius: Theme.isRtl ? 0 : 4
+            bottomRightRadius: Theme.isRtl ? 0 : 4
+            topLeftRadius: Theme.isRtl ? 4 : 0
+            bottomLeftRadius: Theme.isRtl ? 4 : 0
             color: Finder.tokenText
             Label {
                 id: words
@@ -267,9 +271,11 @@ Item {
     // Finder's suggestions, under the field.
     Rectangle {
         visible: field.suggestionsShown
-        x: 1
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: 1
+        anchors.rightMargin: 1
         y: field.height
-        width: field.width - 2
         height: Finder.suggestHeight
         radius: 12
         color: Finder.suggestFill
@@ -286,9 +292,13 @@ Item {
                 y: 11 + index * 57
                 height: 46
                 Label {
-                    x: 15
+                    anchors.left: parent.left
+                    anchors.leftMargin: 15
+                    anchors.right: parent.right
+                    anchors.rightMargin: 15
                     y: 0
                     height: 18
+                    elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     text: suggestion.modelData.header
                     style: Theme.text.caption
@@ -297,17 +307,23 @@ Item {
                 }
                 Rectangle {
                     visible: field.lit === suggestion.index
-                    x: 7
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 7
+                    anchors.rightMargin: 7
                     y: 18
-                    width: parent.width - 14
                     height: 22
                     radius: 7
                     color: Theme.accent.bg
                 }
                 Label {
-                    x: 17
+                    anchors.left: parent.left
+                    anchors.leftMargin: 17
+                    anchors.right: parent.right
+                    anchors.rightMargin: 17
                     y: 18
                     height: 22
+                    elide: Text.ElideRight
                     verticalAlignment: Text.AlignVCenter
                     text: suggestion.modelData.text
                     color: field.lit === suggestion.index ? Theme.accent.fg : Theme.color.label.primary
@@ -321,9 +337,11 @@ Item {
             }
         }
         Rectangle {
-            x: 13
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 13
+            anchors.rightMargin: 13
             y: 59
-            width: parent.width - 26
             height: 1
             color: Finder.suggestRule
         }

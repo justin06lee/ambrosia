@@ -55,8 +55,10 @@ Item {
         height: 62
 
         Text {
-            x: 33
-            width: parent.width - 43
+            anchors.left: parent.left
+            anchors.leftMargin: 33
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             height: 40
             y: 38 - height
             horizontalAlignment: Text.AlignRight
@@ -136,15 +138,18 @@ Item {
 
     // The rule between the lines.
     Rectangle {
-        x: 33
+        anchors.left: parent.left
+        anchors.leftMargin: 33
+        anchors.right: parent.right
+        anchors.rightMargin: 10
         y: 122
-        width: parent.width - 43
         height: 1
         color: "#464442"
     }
     // Swap Units: the typing moves to the other line, its number with it.
     Item {
-        x: 2
+        anchors.left: parent.left
+        anchors.leftMargin: 2
         y: 108
         width: 34
         height: 30
@@ -152,8 +157,7 @@ Item {
         Accessible.name: qsTr("Swap Units")
 
         Shape {
-            x: 9.5
-            y: 8.5
+            anchors.centerIn: parent
             width: 15
             height: 13
             opacity: swapArea.pressed ? 0.6 : 1

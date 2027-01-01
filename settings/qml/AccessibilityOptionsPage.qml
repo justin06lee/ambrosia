@@ -146,11 +146,16 @@ Page {
                 border.width: zoomModCombo.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0.5)
                 border.color: zoomModCombo.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : (Look.dark ? "#3a3938" : "#e7e7e7"))
                 Label {
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: zoomModArrow.left
+                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
+                    elide: Text.ElideRight
                     text: zoomModCombo.currentText
                 }
                 Rectangle {
+                    id: zoomModArrow
                     anchors.right: parent.right
                     anchors.rightMargin: 3
                     anchors.verticalCenter: parent.verticalCenter
