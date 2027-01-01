@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 
 namespace ambrosia::mail
@@ -61,7 +62,7 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
     SmtpUrlResult out;
     QString host = rawHost.trimmed();
     if (host.isEmpty()) {
-        out.error = QStringLiteral("Enter an SMTP host name.");
+        out.error = QCoreApplication::translate("Ambrosia", "Enter an SMTP host name.");
         return out;
     }
 
@@ -74,7 +75,7 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
             explicitScheme = QStringLiteral("smtp");
             host = host.mid(7);
         } else {
-            out.error = QStringLiteral("Unsupported SMTP server URL.");
+            out.error = QCoreApplication::translate("Ambrosia", "Unsupported SMTP server URL.");
             return out;
         }
     }
@@ -93,12 +94,12 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
         if (c.isSpace() || c.unicode() < 0x20 || c == QLatin1Char('\x7f')
             || c == QLatin1Char('/') || c == QLatin1Char('\\') || c == QLatin1Char('@')
             || c == QLatin1Char('?') || c == QLatin1Char('#')) {
-            out.error = QStringLiteral("SMTP host name contains invalid characters.");
+            out.error = QCoreApplication::translate("Ambrosia", "SMTP host name contains invalid characters.");
             return out;
         }
     }
     if (host.isEmpty()) {
-        out.error = QStringLiteral("Enter an SMTP host name.");
+        out.error = QCoreApplication::translate("Ambrosia", "Enter an SMTP host name.");
         return out;
     }
 
@@ -106,7 +107,7 @@ inline SmtpUrlResult buildSmtpUrl(const QString &rawHost, int port, bool useTls)
         ? port
         : (explicitScheme == QLatin1String("smtp") ? 587 : (useTls ? 465 : 587));
     if (effPort < 1 || effPort > 65535) {
-        out.error = QStringLiteral("Port must be between 1 and 65535.");
+        out.error = QCoreApplication::translate("Ambrosia", "Port must be between 1 and 65535.");
         return out;
     }
 

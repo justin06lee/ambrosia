@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/kwin_compat.h"
 #include "../../kit/reveal.h"
@@ -207,11 +208,11 @@ void App::chooseFiles()
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import Music"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Import Music"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setNameFilter(QStringLiteral("Audio Files (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "Audio Files (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;All Files (*)"));
     const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
     if (!music.isEmpty() && QFileInfo(music).isDir())
         dialog->setDirectory(music);
@@ -238,7 +239,7 @@ void App::chooseMediaFolder(QQuickWindow *parent, const QString &current)
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Change Media Folder Location"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Change Media Folder Location"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::Directory);
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
@@ -279,11 +280,11 @@ void App::chooseMediaFolder(QQuickWindow *parent, const QString &current)
 
 void App::chooseImportPlaylist()
 {
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Import Playlist"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Import Playlist"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFile);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setNameFilter(QStringLiteral("Playlists (*.m3u8 *.m3u);;All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "Playlists (*.m3u8 *.m3u);;All Files (*)"));
     const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
     if (!music.isEmpty() && QFileInfo(music).isDir())
         dialog->setDirectory(music);
@@ -303,12 +304,12 @@ void App::chooseImportPlaylist()
 
 void App::chooseExportPlaylist(const QString &suggestedName)
 {
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Playlist"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Export Playlist"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setDefaultSuffix(QStringLiteral("m3u8"));
-    dialog->setNameFilter(QStringLiteral("M3U8 Playlist (*.m3u8);;M3U Playlist (*.m3u);;All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "M3U8 Playlist (*.m3u8);;M3U Playlist (*.m3u);;All Files (*)"));
     const QString music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
     const QString dir = (!music.isEmpty() && QFileInfo(music).isDir()) ? music : QDir::homePath();
     QString safe = suggestedName.trimmed();
@@ -358,7 +359,7 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
         pdf.setResolution(72);
         pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
         pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
-        const QString heading = title.trimmed().isEmpty() ? QStringLiteral("Music Library") : title.trimmed();
+        const QString heading = title.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Music Library") : title.trimmed();
         pdf.setTitle(heading);
 
         QPainter painter(&pdf);
@@ -396,8 +397,9 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
             painter.setFont(makeFont(8.5));
             painter.setPen(QColor(QStringLiteral("#6e6e73")));
             painter.drawText(QRectF(x, y, w, 13.0), Qt::AlignLeft | Qt::AlignVCenter,
-                             QStringLiteral("%1 · %2 %3").arg(theme.trimmed().isEmpty() ? QStringLiteral("CD Insert") : theme.trimmed())
-                                 .arg(tracks.size()).arg(tracks.size() == 1 ? QStringLiteral("song") : QStringLiteral("songs")));
+                             tracks.size() == 1
+                                 ? QCoreApplication::translate("Ambrosia", "%1 · 1 song").arg(theme.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "CD Insert") : theme.trimmed())
+                                 : QCoreApplication::translate("Ambrosia", "%1 · %2 songs").arg(theme.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "CD Insert") : theme.trimmed()).arg(tracks.size()));
             y += 17.0;
             painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.5));
             painter.drawLine(QPointF(x, y), QPointF(x + w, y));
@@ -428,7 +430,7 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
                 painter.setFont(makeFont(9.0));
                 painter.setPen(QColor(QStringLiteral("#6e6e73")));
                 painter.drawText(QRectF(area.left(), y, area.width(), 22.0), Qt::AlignRight | Qt::AlignVCenter,
-                                 QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy")));
+                                 kitFormatMediumDate(QDateTime::currentDateTime().date()));
                 y += 22.0;
                 painter.drawText(QRectF(area.left(), y, area.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, subtitle);
                 y += 18.0;
@@ -443,9 +445,11 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
                 for (const QVariant &v : tracks) {
                     const QVariantMap t = v.toMap();
                     const QString alb = t.value(QStringLiteral("album")).toString().trimmed();
-                    albums[alb.isEmpty() ? QStringLiteral("Unknown Album") : alb].append(t);
+                    albums[alb.isEmpty() ? QCoreApplication::translate("Ambrosia", "Unknown Album") : alb].append(t);
                 }
-                qreal y = drawHeader(QStringLiteral("Album List · %1 %2").arg(albums.size()).arg(albums.size() == 1 ? QStringLiteral("album") : QStringLiteral("albums")));
+                qreal y = drawHeader(albums.size() == 1
+                                         ? QCoreApplication::translate("Ambrosia", "Album List · 1 album")
+                                         : QCoreApplication::translate("Ambrosia", "Album List · %1 albums").arg(albums.size()));
                 for (auto it = albums.cbegin(); it != albums.cend(); ++it) {
                     const QVariantList &alTracks = it.value();
                     qint64 totalMs = 0;
@@ -466,7 +470,9 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
                     painter.setFont(makeFont(9.0));
                     painter.setPen(QColor(QStringLiteral("#6e6e73")));
                     painter.drawText(QRectF(area.left(), y, area.width(), 16.0), Qt::AlignRight | Qt::AlignVCenter,
-                                     QStringLiteral("%1 songs · %2").arg(alTracks.size()).arg(formatTime(totalMs)));
+                                     alTracks.size() == 1
+                                         ? QCoreApplication::translate("Ambrosia", "1 song · %1").arg(formatTime(totalMs))
+                                         : QCoreApplication::translate("Ambrosia", "%1 songs · %2").arg(alTracks.size()).arg(formatTime(totalMs)));
                     y += 16.0;
                     if (!artist.isEmpty()) {
                         painter.drawText(QRectF(area.left(), y, area.width(), 13.0), Qt::AlignLeft | Qt::AlignVCenter, artist);
@@ -496,10 +502,9 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
                 qint64 totalMs = 0;
                 for (const QVariant &v : tracks)
                     totalMs += qMax<qint64>(0, v.toMap().value(QStringLiteral("durationMs")).toLongLong());
-                qreal y = drawHeader(QStringLiteral("Song List · %1 %2 · %3")
-                                         .arg(tracks.size())
-                                         .arg(tracks.size() == 1 ? QStringLiteral("song") : QStringLiteral("songs"))
-                                         .arg(formatTime(totalMs)));
+                qreal y = drawHeader(tracks.size() == 1
+                                         ? QCoreApplication::translate("Ambrosia", "Song List · 1 song · %1").arg(formatTime(totalMs))
+                                         : QCoreApplication::translate("Ambrosia", "Song List · %1 songs · %2").arg(tracks.size()).arg(formatTime(totalMs)));
 
                 const qreal colNum = 28.0;
                 const qreal colTime = 52.0;
@@ -512,10 +517,10 @@ bool App::makePrintPdf(const QString &title, int mode, const QString &theme, con
                     painter.setFont(makeFont(8.5, QFont::DemiBold));
                     painter.setPen(QColor(QStringLiteral("#6e6e73")));
                     painter.drawText(QRectF(area.left(), cy, colNum, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("#"));
-                    painter.drawText(QRectF(area.left() + colNum, cy, colTitle - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Title"));
-                    painter.drawText(QRectF(area.left() + colNum + colTitle, cy, colArtist - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Artist"));
-                    painter.drawText(QRectF(area.left() + colNum + colTitle + colArtist, cy, colAlbum - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("Album"));
-                    painter.drawText(QRectF(area.right() - colTime, cy, colTime, 15.0), Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("Time"));
+                    painter.drawText(QRectF(area.left() + colNum, cy, colTitle - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QCoreApplication::translate("Ambrosia", "Title"));
+                    painter.drawText(QRectF(area.left() + colNum + colTitle, cy, colArtist - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QCoreApplication::translate("Ambrosia", "Artist"));
+                    painter.drawText(QRectF(area.left() + colNum + colTitle + colArtist, cy, colAlbum - 8.0, 15.0), Qt::AlignLeft | Qt::AlignVCenter, QCoreApplication::translate("Ambrosia", "Album"));
+                    painter.drawText(QRectF(area.right() - colTime, cy, colTime, 15.0), Qt::AlignRight | Qt::AlignVCenter, QCoreApplication::translate("Ambrosia", "Time"));
                 };
                 drawCols(y);
                 y += 17.0;

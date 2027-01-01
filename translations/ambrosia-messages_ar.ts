@@ -552,5 +552,169 @@
       <source>Text Size</source>
       <translation>حجم النص</translation>
     </message>
-  </context>
+      <message>
+        <source>%1, %2 &amp; %3 others</source>
+        <translation>%1 و%2 و%3 آخرين</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Attachment</source>
+        <translation>مرفق</translation>
+    </message>
+    <message>
+        <source>Attachment is larger than the 50 MB limit.</source>
+        <translation>المرفق أكبر من حد 50 ميجابايت.</translation>
+    </message>
+    <message>
+        <source>Attachment upload timed out — it may have been sent.</source>
+        <translation>انتهت مهلة رفع المرفق — ربما تم إرساله بالفعل.</translation>
+    </message>
+    <message>
+        <source>BlueBubbles Connected</source>
+        <translation>تم الاتصال بـ BlueBubbles</translation>
+    </message>
+    <message>
+        <source>Connect to BlueBubbles before retrying.</source>
+        <translation>اتصل بـ BlueBubbles قبل إعادة المحاولة.</translation>
+    </message>
+    <message>
+        <source>Connecting to relay…</source>
+        <translation>جاري الاتصال بالمرحل…</translation>
+    </message>
+    <message>
+        <source>Connection failed: %1</source>
+        <translation>فشل الاتصال: %1</translation>
+    </message>
+    <message>
+        <source>Connection failed: invalid server response</source>
+        <translation>فشل الاتصال: استجابة خادم غير صالحة</translation>
+    </message>
+    <message>
+        <source>Couldn’t cache attachment (%1).</source>
+        <translation>تعذر تخزين المرفق مؤقتاً (%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t create attachment cache folder. Check disk space and permissions.</source>
+        <translation>تعذر إنشاء مجلد التخزين المؤقت للمرفقات. تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t delete conversation: settings could not be saved (check permissions).</source>
+        <translation>تعذر حذف المحادثة: تعذر حفظ الإعدادات (تحقق من الأذونات).</translation>
+    </message>
+    <message>
+        <source>Couldn’t disconnect: saved credentials remain on disk (check permissions).</source>
+        <translation>تعذر قطع الاتصال: لا تزال بيانات الاعتماد المحفوظة على القرص (تحقق من الأذونات).</translation>
+    </message>
+    <message>
+        <source>Couldn’t download attachment: %1</source>
+        <translation>تعذر تنزيل المرفق: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t download attachment: empty response from server.</source>
+        <translation>تعذر تنزيل المرفق: استجابة فارغة من الخادم.</translation>
+    </message>
+    <message>
+        <source>Couldn’t load messages: %1</source>
+        <translation>تعذر تحميل الرسائل: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t load messages: invalid server response.</source>
+        <translation>تعذر تحميل الرسائل: استجابة خادم غير صالحة.</translation>
+    </message>
+    <message>
+        <source>Couldn’t open attachment: %1</source>
+        <translation>تعذر فتح المرفق: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t read attachment (%1).</source>
+        <translation>تعذرت قراءة المرفق (%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t refresh conversations: %1</source>
+        <translation>تعذر تحديث المحادثات: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t refresh conversations: invalid server response.</source>
+        <translation>تعذر تحديث المحادثات: استجابة خادم غير صالحة.</translation>
+    </message>
+    <message>
+        <source>Couldn’t retry attachment: original file is no longer available.</source>
+        <translation>تعذرت إعادة إرسال المرفق: لم يعد الملف الأصلي متوفراً.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save Messages settings (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ إعدادات الرسائل (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save Messages settings: config file is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ إعدادات الرسائل: ملف الإعدادات غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save attachment (%1).</source>
+        <translation>تعذر حفظ المرفق (%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t save attachment: source file is unavailable.</source>
+        <translation>تعذر حفظ المرفق: الملف المصدر غير متوفر.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save server settings. Check disk space and permissions.</source>
+        <translation>تعذر حفظ إعدادات الخادم. تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t send reaction: %1</source>
+        <translation>تعذر إرسال التفاعل: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t start conversation: %1</source>
+        <translation>تعذر بدء المحادثة: %1</translation>
+    </message>
+    <message>
+        <source>Invalid server URL (use http:// or https://).</source>
+        <translation>عنوان URL للخادم غير صالح (استخدم http:// أو https://).</translation>
+    </message>
+    <message>
+        <source>Invalid server URL.</source>
+        <translation>عنوان URL للخادم غير صالح.</translation>
+    </message>
+    <message>
+        <source>Not connected to relay</source>
+        <translation>غير متصل بالمرحل</translation>
+    </message>
+    <message>
+        <source>Save Attachment</source>
+        <translation>حفظ المرفق</translation>
+    </message>
+    <message>
+        <source>Server refused the message.</source>
+        <translation>رفض الخادم الرسالة.</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>أمس</translation>
+    </message>
+    <message>
+        <source>🎬 Video</source>
+        <translation>🎬 فيديو</translation>
+    </message>
+    <message>
+        <source>🎵 Audio</source>
+        <translation>🎵 صوت</translation>
+    </message>
+    <message>
+        <source>📎 %1 Attachments</source>
+        <translation>📎 %1 مرفقات</translation>
+    </message>
+    <message>
+        <source>📎 Attachment</source>
+        <translation>📎 مرفق</translation>
+    </message>
+    <message>
+        <source>📷 Photo</source>
+        <translation>📷 صورة</translation>
+    </message>
+</context>
 </TS>

@@ -780,5 +780,365 @@
       <source>Unable to connect to mail server</source>
       <translation>메일 서버에 연결할 수 없음</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 messages not downloaded (refused by server after %2 attempts)</source>
+        <translation>메시지 %1개를 다운로드하지 못함(%2회 시도 후 서버에서 거부됨)</translation>
+    </message>
+    <message>
+        <source>%1 messages over 32 MB not downloaded — latest: “%2” from %3 (%4)</source>
+        <translation>32 MB를 초과하는 메시지 %1개를 다운로드하지 못함 — 최근 항목: %3의 “%2”(%4)</translation>
+    </message>
+    <message>
+        <source>%1 older messages on server not shown</source>
+        <translation>서버에 있는 이전 메시지 %1개가 표시되지 않음</translation>
+    </message>
+    <message>
+        <source>(No Recipient)</source>
+        <translation>(받는 사람 없음)</translation>
+    </message>
+    <message>
+        <source>1 older message on server not shown</source>
+        <translation>서버에 있는 이전 메시지 1개가 표시되지 않음</translation>
+    </message>
+    <message>
+        <source>Account not found.</source>
+        <translation>계정을 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Add an IMAP / SMTP account from Mail ▸ Add Account… to sync your inbox and send messages directly from Ambrosia Mail.
+
+Messages are automatically sorted into Primary, Transactions, Updates, and Promotions categories.</source>
+        <translation>Mail ▸ 계정 추가…에서 IMAP / SMTP 계정을 추가하여 받은 편지함을 동기화하고 Ambrosia Mail에서 직접 메시지를 보낼 수 있습니다.
+
+메시지는 기본, 거래, 업데이트 및 프로모션 카테고리로 자동 분류됩니다.</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Cannot connect to the server “%1”. Check your network connection; your message has been saved in Drafts.</source>
+        <translation>“%1” 서버에 연결할 수 없습니다. 네트워크 연결을 확인하십시오. 메시지가 임시 저장함에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>Checking for Mail…</source>
+        <translation>메일 확인 중…</translation>
+    </message>
+    <message>
+        <source>Choose Downloads Folder</source>
+        <translation>다운로드 폴더 선택</translation>
+    </message>
+    <message>
+        <source>Connection failed</source>
+        <translation>연결 실패</translation>
+    </message>
+    <message>
+        <source>Could not create temporary authentication config.</source>
+        <translation>임시 인증 구성을 생성할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not start curl to send message.</source>
+        <translation>메시지를 보내기 위해 curl을 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not write temporary authentication config.</source>
+        <translation>임시 인증 구성을 기록할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn't save SMTP settings.</source>
+        <translation>SMTP 설정을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t commit mail sync state (%1).</source>
+        <translation>메일 동기화 상태를 적용할 수 없습니다(%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t read contacts (%1). Check permissions.</source>
+        <translation>연락처를 읽을 수 없습니다(%1). 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save VIP senders (%1). Check disk space and permissions.</source>
+        <translation>VIP 보낸 사람을 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save VIP senders: vips.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>VIP 보낸 사람을 저장할 수 없습니다: vips.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact (%1). Check disk space and permissions.</source>
+        <translation>연락처를 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged.</source>
+        <translation>연락처를 저장할 수 없습니다: 연락처 파일이 16 MB 제한을 초과하여 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact: contacts file is not a regular file.</source>
+        <translation>연락처를 저장할 수 없습니다: 연락처 파일이 일반 파일이 아닙니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact: contacts file is unreadable or corrupt and was left unchanged.</source>
+        <translation>연락처를 저장할 수 없습니다: 연락처 파일을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail accounts (%1). Check disk space and permissions.</source>
+        <translation>메일 계정을 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail accounts. Check disk space and permissions.</source>
+        <translation>메일 계정을 저장할 수 없습니다. 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail accounts: accounts.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>메일 계정을 저장할 수 없습니다: accounts.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail store (%1). Check disk space and permissions.</source>
+        <translation>메일 보관함을 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail store: messages.json is locked or read-only.</source>
+        <translation>메일 보관함을 저장할 수 없습니다: messages.json이 잠겨 있거나 읽기 전용입니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail store: messages.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>메일 보관함을 저장할 수 없습니다: messages.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail sync state (%1).</source>
+        <translation>메일 동기화 상태를 저장할 수 없습니다(%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail sync state: sync-state.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>메일 동기화 상태를 저장할 수 없습니다: sync-state.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t send message via “%1” (error %2). Your message has been saved in Drafts.</source>
+        <translation>“%1”을(를) 통해 메시지를 보낼 수 없습니다(오류 %2). 메시지가 임시 저장함에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t write mail sync state. Check free disk space.</source>
+        <translation>메일 동기화 상태를 기록할 수 없습니다. 디스크 여유 공간을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Date:</source>
+        <translation>날짜:</translation>
+    </message>
+    <message>
+        <source>Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account. TLS encryption is always required (--ssl-reqd): port 465 uses Implicit TLS and port 587 uses STARTTLS.</source>
+        <translation>구성된 각 Mail 계정의 보내는 SMTP 호스트, 포트 및 TLS/SSL 암호화를 편집합니다. TLS 암호화는 항상 필수입니다(--ssl-reqd): 포트 465는 암시적 TLS를 사용하고 포트 587은 STARTTLS를 사용합니다.</translation>
+    </message>
+    <message>
+        <source>Enter an SMTP host name.</source>
+        <translation>SMTP 호스트 이름을 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Export Mailbox</source>
+        <translation>메일상자 내보내기</translation>
+    </message>
+    <message>
+        <source>Follow up on email</source>
+        <translation>이메일 후속 조치</translation>
+    </message>
+    <message>
+        <source>IMAP command rejected (%1)</source>
+        <translation>IMAP 명령이 거부됨(%1)</translation>
+    </message>
+    <message>
+        <source>IMAP host is required.</source>
+        <translation>IMAP 호스트가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>IMAP literal exceeded safe drain limit</source>
+        <translation>IMAP 리터럴이 안전한 처리 한도를 초과했습니다</translation>
+    </message>
+    <message>
+        <source>IMAP response exceeded line buffer limit</source>
+        <translation>IMAP 응답이 줄 버퍼 한도를 초과했습니다</translation>
+    </message>
+    <message>
+        <source>IMAP server closed connection unexpectedly</source>
+        <translation>IMAP 서버가 예기치 않게 연결을 종료했습니다</translation>
+    </message>
+    <message>
+        <source>IMAP server does not support STARTTLS</source>
+        <translation>IMAP 서버가 STARTTLS를 지원하지 않습니다</translation>
+    </message>
+    <message>
+        <source>Import Mailboxes</source>
+        <translation>메일상자 가져오기</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP credentials</source>
+        <translation>유효하지 않은 IMAP 자격 증명</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP host.</source>
+        <translation>유효하지 않은 IMAP 호스트입니다.</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP port.</source>
+        <translation>유효하지 않은 IMAP 포트입니다.</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP target</source>
+        <translation>유효하지 않은 IMAP 대상</translation>
+    </message>
+    <message>
+        <source>Loading older mail…</source>
+        <translation>이전 메일 로드 중…</translation>
+    </message>
+    <message>
+        <source>Mail Files (*.eml *.mbox);;All Files (*)</source>
+        <translation>메일 파일 (*.eml *.mbox);;모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Mail from %1</source>
+        <translation>%1님이 보낸 메일</translation>
+    </message>
+    <message>
+        <source>Mail reminder</source>
+        <translation>메일 미리 알림</translation>
+    </message>
+    <message>
+        <source>Mailbox Archive (*.mbox);;All Files (*)</source>
+        <translation>메일상자 아카이브 (*.mbox);;모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Message fetch refused by server</source>
+        <translation>서버에서 메시지 가져오기를 거부했습니다</translation>
+    </message>
+    <message>
+        <source>No valid Mail messages were found in “%1”.</source>
+        <translation>“%1”에서 유효한 Mail 메시지를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Not downloaded (over 32 MB): “%1” from %2 (%3)</source>
+        <translation>다운로드되지 않음(32 MB 초과): %2의 “%1”(%3)</translation>
+    </message>
+    <message>
+        <source>Not downloaded (refused by server after %1 attempts): message UID %2</source>
+        <translation>다운로드되지 않음(%1회 시도 후 서버에서 거부됨): 메시지 UID %2</translation>
+    </message>
+    <message>
+        <source>Please enter a recipient address.</source>
+        <translation>받는 사람 주소를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Please enter a valid recipient address.</source>
+        <translation>유효한 받는 사람 주소를 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>Port must be between 1 and 65535.</source>
+        <translation>포트는 1에서 65535 사이여야 합니다.</translation>
+    </message>
+    <message>
+        <source>Protocol error: unexpected plaintext data after STARTTLS</source>
+        <translation>프로토콜 오류: STARTTLS 이후 예기치 않은 일반 텍스트 데이터</translation>
+    </message>
+    <message>
+        <source>Refusing cleartext IMAP login without TLS</source>
+        <translation>TLS 없이 일반 텍스트 IMAP 로그인을 거부합니다</translation>
+    </message>
+    <message>
+        <source>SMTP Servers</source>
+        <translation>SMTP 서버</translation>
+    </message>
+    <message>
+        <source>SMTP host name contains invalid characters.</source>
+        <translation>SMTP 호스트 이름에 유효하지 않은 문자가 포함되어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Save Attachment</source>
+        <translation>첨부 파일 저장</translation>
+    </message>
+    <message>
+        <source>Save Attachments</source>
+        <translation>첨부 파일 저장</translation>
+    </message>
+    <message>
+        <source>Skipped %1 messages over 32 MB</source>
+        <translation>32 MB를 초과하는 메시지 %1개 건너뜀</translation>
+    </message>
+    <message>
+        <source>Skipped %1 messages refused by server</source>
+        <translation>서버에서 거부된 메시지 %1개 건너뜀</translation>
+    </message>
+    <message>
+        <source>Skipped %1 messages refused by server (will retry)</source>
+        <translation>서버에서 거부된 메시지 %1개 건너뜀(다시 시도 예정)</translation>
+    </message>
+    <message>
+        <source>Skipped 1 message over 32 MB</source>
+        <translation>32 MB를 초과하는 메시지 1개 건너뜀</translation>
+    </message>
+    <message>
+        <source>Skipped 1 message refused by server (will retry)</source>
+        <translation>서버에서 거부된 메시지 1개 건너뜀(다시 시도 예정)</translation>
+    </message>
+    <message>
+        <source>Skipped 1 message refused by server after %1 attempts</source>
+        <translation>%1회 시도 후 서버에서 거부된 메시지 1개 건너뜀</translation>
+    </message>
+    <message>
+        <source>TLS error: %1</source>
+        <translation>TLS 오류: %1</translation>
+    </message>
+    <message>
+        <source>The account selected for this message is no longer configured. Message kept in Drafts.</source>
+        <translation>이 메시지에 선택된 계정이 더 이상 구성되어 있지 않습니다. 메시지가 임시 저장함에 보관되었습니다.</translation>
+    </message>
+    <message>
+        <source>The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.</source>
+        <translation>보내는 동안 “%1” 서버와의 연결 시간이 초과되었습니다. 메시지가 임시 저장함에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>The connection to the server “%1” was interrupted while sending. Your message has been saved in Drafts.</source>
+        <translation>보내는 동안 “%1” 서버와의 연결이 중단되었습니다. 메시지가 임시 저장함에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>The connection to the server “%1” was lost while sending. Your message has been saved in Drafts.</source>
+        <translation>보내는 동안 “%1” 서버와의 연결이 끊어졌습니다. 메시지가 임시 저장함에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>The file “%1” could not be read.</source>
+        <translation>“%1” 파일을 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The file “%1” is empty and contains no email message.</source>
+        <translation>“%1” 파일이 비어 있으며 이메일 메시지가 포함되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>The file “%1” is too large to import into Mail.</source>
+        <translation>“%1” 파일이 너무 커서 Mail로 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The file “%1” isn’t a valid email message.</source>
+        <translation>“%1” 파일은 유효한 이메일 메시지가 아닙니다.</translation>
+    </message>
+    <message>
+        <source>The imported message from “%1” could not be saved.</source>
+        <translation>“%1”에서 가져온 메시지를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Timed out contacting server</source>
+        <translation>서버에 연결하는 시간이 초과되었습니다</translation>
+    </message>
+    <message>
+        <source>Unknown sender</source>
+        <translation>알 수 없는 보낸 사람</translation>
+    </message>
+    <message>
+        <source>Unsupported IMAP URL scheme</source>
+        <translation>지원되지 않는 IMAP URL 스키마</translation>
+    </message>
+    <message>
+        <source>Unsupported SMTP server URL.</source>
+        <translation>지원되지 않는 SMTP 서버 URL입니다.</translation>
+    </message>
+    <message>
+        <source>Welcome to Mail</source>
+        <translation>Mail에 오신 것을 환영합니다</translation>
+    </message>
+</context>
 </TS>

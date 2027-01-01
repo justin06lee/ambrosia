@@ -1113,5 +1113,101 @@
       <source>Theme</source>
       <translation>السمة</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 songs · %2</source>
+        <translation>%1 أغانٍ · %2</translation>
+    </message>
+    <message>
+        <source>%1 · %2 songs</source>
+        <translation>%1 · %2 أغانٍ</translation>
+    </message>
+    <message>
+        <source>%1 · 1 song</source>
+        <translation>%1 · أغنية واحدة</translation>
+    </message>
+    <message>
+        <source>1 song · %1</source>
+        <translation>أغنية واحدة · %1</translation>
+    </message>
+    <message>
+        <source>Album List · %1 albums</source>
+        <translation>قائمة الألبومات · %1 ألبومات</translation>
+    </message>
+    <message>
+        <source>Album List · 1 album</source>
+        <translation>قائمة الألبومات · ألبوم واحد</translation>
+    </message>
+    <message>
+        <source>Audio Files (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;All Files (*)</source>
+        <translation>ملفات صوتية (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>CD Insert</source>
+        <translation>غلاف قرص مضغوط</translation>
+    </message>
+    <message>
+        <source>Change Media Folder Location</source>
+        <translation>تغيير موقع مجلد الوسائط</translation>
+    </message>
+    <message>
+        <source>Couldn’t save favorites (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ المفضلة (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save favorites: favorites.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ المفضلة: ملف favorites.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save playlists (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ قوائم التشغيل (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save playlists: playlists.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ قوائم التشغيل: ملف playlists.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Export Playlist</source>
+        <translation>تصدير قائمة التشغيل</translation>
+    </message>
+    <message>
+        <source>Import Music</source>
+        <translation>استيراد موسيقى</translation>
+    </message>
+    <message>
+        <source>Import Playlist</source>
+        <translation>استيراد قائمة تشغيل</translation>
+    </message>
+    <message>
+        <source>Imported Playlist</source>
+        <translation>قائمة تشغيل مستوردة</translation>
+    </message>
+    <message>
+        <source>M3U8 Playlist (*.m3u8);;M3U Playlist (*.m3u);;All Files (*)</source>
+        <translation>قائمة تشغيل M3U8 (*.m3u8);;قائمة تشغيل M3U (*.m3u);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Music Library</source>
+        <translation>مكتبة الموسيقى</translation>
+    </message>
+    <message>
+        <source>Playlists (*.m3u8 *.m3u);;All Files (*)</source>
+        <translation>قوائم التشغيل (*.m3u8 *.m3u);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Song List · %1 songs · %2</source>
+        <translation>قائمة الأغاني · %1 أغانٍ · %2</translation>
+    </message>
+    <message>
+        <source>Song List · 1 song · %1</source>
+        <translation>قائمة الأغاني · أغنية واحدة · %1</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>المدة</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>العنوان</translation>
+    </message>
+</context>
 </TS>

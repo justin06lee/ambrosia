@@ -16,6 +16,7 @@
 #include <QBuffer>
 #include <QClipboard>
 #include <QColorSpace>
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingCall>
@@ -224,7 +225,7 @@ void App::stayAwake(bool on)
         return;
     }
     QDBusMessage call = saver(QStringLiteral("Inhibit"));
-    call << QStringLiteral("org.ambrosia.photos") << QStringLiteral("Playing a slideshow");
+    call << QStringLiteral("org.ambrosia.photos") << QCoreApplication::translate("Ambrosia", "Playing a slideshow");
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(call), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, release](QDBusPendingCallWatcher *done) {
         const QDBusPendingReply<uint> reply = *done;
@@ -252,11 +253,11 @@ void App::Show(const QStringList &files, const QString &token)
 
 void App::chooseMusicFile()
 {
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Choose Slideshow Music"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Choose Slideshow Music"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFile);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setNameFilter(QStringLiteral("Audio Files (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "Audio Files (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;All Files (*)"));
     const QStringList music = QStandardPaths::standardLocations(QStandardPaths::MusicLocation);
     if (!music.isEmpty())
         dialog->setDirectory(music.first());
@@ -326,11 +327,11 @@ void App::startMusicLibraryScan()
 
 void App::chooseSlideshowTarget(const QString &suggestedName)
 {
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Slideshow"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Export Slideshow"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setDefaultSuffix(QStringLiteral("mp4"));
-    dialog->setNameFilter(QStringLiteral("MPEG-4 Movie (*.mp4)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "MPEG-4 Movie (*.mp4)"));
     const QStringList movies = QStandardPaths::standardLocations(QStandardPaths::MoviesLocation);
     const QString base = suggestedName.trimmed().isEmpty() ? QStringLiteral("Slideshow.mp4") : suggestedName.trimmed();
     const QString dir = movies.isEmpty() ? QDir::homePath() : movies.first();

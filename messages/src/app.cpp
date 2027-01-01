@@ -242,7 +242,7 @@ bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, c
     pdf.setResolution(72);
     pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
     pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
-    const QString title = chatTitle.trimmed().isEmpty() ? QStringLiteral("Messages Conversation") : chatTitle.trimmed();
+    const QString title = chatTitle.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Messages Conversation") : chatTitle.trimmed();
     pdf.setTitle(title);
 
     QPainter painter(&pdf);
@@ -268,7 +268,7 @@ bool App::makePrintPdf(const QString &chatTitle, const QVariantList &messages, c
     painter.setFont(makeFont(9.0));
     painter.setPen(QColor(QStringLiteral("#777777")));
     painter.drawText(QRectF(area.left(), y, area.width(), 22.0), Qt::AlignRight | Qt::AlignVCenter,
-                     QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy")));
+                     kitFormatMediumDate(QDateTime::currentDateTime().date()));
     y += 28.0;
     painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
     painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));
@@ -409,9 +409,9 @@ void App::chooseAttachment(QQuickWindow *parent)
 {
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Send File"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Send File"));
     dialog->setFileMode(QFileDialog::ExistingFiles);
-    dialog->setNameFilter(QStringLiteral("All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "All Files (*)"));
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     dialog->winId();

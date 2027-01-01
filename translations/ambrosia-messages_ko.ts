@@ -552,5 +552,169 @@
       <source>Text Size</source>
       <translation>텍스트 크기</translation>
     </message>
-  </context>
+      <message>
+        <source>%1, %2 &amp; %3 others</source>
+        <translation>%1, %2 외 %3명</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Attachment</source>
+        <translation>첨부 파일</translation>
+    </message>
+    <message>
+        <source>Attachment is larger than the 50 MB limit.</source>
+        <translation>첨부 파일이 50 MB 제한을 초과합니다.</translation>
+    </message>
+    <message>
+        <source>Attachment upload timed out — it may have been sent.</source>
+        <translation>첨부 파일 업로드 시간이 초과되었습니다 — 이미 전송되었을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>BlueBubbles Connected</source>
+        <translation>BlueBubbles 연결됨</translation>
+    </message>
+    <message>
+        <source>Connect to BlueBubbles before retrying.</source>
+        <translation>다시 시도하기 전에 BlueBubbles에 연결하십시오.</translation>
+    </message>
+    <message>
+        <source>Connecting to relay…</source>
+        <translation>릴레이에 연결 중…</translation>
+    </message>
+    <message>
+        <source>Connection failed: %1</source>
+        <translation>연결 실패: %1</translation>
+    </message>
+    <message>
+        <source>Connection failed: invalid server response</source>
+        <translation>연결 실패: 유효하지 않은 서버 응답</translation>
+    </message>
+    <message>
+        <source>Couldn’t cache attachment (%1).</source>
+        <translation>첨부 파일을 캐시할 수 없습니다(%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t create attachment cache folder. Check disk space and permissions.</source>
+        <translation>첨부 파일 캐시 폴더를 생성할 수 없습니다. 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t delete conversation: settings could not be saved (check permissions).</source>
+        <translation>대화를 삭제할 수 없습니다: 설정을 저장할 수 없습니다(권한을 확인하십시오).</translation>
+    </message>
+    <message>
+        <source>Couldn’t disconnect: saved credentials remain on disk (check permissions).</source>
+        <translation>연결을 해제할 수 없습니다: 저장된 자격 증명이 디스크에 남아 있습니다(권한을 확인하십시오).</translation>
+    </message>
+    <message>
+        <source>Couldn’t download attachment: %1</source>
+        <translation>첨부 파일을 다운로드할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t download attachment: empty response from server.</source>
+        <translation>첨부 파일을 다운로드할 수 없습니다: 서버 응답이 비어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t load messages: %1</source>
+        <translation>메시지를 로드할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t load messages: invalid server response.</source>
+        <translation>메시지를 로드할 수 없습니다: 유효하지 않은 서버 응답입니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t open attachment: %1</source>
+        <translation>첨부 파일을 열 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t read attachment (%1).</source>
+        <translation>첨부 파일을 읽을 수 없습니다(%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t refresh conversations: %1</source>
+        <translation>대화를 새로고침할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t refresh conversations: invalid server response.</source>
+        <translation>대화를 새로고침할 수 없습니다: 유효하지 않은 서버 응답입니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t retry attachment: original file is no longer available.</source>
+        <translation>첨부 파일 전송을 다시 시도할 수 없습니다: 원본 파일을 더 이상 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save Messages settings (%1). Check disk space and permissions.</source>
+        <translation>메시지 설정을 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save Messages settings: config file is unreadable or corrupt and was left unchanged.</source>
+        <translation>메시지 설정을 저장할 수 없습니다: 구성 파일을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save attachment (%1).</source>
+        <translation>첨부 파일을 저장할 수 없습니다(%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t save attachment: source file is unavailable.</source>
+        <translation>첨부 파일을 저장할 수 없습니다: 원본 파일을 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save server settings. Check disk space and permissions.</source>
+        <translation>서버 설정을 저장할 수 없습니다. 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t send reaction: %1</source>
+        <translation>반응을 보낼 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t start conversation: %1</source>
+        <translation>대화를 시작할 수 없습니다: %1</translation>
+    </message>
+    <message>
+        <source>Invalid server URL (use http:// or https://).</source>
+        <translation>유효하지 않은 서버 URL입니다(http:// 또는 https:// 사용).</translation>
+    </message>
+    <message>
+        <source>Invalid server URL.</source>
+        <translation>유효하지 않은 서버 URL입니다.</translation>
+    </message>
+    <message>
+        <source>Not connected to relay</source>
+        <translation>릴레이에 연결되지 않음</translation>
+    </message>
+    <message>
+        <source>Save Attachment</source>
+        <translation>첨부 파일 저장</translation>
+    </message>
+    <message>
+        <source>Server refused the message.</source>
+        <translation>서버가 메시지를 거부했습니다.</translation>
+    </message>
+    <message>
+        <source>Yesterday</source>
+        <translation>어제</translation>
+    </message>
+    <message>
+        <source>🎬 Video</source>
+        <translation>🎬 비디오</translation>
+    </message>
+    <message>
+        <source>🎵 Audio</source>
+        <translation>🎵 오디오</translation>
+    </message>
+    <message>
+        <source>📎 %1 Attachments</source>
+        <translation>📎 첨부 파일 %1개</translation>
+    </message>
+    <message>
+        <source>📎 Attachment</source>
+        <translation>📎 첨부 파일</translation>
+    </message>
+    <message>
+        <source>📷 Photo</source>
+        <translation>📷 사진</translation>
+    </message>
+</context>
 </TS>

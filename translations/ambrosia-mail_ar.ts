@@ -780,5 +780,365 @@
       <source>Unable to connect to mail server</source>
       <translation>تعذّر الاتصال بخادم البريد</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 messages not downloaded (refused by server after %2 attempts)</source>
+        <translation>لم يتم تنزيل %1 رسائل (رفضها الخادم بعد %2 محاولات)</translation>
+    </message>
+    <message>
+        <source>%1 messages over 32 MB not downloaded — latest: “%2” from %3 (%4)</source>
+        <translation>لم يتم تنزيل %1 رسائل تتجاوز 32 ميجابايت — الأحدث: «%2» من %3 (%4)</translation>
+    </message>
+    <message>
+        <source>%1 older messages on server not shown</source>
+        <translation>لا تظهر %1 رسائل أقدم على الخادم</translation>
+    </message>
+    <message>
+        <source>(No Recipient)</source>
+        <translation>(بلا مستلم)</translation>
+    </message>
+    <message>
+        <source>1 older message on server not shown</source>
+        <translation>لا تظهر رسالة أقدم واحدة على الخادم</translation>
+    </message>
+    <message>
+        <source>Account not found.</source>
+        <translation>لم يتم العثور على الحساب.</translation>
+    </message>
+    <message>
+        <source>Add an IMAP / SMTP account from Mail ▸ Add Account… to sync your inbox and send messages directly from Ambrosia Mail.
+
+Messages are automatically sorted into Primary, Transactions, Updates, and Promotions categories.</source>
+        <translation>أضف حساب IMAP / SMTP من البريد ▸ إضافة حساب… لمزامنة صندوق الوارد وإرسال الرسائل مباشرةً من بريد Ambrosia.
+
+يتم فرز الرسائل تلقائياً إلى فئات الأساسي والمعاملات والتحديثات والعروض الترويجية.</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Cannot connect to the server “%1”. Check your network connection; your message has been saved in Drafts.</source>
+        <translation>يتعذر الاتصال بالخادم «%1». تحقق من اتصالك بالشبكة؛ تم حفظ رسالتك في المسودات.</translation>
+    </message>
+    <message>
+        <source>Checking for Mail…</source>
+        <translation>جاري التحقق من البريد…</translation>
+    </message>
+    <message>
+        <source>Choose Downloads Folder</source>
+        <translation>اختيار مجلد التنزيلات</translation>
+    </message>
+    <message>
+        <source>Connection failed</source>
+        <translation>فشل الاتصال</translation>
+    </message>
+    <message>
+        <source>Could not create temporary authentication config.</source>
+        <translation>تعذر إنشاء إعدادات المصادقة المؤقتة.</translation>
+    </message>
+    <message>
+        <source>Could not start curl to send message.</source>
+        <translation>تعذر تشغيل curl لإرسال الرسالة.</translation>
+    </message>
+    <message>
+        <source>Could not write temporary authentication config.</source>
+        <translation>تعذر كتابة إعدادات المصادقة المؤقتة.</translation>
+    </message>
+    <message>
+        <source>Couldn't save SMTP settings.</source>
+        <translation>تعذر حفظ إعدادات SMTP.</translation>
+    </message>
+    <message>
+        <source>Couldn’t commit mail sync state (%1).</source>
+        <translation>تعذر حفظ حالة مزامنة البريد (%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t read contacts (%1). Check permissions.</source>
+        <translation>تعذر قراءة جهات الاتصال (%1). تحقق من الأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save VIP senders (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ مرسلي VIP (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save VIP senders: vips.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ مرسلي VIP: ملف vips.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ جهة الاتصال (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged.</source>
+        <translation>تعذر حفظ جهة الاتصال: يتجاوز ملف جهات الاتصال حد 16 ميجابايت وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact: contacts file is not a regular file.</source>
+        <translation>تعذر حفظ جهة الاتصال: ملف جهات الاتصال ليس ملفاً عادياً.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save contact: contacts file is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ جهة الاتصال: ملف جهات الاتصال غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail accounts (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ حسابات البريد (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail accounts. Check disk space and permissions.</source>
+        <translation>تعذر حفظ حسابات البريد. تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail accounts: accounts.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ حسابات البريد: ملف accounts.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail store (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ مخزن البريد (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail store: messages.json is locked or read-only.</source>
+        <translation>تعذر حفظ مخزن البريد: ملف messages.json مقفل أو للقراءة فقط.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail store: messages.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ مخزن البريد: ملف messages.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail sync state (%1).</source>
+        <translation>تعذر حفظ حالة مزامنة البريد (%1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t save mail sync state: sync-state.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ حالة مزامنة البريد: ملف sync-state.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t send message via “%1” (error %2). Your message has been saved in Drafts.</source>
+        <translation>تعذر إرسال الرسالة عبر «%1» (خطأ %2). تم حفظ رسالتك في المسودات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t write mail sync state. Check free disk space.</source>
+        <translation>تعذر كتابة حالة مزامنة البريد. تحقق من المساحة الفارغة على القرص.</translation>
+    </message>
+    <message>
+        <source>Date:</source>
+        <translation>التاريخ:</translation>
+    </message>
+    <message>
+        <source>Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account. TLS encryption is always required (--ssl-reqd): port 465 uses Implicit TLS and port 587 uses STARTTLS.</source>
+        <translation>عدّل مضيف SMTP الصادر والمنفذ وتشفير TLS/SSL لكل حساب بريد تم إعداده. تشفير TLS مطلوب دائماً (--ssl-reqd): يستخدم المنفذ 465 بروتوكول TLS الضمني ويستخدم المنفذ 587 بروتوكول STARTTLS.</translation>
+    </message>
+    <message>
+        <source>Enter an SMTP host name.</source>
+        <translation>أدخل اسم مضيف SMTP.</translation>
+    </message>
+    <message>
+        <source>Export Mailbox</source>
+        <translation>تصدير صندوق البريد</translation>
+    </message>
+    <message>
+        <source>Follow up on email</source>
+        <translation>متابعة البريد الإلكتروني</translation>
+    </message>
+    <message>
+        <source>IMAP command rejected (%1)</source>
+        <translation>تم رفض أمر IMAP (%1)</translation>
+    </message>
+    <message>
+        <source>IMAP host is required.</source>
+        <translation>مضيف IMAP مطلوب.</translation>
+    </message>
+    <message>
+        <source>IMAP literal exceeded safe drain limit</source>
+        <translation>تجاوزت بيانات IMAP الحد الآمن للتفريغ</translation>
+    </message>
+    <message>
+        <source>IMAP response exceeded line buffer limit</source>
+        <translation>تجاوزت استجابة IMAP حد مخزن السطر المؤقت</translation>
+    </message>
+    <message>
+        <source>IMAP server closed connection unexpectedly</source>
+        <translation>أغلق خادم IMAP الاتصال بشكل غير متوقع</translation>
+    </message>
+    <message>
+        <source>IMAP server does not support STARTTLS</source>
+        <translation>لا يدعم خادم IMAP بروتوكول STARTTLS</translation>
+    </message>
+    <message>
+        <source>Import Mailboxes</source>
+        <translation>استيراد صناديق البريد</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP credentials</source>
+        <translation>بيانات اعتماد IMAP غير صالحة</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP host.</source>
+        <translation>مضيف IMAP غير صالح.</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP port.</source>
+        <translation>منفذ IMAP غير صالح.</translation>
+    </message>
+    <message>
+        <source>Invalid IMAP target</source>
+        <translation>وجهة IMAP غير صالحة</translation>
+    </message>
+    <message>
+        <source>Loading older mail…</source>
+        <translation>جاري تحميل البريد الأقدم…</translation>
+    </message>
+    <message>
+        <source>Mail Files (*.eml *.mbox);;All Files (*)</source>
+        <translation>ملفات البريد (*.eml *.mbox);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Mail from %1</source>
+        <translation>بريد من %1</translation>
+    </message>
+    <message>
+        <source>Mail reminder</source>
+        <translation>تذكير بريد</translation>
+    </message>
+    <message>
+        <source>Mailbox Archive (*.mbox);;All Files (*)</source>
+        <translation>أرشيف صندوق البريد (*.mbox);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Message fetch refused by server</source>
+        <translation>رفض الخادم جلب الرسالة</translation>
+    </message>
+    <message>
+        <source>No valid Mail messages were found in “%1”.</source>
+        <translation>لم يتم العثور على رسائل بريد صالحة في «%1».</translation>
+    </message>
+    <message>
+        <source>Not downloaded (over 32 MB): “%1” from %2 (%3)</source>
+        <translation>لم يتم التنزيل (أكثر من 32 ميجابايت): «%1» من %2 (%3)</translation>
+    </message>
+    <message>
+        <source>Not downloaded (refused by server after %1 attempts): message UID %2</source>
+        <translation>لم يتم التنزيل (رفضه الخادم بعد %1 محاولات): معرف الرسالة %2</translation>
+    </message>
+    <message>
+        <source>Please enter a recipient address.</source>
+        <translation>يرجى إدخال عنوان مستلم.</translation>
+    </message>
+    <message>
+        <source>Please enter a valid recipient address.</source>
+        <translation>يرجى إدخال عنوان مستلم صالح.</translation>
+    </message>
+    <message>
+        <source>Port must be between 1 and 65535.</source>
+        <translation>يجب أن يكون المنفذ بين 1 و65535.</translation>
+    </message>
+    <message>
+        <source>Protocol error: unexpected plaintext data after STARTTLS</source>
+        <translation>خطأ في البروتوكول: بيانات نصية غير مشفرة غير متوقعة بعد STARTTLS</translation>
+    </message>
+    <message>
+        <source>Refusing cleartext IMAP login without TLS</source>
+        <translation>رفض تسجيل دخول IMAP بنص عادي دون TLS</translation>
+    </message>
+    <message>
+        <source>SMTP Servers</source>
+        <translation>خوادم SMTP</translation>
+    </message>
+    <message>
+        <source>SMTP host name contains invalid characters.</source>
+        <translation>يحتوي اسم مضيف SMTP على أحرف غير صالحة.</translation>
+    </message>
+    <message>
+        <source>Save Attachment</source>
+        <translation>حفظ المرفق</translation>
+    </message>
+    <message>
+        <source>Save Attachments</source>
+        <translation>حفظ المرفقات</translation>
+    </message>
+    <message>
+        <source>Skipped %1 messages over 32 MB</source>
+        <translation>تم تخطي %1 رسائل تتجاوز 32 ميجابايت</translation>
+    </message>
+    <message>
+        <source>Skipped %1 messages refused by server</source>
+        <translation>تم تخطي %1 رسائل رفضها الخادم</translation>
+    </message>
+    <message>
+        <source>Skipped %1 messages refused by server (will retry)</source>
+        <translation>تم تخطي %1 رسائل رفضها الخادم (ستُعاد المحاولة)</translation>
+    </message>
+    <message>
+        <source>Skipped 1 message over 32 MB</source>
+        <translation>تم تخطي رسالة واحدة تتجاوز 32 ميجابايت</translation>
+    </message>
+    <message>
+        <source>Skipped 1 message refused by server (will retry)</source>
+        <translation>تم تخطي رسالة واحدة رفضها الخادم (ستُعاد المحاولة)</translation>
+    </message>
+    <message>
+        <source>Skipped 1 message refused by server after %1 attempts</source>
+        <translation>تم تخطي رسالة واحدة رفضها الخادم بعد %1 محاولات</translation>
+    </message>
+    <message>
+        <source>TLS error: %1</source>
+        <translation>خطأ TLS: %1</translation>
+    </message>
+    <message>
+        <source>The account selected for this message is no longer configured. Message kept in Drafts.</source>
+        <translation>لم يعد الحساب المحدد لهذه الرسالة مهيّأً. تم الاحتفاظ بالرسالة في المسودات.</translation>
+    </message>
+    <message>
+        <source>The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.</source>
+        <translation>انتهت مهلة الاتصال بالخادم «%1» أثناء الإرسال. تم حفظ رسالتك في المسودات.</translation>
+    </message>
+    <message>
+        <source>The connection to the server “%1” was interrupted while sending. Your message has been saved in Drafts.</source>
+        <translation>انقطع الاتصال بالخادم «%1» أثناء الإرسال. تم حفظ رسالتك في المسودات.</translation>
+    </message>
+    <message>
+        <source>The connection to the server “%1” was lost while sending. Your message has been saved in Drafts.</source>
+        <translation>فُقد الاتصال بالخادم «%1» أثناء الإرسال. تم حفظ رسالتك في المسودات.</translation>
+    </message>
+    <message>
+        <source>The file “%1” could not be read.</source>
+        <translation>تعذرت قراءة الملف «%1».</translation>
+    </message>
+    <message>
+        <source>The file “%1” is empty and contains no email message.</source>
+        <translation>الملف «%1» فارغ ولا يحتوي على أي رسالة بريد إلكتروني.</translation>
+    </message>
+    <message>
+        <source>The file “%1” is too large to import into Mail.</source>
+        <translation>الملف «%1» كبير جداً بحيث لا يمكن استيراده إلى البريد.</translation>
+    </message>
+    <message>
+        <source>The file “%1” isn’t a valid email message.</source>
+        <translation>الملف «%1» ليس رسالة بريد إلكتروني صالحة.</translation>
+    </message>
+    <message>
+        <source>The imported message from “%1” could not be saved.</source>
+        <translation>تعذر حفظ الرسالة المستوردة من «%1».</translation>
+    </message>
+    <message>
+        <source>Timed out contacting server</source>
+        <translation>انتهت مهلة الاتصال بالخادم</translation>
+    </message>
+    <message>
+        <source>Unknown sender</source>
+        <translation>مرسل غير معروف</translation>
+    </message>
+    <message>
+        <source>Unsupported IMAP URL scheme</source>
+        <translation>نظام عنوان URL لـ IMAP غير مدعوم</translation>
+    </message>
+    <message>
+        <source>Unsupported SMTP server URL.</source>
+        <translation>عنوان URL لخادم SMTP غير مدعوم.</translation>
+    </message>
+    <message>
+        <source>Welcome to Mail</source>
+        <translation>مرحباً بك في البريد</translation>
+    </message>
+</context>
 </TS>

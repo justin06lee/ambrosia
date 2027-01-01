@@ -5,6 +5,7 @@
 #include "../../kit/clock.h"
 #include "../../kit/docmeta.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -213,7 +214,7 @@ void MailStore::loadVips()
 bool MailStore::saveVips()
 {
     if (m_vipsCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save VIP senders: vips.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save VIP senders: vips.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonArray arr;
@@ -221,14 +222,14 @@ bool MailStore::saveVips()
         arr.append(k);
     QSaveFile f(m_vipsFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save VIP senders (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save VIP senders (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
     if (f.write(payload) != payload.size() || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save VIP senders (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save VIP senders (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     return true;
@@ -402,13 +403,13 @@ void MailStore::load()
         if (sender.isEmpty())
             sender = senderFromAddress(from);
         if (sender.isEmpty())
-            sender = QStringLiteral("Unknown Sender");
+            sender = QCoreApplication::translate("Ambrosia", "Unknown Sender");
         m.insert(QStringLiteral("sender"), sender);
         m.insert(QStringLiteral("from"), from);
 
         QString subject = safeString(m.value(QStringLiteral("subject"))).trimmed();
         if (subject.isEmpty())
-            subject = QStringLiteral("(No Subject)");
+            subject = QCoreApplication::translate("Ambrosia", "(No Subject)");
         m.insert(QStringLiteral("subject"), subject);
 
         const QString body = safeString(m.value(QStringLiteral("body")));
@@ -440,12 +441,12 @@ void MailStore::load()
 bool MailStore::save()
 {
     if (m_messagesCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store: messages.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail store: messages.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     const QString targetPath = DocMeta::resolveSaveTarget(m_msgFile);
     if (DocMeta::isLocked(targetPath)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store: messages.json is locked or read-only."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail store: messages.json is locked or read-only."));
         return false;
     }
     QJsonArray arr;
@@ -454,7 +455,7 @@ bool MailStore::save()
     const QByteArray raw = QJsonDocument(arr).toJson(QJsonDocument::Compact);
     QSaveFile f(targetPath);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
@@ -462,7 +463,7 @@ bool MailStore::save()
         || (f.handle() >= 0 && ::fsync(f.handle()) != 0)
         || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail store (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     DocMeta::fsyncParentDir(targetPath);
@@ -506,7 +507,7 @@ void MailStore::loadAccounts()
 bool MailStore::saveAccounts()
 {
     if (m_accountsCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail accounts: accounts.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail accounts: accounts.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonArray arr;
@@ -514,14 +515,14 @@ bool MailStore::saveAccounts()
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     QSaveFile f(m_accFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail accounts (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail accounts (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     if (f.write(payload) != payload.size() || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail accounts (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail accounts (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     return true;
@@ -586,28 +587,28 @@ bool MailStore::addContact(const QString &name, const QString &email)
     const QFileInfo cfi(m_contactsFile);
     if (cfi.exists()) {
         if (!cfi.isFile()) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file is not a regular file."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save contact: contacts file is not a regular file."));
             return false;
         }
         constexpr qint64 kMaxContactsBytes = 16ll << 20;
         if (cfi.size() > kMaxContactsBytes) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged."));
             return false;
         }
         QFile in(m_contactsFile);
         if (!in.open(QIODevice::ReadOnly)) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t read contacts (%1). Check permissions.").arg(in.errorString()));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t read contacts (%1). Check permissions.").arg(in.errorString()));
             return false;
         }
         const QByteArray raw = in.read(kMaxContactsBytes + 1);
         if (raw.size() > kMaxContactsBytes) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save contact: contacts file exceeds 16 MB limit and was left unchanged."));
             return false;
         }
         QJsonParseError err{};
         const QJsonDocument doc = QJsonDocument::fromJson(raw, &err);
         if (err.error != QJsonParseError::NoError || !doc.isArray()) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t save contact: contacts file is unreadable or corrupt and was left unchanged."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save contact: contacts file is unreadable or corrupt and was left unchanged."));
             return false;
         }
         arr = doc.array();
@@ -642,13 +643,13 @@ bool MailStore::addContact(const QString &name, const QString &email)
 
     QSaveFile f(m_contactsFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save contact (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save contact (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     const QByteArray data = QJsonDocument(arr).toJson(QJsonDocument::Indented);
     if (f.write(data) != data.size() || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save contact (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save contact (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     if (!m_watcher.files().contains(m_contactsFile))
@@ -685,8 +686,8 @@ void MailStore::seedWelcomeIfEmpty()
     m_messages.append(make(
         QStringLiteral("Ambrosia"),
         QStringLiteral("welcome@ambrosia.local"),
-        QStringLiteral("Welcome to Mail"),
-        QStringLiteral("Add an IMAP / SMTP account from Mail ▸ Add Account… to sync your inbox and send messages directly from Ambrosia Mail.\n\nMessages are automatically sorted into Primary, Transactions, Updates, and Promotions categories."),
+        QCoreApplication::translate("Ambrosia", "Welcome to Mail"),
+        QCoreApplication::translate("Ambrosia", "Add an IMAP / SMTP account from Mail ▸ Add Account… to sync your inbox and send messages directly from Ambrosia Mail.\n\nMessages are automatically sorted into Primary, Transactions, Updates, and Promotions categories."),
         QStringLiteral("primary"), 120, false));
     save();
 }
@@ -933,8 +934,8 @@ void MailStore::rebuildOlderMailNotice()
     }
     if (totalOmitted > 0) {
         m_olderMailNotice = totalOmitted == 1
-            ? QStringLiteral("1 older message on server not shown")
-            : QStringLiteral("%1 older messages on server not shown").arg(totalOmitted);
+            ? QCoreApplication::translate("Ambrosia", "1 older message on server not shown")
+            : QCoreApplication::translate("Ambrosia", "%1 older messages on server not shown").arg(totalOmitted);
     } else {
         m_olderMailNotice.clear();
     }
@@ -1012,17 +1013,17 @@ void MailStore::rebuildSkippedLargeNotice()
     if (!largeItems.isEmpty()) {
         const QVariantMap latest = largeItems.last().toMap();
         const QString from = latest.value(QStringLiteral("from")).toString().trimmed().isEmpty()
-            ? QStringLiteral("Unknown sender")
+            ? QCoreApplication::translate("Ambrosia", "Unknown sender")
             : latest.value(QStringLiteral("from")).toString().trimmed();
         const QString subj = latest.value(QStringLiteral("subject")).toString().trimmed().isEmpty()
-            ? QStringLiteral("(No Subject)")
+            ? QCoreApplication::translate("Ambrosia", "(No Subject)")
             : latest.value(QStringLiteral("subject")).toString().trimmed();
         const qint64 bytes = latest.value(QStringLiteral("bytes")).toLongLong();
         const QString sz = formatLargeMailSize(bytes);
         if (largeItems.size() == 1) {
-            parts.append(QStringLiteral("Not downloaded (over 32 MB): “%1” from %2 (%3)").arg(subj, from, sz));
+            parts.append(QCoreApplication::translate("Ambrosia", "Not downloaded (over 32 MB): “%1” from %2 (%3)").arg(subj, from, sz));
         } else {
-            parts.append(QStringLiteral("%1 messages over 32 MB not downloaded — latest: “%2” from %3 (%4)")
+            parts.append(QCoreApplication::translate("Ambrosia", "%1 messages over 32 MB not downloaded — latest: “%2” from %3 (%4)")
                              .arg(largeItems.size())
                              .arg(subj, from, sz));
         }
@@ -1032,12 +1033,12 @@ void MailStore::rebuildSkippedLargeNotice()
             const QVariantMap one = refusedItems.first().toMap();
             const QString uidStr = one.value(QStringLiteral("uid")).toString();
             const QString reason = one.value(QStringLiteral("reason")).toString().trimmed();
-            const QString base = QStringLiteral("Not downloaded (refused by server after %1 attempts): message UID %2")
+            const QString base = QCoreApplication::translate("Ambrosia", "Not downloaded (refused by server after %1 attempts): message UID %2")
                                      .arg(kMaxRefusedRetries)
                                      .arg(uidStr);
             parts.append(reason.isEmpty() ? base : (base + QStringLiteral(" — ") + reason));
         } else {
-            parts.append(QStringLiteral("%1 messages not downloaded (refused by server after %2 attempts)")
+            parts.append(QCoreApplication::translate("Ambrosia", "%1 messages not downloaded (refused by server after %2 attempts)")
                              .arg(refusedItems.size())
                              .arg(kMaxRefusedRetries));
         }
@@ -1183,7 +1184,7 @@ void MailStore::loadSyncState()
 bool MailStore::saveSyncState()
 {
     if (m_syncStateCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail sync state: sync-state.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail sync state: sync-state.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonObject hiObj;
@@ -1257,17 +1258,17 @@ bool MailStore::saveSyncState()
     const QByteArray payload = QJsonDocument(root).toJson(QJsonDocument::Compact);
     QSaveFile f(m_syncStateFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save mail sync state (%1).").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save mail sync state (%1).").arg(f.errorString()));
         return false;
     }
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     if (f.write(payload) != payload.size()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t write mail sync state. Check free disk space."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t write mail sync state. Check free disk space."));
         return false;
     }
     if (!f.commit()) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t commit mail sync state (%1).").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t commit mail sync state (%1).").arg(f.errorString()));
         return false;
     }
     return true;
@@ -1476,7 +1477,7 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     const QString id = draftId.isEmpty() ? QUuid::createUuid().toString(QUuid::WithoutBraces) : draftId;
     const QString displayRecipient = !to.trimmed().isEmpty() ? to
         : (!cc.trimmed().isEmpty() ? cc
-            : (!bcc.trimmed().isEmpty() ? bcc : QStringLiteral("(No Recipient)")));
+            : (!bcc.trimmed().isEmpty() ? bcc : QCoreApplication::translate("Ambrosia", "(No Recipient)")));
 
     QString effAccId = accountId.trimmed();
     if (effAccId.isEmpty() || effAccId == QLatin1String("auto")) {
@@ -1506,7 +1507,7 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
     m[QStringLiteral("to")] = to;
     m[QStringLiteral("cc")] = cc;
     m[QStringLiteral("bcc")] = bcc;
-    m[QStringLiteral("subject")] = subject.isEmpty() ? QStringLiteral("(No Subject)") : subject;
+    m[QStringLiteral("subject")] = subject.isEmpty() ? QCoreApplication::translate("Ambrosia", "(No Subject)") : subject;
     m[QStringLiteral("body")] = body;
     m[QStringLiteral("preview")] = body.simplified().left(140);
     m[QStringLiteral("timestamp")] = now;
@@ -1559,7 +1560,7 @@ QString MailStore::saveDraft(const QString &draftId, const QString &to, const QS
 QString MailStore::sendMessage(const QString &draftId, const QString &to, const QString &cc, const QString &subject, const QString &body, const QString &bcc, const QStringList &attachments, const QString &accountId)
 {
     if (to.trimmed().isEmpty() && cc.trimmed().isEmpty() && bcc.trimmed().isEmpty())
-        return QStringLiteral("Please enter a recipient address.");
+        return QCoreApplication::translate("Ambrosia", "Please enter a recipient address.");
 
     // Determine the intended sending account: explicit accountId first, then
     // the existing draft's accountId. If a specific account was requested (e.g.
@@ -1580,7 +1581,7 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
         }
         if (acc.isEmpty()) {
             saveDraft(draftId, to, cc, subject, body, bcc, attachments, wantAccId);
-            return QStringLiteral("The account selected for this message is no longer configured. Message kept in Drafts.");
+            return QCoreApplication::translate("Ambrosia", "The account selected for this message is no longer configured. Message kept in Drafts.");
         }
     } else if (!m_accounts.isEmpty()) {
         acc = m_accounts.first().toMap();
@@ -1675,14 +1676,14 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
             QDir().mkpath(authDir);
             QTemporaryFile authCfg(authDir + QStringLiteral("/ambrosia-mail-auth-XXXXXX.cfg"));
             if (!authCfg.open())
-                return QStringLiteral("Could not create temporary authentication config.");
+                return QCoreApplication::translate("Ambrosia", "Could not create temporary authentication config.");
             authCfg.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
             QByteArray authPayload = QStringLiteral("user = \"%1:%2\"\n").arg(escCurl(cleanEmail), escCurl(pass)).toUtf8();
             const bool authOk = authCfg.write(authPayload) == authPayload.size() && authCfg.flush();
             if (!authPayload.isEmpty())
                 ::explicit_bzero(authPayload.data(), size_t(authPayload.size()));
             if (!authOk)
-                return QStringLiteral("Could not write temporary authentication config.");
+                return QCoreApplication::translate("Ambrosia", "Could not write temporary authentication config.");
             QProcess proc;
             const int connTimeoutSec = qBound(1, qEnvironmentVariableIntValue("AMBROSIA_MAIL_CONNECT_TIMEOUT_S") > 0 ? qEnvironmentVariableIntValue("AMBROSIA_MAIL_CONNECT_TIMEOUT_S") : 10, 30);
             const int maxTimeSec = qBound(2, qEnvironmentVariableIntValue("AMBROSIA_MAIL_MAX_TIME_S") > 0 ? qEnvironmentVariableIntValue("AMBROSIA_MAIL_MAX_TIME_S") : 15, 60);
@@ -1705,17 +1706,17 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                 }
             }
             if (rcptCount == 0)
-                return QStringLiteral("Please enter a valid recipient address.");
+                return QCoreApplication::translate("Ambrosia", "Please enter a valid recipient address.");
             args << QStringLiteral("--upload-file") << QStringLiteral("-");
             proc.start(QStringLiteral("curl"), args);
             if (!proc.waitForStarted(5000))
-                return QStringLiteral("Could not start curl to send message.");
+                return QCoreApplication::translate("Ambrosia", "Could not start curl to send message.");
             proc.write(rawPayload);
             proc.closeWriteChannel();
             if (!proc.waitForFinished((maxTimeSec + 2) * 1000)) {
                 proc.kill();
                 proc.waitForFinished(2000);
-                return QStringLiteral("The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.").arg(smtp);
+                return QCoreApplication::translate("Ambrosia", "The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.").arg(smtp);
             }
             if (proc.exitStatus() != QProcess::NormalExit || proc.exitCode() != 0) {
                 proc.setReadChannel(QProcess::StandardError);
@@ -1724,19 +1725,19 @@ QString MailStore::sendMessage(const QString &draftId, const QString &to, const 
                     err.replace(pass, QStringLiteral("***"));
                 const int code = proc.exitCode();
                 if (proc.exitStatus() == QProcess::CrashExit) {
-                    return QStringLiteral("The connection to the server “%1” was interrupted while sending. Your message has been saved in Drafts.").arg(smtp);
+                    return QCoreApplication::translate("Ambrosia", "The connection to the server “%1” was interrupted while sending. Your message has been saved in Drafts.").arg(smtp);
                 }
                 if (code == 6 || code == 7) {
-                    return QStringLiteral("Cannot connect to the server “%1”. Check your network connection; your message has been saved in Drafts.").arg(smtp);
+                    return QCoreApplication::translate("Ambrosia", "Cannot connect to the server “%1”. Check your network connection; your message has been saved in Drafts.").arg(smtp);
                 }
                 if (code == 28) {
-                    return QStringLiteral("The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.").arg(smtp);
+                    return QCoreApplication::translate("Ambrosia", "The connection to the server “%1” timed out while sending. Your message has been saved in Drafts.").arg(smtp);
                 }
                 if (code == 35 || code == 52 || code == 55 || code == 56) {
-                    return QStringLiteral("The connection to the server “%1” was lost while sending. Your message has been saved in Drafts.").arg(smtp);
+                    return QCoreApplication::translate("Ambrosia", "The connection to the server “%1” was lost while sending. Your message has been saved in Drafts.").arg(smtp);
                 }
                 if (err.isEmpty())
-                    err = QStringLiteral("Couldn’t send message via “%1” (error %2). Your message has been saved in Drafts.").arg(smtp).arg(code);
+                    err = QCoreApplication::translate("Ambrosia", "Couldn’t send message via “%1” (error %2). Your message has been saved in Drafts.").arg(smtp).arg(code);
                 return err;
             }
         }
@@ -1811,12 +1812,12 @@ QVariantMap MailStore::updateAccountSmtp(const QString &id, const QString &smtpH
         m_accounts[i] = acc;
         if (!saveAccounts()) {
             m_accounts[i] = prev;
-            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("Couldn’t save mail accounts. Check disk space and permissions.")}};
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QCoreApplication::translate("Ambrosia", "Couldn’t save mail accounts. Check disk space and permissions.")}};
         }
         Q_EMIT accountsChanged();
         return {{QStringLiteral("ok"), true}, {QStringLiteral("error"), QString()}};
     }
-    return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("Account not found.")}};
+    return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QCoreApplication::translate("Ambrosia", "Account not found.")}};
 }
 
 namespace {
@@ -1838,7 +1839,7 @@ void MailStore::runSync(bool loadOlder)
     if (m_syncing || m_accounts.isEmpty())
         return;
     m_syncing = true;
-    m_statusText = loadOlder ? QStringLiteral("Loading older mail…") : QStringLiteral("Checking for Mail…");
+    m_statusText = loadOlder ? QCoreApplication::translate("Ambrosia", "Loading older mail…") : QCoreApplication::translate("Ambrosia", "Checking for Mail…");
     Q_EMIT syncingChanged();
 
     constexpr int kInitialSyncCap = 50;
@@ -2391,18 +2392,18 @@ void MailStore::runSync(bool loadOlder)
                     pendingActiveStateKey->insert(accKey, *accStateKey);
                 if (*accSkippedCount > 0) {
                     const QString msg = *accSkippedCount == 1
-                        ? QStringLiteral("Skipped 1 message over 32 MB")
-                        : QStringLiteral("Skipped %1 messages over 32 MB").arg(*accSkippedCount);
+                        ? QCoreApplication::translate("Ambrosia", "Skipped 1 message over 32 MB")
+                        : QCoreApplication::translate("Ambrosia", "Skipped %1 messages over 32 MB").arg(*accSkippedCount);
                     addError(accLabel, msg);
                 }
                 if (*accRefusedCount > 0) {
                     const QString msg = *accRefusedExhaustedCount > 0
                         ? (*accRefusedCount == 1
-                            ? QStringLiteral("Skipped 1 message refused by server after %1 attempts").arg(kMaxRefusedRetries)
-                            : QStringLiteral("Skipped %1 messages refused by server").arg(*accRefusedCount))
+                            ? QCoreApplication::translate("Ambrosia", "Skipped 1 message refused by server after %1 attempts").arg(kMaxRefusedRetries)
+                            : QCoreApplication::translate("Ambrosia", "Skipped %1 messages refused by server").arg(*accRefusedCount))
                         : (*accRefusedCount == 1
-                            ? QStringLiteral("Skipped 1 message refused by server (will retry)")
-                            : QStringLiteral("Skipped %1 messages refused by server (will retry)").arg(*accRefusedCount));
+                            ? QCoreApplication::translate("Ambrosia", "Skipped 1 message refused by server (will retry)")
+                            : QCoreApplication::translate("Ambrosia", "Skipped %1 messages refused by server (will retry)").arg(*accRefusedCount));
                     addError(accLabel, msg);
                 }
                 if (!ok && !err.isEmpty())
@@ -2435,8 +2436,8 @@ void MailStore::runSync(bool loadOlder)
                 }
                 accSkippedEntries->append(QVariantMap{
                     {QStringLiteral("uid"), uid},
-                    {QStringLiteral("from"), from.isEmpty() ? QStringLiteral("Unknown sender") : from},
-                    {QStringLiteral("subject"), subject.isEmpty() ? QStringLiteral("(No Subject)") : subject},
+                    {QStringLiteral("from"), from.isEmpty() ? QCoreApplication::translate("Ambrosia", "Unknown sender") : from},
+                    {QStringLiteral("subject"), subject.isEmpty() ? QCoreApplication::translate("Ambrosia", "(No Subject)") : subject},
                     {QStringLiteral("bytes"), bytes},
                     {QStringLiteral("sizeText"), formatLargeMailSize(bytes)},
                 });
@@ -2947,7 +2948,7 @@ QVariantMap parseRfc5322Message(const QByteArray &rawBytes, const QString &mailb
             sender = fromAddr;
     }
     if (sender.isEmpty())
-        sender = QStringLiteral("Unknown Sender");
+        sender = QCoreApplication::translate("Ambrosia", "Unknown Sender");
 
     QDateTime dt = QDateTime::fromString(QString::fromLatin1(headers.value(QStringLiteral("date"))), Qt::RFC2822Date);
     if (!dt.isValid())
@@ -2956,7 +2957,7 @@ QVariantMap parseRfc5322Message(const QByteArray &rawBytes, const QString &mailb
 
     const QString msgUuid = QUuid::createUuid().toString(QUuid::WithoutBraces);
     const QString decodedSubj = decodeHeaderValue(headers.value(QStringLiteral("subject")), msgCharset).trimmed();
-    const QString subject = decodedSubj.isEmpty() ? QStringLiteral("(No Subject)") : decodedSubj;
+    const QString subject = decodedSubj.isEmpty() ? QCoreApplication::translate("Ambrosia", "(No Subject)") : decodedSubj;
     QVariantList attachments;
     const QString msgAttDir = attachmentsRoot.isEmpty() ? QString() : (attachmentsRoot + QLatin1Char('/') + msgUuid);
     const QString body = extractMimeBody(
@@ -3043,34 +3044,34 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
     const QFileInfo fi(local);
     const QString displayName = fi.fileName().isEmpty() ? path : fi.fileName();
     if (local.isEmpty() || !fi.isFile()) {
-        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” could not be read.").arg(displayName));
         return {};
     }
     constexpr qint64 kMaxEmlBytes = 32ll << 20;
     if (fi.size() == 0) {
-        setErr(QStringLiteral("The file “%1” is empty and contains no email message.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” is empty and contains no email message.").arg(displayName));
         return {};
     }
     if (fi.size() > kMaxEmlBytes) {
-        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” is too large to import into Mail.").arg(displayName));
         return {};
     }
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly)) {
-        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” could not be read.").arg(displayName));
         return {};
     }
     const QByteArray raw = f.read(kMaxEmlBytes + 1);
     if (raw.size() > kMaxEmlBytes) {
-        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” is too large to import into Mail.").arg(displayName));
         return {};
     }
     if (raw.trimmed().isEmpty()) {
-        setErr(QStringLiteral("The file “%1” is empty and contains no email message.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” is empty and contains no email message.").arg(displayName));
         return {};
     }
     if (!looksLikeRfc5322Block(raw)) {
-        setErr(QStringLiteral("The file “%1” isn’t a valid email message.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” isn’t a valid email message.").arg(displayName));
         return {};
     }
     const QString targetBox = (mailbox == QLatin1String("all") || mailbox == QLatin1String("vip") || mailbox == QLatin1String("flagged") || mailbox.isEmpty())
@@ -3083,7 +3084,7 @@ QString MailStore::importEmlFile(const QString &path, const QString &mailbox)
     m_messages.append(msg);
     if (!save()) {
         m_messages.removeLast();
-        setErr(QStringLiteral("The imported message from “%1” could not be saved.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The imported message from “%1” could not be saved.").arg(displayName));
         return {};
     }
     Q_EMIT changed();
@@ -3104,30 +3105,30 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
     const QFileInfo fi(local);
     const QString displayName = fi.fileName().isEmpty() ? path : fi.fileName();
     if (local.isEmpty() || !fi.isFile()) {
-        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” could not be read.").arg(displayName));
         return 0;
     }
     constexpr qint64 kMaxMboxBytes = 64ll << 20;
     if (fi.size() == 0) {
-        setErr(QStringLiteral("No valid Mail messages were found in “%1”.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "No valid Mail messages were found in “%1”.").arg(displayName));
         return 0;
     }
     if (fi.size() > kMaxMboxBytes) {
-        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” is too large to import into Mail.").arg(displayName));
         return 0;
     }
     QFile f(local);
     if (!f.open(QIODevice::ReadOnly)) {
-        setErr(QStringLiteral("The file “%1” could not be read.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” could not be read.").arg(displayName));
         return 0;
     }
     QByteArray raw = f.read(kMaxMboxBytes + 1);
     if (raw.size() > kMaxMboxBytes) {
-        setErr(QStringLiteral("The file “%1” is too large to import into Mail.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "The file “%1” is too large to import into Mail.").arg(displayName));
         return 0;
     }
     if (raw.contains('\0')) {
-        setErr(QStringLiteral("No valid Mail messages were found in “%1”.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "No valid Mail messages were found in “%1”.").arg(displayName));
         return 0;
     }
     raw.replace("\r\n", "\n");
@@ -3161,7 +3162,7 @@ int MailStore::importMboxFile(const QString &path, const QString &mailbox)
         chunks.append(cur);
 
     if (chunks.isEmpty()) {
-        setErr(QStringLiteral("No valid Mail messages were found in “%1”.").arg(displayName));
+        setErr(QCoreApplication::translate("Ambrosia", "No valid Mail messages were found in “%1”.").arg(displayName));
         return 0;
     }
 

@@ -1,5 +1,6 @@
 #include "imap_client.h"
 
+#include <QCoreApplication>
 #include <QRegularExpression>
 #include <QSslConfiguration>
 #include <QUrl>
@@ -43,13 +44,13 @@ ImapTarget parseImapTarget(const QString &rawHost)
     ImapTarget out;
     QString s = rawHost.trimmed();
     if (s.contains(QLatin1Char('\r')) || s.contains(QLatin1Char('\n'))) {
-        out.error = QStringLiteral("Invalid IMAP host.");
+        out.error = QCoreApplication::translate("Ambrosia", "Invalid IMAP host.");
         return out;
     }
     while (s.endsWith(QLatin1Char('/')))
         s.chop(1);
     if (s.isEmpty()) {
-        out.error = QStringLiteral("IMAP host is required.");
+        out.error = QCoreApplication::translate("Ambrosia", "IMAP host is required.");
         return out;
     }
 
@@ -62,7 +63,7 @@ ImapTarget parseImapTarget(const QString &rawHost)
             out.implicitTls = false;
             urlStr = s;
         } else {
-            out.error = QStringLiteral("Unsupported IMAP URL scheme");
+            out.error = QCoreApplication::translate("Ambrosia", "Unsupported IMAP URL scheme");
             return out;
         }
     } else {
@@ -72,12 +73,12 @@ ImapTarget parseImapTarget(const QString &rawHost)
 
     const QUrl u(urlStr);
     if (!u.isValid() || u.host().trimmed().isEmpty()) {
-        out.error = QStringLiteral("Invalid IMAP host.");
+        out.error = QCoreApplication::translate("Ambrosia", "Invalid IMAP host.");
         return out;
     }
     const int port = u.port(out.implicitTls ? 993 : 143);
     if (port < 1 || port > 65535) {
-        out.error = QStringLiteral("Invalid IMAP port.");
+        out.error = QCoreApplication::translate("Ambrosia", "Invalid IMAP port.");
         return out;
     }
     out.host = u.host().trimmed();
@@ -144,7 +145,7 @@ QString ImapReadOnlySession::sanitizeError(QString raw) const
             s.replace(pct, QStringLiteral("[redacted]"));
     }
     const QStringList lines = s.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
-    return lines.isEmpty() ? QStringLiteral("Connection failed") : lines.first().trimmed().left(200);
+    return lines.isEmpty() ? QCoreApplication::translate("Ambrosia", "Connection failed") : lines.first().trimmed().left(200);
 }
 
 void ImapReadOnlySession::parseFetchFlags(const QString &meta, bool &seen, bool &flagged)
@@ -187,11 +188,11 @@ void ImapReadOnlySession::start(const ImapTarget &target,
     m_maxMessageBytes = s_testMaxMessageBytes > 0 ? s_testMaxMessageBytes : kMaxLiteralBytes;
 
     if (!m_target.ok) {
-        finish(false, m_target.error.isEmpty() ? QStringLiteral("Invalid IMAP target") : m_target.error);
+        finish(false, m_target.error.isEmpty() ? QCoreApplication::translate("Ambrosia", "Invalid IMAP target") : m_target.error);
         return;
     }
     if (m_emailUtf8.contains('\r') || m_emailUtf8.contains('\n') || m_passUtf8.contains('\r') || m_passUtf8.contains('\n')) {
-        finish(false, QStringLiteral("Invalid IMAP credentials"));
+        finish(false, QCoreApplication::translate("Ambrosia", "Invalid IMAP credentials"));
         return;
     }
 
@@ -242,7 +243,7 @@ void ImapReadOnlySession::onSslErrors(const QList<QSslError> &errors)
     QStringList msgs;
     for (const QSslError &e : errors)
         msgs.append(e.errorString());
-    finish(false, QStringLiteral("TLS error: ") + msgs.join(QStringLiteral("; ")));
+    finish(false, QCoreApplication::translate("Ambrosia", "TLS error: %1").arg(msgs.join(QStringLiteral("; "))));
 }
 
 void ImapReadOnlySession::onDisconnected()
@@ -253,14 +254,14 @@ void ImapReadOnlySession::onDisconnected()
         finish(true, {});
         return;
     }
-    finish(false, QStringLiteral("IMAP server closed connection unexpectedly"));
+    finish(false, QCoreApplication::translate("Ambrosia", "IMAP server closed connection unexpectedly"));
 }
 
 void ImapReadOnlySession::onTimeout()
 {
     if (m_state == State::Done)
         return;
-    finish(false, QStringLiteral("Timed out contacting server"));
+    finish(false, QCoreApplication::translate("Ambrosia", "Timed out contacting server"));
 }
 
 void ImapReadOnlySession::sendCommand(const QByteArray &cmd, State nextState)
@@ -277,7 +278,7 @@ void ImapReadOnlySession::sendCommand(const QByteArray &cmd, State nextState)
 void ImapReadOnlySession::sendLogin()
 {
     if (!m_socket.isEncrypted()) {
-        finish(false, QStringLiteral("Refusing cleartext IMAP login without TLS"));
+        finish(false, QCoreApplication::translate("Ambrosia", "Refusing cleartext IMAP login without TLS"));
         return;
     }
     QByteArray cmd = "LOGIN " + imapQuote(m_emailUtf8) + ' ' + imapQuote(m_passUtf8);
@@ -296,7 +297,7 @@ void ImapReadOnlySession::onReadyRead()
             break;
         m_buf.append(chunk);
         if (m_literalRemaining < 0 && m_buf.size() > kMaxLineBytes) {
-            finish(false, QStringLiteral("IMAP response exceeded line buffer limit"));
+            finish(false, QCoreApplication::translate("Ambrosia", "IMAP response exceeded line buffer limit"));
             return;
         }
         processBuffer();
@@ -350,7 +351,7 @@ void ImapReadOnlySession::processBuffer()
                 if (okNum && litLen >= 0) {
                     const qint64 hardDrainLimit = std::max<qint64>(m_maxMessageBytes * 8, 128 * 1024 * 1024);
                     if (litLen > hardDrainLimit) {
-                        finish(false, QStringLiteral("IMAP literal exceeded safe drain limit"));
+                        finish(false, QCoreApplication::translate("Ambrosia", "IMAP literal exceeded safe drain limit"));
                         return;
                     }
                     if (m_state == State::WaitFetch) {
@@ -480,18 +481,18 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
             m_fetchMeta.clear();
             m_fetchBody.clear();
             if (m_onRefused)
-                m_onRefused(m_currentUid, rest.isEmpty() ? QStringLiteral("Message fetch refused by server") : sanitizeError(rest));
+                m_onRefused(m_currentUid, rest.isEmpty() ? QCoreApplication::translate("Ambrosia", "Message fetch refused by server") : sanitizeError(rest));
             fetchNextUid();
             return;
         }
-        finish(false, rest.isEmpty() ? QStringLiteral("IMAP command rejected (%1)").arg(status) : rest);
+        finish(false, rest.isEmpty() ? QCoreApplication::translate("Ambrosia", "IMAP command rejected (%1)").arg(status) : rest);
         return;
     }
 
     switch (m_state) {
     case State::WaitCapability:
         if (!m_serverHasStartTls) {
-            finish(false, QStringLiteral("IMAP server does not support STARTTLS"));
+            finish(false, QCoreApplication::translate("Ambrosia", "IMAP server does not support STARTTLS"));
             return;
         }
         sendCommand("STARTTLS", State::WaitStartTls);
@@ -499,7 +500,7 @@ void ImapReadOnlySession::handleTaggedResponse(const QString &status, const QStr
     case State::WaitStartTls:
         // CVE-2011-0411: reject any pipelined plaintext trailing bytes left after STARTTLS OK before encryption begins.
         if (!m_buf.isEmpty() || m_socket.bytesAvailable() > 0) {
-            finish(false, QStringLiteral("Protocol error: unexpected plaintext data after STARTTLS"));
+            finish(false, QCoreApplication::translate("Ambrosia", "Protocol error: unexpected plaintext data after STARTTLS"));
             return;
         }
         m_state = State::WaitEncrypted;

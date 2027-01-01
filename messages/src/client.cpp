@@ -63,17 +63,17 @@ QString attachmentSummary(const QJsonArray &attachments) {
     if (attachments.isEmpty())
         return {};
     if (attachments.size() > 1)
-        return QStringLiteral("📎 %1 Attachments").arg(attachments.size());
+        return QCoreApplication::translate("Ambrosia", "📎 %1 Attachments").arg(attachments.size());
     const QJsonObject first = attachments.first().toObject();
     const QString mime = first.value(QStringLiteral("mimeType")).toString().toLower();
     const QString name = first.value(QStringLiteral("transferName")).toString().trimmed();
     if (mime.startsWith(QLatin1String("image/")))
-        return name.isEmpty() ? QStringLiteral("📷 Photo") : QStringLiteral("📷 ") + name;
+        return name.isEmpty() ? QCoreApplication::translate("Ambrosia", "📷 Photo") : QStringLiteral("📷 ") + name;
     if (mime.startsWith(QLatin1String("video/")))
-        return name.isEmpty() ? QStringLiteral("🎬 Video") : QStringLiteral("🎬 ") + name;
+        return name.isEmpty() ? QCoreApplication::translate("Ambrosia", "🎬 Video") : QStringLiteral("🎬 ") + name;
     if (mime.startsWith(QLatin1String("audio/")))
-        return name.isEmpty() ? QStringLiteral("🎵 Audio") : QStringLiteral("🎵 ") + name;
-    return name.isEmpty() ? QStringLiteral("📎 Attachment") : QStringLiteral("📎 ") + name;
+        return name.isEmpty() ? QCoreApplication::translate("Ambrosia", "🎵 Audio") : QStringLiteral("🎵 ") + name;
+    return name.isEmpty() ? QCoreApplication::translate("Ambrosia", "📎 Attachment") : QStringLiteral("📎 ") + name;
 }
 
 QNetworkRequest makeApiRequest(const QUrl &endpoint, bool json = false, int timeoutMs = 10000) {
@@ -189,7 +189,7 @@ void MessagesClient::loadConfig()
 bool MessagesClient::saveConfig()
 {
     if (m_configCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save Messages settings: config file is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save Messages settings: config file is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonObject obj;
@@ -205,14 +205,14 @@ bool MessagesClient::saveConfig()
     obj[QStringLiteral("mutedGuids")] = muted;
     QSaveFile f(m_cfgFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save Messages settings (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save Messages settings (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     const QByteArray payload = QJsonDocument(obj).toJson(QJsonDocument::Indented);
     f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
     if (f.write(payload) != payload.size() || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save Messages settings (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save Messages settings (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     return true;
@@ -262,7 +262,7 @@ QString MessagesClient::resolveName(const QString &address, const QString &fallb
     const QString norm = normalizeHandle(address);
     if (!norm.isEmpty() && m_addrToName.contains(norm))
         return m_addrToName.value(norm);
-    return address.isEmpty() ? QStringLiteral("Conversation") : address;
+    return address.isEmpty() ? QCoreApplication::translate("Ambrosia", "Conversation") : address;
 }
 
 QString MessagesClient::initialsOf(const QString &name) const
@@ -282,7 +282,7 @@ QString MessagesClient::formatTimestamp(qint64 ms) const
     if (dt.date() == today)
         return kitFormatTimeShort(dt.time());
     if (dt.date().daysTo(today) == 1)
-        return QStringLiteral("Yesterday");
+        return QCoreApplication::translate("Ambrosia", "Yesterday");
     if (dt.date().daysTo(today) < 7)
         return dt.toString(QStringLiteral("dddd"));
     return kitFormatShortDate(dt.date());
@@ -339,7 +339,7 @@ void MessagesClient::seedWelcome()
     };
     m_activeChatGuid = guid;
     m_activeMessages = m_localMessages[guid];
-    m_statusText = QStringLiteral("Not connected to Mac relay");
+    m_statusText = QCoreApplication::translate("Ambrosia", "Not connected to relay");
     Q_EMIT chatsChanged();
     Q_EMIT activeChatChanged();
     Q_EMIT messagesChanged();
@@ -385,7 +385,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
     if (!endpoint.isValid()) {
         m_connected = false;
         m_busy = false;
-        m_statusText = QStringLiteral("Invalid server URL (use http:// or https://).");
+        m_statusText = QCoreApplication::translate("Ambrosia", "Invalid server URL (use http:// or https://).");
         Q_EMIT busyChanged();
         Q_EMIT connectionChanged();
         Q_EMIT connectFinished(false, m_statusText);
@@ -393,7 +393,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
     }
 
     m_busy = true;
-    m_statusText = QStringLiteral("Connecting to Mac…");
+    m_statusText = QCoreApplication::translate("Ambrosia", "Connecting to relay…");
     Q_EMIT busyChanged();
     Q_EMIT connectionChanged();
 
@@ -411,7 +411,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
             err.replace(QRegularExpression(QStringLiteral("password=[^&\\s\"']+")), QStringLiteral("password=***"));
             if (!m_password.isEmpty())
                 err.replace(m_password, QStringLiteral("***"));
-            m_statusText = QStringLiteral("Connection failed: ") + err;
+            m_statusText = QCoreApplication::translate("Ambrosia", "Connection failed: %1").arg(err);
             Q_EMIT connectionChanged();
             Q_EMIT connectFinished(false, m_statusText);
             return;
@@ -419,7 +419,7 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
         QJsonParseError parseErr;
         const QJsonDocument doc = QJsonDocument::fromJson(reply->read(1 << 20), &parseErr);
         if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
-            m_statusText = QStringLiteral("Connection failed: invalid server response");
+            m_statusText = QCoreApplication::translate("Ambrosia", "Connection failed: invalid server response");
             Q_EMIT connectionChanged();
             Q_EMIT connectFinished(false, m_statusText);
             return;
@@ -428,14 +428,14 @@ void MessagesClient::connectServer(const QString &url, const QString &password)
         const QJsonObject data = root.value(QStringLiteral("data")).toObject();
         const QString osVer = data.value(QStringLiteral("os_version")).toString();
         const QString srvVer = data.value(QStringLiteral("server_version")).toString();
-        m_serverInfo = osVer.isEmpty() ? QStringLiteral("BlueBubbles Connected")
+        m_serverInfo = osVer.isEmpty() ? QCoreApplication::translate("Ambrosia", "BlueBubbles Connected")
                                        : QStringLiteral("macOS %1 · BlueBubbles %2").arg(osVer, srvVer);
         if (!saveConfig()) {
             m_serverUrl = prevUrl;
             m_password = prevPass;
             m_serverInfo = prevInfo;
             m_connected = prevConnected;
-            m_statusText = QStringLiteral("Couldn’t save server settings. Check disk space and permissions.");
+            m_statusText = QCoreApplication::translate("Ambrosia", "Couldn’t save server settings. Check disk space and permissions.");
             Q_EMIT connectionChanged();
             Q_EMIT connectFinished(false, m_statusText);
             return;
@@ -465,7 +465,7 @@ void MessagesClient::disconnectServer()
         m_password = prevPass;
         m_serverInfo = prevInfo;
         m_connected = prevConnected;
-        m_statusText = QStringLiteral("Couldn’t disconnect: saved credentials remain on disk (check permissions).");
+        m_statusText = QCoreApplication::translate("Ambrosia", "Couldn’t disconnect: saved credentials remain on disk (check permissions).");
         Q_EMIT connectionChanged();
         Q_EMIT saveError(m_statusText);
         return;
@@ -504,8 +504,8 @@ void MessagesClient::refreshChats()
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
             const QString err = sanitizeNetworkError(reply->errorString());
-            const QString msg = QStringLiteral("Couldn’t refresh conversations: ")
-                + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
+            const QString msg = QCoreApplication::translate("Ambrosia", "Couldn’t refresh conversations: %1")
+                .arg(err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
             m_statusText = msg;
             Q_EMIT connectionChanged();
             if (!m_chatsSyncFailed) {
@@ -517,7 +517,7 @@ void MessagesClient::refreshChats()
         QJsonParseError parseErr;
         const QJsonDocument doc = QJsonDocument::fromJson(reply->read(8 << 20), &parseErr);
         if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
-            const QString msg = QStringLiteral("Couldn’t refresh conversations: invalid server response.");
+            const QString msg = QCoreApplication::translate("Ambrosia", "Couldn’t refresh conversations: invalid server response.");
             m_statusText = msg;
             Q_EMIT connectionChanged();
             if (!m_chatsSyncFailed) {
@@ -563,8 +563,9 @@ void MessagesClient::refreshChats()
                 else if (members.size() == 3)
                     name = members.at(0) + QStringLiteral(", ") + members.at(1) + QStringLiteral(" & ") + members.at(2);
                 else if (members.size() > 3)
-                    name = members.at(0) + QStringLiteral(", ") + members.at(1)
-                        + QStringLiteral(" & %1 others").arg(members.size() - 2);
+                    name = QCoreApplication::translate("Ambrosia", "%1, %2 & %3 others")
+                        .arg(members.at(0), members.at(1))
+                        .arg(members.size() - 2);
             }
             if (name.isEmpty())
                 name = resolveName(addr, display);
@@ -581,7 +582,7 @@ void MessagesClient::refreshChats()
                 {QStringLiteral("initials"), initialsOf(name)},
                 {QStringLiteral("address"), addr},
                 {QStringLiteral("service"), isImessage ? QStringLiteral("iMessage") : QStringLiteral("SMS")},
-                {QStringLiteral("preview"), text.isEmpty() ? (attPreview.isEmpty() ? QStringLiteral("Attachment") : attPreview) : text},
+                {QStringLiteral("preview"), text.isEmpty() ? (attPreview.isEmpty() ? QCoreApplication::translate("Ambrosia", "Attachment") : attPreview) : text},
                 {QStringLiteral("timeLabel"), formatTimestamp(ts)},
                 {QStringLiteral("unread"), c.value(QStringLiteral("hasUnread")).toBool(false)},
                 {QStringLiteral("tint"), palette.at(idx % palette.size())},
@@ -636,8 +637,8 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
             const QString err = sanitizeNetworkError(reply->errorString());
-            const QString msg = QStringLiteral("Couldn’t load messages: ")
-                + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
+            const QString msg = QCoreApplication::translate("Ambrosia", "Couldn’t load messages: %1")
+                .arg(err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err);
             m_statusText = msg;
             Q_EMIT connectionChanged();
             if (!m_messagesSyncFailed) {
@@ -649,7 +650,7 @@ void MessagesClient::fetchMessages(const QString &chatGuid)
         QJsonParseError parseErr;
         const QJsonDocument doc = QJsonDocument::fromJson(reply->read(16 << 20), &parseErr);
         if (parseErr.error != QJsonParseError::NoError || !doc.isObject()) {
-            const QString msg = QStringLiteral("Couldn’t load messages: invalid server response.");
+            const QString msg = QCoreApplication::translate("Ambrosia", "Couldn’t load messages: invalid server response.");
             m_statusText = msg;
             Q_EMIT connectionChanged();
             if (!m_messagesSyncFailed) {
@@ -770,7 +771,7 @@ QString MessagesClient::sanitizeNetworkError(const QString &raw) const
     err.replace(QRegularExpression(QStringLiteral("password=[^&\\s\"']+")), QStringLiteral("password=***"));
     if (!m_password.isEmpty())
         err.replace(m_password, QStringLiteral("***"));
-    return err.isEmpty() ? QStringLiteral("Server refused the message.") : err;
+    return err.isEmpty() ? QCoreApplication::translate("Ambrosia", "Server refused the message.") : err;
 }
 
 int MessagesClient::sendTimeoutMs() const
@@ -815,7 +816,7 @@ void MessagesClient::markSendFailed(const QString &chatGuid, const QString &temp
                                     bool timedOut, const QString &errorText)
 {
     const QString msg = errorText.isEmpty()
-        ? (timedOut ? QStringLiteral("Request timed out — message may have been sent.") : QStringLiteral("Not Delivered"))
+        ? (timedOut ? QCoreApplication::translate("Ambrosia", "Request timed out — message may have been sent.") : QCoreApplication::translate("Ambrosia", "Not Delivered"))
         : errorText;
     QVariantMap failedEntry;
     if (m_pendingMessages.contains(chatGuid)) {
@@ -947,7 +948,7 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text, co
 
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/text"));
     if (!endpoint.isValid()) {
-        markSendFailed(chatGuid, tempGuid, scheduleId, false, QStringLiteral("Invalid server URL."));
+        markSendFailed(chatGuid, tempGuid, scheduleId, false, QCoreApplication::translate("Ambrosia", "Invalid server URL."));
         return;
     }
     const QNetworkRequest req = makeApiRequest(endpoint, true, sendTimeoutMs());
@@ -965,7 +966,7 @@ void MessagesClient::sendTextTo(const QString &chatGuid, const QString &text, co
         if (netErr != QNetworkReply::NoError || httpStatus >= 400) {
             const bool timedOut = (netErr == QNetworkReply::TimeoutError || netErr == QNetworkReply::OperationCanceledError);
             const QString err = timedOut
-                ? QStringLiteral("Request timed out — message may have been sent.")
+                ? QCoreApplication::translate("Ambrosia", "Request timed out — message may have been sent.")
                 : sanitizeNetworkError(reply->errorString());
             markSendFailed(chatGuid, tempGuid, scheduleId, timedOut, err);
             return;
@@ -1035,7 +1036,7 @@ void MessagesClient::retryMessage(const QString &messageGuid)
         return;
     if (!m_connected) {
         Q_EMIT sendFinished(targetChat, messageGuid, targetSchedId, false, false,
-                            QStringLiteral("Connect to BlueBubbles before retrying."));
+                            QCoreApplication::translate("Ambrosia", "Connect to BlueBubbles before retrying."));
         return;
     }
 
@@ -1043,7 +1044,7 @@ void MessagesClient::retryMessage(const QString &messageGuid)
     if (!atts.isEmpty()) {
         const QFileInfo fi(attachmentPath);
         if (attachmentPath.isEmpty() || !fi.isFile() || !fi.isReadable()) {
-            const QString goneMsg = QStringLiteral("Couldn’t retry attachment: original file is no longer available.");
+            const QString goneMsg = QCoreApplication::translate("Ambrosia", "Couldn’t retry attachment: original file is no longer available.");
             markSendFailed(targetChat, messageGuid, targetSchedId, false, goneMsg);
             Q_EMIT saveError(goneMsg);
             return;
@@ -1159,7 +1160,7 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
 
     const QUrl endpoint = apiUrl(QStringLiteral("/api/v1/message/attachment"));
     if (!endpoint.isValid()) {
-        markSendFailed(chatGuid, tempGuid, QString(), false, QStringLiteral("Invalid server URL."));
+        markSendFailed(chatGuid, tempGuid, QString(), false, QCoreApplication::translate("Ambrosia", "Invalid server URL."));
         return false;
     }
     auto *multiPart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
@@ -1176,7 +1177,7 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
 
     auto *file = new QFile(absPath, multiPart);
     if (!file->open(QIODevice::ReadOnly)) {
-        const QString openErr = QStringLiteral("Couldn’t open attachment: ") + file->errorString();
+        const QString openErr = QCoreApplication::translate("Ambrosia", "Couldn’t open attachment: %1").arg(file->errorString());
         delete multiPart;
         clearPendingMessage(chatGuid, tempGuid);
         if (isActive) {
@@ -1210,7 +1211,7 @@ bool MessagesClient::sendAttachmentTo(const QString &chatGuid, const QString &fi
         if (netErr != QNetworkReply::NoError || httpStatus >= 400) {
             const bool timedOut = (netErr == QNetworkReply::TimeoutError || netErr == QNetworkReply::OperationCanceledError);
             const QString err = timedOut
-                ? QStringLiteral("Attachment upload timed out — it may have been sent.")
+                ? QCoreApplication::translate("Ambrosia", "Attachment upload timed out — it may have been sent.")
                 : sanitizeNetworkError(reply->errorString());
             markSendFailed(chatGuid, tempGuid, QString(), timedOut, err);
             return;
@@ -1299,33 +1300,33 @@ void MessagesClient::resolveAttachment(const QString &guid, const QString &name,
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
             const QString err = sanitizeNetworkError(reply->errorString());
-            Q_EMIT saveError(QStringLiteral("Couldn’t download attachment: ")
-                             + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t download attachment: %1")
+                             .arg(err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
             return;
         }
         constexpr qint64 kMaxAtt = 50 * 1024 * 1024;
         const QByteArray data = reply->read(kMaxAtt + 1);
         if (data.isEmpty()) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t download attachment: empty response from server."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t download attachment: empty response from server."));
             return;
         }
         if (data.size() > kMaxAtt) {
-            Q_EMIT saveError(QStringLiteral("Attachment is larger than the 50 MB limit."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Attachment is larger than the 50 MB limit."));
             return;
         }
         if (!QDir().mkpath(attDir)) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t create attachment cache folder. Check disk space and permissions."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t create attachment cache folder. Check disk space and permissions."));
             return;
         }
         QSaveFile sf(destPath);
         if (!sf.open(QIODevice::WriteOnly)) {
-            Q_EMIT saveError(QStringLiteral("Couldn’t cache attachment (%1).").arg(sf.errorString()));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t cache attachment (%1).").arg(sf.errorString()));
             return;
         }
         sf.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
         if (sf.write(data) != data.size() || !sf.commit()) {
             sf.cancelWriting();
-            Q_EMIT saveError(QStringLiteral("Couldn’t cache attachment (%1).").arg(sf.errorString()));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t cache attachment (%1).").arg(sf.errorString()));
             return;
         }
         cb(destPath);
@@ -1366,7 +1367,7 @@ void MessagesClient::saveAttachment(QQuickWindow *parent, const QString &guid, c
 
         auto *dialog = new QFileDialog();
         dialog->setAttribute(Qt::WA_DeleteOnClose);
-        dialog->setWindowTitle(QStringLiteral("Save Attachment"));
+        dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Save Attachment"));
         dialog->setAcceptMode(QFileDialog::AcceptSave);
         const QString dl = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
         const QString dir = dl.isEmpty() ? QDir::homePath() : dl;
@@ -1379,27 +1380,27 @@ void MessagesClient::saveAttachment(QQuickWindow *parent, const QString &guid, c
                 return;
             const QFileInfo si(absSrc);
             if (!si.isFile() || si.size() > 50 * 1024 * 1024) {
-                Q_EMIT saveError(QStringLiteral("Couldn’t save attachment: source file is unavailable."));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save attachment: source file is unavailable."));
                 return;
             }
             QFile in(absSrc);
             if (!in.open(QIODevice::ReadOnly)) {
-                Q_EMIT saveError(QStringLiteral("Couldn’t read attachment (%1).").arg(in.errorString()));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t read attachment (%1).").arg(in.errorString()));
                 return;
             }
             const QByteArray data = in.read(50 * 1024 * 1024 + 1);
             if (data.size() > 50 * 1024 * 1024) {
-                Q_EMIT saveError(QStringLiteral("Attachment is larger than the 50 MB limit."));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Attachment is larger than the 50 MB limit."));
                 return;
             }
             QSaveFile out(destPath);
             if (!out.open(QIODevice::WriteOnly)) {
-                Q_EMIT saveError(QStringLiteral("Couldn’t save attachment (%1).").arg(out.errorString()));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save attachment (%1).").arg(out.errorString()));
                 return;
             }
             if (out.write(data) != data.size() || !out.commit()) {
                 out.cancelWriting();
-                Q_EMIT saveError(QStringLiteral("Couldn’t save attachment (%1).").arg(out.errorString()));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save attachment (%1).").arg(out.errorString()));
                 return;
             }
             QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
@@ -1483,8 +1484,8 @@ void MessagesClient::sendTapback(const QString &messageGuid, const QString &reac
             }
         }
         const QString err = sanitizeNetworkError(reply->errorString());
-        Q_EMIT saveError(QStringLiteral("Couldn’t send reaction: ")
-                         + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t send reaction: %1")
+                         .arg(err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
     });
 }
 
@@ -1556,8 +1557,8 @@ void MessagesClient::startNewChat(const QString &address, const QString &message
         const int httpStatus = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (reply->error() != QNetworkReply::NoError || httpStatus >= 400) {
             const QString err = sanitizeNetworkError(reply->errorString());
-            Q_EMIT saveError(QStringLiteral("Couldn’t start conversation: ")
-                             + (err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t start conversation: %1")
+                             .arg(err.isEmpty() ? QStringLiteral("HTTP %1").arg(httpStatus) : err));
             return;
         }
         QJsonParseError parseErr;
@@ -1655,7 +1656,7 @@ void MessagesClient::deleteChat(const QString &guid)
     if ((m_pinnedGuids != prevPinned || m_mutedGuids != prevMuted) && !saveConfig()) {
         m_pinnedGuids = prevPinned;
         m_mutedGuids = prevMuted;
-        m_statusText = QStringLiteral("Couldn’t delete conversation: settings could not be saved (check permissions).");
+        m_statusText = QCoreApplication::translate("Ambrosia", "Couldn’t delete conversation: settings could not be saved (check permissions).");
         Q_EMIT connectionChanged();
         Q_EMIT saveError(m_statusText);
         return;
