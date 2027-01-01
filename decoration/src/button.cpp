@@ -72,6 +72,8 @@ void Button::offerPlaces()
     if (!deco || !deco->window() || !isHovered() || isPressed() || !deco->window()->isActive())
         return;
     m_offeredAt = QCursor::pos();
+    // Both geometry() and deco->pointer() are in Decoration coordinates, so
+    // corner + geometry() tracks the green light accurately in both LTR and RTL.
     const QPointF corner = QPointF(m_offeredAt) - deco->pointer();
     const QPoint at = (corner + QPointF(geometry().left(), geometry().bottom() + menuGap)).toPoint();
     QProcess::startDetached(QStringLiteral("/usr/bin/ambrosia"), {QStringLiteral("window-menu"), QString::number(at.x()), QString::number(at.y())});

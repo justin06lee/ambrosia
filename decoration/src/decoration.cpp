@@ -11,7 +11,9 @@
 #include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QFontMetricsF>
+#include <QGuiApplication>
 #include <QHoverEvent>
+#include <QLocale>
 #include <QPainter>
 #include <QPainterPath>
 #include <QSettings>
@@ -29,6 +31,22 @@ static bool hasArabicScript(const QString &s)
             return true;
     }
     return false;
+}
+
+static bool isSessionRtl()
+{
+    const auto checkTag = [](const QString &raw) -> int {
+        const QString tag = raw.section(QLatin1Char(':'), 0, 0).section(QLatin1Char('.'), 0, 0).trimmed();
+        if (tag.isEmpty() || tag == QLatin1String("C") || tag == QLatin1String("POSIX"))
+            return -1;
+        return QLocale(tag).textDirection() == Qt::RightToLeft ? 1 : 0;
+    };
+    for (const char *var : {"LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG"}) {
+        const int r = checkTag(qEnvironmentVariable(var));
+        if (r >= 0)
+            return r == 1;
+    }
+    return QLocale::system().textDirection() == Qt::RightToLeft || QGuiApplication::isRightToLeft();
 }
 
 // A window's title as a Mac would show it: a KDE or Mozilla app ends its
@@ -99,8 +117,49 @@ bool Decoration::init()
     auto *w = window();
     if (!w)
         return false;
-    m_lights = new DecorationButtonGroup(DecorationButtonGroup::Position::Left, this, &Button::create);
-    m_lights->setSpacing(Tokens::gap);
+    m_rtl = isSessionRtl();
+    if (m_rtl) {
+        // Construct explicitly in RTL because KWin swaps decorationButtonsLeft() with
+        // ButtonsOnRight (empty in kwinrc). DecorationButtonGroup lays out buttons
+        // right-to-left when QGuiApplication::isRightToLeft() is true (index 0 on right),
+        // so add [Close, Minimize, Maximize] forward when Qt is RTL and reversed otherwise
+        // to always place Close (red) outermost right and Maximize (green) innermost left.
+        m_lights = new DecorationButtonGroup(this);
+        m_lights->setSpacing(Tokens::gap);
+        const auto populateRtl = [this] {
+            const auto existing = m_lights->buttons();
+            for (auto *btn : existing) {
+                m_lights->removeButton(btn);
+                btn->deleteLater();
+            }
+            const QList<DecorationButtonType> types = {
+                DecorationButtonType::Close,
+                DecorationButtonType::Minimize,
+                DecorationButtonType::Maximize,
+            };
+            if (QGuiApplication::isRightToLeft()) {
+                for (int i = 0; i < types.size(); ++i) {
+                    if (auto *btn = Button::create(types[i], this, m_lights))
+                        m_lights->addButton(btn);
+                }
+            } else {
+                for (int i = types.size() - 1; i >= 0; --i) {
+                    if (auto *btn = Button::create(types[i], this, m_lights))
+                        m_lights->addButton(btn);
+                }
+            }
+            if (m_schemeReady)
+                updateLayout();
+        };
+        populateRtl();
+        if (auto s = settings()) {
+            connect(s.get(), &DecorationSettings::decorationButtonsLeftChanged, this, populateRtl);
+            connect(s.get(), &DecorationSettings::decorationButtonsRightChanged, this, populateRtl);
+        }
+    } else {
+        m_lights = new DecorationButtonGroup(DecorationButtonGroup::Position::Left, this, &Button::create);
+        m_lights->setSpacing(Tokens::gap);
+    }
 
     connect(w, &DecoratedWindow::activeChanged, this, [this] {
         updateShadow();
@@ -206,7 +265,10 @@ void Decoration::updateLayout()
             : (m_dark ? QColor(0, 0, 0, 190) : QColor(0, 0, 0, 42));
     const qreal borderWidth = m_increaseContrast ? 1.5 : (m_showBorders ? 1.0 : pixelSize(w->nextScale()));
     setBorderOutline(maximized ? BorderOutline() : BorderOutline(borderWidth, borderCol, radius));
-    m_lights->setPos(QPointF(inset, inset));
+    const qreal lightsX = m_rtl
+        ? qMax<qreal>(inset, w->width() - inset - m_lights->geometry().width())
+        : inset;
+    m_lights->setPos(QPointF(lightsX, inset));
     updateShadow();
     update();
 }
@@ -256,10 +318,11 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
     painter->fillRect(QRectF(0, bar.bottom() - bottomLineH, bar.width(), bottomLineH), bottomLine);
     painter->restore();
 
-    // The title: macOS 26 left-aligns standard window titles at x = 85.5pt
-    // (16.5pt past the zoom light), Bold 13pt, muted charcoal/silver active & soft gray inactive.
-    const qreal left = m_lights->geometry().right() + 16.5;
-    const QRectF text = bar.adjusted(left, 0, -16.0, 0);
+    // The title: macOS 26 aligns standard window titles 16.5pt past the zoom light,
+    // Bold 13pt, muted charcoal/silver active & soft gray inactive (mirrored in Arabic RTL).
+    const QRectF text = m_rtl
+        ? bar.adjusted(16.0, 0, -(bar.width() - m_lights->geometry().left() + 16.5), 0)
+        : bar.adjusted(m_lights->geometry().right() + 16.5, 0, -16.0, 0);
     if (text.width() > 0) {
         const QString shown = title(w->caption(), w->windowClass());
         auto s = settings();
@@ -275,7 +338,8 @@ void Decoration::paint(QPainter *painter, const QRectF &repaintArea)
         painter->save();
         painter->setFont(font);
         painter->setPen(titleColor);
-        painter->drawText(text, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextSingleLine,
+        const int align = (m_rtl ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter | Qt::TextSingleLine;
+        painter->drawText(text, align,
                           QFontMetricsF(font).elidedText(shown, Qt::ElideRight, text.width()));
         painter->restore();
     }
