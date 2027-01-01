@@ -26,6 +26,7 @@ public:
 
     const Tokens::Mode &tokens() const { return m_dark ? Tokens::dark : Tokens::light; }
     bool isDark() const { return m_dark; }
+    bool isRtl() const { return m_rtl; }
     bool differentiateWithoutColor() const { return m_diffWithoutColor; }
     bool increaseContrast() const { return m_increaseContrast; }
     bool showBorders() const { return m_showBorders; }
@@ -49,6 +50,7 @@ private:
     KDecoration3::DecorationButtonGroup *m_lights = nullptr;
     bool m_schemeReady = false;
     bool m_dark = false;
+    bool m_rtl = false;
     bool m_diffWithoutColor = false;
     bool m_increaseContrast = false;
     bool m_showBorders = false;

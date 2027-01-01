@@ -3377,4 +3377,16 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(nc).toContain("Tr.isRtl ? -(nc.width + Theme.space.s6) : (nc.width + Theme.space.s6)");
         expect(nc).toContain("Math.abs(panel.x) < width");
     });
+
+    test("Round AJJ: KDecoration3 mirrors traffic lights (Close outermost right) and titlebar alignment in Arabic RTL", () => {
+        const decH = readFileSync(join(ROOT, "decoration/src/decoration.h"), "utf8");
+        expect(decH).toContain("bool isRtl() const { return m_rtl; }");
+        const decCpp = readFileSync(join(ROOT, "decoration/src/decoration.cpp"), "utf8");
+        expect(decCpp).toContain("static bool isSessionRtl()");
+        expect(decCpp).toContain("w->width() - inset - m_lights->geometry().width()");
+        expect(decCpp).toContain("bar.adjusted(16.0, 0, -(bar.width() - m_lights->geometry().left() + 16.5), 0)");
+        expect(decCpp).toContain("(m_rtl ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignVCenter | Qt::TextSingleLine");
+        expect(decCpp).toContain("if (QGuiApplication::isRightToLeft())");
+        expect(decCpp).toContain("for (int i = types.size() - 1; i >= 0; --i)");
+    });
 });
