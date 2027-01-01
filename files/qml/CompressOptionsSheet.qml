@@ -7,6 +7,8 @@ import Ambrosia
 // Pixel-matched against macOS 27.3 Golden Gate Finder.app in Dark and Light via pixeq.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 454
     implicitHeight: 100
     visible: false
@@ -126,7 +128,8 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: root.matchNib ? undefined : parent
-        x: 0; y: 0
+        anchors.left: root.matchNib ? parent.left : undefined
+        y: 0
         width: 454
         height: 100
         radius: root.matchNib ? 0 : 16
@@ -150,7 +153,8 @@ Item {
         }
 
     Text {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 24.5
         width: 131
         height: 16
@@ -165,7 +169,8 @@ Item {
 
     // Format popup (155, 20, 279x24)
     Rectangle {
-        x: 155
+        anchors.left: parent.left
+        anchors.leftMargin: 155
         y: 20
         width: 279
         height: 24
@@ -223,13 +228,14 @@ Item {
 
     // Option checkbox (20, 62, 16x16)
     Item {
-        x: 20
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 62
         width: 220
         height: 16
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 16
             height: 16
@@ -257,7 +263,8 @@ Item {
         }
 
         Text {
-            x: 22
+            anchors.left: parent.left
+            anchors.leftMargin: 22
             y: 0.5
             height: 16
             text: root.optionText
@@ -280,7 +287,8 @@ Item {
 
     // Cancel (270.5, 56, 66x24)
     Rectangle {
-        x: 270.5
+        anchors.left: parent.left
+        anchors.leftMargin: 270.5
         y: 56
         width: 66
         height: 24
@@ -308,7 +316,8 @@ Item {
 
     // Compress (348.5, 56, 85.5x24)
     Rectangle {
-        x: 348.5
+        anchors.left: parent.left
+        anchors.leftMargin: 348.5
         y: 56
         width: 85.5
         height: 24

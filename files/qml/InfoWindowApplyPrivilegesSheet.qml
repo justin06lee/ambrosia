@@ -5,6 +5,8 @@ import Ambrosia
 // Pixel-matched against macOS 27.3 Golden Gate Finder.app in Dark and Light via pixeq.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 424
     implicitHeight: 60
     width: implicitWidth
@@ -36,7 +38,8 @@ Item {
 
     // Original Ambrosia 32x32 brushed-steel gear emblem (11, 14, 32x32)
     Canvas {
-        x: 11
+        anchors.left: parent.left
+        anchors.leftMargin: 11
         y: 14
         width: 32
         height: 32
@@ -79,7 +82,8 @@ Item {
     }
 
     Text {
-        x: 57
+        anchors.left: parent.left
+        anchors.leftMargin: 57
         y: 6
         width: 350
         height: 14
@@ -98,7 +102,8 @@ Item {
 
     // Nested-rim progress bar (57, 33, 348x6)
     Rectangle {
-        x: 57
+        anchors.left: parent.left
+        anchors.leftMargin: 57
         y: 33
         width: 348
         height: 6
@@ -113,7 +118,7 @@ Item {
             clip: true
 
             Rectangle {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: Math.max(3, parent.width * Math.max(0, Math.min(1, root.progress)))
                 height: parent.height

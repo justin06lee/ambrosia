@@ -7,6 +7,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property bool dark: Theme.dark
     property bool activeControls: true
     property real cardRadius: 16
@@ -86,7 +88,8 @@ Item {
 
         // Heading ("Security Options", 20, 20.5, 394×16 pt, 13pt Bold).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 394
             height: 16
@@ -103,7 +106,8 @@ Item {
 
         // Intro (20, 44.5, 394×28 pt, 11pt Regular).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 44.5
             width: 394
             text: qsTr("These options specify how to erase the selected disk or volume to prevent recovery tools from accessing data.")
@@ -119,100 +123,116 @@ Item {
             color: sheet.labelInk
         }
 
-        // 4-stop macOS 27.3 pill-knob slider (29.5, 80, 361.5×16 pt).
+        // Physical-LTR progression slider & end captions (Fastest -> Zero-fill).
         Item {
-            id: sliderBox
-            x: 29.5
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 80
-            width: 361.5
-            height: 20
+            height: 40
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
 
-            // Track (y = 5 -> 85pt, h = 6pt, r = 3pt).
-            Rectangle {
-                x: 0
-                y: 5
-                width: parent.width
-                height: 6
-                radius: 3
-                color: sheet.trackFill
-            }
-
-            // 2 honest stops below track (0 = Fastest, 1 = Zero-fill 1-pass).
-            Repeater {
-                model: [10, 350.5]
-                Rectangle {
-                    required property real modelData
-                    x: modelData
-                    y: 14
-                    width: 2
-                    height: 2
-                    radius: 1
-                    color: sheet.tickFill
-                }
-            }
-
-            // Pill knob (20×16 pt, radius 8, moves across the 2 backed stops).
-            Rectangle {
-                id: knob
-                readonly property var stopXs: [0, 341.5]
-                x: stopXs[Math.max(0, Math.min(1, sheet.level))]
+            // 4-stop macOS 27.3 pill-knob slider (29.5, 0, 361.5×16 pt).
+            Item {
+                id: sliderBox
+                anchors.left: parent.left
+                anchors.leftMargin: 29.5
                 y: 0
-                width: 20
-                height: 16
-                radius: 8
-                color: "#ffffff"
-                border.width: sheet.dark ? 0 : 0.5
-                border.color: "#ececec"
-            }
+                width: 361.5
+                height: 20
 
-            MouseArea {
-                anchors.fill: parent
-                function pick(mx) {
-                    const t = Math.max(0, Math.min(1, (mx - 10) / (sliderBox.width - 20)));
-                    sheet.level = Math.round(t);
+                // Track (y = 5 -> 85pt, h = 6pt, r = 3pt).
+                Rectangle {
+                    anchors.left: parent.left
+                    y: 5
+                    width: parent.width
+                    height: 6
+                    radius: 3
+                    color: sheet.trackFill
                 }
-                onPressed: (mouse) => pick(mouse.x)
-                onPositionChanged: (mouse) => { if (pressed) pick(mouse.x); }
+
+                // 2 honest stops below track (0 = Fastest, 1 = Zero-fill 1-pass).
+                Repeater {
+                    model: [10, 350.5]
+                    Rectangle {
+                        required property real modelData
+                        anchors.left: parent.left
+                        anchors.leftMargin: modelData
+                        y: 14
+                        width: 2
+                        height: 2
+                        radius: 1
+                        color: sheet.tickFill
+                    }
+                }
+
+                // Pill knob (20×16 pt, radius 8, moves across the 2 backed stops).
+                Rectangle {
+                    id: knob
+                    readonly property var stopXs: [0, 341.5]
+                    anchors.left: parent.left
+                    anchors.leftMargin: stopXs[Math.max(0, Math.min(1, sheet.level))]
+                    y: 0
+                    width: 20
+                    height: 16
+                    radius: 8
+                    color: "#ffffff"
+                    border.width: sheet.dark ? 0 : 0.5
+                    border.color: "#ececec"
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    function pick(mx) {
+                        const t = Math.max(0, Math.min(1, (mx - 10) / (sliderBox.width - 20)));
+                        sheet.level = Math.round(t);
+                    }
+                    onPressed: (mouse) => pick(mouse.x)
+                    onPositionChanged: (mouse) => { if (pressed) pick(mouse.x); }
+                }
             }
-        }
 
-        // "Fastest" & "Most Secure" labels (y = 104, 11pt Regular).
-        Text {
-            x: 20
-            y: 104
-            width: 60
-            height: 14
-            text: qsTr("Fastest")
-            textFormat: Text.PlainText
-            font.family: Theme.uiFont
-            font.pixelSize: 11
-            font.weight: Font.Normal
-            font.variableAxes: ({ "opsz": 11 })
-            renderType: Text.NativeRendering
-            color: sheet.labelInk
-            verticalAlignment: Text.AlignVCenter
-        }
+            // "Fastest" & "Zero-fill" labels (y = 24 -> card y = 104, 11pt Regular).
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                y: 24
+                width: 80
+                height: 14
+                text: qsTr("Fastest")
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
+                color: sheet.labelInk
+                verticalAlignment: Text.AlignVCenter
+            }
 
-        Text {
-            x: 344
-            y: 104
-            width: 70
-            height: 14
-            text: qsTr("Zero-fill")
-            textFormat: Text.PlainText
-            horizontalAlignment: Text.AlignRight
-            verticalAlignment: Text.AlignVCenter
-            font.family: Theme.uiFont
-            font.pixelSize: 11
-            font.weight: Font.Normal
-            font.variableAxes: ({ "opsz": 11 })
-            renderType: Text.NativeRendering
-            color: sheet.labelInk
+            Text {
+                anchors.right: parent.right
+                anchors.rightMargin: 20
+                y: 24
+                width: 90
+                height: 14
+                text: qsTr("Zero-fill")
+                textFormat: Text.PlainText
+                horizontalAlignment: Text.AlignRight
+                verticalAlignment: Text.AlignVCenter
+                font.family: Theme.uiFont
+                font.pixelSize: 11
+                font.weight: Font.Normal
+                font.variableAxes: ({ "opsz": 11 })
+                renderType: Text.NativeRendering
+                color: sheet.labelInk
+            }
         }
 
         // Selected option explanation (20, 126.5, 382×42 pt, 11pt Regular).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 126.5
             width: 382
             text: sheet.detailOverride !== "" ? sheet.detailOverride : sheet.descriptions[Math.max(0, Math.min(1, sheet.level))]
@@ -231,7 +251,8 @@ Item {
         // OK primary button (344, 176, 70×24 pt, radius 7).
         Rectangle {
             objectName: "okBtn"
-            x: 344
+            anchors.left: parent.left
+            anchors.leftMargin: 344
             y: 176
             width: 70
             height: 24

@@ -1627,5 +1627,9 @@
         <source>resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.</source>
         <translation>فشل بدء resize2fs (%1). تمت استعادة الصورة بأمان إلى حجمها الأصلي (%2 بايت).</translation>
     </message>
+    <message>
+        <source>Enter a new password.</source>
+        <translation>أدخل كلمة سر جديدة.</translation>
+    </message>
 </context>
 </TS>

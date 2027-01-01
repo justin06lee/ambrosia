@@ -8,6 +8,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property var window: null
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -84,7 +86,8 @@ Item {
 
         // Heading ("Converting \"Disk\" to APFS", 92, 20, 368×16 pt, 13pt Bold).
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 20
             width: 368
             height: 16
@@ -102,7 +105,8 @@ Item {
 
         // Progress bar (92, 70, 368×8 pt capsule).
         Rectangle {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 70
             width: 368
             height: 8
@@ -111,23 +115,21 @@ Item {
             clip: true
 
             Rectangle {
-                x: 0.5
-                y: 0.5
-                width: parent.width - 1
-                height: parent.height - 1
+                anchors.fill: parent
+                anchors.margins: 0.5
                 radius: 3.5
                 color: sheet.trackFill
             }
 
             Item {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: Math.max(4, Math.min(parent.width, Math.round(parent.width * sheet.progress)))
                 height: parent.height
                 clip: true
 
                 Rectangle {
-                    x: 0
+                    anchors.left: parent.left
                     y: 0
                     width: Math.max(parent.height, parent.width)
                     height: parent.height
@@ -139,16 +141,19 @@ Item {
 
         // Show Details disclosure toggle (20, 91).
         Item {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 91
             width: 120
             height: 16
 
             Canvas {
-                x: 0
+                id: apfsChev
+                anchors.left: parent.left
                 y: 1
                 width: 13
                 height: 13
+                transform: Scale { origin.x: apfsChev.width / 2; xScale: (!sheet.detailsOpen && Theme.isRtl) ? -1 : 1 }
                 property color ink: sheet.chevronInk
                 property bool open: sheet.detailsOpen
                 onInkChanged: requestPaint()
@@ -176,7 +181,8 @@ Item {
             }
 
             Text {
-                x: 23
+                anchors.left: parent.left
+                anchors.leftMargin: 23
                 y: 0
                 height: 14
                 text: sheet.detailsOpen ? qsTr("Hide Details") : qsTr("Show Details")
@@ -199,7 +205,8 @@ Item {
         // Expandable details table (20, 113, 440×128 pt when open).
         Rectangle {
             visible: sheet.detailsOpen
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 113
             width: 440
             height: 128
@@ -234,7 +241,8 @@ Item {
 
         // Cancel / Done button (394, height - 44, 66×24 pt, radius 7).
         Rectangle {
-            x: 394
+            anchors.left: parent.left
+            anchors.leftMargin: 394
             y: parent.height - 44
             width: 66
             height: 24

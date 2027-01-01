@@ -1914,5 +1914,9 @@ For help creating a good password, click the key.</source>
       <source>More</source>
       <translation>المزيد</translation>
     </message>
+    <message>
+      <source>Example: %1</source>
+      <translation>مثال: %1</translation>
+    </message>
 </context>
 </TS>

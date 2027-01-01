@@ -7,6 +7,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
@@ -93,7 +95,8 @@ Item {
 
         // Title ("Size Options", 20, 20.5, 302×16 pt, 13pt Bold).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 302
             height: 16
@@ -110,7 +113,8 @@ Item {
 
         // Description (20, 44.5, 312×56 pt, 11pt Regular).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 44.5
             width: 312
             text: qsTr("APFS volumes share storage space within their container. The optional reserve size ensures that amount of storage will remain available for this volume. The optional quota size limits how much storage this volume can allocate.")
@@ -128,7 +132,8 @@ Item {
 
         // Reserve Size: row (y = 120).
         Text {
-            x: 52
+            anchors.left: parent.left
+            anchors.leftMargin: 52
             y: 124.5
             width: 85.5
             height: 16
@@ -145,7 +150,8 @@ Item {
         }
 
         Item {
-            x: 146
+            anchors.left: parent.left
+            anchors.leftMargin: 146
             y: 120
             width: 64
             height: 24
@@ -169,9 +175,11 @@ Item {
                 border.color: (reserveInput.activeFocus || sheet.showFocusRing) ? sheet.focusInnerRim : sheet.fieldRim
 
                 Text {
-                    x: 7
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7
                     y: 0.5
-                    width: parent.width - 14
                     height: parent.height
                     visible: reserveInput.text === ""
                     text: qsTr("None")
@@ -212,7 +220,8 @@ Item {
         PopupButton {
             id: resUnitPop
             objectName: "duApfsReserveUnitPopup"
-            x: 218
+            anchors.left: parent.left
+            anchors.leftMargin: 218
             y: 120
             width: 67.5
             height: 24
@@ -229,7 +238,8 @@ Item {
 
         // Quota Size: row (y = 152).
         Text {
-            x: 52
+            anchors.left: parent.left
+            anchors.leftMargin: 52
             y: 156.5
             width: 85.5
             height: 16
@@ -246,7 +256,8 @@ Item {
         }
 
         Item {
-            x: 146
+            anchors.left: parent.left
+            anchors.leftMargin: 146
             y: 152
             width: 64
             height: 24
@@ -270,9 +281,11 @@ Item {
                 border.color: quotaInput.activeFocus ? sheet.focusInnerRim : sheet.fieldRim
 
                 Text {
-                    x: 7
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7
                     y: 0.5
-                    width: parent.width - 14
                     height: parent.height
                     visible: quotaInput.text === ""
                     text: qsTr("None")
@@ -313,7 +326,8 @@ Item {
         PopupButton {
             id: quoUnitPop
             objectName: "duApfsQuotaUnitPopup"
-            x: 218
+            anchors.left: parent.left
+            anchors.leftMargin: 218
             y: 152
             width: 67.5
             height: 24
@@ -331,7 +345,8 @@ Item {
         // OK primary button (252, 196, 70×24 pt, radius 6.5).
         Rectangle {
             objectName: "okBtn"
-            x: 252
+            anchors.left: parent.left
+            anchors.leftMargin: 252
             y: 196
             width: 70
             height: 24

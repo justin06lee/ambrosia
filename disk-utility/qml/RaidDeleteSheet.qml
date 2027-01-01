@@ -7,6 +7,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property var window: null
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -83,7 +85,8 @@ Item {
 
         // 64×64 icon slot (20, 20) — empty in nib until bound at runtime
         DiskIcon {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -93,7 +96,8 @@ Item {
 
         // Bold title: NSTextField x=90 (+2pt inset = 92), y_top=20, h=16
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 20
             width: 368
             height: 16
@@ -111,7 +115,8 @@ Item {
 
         // Progress bar (92, 70, 368×8, r=4, 0.5pt nested rim)
         Rectangle {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 70
             width: 368
             height: 8
@@ -120,16 +125,14 @@ Item {
             clip: true
 
             Rectangle {
-                x: 0.5
-                y: 0.5
-                width: parent.width - 1
-                height: parent.height - 1
+                anchors.fill: parent
+                anchors.margins: 0.5
                 radius: 3.5
                 color: sheet.dark ? "#3e3e3e" : "#f3f3f3"
             }
 
             Item {
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: Math.max(4, Math.round(368 * Math.max(0, Math.min(1, sheet.progress))))
                 height: 8
@@ -145,17 +148,19 @@ Item {
 
         // Disclosure triangle (20, 92, 13×13) + "Show Details" (43, 91, 11pt)
         Item {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 91
             width: 112
             height: 15
 
             Canvas {
                 id: disclosureChev
-                x: 0
+                anchors.left: parent.left
                 y: 1
                 width: 13
                 height: 13
+                transform: Scale { origin.x: disclosureChev.width / 2; xScale: (!sheet.showDetails && Theme.isRtl) ? -1 : 1 }
                 property bool dark: sheet.dark
                 property bool openState: sheet.showDetails
                 onDarkChanged: requestPaint()
@@ -183,7 +188,8 @@ Item {
             }
 
             Text {
-                x: 23
+                anchors.left: parent.left
+                anchors.leftMargin: 23
                 y: 0
                 height: 14
                 text: sheet.showDetails ? qsTr("Hide Details") : qsTr("Show Details")
@@ -204,7 +210,8 @@ Item {
 
         // Expandable details table box (20, 110, 440×120)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 110
             width: 440
             height: 120
@@ -236,7 +243,8 @@ Item {
 
         // Cancel button (394, card.height - 44, 66×24, r=7)
         Rectangle {
-            x: 394
+            anchors.left: parent.left
+            anchors.leftMargin: 394
             y: card.height - 44
             width: 66
             height: 24

@@ -8,6 +8,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property var window: null
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -120,14 +122,16 @@ Item {
 
         DiskIcon {
             visible: sheet.showIcon
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             kind: sheet.diskKind
         }
 
         // Heading ("Add APFS volume to container?", 92, 20.5, 309×16 pt, 13pt Bold).
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 20.5
             width: 309
             height: 16
@@ -144,7 +148,8 @@ Item {
 
         // Explanatory text (92, 44.5, 309 pt, 11pt Regular).
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 44.5
             width: 309
             text: sheet.bodyText
@@ -162,7 +167,8 @@ Item {
 
         // Name: label (42, 108.5, 59×16 pt, right-aligned).
         Text {
-            x: 42
+            anchors.left: parent.left
+            anchors.leftMargin: 42
             y: 108.5
             width: 59
             height: 16
@@ -180,7 +186,8 @@ Item {
 
         // Name text field (110, 104, 256×24 pt, 3pt outer focus ring).
         Item {
-            x: 110
+            anchors.left: parent.left
+            anchors.leftMargin: 110
             y: 104
             width: 256
             height: 24
@@ -205,7 +212,7 @@ Item {
 
                 Rectangle {
                     visible: sheet.nameSelected && nameInput.text.length > 0
-                    x: 6; y: 4
+                    anchors.left: parent.left; anchors.leftMargin: 6; y: 4
                     width: Math.min(parent.width - 12, nameMetrics.advanceWidth + 0.5)
                     height: parent.height - 8
                     color: sheet.selectionFill
@@ -269,7 +276,8 @@ Item {
 
         // Format: label (42, 140.5, 59×16 pt, right-aligned).
         Text {
-            x: 42
+            anchors.left: parent.left
+            anchors.leftMargin: 42
             y: 140.5
             width: 59
             height: 16
@@ -289,7 +297,8 @@ Item {
         PopupButton {
             id: formatPopup
             objectName: "duApfsFormatPopup"
-            x: 110
+            anchors.left: parent.left
+            anchors.leftMargin: 110
             y: 136
             width: 256
             height: 24
@@ -306,7 +315,8 @@ Item {
 
         // Size Options... button (20, 180, 111×24 pt, radius 6).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 180
             width: 111
             height: 24
@@ -340,7 +350,8 @@ Item {
 
         // Cancel button (249, 180, 70×24 pt, radius 6).
         Rectangle {
-            x: 249
+            anchors.left: parent.left
+            anchors.leftMargin: 249
             y: 180
             width: 70
             height: 24
@@ -371,7 +382,8 @@ Item {
 
         // Add primary button (331, 180, 70×24 pt, radius 6).
         Rectangle {
-            x: 331
+            anchors.left: parent.left
+            anchors.leftMargin: 331
             y: 180
             width: 70
             height: 24

@@ -6,6 +6,8 @@ import Ambrosia
 // macOS 27.3 Finder's InfoWindowApplyToWindow.nib (424×60 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -67,7 +69,7 @@ Item {
 
         // Hand-drawn 32×32 metallic gear badge at (11, 14)
         Canvas {
-            x: 11; y: 14; width: 32; height: 32
+            anchors.left: parent.left; anchors.leftMargin: 11; y: 14; width: 32; height: 32
             onPaint: {
                 var c = getContext("2d"); if (!c) return; c.reset()
                 var cx = 16, cy = 16, n = 12
@@ -101,7 +103,7 @@ Item {
 
         // 11pt status text (NSTextField x=55 + 2pt = 57, y=6, w=348, h=14)
         Text {
-            x: 57; y: 6; width: 348; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 57; y: 6; width: 348; height: 14
             text: qsTr("Applying privileges to “%1”").arg(sheet.folderName)
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -113,15 +115,15 @@ Item {
 
         // Tahoe small 6pt progress bar (x=57, y=33, w=348, h=6, radius=3, nested 0.5pt rim)
         Rectangle {
-            x: 57; y: 33; width: 348; height: 6; radius: 3
+            anchors.left: parent.left; anchors.leftMargin: 57; y: 33; width: 348; height: 6; radius: 3
             color: sheet.trackRim
             clip: true
             Rectangle {
-                x: 0.5; y: 0.5; width: parent.width - 1; height: parent.height - 1
+                anchors.fill: parent; anchors.margins: 0.5
                 radius: 2.5; color: sheet.trackFill
             }
             Item {
-                x: 0; y: 0
+                anchors.left: parent.left; y: 0
                 width: Math.max(3, Math.round(parent.width * Math.max(0, Math.min(1, sheet.progress))))
                 height: parent.height
                 clip: true
