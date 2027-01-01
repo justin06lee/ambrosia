@@ -1164,5 +1164,85 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>%1 (%2 messages)</source>
         <translation>%1 (메시지 %2개)</translation>
     </message>
+    <message>
+        <source>Jan</source>
+        <translation>1월</translation>
+    </message>
+    <message>
+        <source>Feb</source>
+        <translation>2월</translation>
+    </message>
+    <message>
+        <source>Mar</source>
+        <translation>3월</translation>
+    </message>
+    <message>
+        <source>Apr</source>
+        <translation>4월</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>5월</translation>
+    </message>
+    <message>
+        <source>Jun</source>
+        <translation>6월</translation>
+    </message>
+    <message>
+        <source>Jul</source>
+        <translation>7월</translation>
+    </message>
+    <message>
+        <source>Aug</source>
+        <translation>8월</translation>
+    </message>
+    <message>
+        <source>Sep</source>
+        <translation>9월</translation>
+    </message>
+    <message>
+        <source>Oct</source>
+        <translation>10월</translation>
+    </message>
+    <message>
+        <source>Nov</source>
+        <translation>11월</translation>
+    </message>
+    <message>
+        <source>Dec</source>
+        <translation>12월</translation>
+    </message>
+    <message>
+        <source>Su</source>
+        <translation>일</translation>
+    </message>
+    <message>
+        <source>Mo</source>
+        <translation>월</translation>
+    </message>
+    <message>
+        <source>Tu</source>
+        <translation>화</translation>
+    </message>
+    <message>
+        <source>We</source>
+        <translation>수</translation>
+    </message>
+    <message>
+        <source>Th</source>
+        <translation>목</translation>
+    </message>
+    <message>
+        <source>Fr</source>
+        <translation>금</translation>
+    </message>
+    <message>
+        <source>Sa</source>
+        <translation>토</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation>%2년 %1</translation>
+    </message>
 </context>
 </TS>

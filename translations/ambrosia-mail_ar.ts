@@ -1164,5 +1164,85 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>%1 (%2 messages)</source>
         <translation>%1 (%2 رسائل)</translation>
     </message>
+    <message>
+        <source>Jan</source>
+        <translation>يناير</translation>
+    </message>
+    <message>
+        <source>Feb</source>
+        <translation>فبراير</translation>
+    </message>
+    <message>
+        <source>Mar</source>
+        <translation>مارس</translation>
+    </message>
+    <message>
+        <source>Apr</source>
+        <translation>أبريل</translation>
+    </message>
+    <message>
+        <source>May</source>
+        <translation>مايو</translation>
+    </message>
+    <message>
+        <source>Jun</source>
+        <translation>يونيو</translation>
+    </message>
+    <message>
+        <source>Jul</source>
+        <translation>يوليو</translation>
+    </message>
+    <message>
+        <source>Aug</source>
+        <translation>أغسطس</translation>
+    </message>
+    <message>
+        <source>Sep</source>
+        <translation>سبتمبر</translation>
+    </message>
+    <message>
+        <source>Oct</source>
+        <translation>أكتوبر</translation>
+    </message>
+    <message>
+        <source>Nov</source>
+        <translation>نوفمبر</translation>
+    </message>
+    <message>
+        <source>Dec</source>
+        <translation>ديسمبر</translation>
+    </message>
+    <message>
+        <source>Su</source>
+        <translation>ح</translation>
+    </message>
+    <message>
+        <source>Mo</source>
+        <translation>ن</translation>
+    </message>
+    <message>
+        <source>Tu</source>
+        <translation>ث</translation>
+    </message>
+    <message>
+        <source>We</source>
+        <translation>ر</translation>
+    </message>
+    <message>
+        <source>Th</source>
+        <translation>خ</translation>
+    </message>
+    <message>
+        <source>Fr</source>
+        <translation>ج</translation>
+    </message>
+    <message>
+        <source>Sa</source>
+        <translation>س</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation>%1 %2</translation>
+    </message>
 </context>
 </TS>

@@ -3683,4 +3683,30 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(turn).not.toContain(`QStringLiteral("${msg}")`);
         }
     });
+
+    test("Round AJR: Mail RemindMeSheet/NewFavoriteSheet & Photos DuplicatesView/LibraryChooserSheet/PhotosWindow localize dates, accounts & library status", () => {
+        const remind = readFileSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), "utf8");
+        expect(remind).toContain('qsTr("Jan")');
+        expect(remind).toContain('qsTr("Su")');
+        expect(remind).toContain('qsTr("%1 %2").arg(root.monthNames[root.month - 1]).arg(root.year)');
+        expect(remind).toContain("root.stepMonth(Theme.isRtl ? 1 : -1)");
+
+        const fav = readFileSync(join(ROOT, "mail/qml/NewFavoriteSheet.qml"), "utf8");
+        expect(fav).toContain('qsTr("On My Computer")');
+        expect(fav).toContain("MailStore.displayAccountName");
+
+        const dup = readFileSync(join(ROOT, "photos/qml/DuplicatesView.qml"), "utf8");
+        expect(dup).toContain('qsTr("Duplicate Group")');
+        expect(dup).toContain('qsTr("%1 %2, %3")');
+        expect(dup).toContain('qsTr("%1 GB")');
+
+        const pwin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        expect(pwin).toContain('qsTr("%1 (Current)").arg(base)');
+        expect(pwin).toContain('qsTr("Active")');
+        expect(pwin).toContain('qsTr("Saved")');
+
+        const lib = readFileSync(join(ROOT, "photos/qml/LibraryChooserSheet.qml"), "utf8");
+        expect(lib).toContain('qsTr("Photos Library")');
+        expect(lib).toContain('qsTr("Today")');
+    });
 });
