@@ -6,6 +6,8 @@ import Ambrosia
 // DefaultApp.nib (476×171 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -95,7 +97,8 @@ Item {
 
         // 64×64 icon slot (20, 17)
         Canvas {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 17
             width: 64
             height: 64
@@ -122,7 +125,8 @@ Item {
 
         // Bold 13pt heading (100, 17.5, 360×32)
         Text {
-            x: 100
+            anchors.left: parent.left
+            anchors.leftMargin: 100
             y: 17.5
             width: 360
             text: qsTr("Would you like to make Calendar your default calendar application?")
@@ -139,7 +143,8 @@ Item {
 
         // 11pt body (100, 57.5, 360×28)
         Text {
-            x: 100
+            anchors.left: parent.left
+            anchors.leftMargin: 100
             y: 57.5
             width: 360
             text: qsTr("Calendar will be used to open calendars, event invitations, and calendar subscriptions.")
@@ -155,12 +160,14 @@ Item {
 
         // Small checkbox (100, 93, 14×14, r=4) + 11pt label
         Item {
-            x: 100
+            anchors.left: parent.left
+            anchors.leftMargin: 100
             y: 93
             width: 190
             height: 14
 
             Rectangle {
+                anchors.left: parent.left
                 width: 14
                 height: 14
                 radius: 4
@@ -192,7 +199,8 @@ Item {
             }
 
             Text {
-                x: 17.5
+                anchors.left: parent.left
+                anchors.leftMargin: 17.5
                 y: 0
                 height: 14
                 text: qsTr("Don’t show this dialog again")
@@ -212,7 +220,8 @@ Item {
 
         // Cancel button (268, 127, 72×24, r=7)
         Rectangle {
-            x: 268
+            anchors.left: parent.left
+            anchors.leftMargin: 268
             y: 127
             width: 72
             height: 24
@@ -239,7 +248,8 @@ Item {
 
         // Make Default button (352, 127, 104×24, r=7)
         Rectangle {
-            x: 352
+            anchors.left: parent.left
+            anchors.leftMargin: 352
             y: 127
             width: 104
             height: 24

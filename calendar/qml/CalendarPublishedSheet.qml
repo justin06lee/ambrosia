@@ -6,6 +6,8 @@ import Ambrosia
 // PubSuccess.nib (460×174 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -78,7 +80,8 @@ Item {
 
         // Heading (20, 36.5, 420×32 pt, 13pt Bold).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 36.5
             width: 420
             text: sheet.headingText
@@ -96,7 +99,8 @@ Item {
 
         // URL subtitle (20, 76, 420×14 pt, 11pt Regular).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 76
             width: 420
             height: 14
@@ -114,7 +118,8 @@ Item {
 
         // Visit Page button (176, 130, 84.5×24 pt, radius 7).
         Rectangle {
-            x: 176
+            anchors.left: parent.left
+            anchors.leftMargin: 176
             y: 130
             width: 84.5
             height: 24
@@ -142,7 +147,8 @@ Item {
 
         // Send Mail button (272.5, 130, 83.5×24 pt, radius 7).
         Rectangle {
-            x: 272.5
+            anchors.left: parent.left
+            anchors.leftMargin: 272.5
             y: 130
             width: 83.5
             height: 24
@@ -170,7 +176,8 @@ Item {
 
         // OK primary button (368, 130, 72×24 pt, radius 7).
         Rectangle {
-            x: 368
+            anchors.left: parent.left
+            anchors.leftMargin: 368
             y: 130
             width: 72
             height: 24

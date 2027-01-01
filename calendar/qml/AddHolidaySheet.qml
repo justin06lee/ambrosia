@@ -7,6 +7,8 @@ import Ambrosia
 // AddHoliday.nib (539×129 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -114,7 +116,8 @@ Item {
 
         // Bold 14pt heading (NSTextField x=18 + 2pt = 20, y=20.5, w=499, h=17)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 499
             height: 17
@@ -130,7 +133,8 @@ Item {
 
         // "Region:" label (x=20, y=46.5, h=16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 46.5
             width: 50
             height: 16
@@ -146,7 +150,8 @@ Item {
 
         // Tahoe NSComboBox (outer-rim: x=73.5, y=44, w=446.5, h=26, radius=7)
         Rectangle {
-            x: 73.5
+            anchors.left: parent.left
+            anchors.leftMargin: 73.5
             y: 44
             width: 446.5
             height: 26
@@ -157,9 +162,11 @@ Item {
 
             TextInput {
                 id: regionInput
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
+                anchors.rightMargin: 30
                 y: 1
-                width: parent.width - 36
                 height: parent.height - 2
                 text: sheet.selectedRegion
                 onTextChanged: sheet.selectedRegion = text
@@ -199,7 +206,8 @@ Item {
 
             // Right dropdown pill (491.5 - 73.5 = 418, y=4, w=23.5, h=17.5, radius=4)
             Rectangle {
-                x: 418
+                anchors.left: parent.left
+                anchors.leftMargin: 418
                 y: 4
                 width: 23.5
                 height: 17.5
@@ -207,7 +215,8 @@ Item {
                 color: comboArea.pressed ? sheet.ctrlPressed : sheet.comboPillFill
 
                 Canvas {
-                    x: 7
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
                     y: 5.5
                     width: 10
                     height: 6
@@ -240,7 +249,8 @@ Item {
         // Dropdown menu when open
         Rectangle {
             visible: sheet.dropdownOpen
-            x: 74
+            anchors.left: parent.left
+            anchors.leftMargin: 74
             y: 72
             width: 445
             height: Math.min(sheet.regions.length * 24 + 8, 160)
@@ -287,7 +297,8 @@ Item {
 
         // Cancel button (x=363, y=85, w=72, h=24)
         Rectangle {
-            x: 363
+            anchors.left: parent.left
+            anchors.leftMargin: 363
             y: 85
             width: 72
             height: 24
@@ -315,7 +326,8 @@ Item {
 
         // Add button (x=447, y=85, w=72, h=24)
         Rectangle {
-            x: 447
+            anchors.left: parent.left
+            anchors.leftMargin: 447
             y: 85
             width: 72
             height: 24

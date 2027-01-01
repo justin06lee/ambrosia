@@ -7,6 +7,8 @@ import Ambrosia
 // title, contacts description, Ignore alerts checkbox, Open Contacts… and OK).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -112,13 +114,13 @@ Item {
         Image {
             id: appIconImg
             visible: sheet.useAppIcon && !sheet.matchNib && status === Image.Ready
-            x: 20; y: 17; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 17; width: 64; height: 64
             sourceSize: Qt.size(128, 128)
             source: sheet.matchNib ? "" : App.calendarIcon
         }
         Canvas {
             visible: sheet.matchNib || !appIconImg.visible
-            x: 20; y: 17; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 17; width: 64; height: 64
             onPaint: {
                 const c = getContext("2d");
                 if (!c) return;
@@ -136,7 +138,7 @@ Item {
 
         // Bold 14 pt title (x=91, y=17)
         Text {
-            x: 91; y: 17; width: 414
+            anchors.left: parent.left; anchors.leftMargin: 91; y: 17; width: 414
             elide: Text.ElideRight
             text: sheet.heading
             textFormat: Text.PlainText
@@ -150,7 +152,7 @@ Item {
 
         // Description (x=104, y=42.5, 11 pt Regular)
         Text {
-            x: 104; y: 42.5; width: 405
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 42.5; width: 405
             text: qsTr("This calendar automatically displays birthdays listed in your contacts.")
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -162,14 +164,14 @@ Item {
 
         // Ignore alerts checkbox (x=104, y=62)
         Item {
-            x: 104; y: 62; width: 200; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 104; y: 62; width: 200; height: 16
             activeFocusOnTab: true
             Accessible.role: Accessible.CheckBox
             Accessible.name: qsTr("Ignore alerts")
             Accessible.checked: sheet.ignoreAlerts
             Keys.onSpacePressed: (e) => { sheet.ignoreAlerts = !sheet.ignoreAlerts; e.accepted = true; }
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.ignoreAlerts ? sheet.chkChecked : sheet.chkUnchecked
                 Canvas {
                     visible: sheet.ignoreAlerts
@@ -193,7 +195,7 @@ Item {
                 }
             }
             Text {
-                x: 22
+                anchors.left: parent.left; anchors.leftMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Ignore alerts")
@@ -212,7 +214,7 @@ Item {
 
         // Open Contacts… button (x=20, y=101, w=125.5, h=24, r=7)
         Rectangle {
-            x: 20; y: 101; width: 125.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 101; width: 125.5; height: 24; radius: 7
             color: contactsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -235,7 +237,7 @@ Item {
 
         // OK button (x=433, y=101, w=72, h=24, r=7)
         Rectangle {
-            x: 433; y: 101; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 433; y: 101; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : sheet.primaryFill
             Text {

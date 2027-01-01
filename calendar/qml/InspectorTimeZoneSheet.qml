@@ -7,6 +7,8 @@ import Ambrosia
 // InspectorTimeZoneView.nib (230×114 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -111,7 +113,8 @@ Item {
 
         // Bold 13pt heading "Type a city name:" (20, 8.5, 170×16)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 8.5
             width: 170
             height: 16
@@ -127,7 +130,8 @@ Item {
 
         // 16×16 spinner indicator (194, 8)
         Canvas {
-            x: 194
+            anchors.left: parent.left
+            anchors.leftMargin: 194
             y: 8
             width: 16
             height: 16
@@ -155,7 +159,9 @@ Item {
 
         // Small outer-rim ComboBox (19, 31, 192×22, r=6)
         Rectangle {
-            x: 19
+            id: tzComboBox
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 31
             width: 192
             height: 22
@@ -166,9 +172,11 @@ Item {
 
             TextInput {
                 id: cityInput
-                x: 7
+                anchors.left: parent.left
+                anchors.leftMargin: 7
+                anchors.right: parent.right
+                anchors.rightMargin: 26
                 y: -0.5
-                width: parent.width - 33
                 height: parent.height
                 text: sheet.cityText
                 onTextEdited: {
@@ -208,6 +216,23 @@ Item {
                 }
             }
 
+            PopupButton {
+                id: tzCityPop
+                objectName: "calInspTzPopup"
+                anchors.fill: parent
+                opacity: 0
+                activeFocusOnTab: false
+                dark: sheet.dark
+                accessibleLabel: qsTr("City timezone")
+                items: sheet.cityOptions
+                current: sheet.cityText
+                onChosen: (v) => {
+                    sheet.cityText = String(v || sheet.cityText);
+                    sheet.resolvedZone = sheet.cityText;
+                }
+                onMenuOpenChanged: if (!menuOpen) cityInput.forceActiveFocus()
+            }
+
             // Inner dropdown pill opening real PopupButton menu over the field
             Rectangle {
                 id: tzDropBtn
@@ -218,26 +243,6 @@ Item {
                 height: 14
                 radius: 4
                 color: sheet.comboBtnFill
-
-                PopupButton {
-                    id: tzCityPop
-                    objectName: "calInspTzPopup"
-                    x: -parent.x
-                    y: -4
-                    width: parent.parent.width
-                    height: parent.parent.height
-                    opacity: 0
-                    activeFocusOnTab: false
-                    dark: sheet.dark
-                    accessibleLabel: qsTr("City timezone")
-                    items: sheet.cityOptions
-                    current: sheet.cityText
-                    onChosen: (v) => {
-                        sheet.cityText = String(v || sheet.cityText);
-                        sheet.resolvedZone = sheet.cityText;
-                    }
-                    onMenuOpenChanged: if (!menuOpen) cityInput.forceActiveFocus()
-                }
 
                 Canvas {
                     anchors.centerIn: parent
@@ -271,7 +276,8 @@ Item {
 
         // Resolved timezone caption (20, 60.5, 190×14, 11pt)
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 60.5
             width: 190
             height: 14
@@ -287,7 +293,8 @@ Item {
 
         // Small Cancel button (53, 83, 72×20, r=5)
         Rectangle {
-            x: 53
+            anchors.left: parent.left
+            anchors.leftMargin: 53
             y: 83
             width: 72
             height: 20
@@ -314,7 +321,8 @@ Item {
 
         // Small OK button (133, 83, 72×20, r=5)
         Rectangle {
-            x: 133
+            anchors.left: parent.left
+            anchors.leftMargin: 133
             y: 83
             width: 72
             height: 20

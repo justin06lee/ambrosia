@@ -7,6 +7,8 @@ import Ambrosia
 // GroupInspector.nib (496×189 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -123,7 +125,8 @@ Item {
 
         // 64×64 Ambrosia blue folder glyph at (20, 20)
         Canvas {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -150,7 +153,8 @@ Item {
 
         // Group heading (NSTextField x=98 + 2pt = 100, y=20, w=376, h=17)
         Text {
-            x: 100
+            anchors.left: parent.left
+            anchors.leftMargin: 100
             y: 20
             width: 376
             height: 17
@@ -168,7 +172,8 @@ Item {
 
         // Name: label (x=98, y=49.5, w=74.5, AlignRight)
         Text {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 49.5
             width: 74.5
             height: 16
@@ -185,7 +190,8 @@ Item {
 
         // Name outer-rim field: (181.5-1, 45-1, 294.5+2, 24+2)
         Rectangle {
-            x: 180.5
+            anchors.left: parent.left
+            anchors.leftMargin: 180.5
             y: 44
             width: 296.5
             height: 26
@@ -225,7 +231,8 @@ Item {
 
         // Description: label (x=98, y=79.5, w=74.5, AlignRight)
         Text {
-            x: 98
+            anchors.left: parent.left
+            anchors.leftMargin: 98
             y: 79.5
             width: 74.5
             height: 16
@@ -242,7 +249,8 @@ Item {
 
         // Description outer-rim multi-line field: (181.5-1, 79-1, 294.5+2, 58+2)
         Rectangle {
-            x: 180.5
+            anchors.left: parent.left
+            anchors.leftMargin: 180.5
             y: 78
             width: 296.5
             height: 60
@@ -278,7 +286,8 @@ Item {
 
         // Cancel button (x=320, y=145, w=72, h=24, r=7)
         Rectangle {
-            x: 320
+            anchors.left: parent.left
+            anchors.leftMargin: 320
             y: 145
             width: 72
             height: 24
@@ -306,7 +315,8 @@ Item {
 
         // OK button (x=404, y=145, w=72, h=24, r=7)
         Rectangle {
-            x: 404
+            anchors.left: parent.left
+            anchors.leftMargin: 404
             y: 145
             width: 72
             height: 24
