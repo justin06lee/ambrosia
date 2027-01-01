@@ -2575,4 +2575,34 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(sizeCard).toContain("Theme.hasArabicScript(text) ? 14 : 20.5");
         expect(sizeCard).toContain("Theme.hasArabicScript(text) ? 256 : 262.5");
     });
+
+    test("Round AIL: MailWindow Arabic tall-line header spacing + shared kit/DocumentTitlebarPopover, kit/SpellingPanel, files/QuickLook & textedit/FormatBar RTL anchors", () => {
+        const mail = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mail).toContain("height: Theme.isRtl ? 64 : 56");
+        expect(mail).toContain("y: Theme.isRtl ? 66 : 58");
+
+        const cases: Array<{ rel: string; maxNumericX: number }> = [
+            { rel: "kit/DocumentTitlebarPopover.qml", maxNumericX: 0 },
+            { rel: "kit/SpellingPanel.qml", maxNumericX: 0 },
+            { rel: "textedit/qml/FormatBar.qml", maxNumericX: 0 },
+            { rel: "files/qml/QuickLook.qml", maxNumericX: 1 }, // TextEdit page x: 7 inside code/text page
+        ];
+        for (const c of cases) {
+            const src = readFileSync(join(ROOT, c.rel), "utf8");
+            expect(src, `${c.rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${c.rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*[0-9]/.test(l));
+            expect(rawNumericX.length, `${c.rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toBeLessThanOrEqual(c.maxNumericX);
+        }
+        // QuickLook anchors header controls & keeps media scrubber physically LTR
+        const ql = readFileSync(join(ROOT, "files/qml/QuickLook.qml"), "utf8");
+        expect(ql).toContain("anchors.right: openButton.visible ? openButton.left : parent.right");
+        expect(ql).toContain("anchors.right: shareButton.horizontalCenter");
+        expect(ql).toContain("anchors.leftMargin: 298.5");
+        // Segments keeps inner B I U S / alignment items physically LTR while FormatBar mirrors outer positions
+        const seg = readFileSync(join(ROOT, "textedit/qml/Segments.qml"), "utf8");
+        expect(seg).toContain("LayoutMirroring.enabled: false");
+        const fb = readFileSync(join(ROOT, "textedit/qml/FormatBar.qml"), "utf8");
+        expect(fb).not.toContain("LayoutMirroring.enabled: false");
+    });
 });

@@ -1754,7 +1754,7 @@ Window {
             Item {
                 id: listHeader
                 anchors { left: parent.left; right: parent.right; top: parent.top }
-                height: 56
+                height: Theme.isRtl ? 64 : 56
 
                 DragHandler { onActiveChanged: if (active) win.startSystemMove() }
                 TapHandler { onDoubleTapped: App.titleBarDoubleClick(win) }
@@ -1786,8 +1786,8 @@ Window {
                     anchors.leftMargin: win.sidebarShown ? 12 : 138
                     anchors.right: parent.right
                     anchors.rightMargin: 92
-                    y: 12
-                    spacing: 1
+                    y: Theme.isRtl ? 8 : 12
+                    spacing: Theme.isRtl ? 0 : 1
                     Text {
                         width: parent.width
                         horizontalAlignment: Text.AlignLeft
@@ -1838,7 +1838,7 @@ Window {
                 objectName: "mailCategoryRow"
                 visible: win.mailbox === "inbox"
                 anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
-                y: 58
+                y: Theme.isRtl ? 66 : 58
                 spacing: width < 280 ? 6 : 8
                 height: 30
                 readonly property int pillCount: 4
@@ -1893,7 +1893,7 @@ Window {
                 objectName: "mailFilterChips"
                 visible: win.filterEnabled
                 anchors { left: parent.left; right: parent.right; leftMargin: 12; rightMargin: 12 }
-                y: win.mailbox === "inbox" ? 94 : 60
+                y: win.mailbox === "inbox" ? (Theme.isRtl ? 102 : 94) : (Theme.isRtl ? 68 : 60)
                 spacing: 6
                 height: visible ? Math.max(24, implicitHeight) : 0
 

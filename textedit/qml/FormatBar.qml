@@ -9,6 +9,8 @@ import TextEditor
 // where the cursor is and changes the selection (or what is typed next).
 Item {
     id: bar
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     readonly property Editor editor: window.editor
@@ -28,7 +30,8 @@ Item {
     }
 
     Segments {
-        x: 8
+        anchors.left: parent.left
+        anchors.leftMargin: 8
         y: Look.controlY
         width: 85.5
         segments: [
@@ -40,7 +43,8 @@ Item {
         onTapped: (key) => bar.toggle(key)
     }
     ColorWell {
-        x: 98
+        anchors.left: parent.left
+        anchors.leftMargin: 98
         y: Look.controlY - 0.5
         shown: bar.editor.color.valid ? bar.editor.color : Look.text
         // The colors offered are the true ones, which a file holds; in
@@ -51,7 +55,8 @@ Item {
         onChosen: (color) => bar.editor.setColor(color === "#000000" ? "" : color)
     }
     ColorWell {
-        x: 123
+        anchors.left: parent.left
+        anchors.leftMargin: 123
         y: Look.controlY - 0.5
         marker: true
         shown: (bar.editor.highlight.valid && bar.editor.highlight.a > 0) ? bar.editor.highlight : "transparent"
@@ -60,7 +65,8 @@ Item {
         onChosen: (color) => bar.editor.setHighlight(color)
     }
     PopUp {
-        x: 148.5
+        anchors.left: parent.left
+        anchors.leftMargin: 148.5
         y: Look.controlY
         width: 80
         text: bar.held ? "" : bar.editor.family
@@ -72,7 +78,8 @@ Item {
     }
     PopUp {
         id: style
-        x: 233.5
+        anchors.left: parent.left
+        anchors.leftMargin: 233.5
         y: Look.controlY
         width: 80
         readonly property var styles: App.styles(bar.editor.family)
@@ -97,7 +104,8 @@ Item {
     }
     SizeField {
         id: size
-        x: 317.5
+        anchors.left: parent.left
+        anchors.leftMargin: 317.5
         y: Look.controlY - 1
         width: 52
         size: bar.held ? 0 : bar.editor.size
@@ -106,7 +114,8 @@ Item {
         onDone: bar.window.takeKeys()
     }
     Segments {
-        x: 373.5
+        anchors.left: parent.left
+        anchors.leftMargin: 373.5
         y: Look.controlY
         width: 96
         segments: [
@@ -118,7 +127,8 @@ Item {
         onTapped: (key) => bar.editor.setAlignment(key)
     }
     PopUp {
-        x: 474.5
+        anchors.left: parent.left
+        anchors.leftMargin: 474.5
         y: Look.controlY
         width: 46
         glyph: "list"
@@ -135,7 +145,8 @@ Item {
         onChosen: (marker) => bar.editor.setList(marker)
     }
     PopUp {
-        x: 525.5
+        anchors.left: parent.left
+        anchors.leftMargin: 525.5
         y: Look.controlY
         width: 51
         text: bar.editor.spacing.toFixed(Math.abs(bar.editor.spacing * 10 - Math.round(bar.editor.spacing * 10)) < 0.01 ? 1 : 2)
@@ -146,7 +157,8 @@ Item {
         onChosen: (spacing) => bar.editor.setSpacing(spacing)
     }
     Segments {
-        x: 581.5
+        anchors.left: parent.left
+        anchors.leftMargin: 581.5
         y: Look.controlY
         width: 47.5
         visible: bar.width >= 636

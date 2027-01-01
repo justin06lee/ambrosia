@@ -16,6 +16,8 @@ import Files
 // Esc or ⌘Y close it. Placed on Finder's measurements, in points.
 Window {
     id: look
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var finder
     readonly property var shown: finder.shownInfo
@@ -277,7 +279,8 @@ Window {
             Rectangle {
                 id: circle
                 required property var modelData
-                x: modelData.x - 6
+                anchors.left: parent.left
+                anchors.leftMargin: modelData.x - 6
                 y: look.bar / 2 - 6
                 width: 12
                 height: 12
@@ -308,10 +311,13 @@ Window {
         // The name, beside the circles, over a picture or text.
         Label {
             visible: look.picture || look.text || look.flowed
-            x: 52.5
+            anchors.left: parent.left
+            anchors.leftMargin: 52.5
+            anchors.right: shareButton.left
+            anchors.rightMargin: (look.picture && !look.full ? 92 : 0) + 12
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2 - 0.5
-            width: (look.picture && !look.full ? shareButton.x - 92 : shareButton.x) - x - 12
+            horizontalAlignment: Text.AlignLeft
             font.pixelSize: 13
             font.weight: 700
             font.letterSpacing: Theme.trackingFor(13, text)
@@ -324,7 +330,8 @@ Window {
         // Share action beside "Open with …" (or right-aligned on folders), matching macOS 26 Quick Look.
         Item {
             id: shareButton
-            x: (openButton.visible ? openButton.x - 11.5 : panel.width - 12) - width
+            anchors.right: openButton.visible ? openButton.left : parent.right
+            anchors.rightMargin: openButton.visible ? 11.5 : 12
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2 - 0.25
             width: 24
@@ -375,7 +382,8 @@ Window {
             Item {
                 id: tool
                 required property var modelData
-                x: shareButton.x + shareButton.width / 2 - modelData.from - width / 2
+                anchors.right: shareButton.horizontalCenter
+                anchors.rightMargin: modelData.from - width / 2
                 anchors.verticalCenter: parent.top
                 anchors.verticalCenterOffset: look.bar / 2 + modelData.dy
                 width: 24
@@ -496,7 +504,8 @@ Window {
         Rectangle {
             id: openButton
             visible: !info.isDir && info.appName !== ""
-            x: visible ? panel.width - 8 - width : panel.width
+            anchors.right: parent.right
+            anchors.rightMargin: 8
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: look.bar / 2
             width: Math.round(openText.implicitWidth) + 24
@@ -966,6 +975,8 @@ Window {
                 border.color: Qt.rgba(1, 1, 1, 0.18)
 
                 Row {
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
                     anchors { fill: parent; leftMargin: 12; rightMargin: 12 }
                     spacing: 10
 
@@ -1073,7 +1084,8 @@ Window {
             width: look.full ? 576 : parent.width
             height: look.full ? 328 : parent.height
             FileIcon {
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 48
                 size: 256
                 kind: info.isDir ? "folder" : "document"
@@ -1084,9 +1096,12 @@ Window {
             }
             Label {
                 id: bigName
-                x: 298.5
+                anchors.left: parent.left
+                anchors.leftMargin: 298.5
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 150 - baselineOffset
-                width: parent.width - x - 20
+                horizontalAlignment: Text.AlignLeft
                 font.pixelSize: 23
                 font.weight: 700
                 text: info.title
@@ -1094,15 +1109,19 @@ Window {
                 color: look.full ? "#e6e6e6" : Theme.color.label.primary
             }
             Label {
-                x: bigName.x
+                anchors.left: bigName.left
+                anchors.right: bigName.right
                 y: 175.5 - baselineOffset
+                horizontalAlignment: Text.AlignLeft
                 font.pixelSize: 13
                 text: info.sizeSummary
                 color: look.full ? "#9a9a9a" : Theme.color.label.secondary
             }
             Label {
-                x: bigName.x
+                anchors.left: bigName.left
+                anchors.right: bigName.right
                 y: 199.5 - baselineOffset
+                horizontalAlignment: Text.AlignLeft
                 font.pixelSize: 13
                 text: qsTr("Last modified %1").arg(info.modifiedSeconds)
                 color: look.full ? "#9a9a9a" : Theme.color.label.secondary
