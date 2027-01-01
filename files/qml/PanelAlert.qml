@@ -7,6 +7,8 @@ import Ambrosia
 // card asks, Cancel the default as on a Mac.
 Rectangle {
     id: alert
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var finder
     property string name
@@ -118,9 +120,11 @@ Rectangle {
         Column {
             id: column
             readonly property bool centered: titleText.lineCount <= 1 && (alert.detail === "" || detailText.lineCount <= 1)
-            x: 22
+            anchors.left: parent.left
+            anchors.leftMargin: 22
+            anchors.right: parent.right
+            anchors.rightMargin: 22
             y: 20
-            width: parent.width - 44
             spacing: 0
             Label {
                 id: titleText

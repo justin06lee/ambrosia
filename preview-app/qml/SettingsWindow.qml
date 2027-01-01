@@ -134,8 +134,10 @@ PreferencesWindow {
                 }
                 TextInput {
                     id: nameInput
-                    x: 7
-                    width: parent.width - 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     enabled: Prefs.addAnnotationName

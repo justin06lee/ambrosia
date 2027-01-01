@@ -152,17 +152,17 @@ Rectangle {
 
         // Center divider
         Rectangle {
-            x: 19
+            anchors.horizontalCenter: parent.horizontalCenter
             y: 5
             width: 1
             height: 14
             color: banner.segDiv
         }
 
-        // Left chevron (<)
+        // Previous chevron (< in LTR, > in RTL)
         Item {
             objectName: "prevMatchBtn"
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 19
             height: 24
@@ -171,6 +171,7 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 12
                 height: 12
+                transform: Scale { origin.x: 6; xScale: Theme.isRtl ? -1 : 1 }
                 property color ink: banner.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {
@@ -195,10 +196,10 @@ Rectangle {
             }
         }
 
-        // Right chevron (>)
+        // Next chevron (> in LTR, < in RTL)
         Item {
             objectName: "nextMatchBtn"
-            x: 19
+            anchors.right: parent.right
             y: 0
             width: 19
             height: 24
@@ -207,6 +208,7 @@ Rectangle {
                 anchors.centerIn: parent
                 width: 12
                 height: 12
+                transform: Scale { origin.x: 6; xScale: Theme.isRtl ? -1 : 1 }
                 property color ink: banner.btnInk
                 onInkChanged: requestPaint()
                 onPaint: {

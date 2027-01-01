@@ -3270,4 +3270,32 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(dtPane).toContain("LayoutMirroring.enabled: false");
         expect(dtPane).not.toMatch(/^\s*x:\s*(?:0|4)\b/m);
     });
+
+    test("Round AJF: Preview PdfEncryptionViewerPane/Toolbar/SearchBanner/SettingsWindow/ContactSheetView & Files PanelAlert/ListPane wire RTL mirroring & anchors", () => {
+        const enc = readFileSync(join(ROOT, "preview-app/qml/PdfEncryptionViewerPane.qml"), "utf8");
+        expect(enc).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        expect(enc).toContain('qsTr("Yes. Unlocked with the user password.")');
+        expect(enc).not.toMatch(/^\s*x:\s*[0-9]/m);
+        expect(enc).not.toMatch(/Text\s*\{\s*x:\s*20/);
+
+        for (const rel of [
+            "preview-app/qml/Toolbar.qml",
+            "preview-app/qml/SearchBanner.qml",
+            "preview-app/qml/SettingsWindow.qml",
+            "preview-app/qml/ContactSheetView.qml",
+            "files/qml/PanelAlert.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && !/PathLine|PathMove|PathQuad|PathCubic|startX/.test(l) && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        expect(readFileSync(join(ROOT, "files/qml/PanelAlert.qml"), "utf8")).toContain("LayoutMirroring.enabled: Theme.isRtl");
+
+        const listPane = readFileSync(join(ROOT, "files/qml/ListPane.qml"), "utf8");
+        expect(listPane).toContain("readonly property real scrollOffsetX: Theme.isRtl");
+        expect(listPane).toContain("function logicalX(x)");
+        expect(listPane).toContain("rotation: rowItem.expanded ? 90 : (Theme.isRtl ? 180 : 0)");
+        expect(listPane).toContain("Theme.isRtl ? -translation.x : translation.x");
+        expect(listPane).not.toMatch(/^\s*x:\s*(?:Finder\.|pane\.(?:stripeLeft|nameEnd|sizeX|tableRight)|-4\b)/m);
+    });
 });

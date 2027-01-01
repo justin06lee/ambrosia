@@ -5,6 +5,8 @@ import Ambrosia
 // PDFKit.framework PDFEncryptionOptionsViewer.nib (324×414 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 324
     implicitHeight: 414
@@ -13,7 +15,7 @@ Rectangle {
     color: dark ? "#242222" : "#ffffff"
 
     property bool dark: Theme.dark
-    property string encryptedSummary: "Yes. Unlocked with the user password."
+    property string encryptedSummary: qsTr("Yes. Unlocked with the user password.")
     property bool canEdit: true
     property bool permissionsKnown: true
     property bool allowPrinting: true
@@ -36,18 +38,18 @@ Rectangle {
     readonly property color unknownGray: dark ? "#8e8c8a" : "#86868b"
 
     // Encrypted status header
-    Text { x: 20; y: 20.5; width: 71; height: 16; text: qsTr("Encrypted"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-    Text { x: 103; y: 20.5; width: 158; height: 32; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
+    Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5; width: 71; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Encrypted"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { anchors.left: parent.left; anchors.leftMargin: 103; anchors.right: parent.right; anchors.rightMargin: 20; y: 20.5; height: 32; horizontalAlignment: Text.AlignLeft; text: root.encryptedSummary; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap }
 
     // Separator 1 (20,66.5 284×1)
-    Rectangle { x: 20; y: 66.5; width: 284; height: 1; color: root.sepColor }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 66.5; height: 1; color: root.sepColor }
 
     // Permissions + Edit button
-    Text { x: 20; y: 87.5; width: 83.5; height: 16; text: qsTr("Permissions"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 87.5; width: 83.5; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Permissions"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Rectangle {
         objectName: "editBtn"
         enabled: root.canEdit
-        x: 107.5; y: 83; width: 47.5; height: 24; radius: 7
+        anchors.left: parent.left; anchors.leftMargin: 107.5; y: 83; width: 47.5; height: 24; radius: 7
         color: root.canEdit ? (root.dark ? "#3b3a3a" : "#efefef") : root.disFill
         Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Edit"); color: root.canEdit ? root.btnInk : root.disInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering }
         MouseArea { enabled: root.canEdit; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.editClicked() }
@@ -74,11 +76,13 @@ Rectangle {
                 : modelData.key === "annotating" ? root.allowAnnotating
                 : modelData.key === "accessibility" ? root.allowAccessibility
                 : root.allowForms
-            x: 0; y: modelData.y; width: root.width; height: 16
-            Text { id: permLbl; x: 20; y: 0.5; height: 16; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+            anchors.left: parent.left; anchors.right: parent.right; y: modelData.y; height: 16
+            Text { id: permLbl; anchors.left: parent.left; anchors.leftMargin: 20; y: 0.5; height: 16; horizontalAlignment: Text.AlignLeft; text: modelData.label; color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
             Canvas {
                 objectName: "permBadge_" + modelData.key
-                x: Math.max(modelData.ix + 0.5, Math.round(permLbl.x + permLbl.implicitWidth + 8.0)); y: 0; width: 15; height: 15
+                anchors.left: parent.left
+                anchors.leftMargin: Math.min(parent.width - 20 - width, Math.max(modelData.ix + 0.5, Math.round(20 + permLbl.implicitWidth + 8.0)))
+                y: 0; width: 15; height: 15
                 property bool isKnown: root.permissionsKnown
                 property bool isAllowed: parent.allowed
                 property color ink: !isKnown ? root.unknownGray : (isAllowed ? root.checkBlue : root.deniedRed)
@@ -104,12 +108,13 @@ Rectangle {
     }
 
     // Separator 2 (20,303.5 284×1)
-    Rectangle { x: 20; y: 303.5; width: 284; height: 1; color: root.sepColor }
+    Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 303.5; height: 1; color: root.sepColor }
 
     // Unlock as Owner footer
-    Text { x: 20; y: 322.5; width: 130; height: 16; text: qsTr("Unlock as Owner"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+    Text { anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 20; y: 322.5; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Unlock as Owner"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark, 700); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
     Text {
-        x: 20; y: 346.5; width: 278; height: 48
+        anchors.left: parent.left; anchors.leftMargin: 20; anchors.right: parent.right; anchors.rightMargin: 26; y: 346.5; height: 48
+        horizontalAlignment: Text.AlignLeft
         text: qsTr("To enable full permissions for this document, or to edit the permissions, you must enter the owner password")
         color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.letterSpacing: Theme.trackingFor(13, text); font.variableAxes: Theme.axesFor(13, root.dark); renderType: Text.NativeRendering; lineHeightMode: Text.FixedHeight; lineHeight: 16; wrapMode: Text.WordWrap
     }
