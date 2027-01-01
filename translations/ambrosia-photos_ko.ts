@@ -1318,5 +1318,9 @@
     <source>Width</source>
     <translation>너비</translation>
   </message>
+  <message>
+    <source>The original photos will be adjusted to the new date and time.</source>
+    <translation>원본 사진이 새로운 날짜 및 시간으로 조정됩니다.</translation>
+  </message>
 </context>
 </TS>

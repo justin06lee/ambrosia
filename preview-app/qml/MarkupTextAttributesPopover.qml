@@ -5,6 +5,8 @@ import Ambrosia
 // Markup text attributes popover with font family popup, color well pill, size field+stepper, style & alignment controls.
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 263
     implicitHeight: 112
 
@@ -85,7 +87,8 @@ Item {
     Rectangle {
         id: fontPopupBtn
         objectName: "markupFontPopup"
-        x: 12
+        anchors.left: parent.left
+        anchors.leftMargin: 12
         y: 11
         width: 86
         height: 24
@@ -93,9 +96,12 @@ Item {
         color: root.popupBg
 
         Text {
-            x: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 12
+            anchors.right: parent.right
+            anchors.rightMargin: 18
             anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 30
+            horizontalAlignment: Text.AlignLeft
             text: root.fontName
             color: root.btnText
             font.family: Theme.uiFont
@@ -145,7 +151,8 @@ Item {
     // Pill NSColorWell (x=218, y=11.5, w=34, h=24, r=12)
     Rectangle {
         objectName: "markupColorWell"
-        x: 218
+        anchors.left: parent.left
+        anchors.leftMargin: 218
         y: 11.5
         width: 34
         height: 24
@@ -166,7 +173,8 @@ Item {
 
     // Font size NSTextField (x=12, y=44.5, w=67, h=24)
     Rectangle {
-        x: 12
+        anchors.left: parent.left
+        anchors.leftMargin: 12
         y: 44.5
         width: 67
         height: 24
@@ -197,7 +205,8 @@ Item {
 
     // NSStepper (x=84, y=43.5, w=20, h=24, r=6)
     Canvas {
-        x: 84
+        anchors.left: parent.left
+        anchors.leftMargin: 84
         y: 43.5
         width: 20
         height: 24
@@ -246,13 +255,13 @@ Item {
 
         MouseArea {
             objectName: "markupSizeIncBtn"
-            x: 0; y: 0; width: 20; height: 12
+            anchors.left: parent.left; anchors.right: parent.right; y: 0; height: 12
             cursorShape: Qt.PointingHandCursor
             onClicked: { root.fontMenuOpen = false; root.incrementSize(); }
         }
         MouseArea {
             objectName: "markupSizeDecBtn"
-            x: 0; y: 12; width: 20; height: 12
+            anchors.left: parent.left; anchors.right: parent.right; y: 12; height: 12
             cursorShape: Qt.PointingHandCursor
             onClicked: { root.fontMenuOpen = false; root.decrementSize(); }
         }
@@ -260,72 +269,79 @@ Item {
 
     // Text style NSSegmentedControl (B / I / U — x=147.5, y=44, w=72, h=24, r=6)
     Rectangle {
-        x: 147.5
+        anchors.left: parent.left
+        anchors.leftMargin: 147.5
         y: 44
         width: 72
         height: 24
         radius: 6
         color: root.btnBg
 
-        Rectangle {
-            visible: root.matchNib
-            x: root.styleIndex * 24
-            y: 0
-            width: 24
-            height: 24
-            radius: 6
-            color: root.segActiveBg
-        }
+        Item {
+            anchors.fill: parent
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
 
-        Repeater {
-            model: [
-                { label: "B", key: "bold", objName: "markupStyleBold" },
-                { label: "I", key: "italic", objName: "markupStyleItalic" },
-                { label: "U", key: "underline", objName: "markupStyleUnderline" }
-            ]
-            Item {
-                required property var modelData
-                required property int index
-                objectName: modelData.objName
-                readonly property bool isOn: root.matchNib
-                    ? (root.styleIndex === index)
-                    : (index === 0 ? root.boldOn : (index === 1 ? root.italicOn : root.underlineOn))
-                x: index * 24
+            Rectangle {
+                visible: root.matchNib
+                x: root.styleIndex * 24
                 y: 0
                 width: 24
                 height: 24
-                Rectangle {
-                    visible: !root.matchNib && parent.isOn
-                    anchors.fill: parent
-                    radius: 6
-                    color: root.segActiveBg
-                }
-                Text {
-                    visible: !root.matchNib
-                    anchors.centerIn: parent
-                    text: parent.modelData.label
-                    color: root.btnText
-                    font.family: Theme.uiFont
-                    font.pixelSize: 12
-                    font.bold: index === 0
-                    font.italic: index === 1
-                    font.underline: index === 2
-                    renderType: Text.NativeRendering
-                    font.variableAxes: ({ "opsz": 12 })
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: {
-                        root.fontMenuOpen = false;
-                        if (root.matchNib) {
-                            root.styleIndex = index;
-                        } else if (index === 0) {
-                            root.boldToggled(!root.boldOn);
-                        } else if (index === 1) {
-                            root.italicToggled(!root.italicOn);
-                        } else {
-                            root.underlineToggled(!root.underlineOn);
+                radius: 6
+                color: root.segActiveBg
+            }
+
+            Repeater {
+                model: [
+                    { label: "B", key: "bold", objName: "markupStyleBold" },
+                    { label: "I", key: "italic", objName: "markupStyleItalic" },
+                    { label: "U", key: "underline", objName: "markupStyleUnderline" }
+                ]
+                Item {
+                    required property var modelData
+                    required property int index
+                    objectName: modelData.objName
+                    readonly property bool isOn: root.matchNib
+                        ? (root.styleIndex === index)
+                        : (index === 0 ? root.boldOn : (index === 1 ? root.italicOn : root.underlineOn))
+                    x: index * 24
+                    y: 0
+                    width: 24
+                    height: 24
+                    Rectangle {
+                        visible: !root.matchNib && parent.isOn
+                        anchors.fill: parent
+                        radius: 6
+                        color: root.segActiveBg
+                    }
+                    Text {
+                        visible: !root.matchNib
+                        anchors.centerIn: parent
+                        text: parent.modelData.label
+                        color: root.btnText
+                        font.family: Theme.uiFont
+                        font.pixelSize: 12
+                        font.bold: index === 0
+                        font.italic: index === 1
+                        font.underline: index === 2
+                        renderType: Text.NativeRendering
+                        font.variableAxes: ({ "opsz": 12 })
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            root.fontMenuOpen = false;
+                            if (root.matchNib) {
+                                root.styleIndex = index;
+                            } else if (index === 0) {
+                                root.boldToggled(!root.boldOn);
+                            } else if (index === 1) {
+                                root.italicToggled(!root.italicOn);
+                            } else {
+                                root.underlineToggled(!root.underlineOn);
+                            }
                         }
                     }
                 }
@@ -335,79 +351,87 @@ Item {
 
     // Text alignment NSSegmentedControl (Left / Center / Right / Justified — x=11, y=77, w=241, h=24, r=6)
     Rectangle {
-        x: 11
+        anchors.left: parent.left
+        anchors.leftMargin: 11
         y: 77
         width: 241
         height: 24
         radius: 6
         color: root.btnBg
 
-        Rectangle {
-            x: root.alignmentIndex === 0 ? 0 : (root.alignmentIndex === 1 ? 60.5 : (root.alignmentIndex === 2 ? 120.5 : 181))
-            y: 0
-            width: root.alignmentIndex === 0 ? 60.5 : (root.alignmentIndex === 3 ? 60 : 60)
-            height: 24
-            radius: 6
-            color: root.segActiveBg
-        }
-
-        // Divider between unselected adjacent segments (2 & 3)
-        Rectangle {
-            visible: root.alignmentIndex !== 2 && root.alignmentIndex !== 3
-            x: 181
-            y: 5
-            width: 1
-            height: 14
-            color: root.segDivider
-        }
-
-        Canvas {
+        Item {
             anchors.fill: parent
-            property color ink: root.btnText
-            onInkChanged: requestPaint()
-            Component.onCompleted: requestPaint()
-            onPaint: {
-                var ctx = getContext("2d")
-                if (!ctx) return
-                ctx.reset()
-                ctx.fillStyle = ink
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
 
-                var centers = [30.25, 90.5, 150.75, 211.0]
-                var ys = [7.5, 10.5, 13.5, 16.5]
-                var lh = 1.25
-                var full = 13.0
-                var shortW = 8.5
+            Rectangle {
+                x: root.alignmentIndex === 0 ? 0 : (root.alignmentIndex === 1 ? 60.5 : (root.alignmentIndex === 2 ? 120.5 : 181))
+                y: 0
+                width: root.alignmentIndex === 0 ? 60.5 : (root.alignmentIndex === 3 ? 60 : 60)
+                height: 24
+                radius: 6
+                color: root.segActiveBg
+            }
 
-                for (var s = 0; s < 4; s++) {
-                    var cx = centers[s]
-                    var left = cx - full / 2
-                    for (var i = 0; i < 4; i++) {
-                        var w = (s === 3 || i % 2 === 0) ? full : shortW
-                        var lx = left
-                        if (s === 1) lx = cx - w / 2
-                        else if (s === 2) lx = (cx + full / 2) - w
-                        ctx.fillRect(lx, ys[i], w, lh)
+            // Divider between unselected adjacent segments (2 & 3)
+            Rectangle {
+                visible: root.alignmentIndex !== 2 && root.alignmentIndex !== 3
+                anchors.left: parent.left
+                anchors.leftMargin: 181
+                y: 5
+                width: 1
+                height: 14
+                color: root.segDivider
+            }
+
+            Canvas {
+                anchors.fill: parent
+                property color ink: root.btnText
+                onInkChanged: requestPaint()
+                Component.onCompleted: requestPaint()
+                onPaint: {
+                    var ctx = getContext("2d")
+                    if (!ctx) return
+                    ctx.reset()
+                    ctx.fillStyle = ink
+
+                    var centers = [30.25, 90.5, 150.75, 211.0]
+                    var ys = [7.5, 10.5, 13.5, 16.5]
+                    var lh = 1.25
+                    var full = 13.0
+                    var shortW = 8.5
+
+                    for (var s = 0; s < 4; s++) {
+                        var cx = centers[s]
+                        var left = cx - full / 2
+                        for (var i = 0; i < 4; i++) {
+                            var w = (s === 3 || i % 2 === 0) ? full : shortW
+                            var lx = left
+                            if (s === 1) lx = cx - w / 2
+                            else if (s === 2) lx = (cx + full / 2) - w
+                            ctx.fillRect(lx, ys[i], w, lh)
+                        }
                     }
                 }
             }
-        }
 
-        Repeater {
-            model: ["left", "center", "right", "justify"]
-            MouseArea {
-                required property string modelData
-                required property int index
-                objectName: "markupAlign_" + modelData
-                x: index * 60.25
-                y: 0
-                width: 60.25
-                height: 24
-                cursorShape: Qt.PointingHandCursor
-                onClicked: {
-                    root.fontMenuOpen = false;
-                    if (root.matchNib)
-                        root.alignmentIndex = index;
-                    root.alignmentSelected(modelData);
+            Repeater {
+                model: ["left", "center", "right", "justify"]
+                MouseArea {
+                    required property string modelData
+                    required property int index
+                    objectName: "markupAlign_" + modelData
+                    x: index * 60.25
+                    y: 0
+                    width: 60.25
+                    height: 24
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        root.fontMenuOpen = false;
+                        if (root.matchNib)
+                            root.alignmentIndex = index;
+                        root.alignmentSelected(modelData);
+                    }
                 }
             }
         }
@@ -417,7 +441,8 @@ Item {
     Rectangle {
         objectName: "markupFontMenu"
         visible: root.fontMenuOpen && !root.matchNib
-        x: 12
+        anchors.left: parent.left
+        anchors.leftMargin: 12
         y: 37
         width: 124
         height: fontMenuCol.implicitHeight + 8
@@ -444,7 +469,8 @@ Item {
                     radius: 5
                     color: optMa.containsMouse ? Theme.accent.bg : "transparent"
                     Text {
-                        x: 8
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         text: root.fontKey === parent.modelData.key ? "✓" : ""
                         color: optMa.containsMouse ? "#ffffff" : root.btnText
@@ -453,8 +479,12 @@ Item {
                         renderType: Text.NativeRendering
                     }
                     Text {
-                        x: 22
+                        anchors.left: parent.left
+                        anchors.leftMargin: 22
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         text: parent.modelData.label
                         color: optMa.containsMouse ? "#ffffff" : root.btnText
                         font.family: Theme.uiFont

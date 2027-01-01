@@ -2631,4 +2631,41 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const part = readFileSync(join(ROOT, "disk-utility/qml/PartitionSheet.qml"), "utf8");
         expect(part).toContain("LayoutMirroring.enabled: false");
     });
+
+    test("Round AIN: daily-app everyday popovers & sheets (FontBook, Preview, Photos, Reminders, Notes) wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const surfaces = [
+            "fontbook/qml/ValidationSheet.qml",
+            "preview-app/qml/MarkupTextAttributesPopover.qml",
+            "preview-app/qml/ProfileCard.qml",
+            "photos/qml/AdjustDateTimeSheet.qml",
+            "reminders/qml/ListSheet.qml",
+            "reminders/qml/InfoCard.qml",
+            "notes/qml/SmartFolderComposerSheet.qml",
+            "notes/qml/LockSheet.qml",
+        ];
+        for (const rel of surfaces) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // MarkupTextAttributesPopover keeps B I U and alignment segments physically LTR inside inner items
+        const mta = readFileSync(join(ROOT, "preview-app/qml/MarkupTextAttributesPopover.qml"), "utf8");
+        expect(mta).toContain("LayoutMirroring.enabled: false");
+        // AdjustDateTimeSheet keeps geographic UTC-12..UTC+12 timezone bands physically LTR
+        const adt = readFileSync(join(ROOT, "photos/qml/AdjustDateTimeSheet.qml"), "utf8");
+        expect(adt).toContain("LayoutMirroring.enabled: false");
+        // InfoCard flips popover placement to the physical right of the mirrored (i) button in RTL
+        const ic = readFileSync(join(ROOT, "reminders/qml/InfoCard.qml"), "utf8");
+        expect(ic).toContain("Theme.isRtl");
+        // LockSheet localizes encrypt/remove subtitles
+        const ls = readFileSync(join(ROOT, "notes/qml/LockSheet.qml"), "utf8");
+        expect(ls).toContain('qsTr("Set a password to encrypt “%1” on disk.")');
+        expect(ls).toContain('qsTr("Enter the password to remove encryption from “%1”.")');
+        // ValidationSheet localizes summaryHeadline & passedSentence
+        const vs = readFileSync(join(ROOT, "fontbook/qml/ValidationSheet.qml"), "utf8");
+        expect(vs).toContain('qsTr("No problems were found.")');
+        expect(vs).toContain('qsTr("%1 font files passed. These files should be safe to use.")');
+    });
 });

@@ -14,6 +14,8 @@ import "reminders.mjs" as Logic
 // manner: a Mac's own card could not be looked at.)
 Item {
     id: card
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     // The list pane: it says where the row is.
@@ -147,7 +149,9 @@ Item {
         // Where the row's button is, down the card.
         readonly property real arrowY: card.rows.rowTop(card.key) + Look.boxMid - y
         readonly property bool arrowed: arrowY > 18 && arrowY < height - 18
-        x: Math.max(8, card.window.paneX + card.rows.width - Look.rowEnd - Look.rowButton - 10 - width)
+        x: Theme.isRtl
+            ? Math.min(card.width - width - 8, card.window.paneX + Look.rowEnd + Look.rowButton + 10)
+            : Math.max(8, card.window.paneX + card.rows.width - Look.rowEnd - Look.rowButton - 10 - width)
         y: Math.max(Look.toolbar + 6, Math.min(card.height - height - 12, card.rows.rowTop(card.key) + Look.boxMid - 38))
         width: 300
         height: column.height + 26
@@ -215,6 +219,7 @@ Item {
             Rectangle { y: 6; width: parent.width; height: 0.5; color: Look.divider }
         }
         component Name: Label {
+            anchors.left: parent.left
             width: 68
             horizontalAlignment: Text.AlignRight
             font.pixelSize: 11
@@ -223,9 +228,11 @@ Item {
 
         Column {
             id: column
-            x: 16
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 16
+            anchors.rightMargin: 16
             y: 13
-            width: parent.width - 32
             spacing: 3
 
             Item {
@@ -233,8 +240,10 @@ Item {
                 height: 20
                 TextInput {
                     id: titleField
+                    anchors.left: parent.left
                     width: parent.width - 28
                     height: parent.height
+                    horizontalAlignment: TextInput.AlignLeft
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     font.family: Theme.uiFont
@@ -280,6 +289,7 @@ Item {
             TextEdit {
                 id: notesField
                 width: parent.width
+                horizontalAlignment: TextEdit.AlignLeft
                 wrapMode: TextEdit.Wrap
                 font.family: Theme.uiFont
                 font.pixelSize: 12
@@ -298,6 +308,9 @@ Item {
                 }
                 Label {
                     visible: notesField.text === ""
+                    anchors.left: parent.left
+                    width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Notes")
                     font.pixelSize: 12
                     color: Look.faint
@@ -307,6 +320,7 @@ Item {
                 id: tagsField
                 width: parent.width
                 height: 18
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 clip: true
                 font.family: Theme.uiFont
@@ -332,7 +346,10 @@ Item {
                 }
                 Label {
                     visible: tagsField.text === ""
+                    anchors.left: parent.left
+                    width: parent.width
                     height: parent.height
+                    horizontalAlignment: Text.AlignLeft
                     verticalAlignment: Text.AlignVCenter
                     text: qsTr("Add Tags")
                     font.pixelSize: 12
@@ -344,8 +361,10 @@ Item {
                 height: 18
                 TextInput {
                     id: urlField
+                    anchors.left: parent.left
                     width: parent.width - (text.trim() !== "" ? 22 : 0)
                     height: parent.height
+                    horizontalAlignment: TextInput.AlignLeft
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
                     font.family: Theme.uiFont
@@ -371,7 +390,10 @@ Item {
                     }
                     Label {
                         visible: urlField.text === ""
+                        anchors.left: parent.left
+                        width: parent.width
                         height: parent.height
+                        horizontalAlignment: Text.AlignLeft
                         verticalAlignment: Text.AlignVCenter
                         text: qsTr("Add URL")
                         font.pixelSize: 12
@@ -408,7 +430,8 @@ Item {
                 height: 22
                 Name { text: qsTr("remind me"); anchors.verticalCenter: parent.verticalCenter }
                 PrefCheck {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     box: 14
                     size: 12
@@ -429,7 +452,8 @@ Item {
                 width: parent.width
                 height: 22
                 PrefCheck {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     box: 14
                     size: 12
@@ -460,9 +484,10 @@ Item {
                 height: 24
                 Name { text: qsTr("repeat"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: {
                         const base = Logic.repeats.map(it => {
@@ -499,7 +524,8 @@ Item {
                 Name { text: qsTr("on"); anchors.verticalCenter: parent.verticalCenter }
                 RepeatWeekdaysPickerBar {
                     objectName: "repeatWeekdaysPicker"
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
                     anchors.verticalCenter: parent.verticalCenter
                     width: 169
                     height: 23
@@ -516,9 +542,10 @@ Item {
                 height: 24
                 Name { text: qsTr("early"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: Logic.earlyOptions.map(it => {
                         if (!it || it.text === undefined) return it;
@@ -550,9 +577,10 @@ Item {
                 height: 24
                 Name { text: qsTr("priority"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: [{ text: qsTr("None"), value: "none" }, {}, { text: qsTr("Low"), value: "low" }, { text: qsTr("Medium"), value: "medium" }, { text: qsTr("High"), value: "high" }]
                     current: card.priority
@@ -564,9 +592,10 @@ Item {
                 height: 24
                 Name { text: qsTr("list"); anchors.verticalCenter: parent.verticalCenter }
                 PrefPopup {
-                    x: 78
+                    anchors.left: parent.left
+                    anchors.leftMargin: 78
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - x
                     small: true
                     items: card.window.order.map(list => ({ text: list.name, value: list.id }))
                     current: card.at?.list.id ?? ""

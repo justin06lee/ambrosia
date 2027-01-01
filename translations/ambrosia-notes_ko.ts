@@ -864,5 +864,13 @@
       <source>The file isn’t in a format that Notes can import.</source>
       <translation>메모에서 가져올 수 있는 포맷의 파일이 아닙니다.</translation>
     </message>
+    <message>
+      <source>Set a password to encrypt “%1” on disk.</source>
+      <translation>디스크에서 “%1”을(를) 암호화할 암호를 설정하십시오.</translation>
+    </message>
+    <message>
+      <source>Enter the password to remove encryption from “%1”.</source>
+      <translation>“%1”의 암호화를 제거하려면 암호를 입력하십시오.</translation>
+    </message>
 </context>
 </TS>

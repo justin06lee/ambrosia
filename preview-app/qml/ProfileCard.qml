@@ -8,6 +8,8 @@ import Preview
 // heading, "ColorSync Profile:" pop-up button, Cancel and OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var window
     property bool dark: Theme.dark
@@ -118,7 +120,10 @@ Item {
 
         // Bold heading (x=20, y=20.5, 13 pt Bold)
         Text {
-            x: 20; y: 20.5; width: 386
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20.5; width: 386
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Assign ColorSync Profile to Image")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -131,7 +136,11 @@ Item {
 
         // "ColorSync Profile:" label (x=21, y=59.5, 13 pt Regular)
         Text {
-            x: 21; y: 59.5
+            id: profileLabel
+            anchors.left: parent.left
+            anchors.leftMargin: 21
+            y: 59.5
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("ColorSync Profile:")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -142,16 +151,23 @@ Item {
             renderType: Text.NativeRendering
         }
 
-        // Profile pop-up button (x=149.5, y=55, w=384.5, h=24, r=6)
+        // Profile pop-up button (x=149.5, y=55, w=384.5, h=24, r=6; widens gap cleanly for longer Arabic label)
         Rectangle {
-            x: 149.5; y: 55; width: 384.5; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: Math.max(149.5, 21 + profileLabel.implicitWidth + 10)
+            anchors.right: parent.right
+            anchors.rightMargin: 20
+            y: 55; height: 24; radius: 6
             color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
-                x: 11.5
-                width: parent.width - 32
+                anchors.left: parent.left
+                anchors.leftMargin: 11.5
+                anchors.right: parent.right
+                anchors.rightMargin: 20.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: sheet.profileLabel(sheet.profile)
                 textFormat: Text.PlainText
@@ -202,7 +218,9 @@ Item {
         Rectangle {
             visible: sheet.menuOpen
             z: 30
-            x: 149; y: 81; width: 385
+            anchors.left: parent.left
+            anchors.leftMargin: 149
+            y: 81; width: 385
             height: popCol.implicitHeight + 8
             radius: 7
             color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
@@ -211,7 +229,11 @@ Item {
 
             Column {
                 id: popCol
-                x: 4; y: 4; width: parent.width - 8
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+                y: 4
                 Repeater {
                     model: sheet.profiles
                     delegate: Rectangle {
@@ -219,7 +241,13 @@ Item {
                         width: parent.width; height: 22; radius: 4
                         color: itemMa.containsMouse ? "#017aff" : "transparent"
                         Text {
-                            x: 18; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: 8
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
                             text: sheet.profileLabel(modelData)
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
@@ -228,7 +256,9 @@ Item {
                         }
                         Text {
                             visible: modelData === sheet.profile
-                            x: 5; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 5
+                            anchors.verticalCenter: parent.verticalCenter
                             text: "✓"
                             font.family: Theme.uiFont; font.pixelSize: 11
                             color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
@@ -250,7 +280,9 @@ Item {
 
         // Cancel button (x=390, y=93, w=66, h=24, r=6.5)
         Rectangle {
-            x: 390; y: 93; width: 66; height: 24; radius: 6.5
+            anchors.left: parent.left
+            anchors.leftMargin: 390
+            y: 93; width: 66; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -269,7 +301,9 @@ Item {
 
         // OK button (x=468, y=93, w=66, h=24, r=6.5)
         Rectangle {
-            x: 468; y: 93; width: 66; height: 24; radius: 6.5
+            anchors.left: parent.left
+            anchors.leftMargin: 468
+            y: 93; width: 66; height: 24; radius: 6.5
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? Theme.accent.pressed : (Theme.accentName === "blue" ? "#007aff" : Theme.accent.bg)
             Text {

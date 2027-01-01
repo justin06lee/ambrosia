@@ -864,5 +864,13 @@
       <source>The file isn’t in a format that Notes can import.</source>
       <translation>الملف ليس بتنسيق يمكن للملاحظات استيراده.</translation>
     </message>
+    <message>
+      <source>Set a password to encrypt “%1” on disk.</source>
+      <translation>عيّن كلمة سر لتشفير «%1» على القرص.</translation>
+    </message>
+    <message>
+      <source>Enter the password to remove encryption from “%1”.</source>
+      <translation>أدخل كلمة السر لإزالة التشفير عن «%1».</translation>
+    </message>
 </context>
 </TS>
