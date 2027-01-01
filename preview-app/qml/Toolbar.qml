@@ -74,14 +74,16 @@ Item {
                 visible: sidebarBtn.activeFocus && toolbar.ready
             }
             Glyph {
-                x: 8.5
+                anchors.left: parent.left
+                anchors.leftMargin: 8.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "sidebar"
                 size: 21
                 color: !toolbar.ready ? Look.glyphOff : toolbar.window.looksActive ? Look.glyph : Look.glyphInactive
             }
             Glyph {
-                x: 32.5
+                anchors.left: parent.left
+                anchors.leftMargin: 32.5
                 anchors.verticalCenter: parent.verticalCenter
                 name: "chevronDown"
                 size: 11.5
@@ -156,7 +158,7 @@ Item {
                 color: Look.dark ? "#bdbdbb" : "#e2e2e2"
             }
             Column {
-                x: 2.5; y: 5; spacing: 1.5
+                anchors.left: parent.left; anchors.leftMargin: 2.5; y: 5; spacing: 1.5
                 Rectangle { width: 8; height: 1; color: "#9e9e9e" }
                 Rectangle { width: 9; height: 1; color: "#9e9e9e" }
                 Rectangle { width: 6; height: 1; color: "#9e9e9e" }
@@ -271,7 +273,8 @@ Item {
 
                     Rectangle {
                         visible: parent.index > 0
-                        x: -0.5
+                        anchors.left: parent.left
+                        anchors.leftMargin: -0.5
                         anchors.verticalCenter: parent.verticalCenter
                         width: 1
                         height: 20
@@ -302,7 +305,8 @@ Item {
                 width: 37.5
                 height: Look.control
                 Rectangle {
-                    x: -0.5
+                    anchors.left: parent.left
+                    anchors.leftMargin: -0.5
                     anchors.verticalCenter: parent.verticalCenter
                     width: 1
                     height: 20

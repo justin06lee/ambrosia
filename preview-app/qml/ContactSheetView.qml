@@ -177,7 +177,8 @@ Item {
         }
 
         Label {
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             text: sheet.pdf
                 ? (sheet.count === 1 ? qsTr("1 page") : qsTr("%1 pages").arg(sheet.count))
@@ -187,6 +188,8 @@ Item {
         }
 
         Row {
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             anchors.right: parent.right
             anchors.rightMargin: 14
             anchors.verticalCenter: parent.verticalCenter

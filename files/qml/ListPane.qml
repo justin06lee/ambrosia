@@ -35,9 +35,11 @@ FocusScope {
     readonly property real secondaryW: searchColumns ? (dateW + kindW) : (effDateW + effSizeW + effKindW)
     readonly property real tableRight: Math.max(stripeRight - 1, minNameEnd + secondaryW)
     readonly property real tableStripeRight: tableRight + 1
-    readonly property real maxScrollX: Math.max(0, tableStripeRight + Finder.rowInsetRight - width)
+    readonly property real tableW: tableStripeRight + Finder.rowInsetRight
+    readonly property real maxScrollX: Math.max(0, tableW - width)
     property real scrollX: 0
     onMaxScrollXChanged: if (scrollX > maxScrollX) scrollX = maxScrollX
+    readonly property real scrollOffsetX: Theme.isRtl ? (width - tableW + scrollX) : (-scrollX)
     // In Open/Save panels macOS 27.3 orders columns: Name | Size | Kind | Date Added.
     readonly property real dateX: isPanel ? (tableRight - effDateW) : (sizeX - effDateW)
     readonly property real kindX: isPanel ? (dateX - effKindW) : (tableRight - effKindW)
@@ -168,8 +170,8 @@ FocusScope {
             clip: true
 
             Item {
-                x: -pane.scrollX
-                width: pane.tableStripeRight + Finder.rowInsetRight
+                x: pane.scrollOffsetX
+                width: pane.tableW
                 height: parent.height
 
                 Repeater {
@@ -181,8 +183,9 @@ FocusScope {
                         readonly property bool sorted: pane.model.sortColumn === modelData.column
                         readonly property real textX: modelData.textX
                         readonly property real end: modelData.end
-                        x: modelData.left
-                        width: end - x
+                        anchors.left: parent.left
+                        anchors.leftMargin: modelData.left
+                        width: end - modelData.left
                         height: header.height
                         activeFocusOnTab: true
                         Accessible.role: Accessible.ColumnHeader
@@ -214,10 +217,13 @@ FocusScope {
                         }
 
                         Label {
-                            x: column.textX - column.x
-                            width: column.width - x - (column.sorted ? 20 : 4)
+                            anchors.left: parent.left
+                            anchors.leftMargin: column.textX - column.modelData.left
+                            anchors.right: parent.right
+                            anchors.rightMargin: column.sorted ? 20 : 4
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.verticalCenterOffset: 1.5
+                            horizontalAlignment: Text.AlignLeft
                             text: column.modelData.title
                             style: Theme.text.caption
                             elide: Text.ElideRight
@@ -236,6 +242,7 @@ FocusScope {
                         }
                         Rectangle {
                             visible: column.index > 0
+                            anchors.left: parent.left
                             y: 8
                             width: 1
                             height: 16
@@ -243,7 +250,7 @@ FocusScope {
                         }
                         TapHandler {
                             onTapped: (point) => {
-                                if (column.index > 0 && point.position.x < 5)
+                                if (column.index > 0 && (Theme.isRtl ? (column.width - point.position.x < 5) : (point.position.x < 5)))
                                     return; // the divider
                                 const col = column.modelData.column;
                                 if (pane.finder && typeof pane.finder.sortBy === "function") {
@@ -256,10 +263,11 @@ FocusScope {
                                 }
                             }
                         }
-                        // The divider on the column's left: drag to resize.
+                        // The divider on the column's leading edge: drag to resize.
                         Item {
                             visible: column.index > 0
-                            x: -4
+                            anchors.left: parent.left
+                            anchors.leftMargin: -4
                             width: 9
                             height: parent.height
                             HoverHandler { cursorShape: Qt.SizeHorCursor }
@@ -268,14 +276,15 @@ FocusScope {
                                 yAxis.enabled: false
                                 cursorShape: Qt.SizeHorCursor
                                 onActiveChanged: if (active) pane.startResize()
-                                onTranslationChanged: if (active) pane.resize(column.index, translation.x)
+                                onTranslationChanged: if (active) pane.resize(column.index, Theme.isRtl ? -translation.x : translation.x)
                             }
                         }
                     }
                 }
-                // Rightmost column edge divider (end of Kind column, x = tableRight).
+                // Trailing column edge divider (end of Kind column, logical offset = tableRight).
                 Rectangle {
-                    x: pane.tableRight
+                    anchors.left: parent.left
+                    anchors.leftMargin: pane.tableRight
                     y: 8
                     width: 1
                     height: 16
@@ -392,7 +401,8 @@ FocusScope {
                 Rectangle {
                     required property int index
                     readonly property real phase: (list.contentY + list.topMargin - list.originY) % (2 * pane.rowH)
-                    x: pane.stripeLeft
+                    anchors.left: parent.left
+                    anchors.leftMargin: pane.stripeLeft
                     width: pane.stripeRight - pane.stripeLeft
                     y: list.topMargin + (2 * index + 1) * pane.rowH - phase
                     height: pane.rowH
@@ -425,7 +435,8 @@ FocusScope {
                 width: list.width
                 height: 26
                 Rectangle {
-                    x: pane.stripeLeft
+                    anchors.left: parent.left
+                    anchors.leftMargin: pane.stripeLeft
                     width: pane.stripeRight - pane.stripeLeft
                     height: parent.height
                     color: Finder.listGround
@@ -450,15 +461,18 @@ FocusScope {
             }
 
             // Whether a point in a row is on its disclosure triangle, or its name.
+            function logicalX(x) {
+                return Theme.isRtl ? (list.width - x + pane.scrollX) : (x + pane.scrollX);
+            }
             function onTriangle(row, x) {
                 if (row < 0 || !pane.model.isDirAt(row))
                     return false;
                 const depth = list.itemAtIndex(row)?.depth ?? 0;
-                return Math.abs((x + pane.scrollX) - (Finder.disclosureX + depth * Finder.indent)) <= 9;
+                return Math.abs(logicalX(x) - (Finder.disclosureX + depth * Finder.indent)) <= 9;
             }
             function onName(row, x) {
                 const item = list.itemAtIndex(row);
-                const sx = x + pane.scrollX;
+                const sx = logicalX(x);
                 return item !== null && sx >= item.nameStart && sx <= item.nameEnd;
             }
 
@@ -496,15 +510,16 @@ FocusScope {
                 required property string thumb
                 readonly property bool selected: pane.finder.selected[index] === true || (pane.dropRow === index && !pane.finder.springDim)
                 readonly property bool renaming: pane.finder.renaming && pane.finder.editing.toString() === url.toString()
-                readonly property real nameStart: nameLabel.x
-                readonly property real nameEnd: nameLabel.x + nameLabel.paintedWidth
+                readonly property real nameStart: Finder.nameText + (pane.largeIcon ? 16 : 0) + rowItem.indent
+                readonly property real nameEnd: nameStart + nameLabel.paintedWidth
 
                 width: list.width
                 height: pane.rowH
                 clip: true
 
                 Rectangle {
-                    x: pane.stripeLeft
+                    anchors.left: parent.left
+                    anchors.leftMargin: pane.stripeLeft
                     width: pane.stripeRight - pane.stripeLeft
                     height: parent.height
                     radius: Finder.rowRadius
@@ -518,35 +533,38 @@ FocusScope {
 
                 Item {
                     id: rowScroll
-                    x: -pane.scrollX
-                    width: pane.tableStripeRight + Finder.rowInsetRight
+                    x: pane.scrollOffsetX
+                    width: pane.tableW
                     height: parent.height
 
                 Glyph {
                     visible: rowItem.isDir
-                    x: Finder.disclosureX + rowItem.indent - width / 2
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.disclosureX + rowItem.indent - width / 2
                     anchors.verticalCenter: parent.verticalCenter
                     name: "disclosure"
                     size: 14
                     color: rowItem.softInk
-                    rotation: rowItem.expanded ? 90 : 0
+                    rotation: rowItem.expanded ? 90 : (Theme.isRtl ? 180 : 0)
                     Behavior on rotation {
                         enabled: !list.moving
                         NumberAnimation { duration: Theme.reduceMotion ? 0 : Theme.fade.base; easing.type: Easing.OutCubic }
                     }
                 }
                 FileIcon {
-                    x: Finder.nameText - 21 + rowItem.indent
+                    anchors.left: parent.left
+                    anchors.leftMargin: Finder.nameText - 21 + rowItem.indent
                     anchors.verticalCenter: parent.verticalCenter
                     size: pane.largeIcon ? 32 : Finder.listIcon
                     kind: rowItem.isDir ? "folder" : "document"
                     thumb: pane.finder.showIconPreview ? rowItem.thumb : ""
                     tint: rowItem.isDir && rowItem.tags.length > 0 ? rowItem.tags[0] : ""
                 }
-                // Its tags, at the end of the Name column.
+                // Its tags, at the trailing end of the Name column.
                 TagDots {
                     id: dots
-                    x: pane.nameEnd - 8.5 - width
+                    anchors.left: parent.left
+                    anchors.leftMargin: pane.nameEnd - 8.5 - width
                     anchors.verticalCenter: parent.verticalCenter
                     colors: rowItem.tags
                     ring: rowItem.selected ? (pane.finder.looksActive ? Theme.accent.bg : Finder.selectionInactive)
@@ -555,10 +573,12 @@ FocusScope {
                 Label {
                     id: nameLabel
                     visible: !rowItem.renaming
-                    x: Finder.nameText + (pane.largeIcon ? 16 : 0) + rowItem.indent
-                    width: Math.max(0, pane.nameEnd - x - 8 - (dots.width > 0 ? dots.width + 8 : 0))
+                    anchors.left: parent.left
+                    anchors.leftMargin: rowItem.nameStart
+                    width: Math.max(0, pane.nameEnd - rowItem.nameStart - 8 - (dots.width > 0 ? dots.width + 8 : 0))
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     font.pixelSize: pane.rowTextSize
                     font.weight: 400
                     text: rowItem.displayName
@@ -567,8 +587,9 @@ FocusScope {
                 }
                 Loader {
                     active: rowItem.renaming
-                    x: nameLabel.x - 5
-                    width: Math.min(item ? item.implicitWidth : 0, Math.max(0, pane.nameEnd - x - 4))
+                    anchors.left: parent.left
+                    anchors.leftMargin: rowItem.nameStart - 5
+                    width: Math.min(item ? item.implicitWidth : 0, Math.max(0, pane.nameEnd - (rowItem.nameStart - 5) - 4))
                     height: Math.min(Finder.row, pane.rowH) - 2
                     anchors.verticalCenter: parent.verticalCenter
                     sourceComponent: RenameField {
@@ -579,7 +600,8 @@ FocusScope {
                 }
                 Label {
                     visible: pane.searchColumns || pane.finder.listShowDate
-                    x: (pane.searchColumns ? pane.openedX : pane.dateX) + (pane.isPanel ? 7.5 : 8.5)
+                    anchors.left: parent.left
+                    anchors.leftMargin: (pane.searchColumns ? pane.openedX : pane.dateX) + (pane.isPanel ? 7.5 : 8.5)
                     width: Math.max(0, pane.dateW - 14)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
@@ -592,7 +614,8 @@ FocusScope {
                 }
                 Label {
                     visible: !pane.searchColumns && pane.finder.listShowSize
-                    x: pane.sizeX + 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: pane.sizeX + 6
                     width: Math.max(0, pane.sizeW - 12)
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
@@ -607,10 +630,12 @@ FocusScope {
                 Label {
                     id: kindLabel
                     visible: pane.searchColumns || pane.finder.listShowKind
-                    x: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: (pane.searchColumns ? pane.kindSearchX : pane.kindX) + 8
                     width: pane.kindW - 12
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
+                    horizontalAlignment: Text.AlignLeft
                     font.pixelSize: pane.rowTextSize
                     font.weight: 400
                     text: kindFull.width > width ? rowItem.kindShort : rowItem.kind
