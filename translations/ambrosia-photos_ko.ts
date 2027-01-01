@@ -1054,5 +1054,201 @@
       <source>Vivid Warm</source>
       <translation>선명하고 따뜻하게</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 bytes</source>
+        <translation>%1바이트</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>1바이트</translation>
+    </message>
+    <message>
+        <source>Audio Files (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;All Files (*)</source>
+        <translation>오디오 파일 (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Choose Slideshow Music</source>
+        <translation>슬라이드쇼 음악 선택</translation>
+    </message>
+    <message>
+        <source>Couldn’t duplicate selected photos. Check folder permissions and disk space.</source>
+        <translation>선택한 사진을 복제할 수 없습니다. 폴더 권한 및 디스크 공간을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t print %1 photos: %2.</source>
+        <translation>사진 %1장을 프린트할 수 없습니다: %2.</translation>
+    </message>
+    <message>
+        <source>Couldn’t print 1 photo: %1.</source>
+        <translation>사진 1장을 프린트할 수 없습니다: %1.</translation>
+    </message>
+    <message>
+        <source>Couldn’t render merged photo edits. No duplicate photos were removed.</source>
+        <translation>병합된 사진 편집 내용을 렌더링할 수 없습니다. 중복 항목이 제거되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t render saved edits for “%1” — slideshow export canceled.</source>
+        <translation>“%1”의 저장된 편집 내용을 렌더링할 수 없어 슬라이드쇼 내보내기가 취소되었습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t render saved edits for “%1”.</source>
+        <translation>“%1”의 저장된 편집 내용을 렌더링할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save %1. Check disk space and permissions.</source>
+        <translation>%1을(를) 저장할 수 없습니다. 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save Photos library: library.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>사진 보관함을 저장할 수 없습니다: library.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t write merged photo edits. No duplicate photos were removed.</source>
+        <translation>병합된 사진 편집 내용을 기록할 수 없습니다. 중복 항목이 제거되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t write rendered photo edits.</source>
+        <translation>렌더링된 사진 편집 내용을 기록할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Export Slideshow</source>
+        <translation>슬라이드쇼 내보내기</translation>
+    </message>
+    <message>
+        <source>MPEG-4 Movie (*.mp4)</source>
+        <translation>MPEG-4 동영상 (*.mp4)</translation>
+    </message>
+    <message>
+        <source>No such picture</source>
+        <translation>해당 사진이 없음</translation>
+    </message>
+    <message>
+        <source>Playing a slideshow</source>
+        <translation>슬라이드쇼 재생 중</translation>
+    </message>
+    <message>
+        <source>Showing original — saved edits couldn’t be rendered.</source>
+        <translation>원본 표시 중 — 저장된 편집 내용을 렌더링할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The library folder “%1” couldn’t be read.</source>
+        <translation>보관함 폴더 “%1”을(를) 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The picture can't be read</source>
+        <translation>사진을 읽을 수 없음</translation>
+    </message>
+    <message>
+        <source>Untitled Folder</source>
+        <translation>무제 폴더</translation>
+    </message>
+    <message>
+        <source>album</source>
+        <translation>앨범</translation>
+    </message>
+    <message>
+        <source>album folder</source>
+        <translation>앨범 폴더</translation>
+    </message>
+    <message>
+        <source>album order</source>
+        <translation>앨범 순서</translation>
+    </message>
+    <message>
+        <source>caption</source>
+        <translation>캡션</translation>
+    </message>
+    <message>
+        <source>date and time changes</source>
+        <translation>날짜 및 시간 변경 사항</translation>
+    </message>
+    <message>
+        <source>deleted album</source>
+        <translation>삭제된 앨범</translation>
+    </message>
+    <message>
+        <source>deleted folder</source>
+        <translation>삭제된 폴더</translation>
+    </message>
+    <message>
+        <source>deleted smart album</source>
+        <translation>삭제된 스마트 앨범</translation>
+    </message>
+    <message>
+        <source>duplicated photo metadata</source>
+        <translation>복제된 사진 메타데이터</translation>
+    </message>
+    <message>
+        <source>favorites</source>
+        <translation>즐겨찾기</translation>
+    </message>
+    <message>
+        <source>hidden photos</source>
+        <translation>가려진 사진</translation>
+    </message>
+    <message>
+        <source>keywords</source>
+        <translation>키워드</translation>
+    </message>
+    <message>
+        <source>library metadata after deleting photos</source>
+        <translation>사진 삭제 후 보관함 메타데이터</translation>
+    </message>
+    <message>
+        <source>merged duplicate metadata</source>
+        <translation>병합된 중복 항목 메타데이터</translation>
+    </message>
+    <message>
+        <source>new album</source>
+        <translation>새로운 앨범</translation>
+    </message>
+    <message>
+        <source>new folder</source>
+        <translation>새로운 폴더</translation>
+    </message>
+    <message>
+        <source>new smart album</source>
+        <translation>새로운 스마트 앨범</translation>
+    </message>
+    <message>
+        <source>photo edits</source>
+        <translation>사진 편집 내용</translation>
+    </message>
+    <message>
+        <source>removed keyword</source>
+        <translation>제거된 키워드</translation>
+    </message>
+    <message>
+        <source>renamed album</source>
+        <translation>이름이 변경된 앨범</translation>
+    </message>
+    <message>
+        <source>renamed folder</source>
+        <translation>이름이 변경된 폴더</translation>
+    </message>
+    <message>
+        <source>renamed keyword</source>
+        <translation>이름이 변경된 키워드</translation>
+    </message>
+    <message>
+        <source>renamed smart album</source>
+        <translation>이름이 변경된 스마트 앨범</translation>
+    </message>
+    <message>
+        <source>reverted edits</source>
+        <translation>되돌린 편집 내용</translation>
+    </message>
+    <message>
+        <source>smart album</source>
+        <translation>스마트 앨범</translation>
+    </message>
+    <message>
+        <source>title</source>
+        <translation>제목</translation>
+    </message>
+    <message>
+        <source>… and %1 more</source>
+        <translation> 외 %1개</translation>
+    </message>
+</context>
 </TS>

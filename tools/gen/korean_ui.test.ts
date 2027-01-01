@@ -2386,4 +2386,67 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
         }
     });
+
+    test("Round AIH: Wave 2 native apps (Mail, Messages, Photos, Music) localize user-facing C++ runtime strings with 1:1 KO & AR catalog coverage", () => {
+        const groups: Record<string, string[]> = {
+            mail: [
+                "mail/src/app.cpp",
+                "mail/src/imap_client.cpp",
+                "mail/src/smtp_url.h",
+                "mail/src/store.cpp",
+            ],
+            messages: [
+                "messages/src/app.cpp",
+                "messages/src/client.cpp",
+            ],
+            photos: [
+                "photos/src/app.cpp",
+                "photos/src/library.cpp",
+                "photos/src/thumbs.cpp",
+            ],
+            music: [
+                "music/src/app.cpp",
+                "music/src/library.cpp",
+            ],
+        };
+
+        const msgClient = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        expect(msgClient).toContain('QCoreApplication::translate("Ambrosia", "📷 Photo")');
+        expect(msgClient).toContain('QCoreApplication::translate("Ambrosia", "Not connected to relay")');
+        expect(msgClient).not.toContain("Not connected to Mac relay");
+        expect(msgClient).not.toContain("Connecting to Mac…");
+
+        const mailApp = readFileSync(join(ROOT, "mail/src/app.cpp"), "utf8");
+        expect(mailApp).toContain('QCoreApplication::translate("Ambrosia", "Attach Files")');
+        expect(mailApp).toContain('QCoreApplication::translate("Ambrosia", "(No Subject)")');
+        expect(readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8")).toContain('QCoreApplication::translate("Ambrosia", "Welcome to Mail")');
+
+        const photosLib = readFileSync(join(ROOT, "photos/src/library.cpp"), "utf8");
+        expect(photosLib).toContain('QCoreApplication::translate("Ambrosia", "Untitled Smart Album")');
+        expect(photosLib).toContain('QCoreApplication::translate("Ambrosia", "Couldn’t print 1 photo: %1.")');
+
+        const musicLib = readFileSync(join(ROOT, "music/src/library.cpp"), "utf8");
+        expect(musicLib).toContain('QCoreApplication::translate("Ambrosia", "Unknown Artist")');
+        expect(musicLib).toContain('QCoreApplication::translate("Ambrosia", "Untitled Playlist")');
+        // Untagged check must happen before localized fallback so untagged tracks still avoid cross-track art collision.
+        expect(musicLib).toContain("const bool untagged = (artist.isEmpty() && album.isEmpty());");
+
+        const unesc = (s: string) => s.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+        for (const [domain, files] of Object.entries(groups)) {
+            const keys = new Set<string>();
+            for (const rel of files) {
+                const src = readFileSync(join(ROOT, rel), "utf8");
+                for (const m of src.matchAll(/\btr\(\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(unesc(m[1]!));
+                for (const m of src.matchAll(/QCoreApplication::translate\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(unesc(m[1]!));
+            }
+            const ko = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ko.ts`)).map(e => e.source));
+            const ar = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ar.ts`)).map(e => e.source));
+            const missingKo = [...keys].filter(k => !ko.has(k));
+            const missingAr = [...keys].filter(k => !ar.has(k));
+            expect(missingKo, `${domain} KO missing C++ keys: ${missingKo.join(", ")}`).toEqual([]);
+            expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
+        }
+    });
 });

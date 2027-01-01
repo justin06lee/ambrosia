@@ -1054,5 +1054,201 @@
       <source>Vivid Warm</source>
       <translation>زاهي دافئ</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 bytes</source>
+        <translation>%1 بايت</translation>
+    </message>
+    <message>
+        <source>1 byte</source>
+        <translation>1 بايت</translation>
+    </message>
+    <message>
+        <source>Audio Files (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;All Files (*)</source>
+        <translation>ملفات صوتية (*.mp3 *.m4a *.aac *.wav *.flac *.ogg *.opus);;جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Choose Slideshow Music</source>
+        <translation>اختيار موسيقى عرض الشرائح</translation>
+    </message>
+    <message>
+        <source>Couldn’t duplicate selected photos. Check folder permissions and disk space.</source>
+        <translation>تعذر تكرار الصور المحددة. تحقق من أذونات المجلد ومساحة القرص.</translation>
+    </message>
+    <message>
+        <source>Couldn’t print %1 photos: %2.</source>
+        <translation>تعذرت طباعة %1 صور: %2.</translation>
+    </message>
+    <message>
+        <source>Couldn’t print 1 photo: %1.</source>
+        <translation>تعذرت طباعة صورة واحدة: %1.</translation>
+    </message>
+    <message>
+        <source>Couldn’t render merged photo edits. No duplicate photos were removed.</source>
+        <translation>تعذر معالجة تعديلات الصورة المدمجة. لم تتم إزالة أي صور مكررة.</translation>
+    </message>
+    <message>
+        <source>Couldn’t render saved edits for “%1” — slideshow export canceled.</source>
+        <translation>تعذرت معالجة التعديلات المحفوظة لـ «%1» — تم إلغاء تصدير عرض الشرائح.</translation>
+    </message>
+    <message>
+        <source>Couldn’t render saved edits for “%1”.</source>
+        <translation>تعذرت معالجة التعديلات المحفوظة لـ «%1».</translation>
+    </message>
+    <message>
+        <source>Couldn’t save %1. Check disk space and permissions.</source>
+        <translation>تعذر حفظ %1. تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save Photos library: library.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ مكتبة الصور: ملف library.json غير قابل للقراءة أو تالف وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t write merged photo edits. No duplicate photos were removed.</source>
+        <translation>تعذرت كتابة تعديلات الصورة المدمجة. لم تتم إزالة أي صور مكررة.</translation>
+    </message>
+    <message>
+        <source>Couldn’t write rendered photo edits.</source>
+        <translation>تعذرت كتابة تعديلات الصورة المعالجة.</translation>
+    </message>
+    <message>
+        <source>Export Slideshow</source>
+        <translation>تصدير عرض الشرائح</translation>
+    </message>
+    <message>
+        <source>MPEG-4 Movie (*.mp4)</source>
+        <translation>فيلم MPEG-4 (*.mp4)</translation>
+    </message>
+    <message>
+        <source>No such picture</source>
+        <translation>لا توجد صورة كهذه</translation>
+    </message>
+    <message>
+        <source>Playing a slideshow</source>
+        <translation>تشغيل عرض شرائح</translation>
+    </message>
+    <message>
+        <source>Showing original — saved edits couldn’t be rendered.</source>
+        <translation>عرض الأصل — تعذرت معالجة التعديلات المحفوظة.</translation>
+    </message>
+    <message>
+        <source>The library folder “%1” couldn’t be read.</source>
+        <translation>تعذرت قراءة مجلد المكتبة «%1».</translation>
+    </message>
+    <message>
+        <source>The picture can't be read</source>
+        <translation>تعذرت قراءة الصورة</translation>
+    </message>
+    <message>
+        <source>Untitled Folder</source>
+        <translation>مجلد بلا عنوان</translation>
+    </message>
+    <message>
+        <source>album</source>
+        <translation>الألبوم</translation>
+    </message>
+    <message>
+        <source>album folder</source>
+        <translation>مجلد الألبوم</translation>
+    </message>
+    <message>
+        <source>album order</source>
+        <translation>ترتيب الألبوم</translation>
+    </message>
+    <message>
+        <source>caption</source>
+        <translation>التعليق التوضيحي</translation>
+    </message>
+    <message>
+        <source>date and time changes</source>
+        <translation>تغييرات التاريخ والوقت</translation>
+    </message>
+    <message>
+        <source>deleted album</source>
+        <translation>الألبوم المحذوف</translation>
+    </message>
+    <message>
+        <source>deleted folder</source>
+        <translation>المجلد المحذوف</translation>
+    </message>
+    <message>
+        <source>deleted smart album</source>
+        <translation>الألبوم الذكي المحذوف</translation>
+    </message>
+    <message>
+        <source>duplicated photo metadata</source>
+        <translation>بيانات تعريف الصور المكررة</translation>
+    </message>
+    <message>
+        <source>favorites</source>
+        <translation>المفضلة</translation>
+    </message>
+    <message>
+        <source>hidden photos</source>
+        <translation>الصور المخفية</translation>
+    </message>
+    <message>
+        <source>keywords</source>
+        <translation>الكلمات المفتاحية</translation>
+    </message>
+    <message>
+        <source>library metadata after deleting photos</source>
+        <translation>بيانات تعريف المكتبة بعد حذف الصور</translation>
+    </message>
+    <message>
+        <source>merged duplicate metadata</source>
+        <translation>بيانات تعريف التكرارات المدمجة</translation>
+    </message>
+    <message>
+        <source>new album</source>
+        <translation>الألبوم الجديد</translation>
+    </message>
+    <message>
+        <source>new folder</source>
+        <translation>المجلد الجديد</translation>
+    </message>
+    <message>
+        <source>new smart album</source>
+        <translation>الألبوم الذكي الجديد</translation>
+    </message>
+    <message>
+        <source>photo edits</source>
+        <translation>تعديلات الصورة</translation>
+    </message>
+    <message>
+        <source>removed keyword</source>
+        <translation>الكلمة المفتاحية المزالة</translation>
+    </message>
+    <message>
+        <source>renamed album</source>
+        <translation>الألبوم المعاد تسميته</translation>
+    </message>
+    <message>
+        <source>renamed folder</source>
+        <translation>المجلد المعاد تسميته</translation>
+    </message>
+    <message>
+        <source>renamed keyword</source>
+        <translation>الكلمة المفتاحية المعاد تسميتها</translation>
+    </message>
+    <message>
+        <source>renamed smart album</source>
+        <translation>الألبوم الذكي المعاد تسميته</translation>
+    </message>
+    <message>
+        <source>reverted edits</source>
+        <translation>التعديلات التي تم التراجع عنها</translation>
+    </message>
+    <message>
+        <source>smart album</source>
+        <translation>الألبوم الذكي</translation>
+    </message>
+    <message>
+        <source>title</source>
+        <translation>العنوان</translation>
+    </message>
+    <message>
+        <source>… and %1 more</source>
+        <translation>… و%1 أخرى</translation>
+    </message>
+</context>
 </TS>

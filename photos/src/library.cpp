@@ -150,7 +150,7 @@ QString bytes(qint64 count)
     if (count < 0)
         count = 0;
     if (count < 1000)
-        return count == 1 ? QStringLiteral("1 byte") : QStringLiteral("%1 bytes").arg(count);
+        return count == 1 ? QCoreApplication::translate("Ambrosia", "1 byte") : QCoreApplication::translate("Ambrosia", "%1 bytes").arg(count);
     if (count < 1000 * 1000)
         return QStringLiteral("%1 KB").arg(qRound(count / 1000.0));
     if (count < 1000LL * 1000 * 1000)
@@ -501,7 +501,7 @@ bool Library::save() const
 {
     if (m_corrupt) {
         Q_EMIT const_cast<Library *>(this)->saveError(
-            QStringLiteral("Couldn’t save Photos library: library.json is unreadable or corrupt and was left unchanged."));
+            QCoreApplication::translate("Ambrosia", "Couldn’t save Photos library: library.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonObject kept;
@@ -575,7 +575,7 @@ bool Library::commitSave(const QString &what)
 {
     if (save())
         return true;
-    Q_EMIT saveError(QStringLiteral("Couldn\u2019t save %1. Check disk space and permissions.").arg(what));
+    Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save %1. Check disk space and permissions.").arg(what));
     return false;
 }
 
@@ -651,7 +651,7 @@ void Library::rescan()
             m_scanning = false;
             Q_EMIT scanningChanged();
         }
-        const QString err = QStringLiteral("The library folder “%1” couldn’t be read.").arg(m_root);
+        const QString err = QCoreApplication::translate("Ambrosia", "The library folder “%1” couldn’t be read.").arg(m_root);
         if (auto *app = QCoreApplication::instance()) {
             const QPointer<Library> self(this);
             QMetaObject::invokeMethod(app, [self, err] {
@@ -1152,7 +1152,7 @@ void Library::setFavorite(const QStringList &paths, bool on)
     }
     if (changed.isEmpty())
         return;
-    if (!commitSave(QStringLiteral("favorites"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "favorites"))) {
         m_favorites = prev;
         return;
     }
@@ -1171,7 +1171,7 @@ void Library::setHidden(const QStringList &paths, bool on)
     }
     if (!any)
         return;
-    if (!commitSave(QStringLiteral("hidden photos"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "hidden photos"))) {
         m_hidden = prev;
         return;
     }
@@ -1187,7 +1187,7 @@ void Library::setTitle(const QString &path, const QString &title)
     if (said == prev)
         return;
     said.isEmpty() ? void(m_titles.remove(path)) : void(m_titles.insert(path, said));
-    if (!commitSave(QStringLiteral("title"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "title"))) {
         had ? void(m_titles.insert(path, prev)) : void(m_titles.remove(path));
         return;
     }
@@ -1202,7 +1202,7 @@ void Library::setCaption(const QString &path, const QString &caption)
     if (said == prev)
         return;
     said.isEmpty() ? void(m_captions.remove(path)) : void(m_captions.insert(path, said));
-    if (!commitSave(QStringLiteral("caption"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "caption"))) {
         had ? void(m_captions.insert(path, prev)) : void(m_captions.remove(path));
         return;
     }
@@ -1222,7 +1222,7 @@ void Library::setKeywords(const QString &path, const QStringList &keywords)
     if (clean == prev)
         return;
     clean.isEmpty() ? void(m_keywords.remove(path)) : void(m_keywords.insert(path, clean));
-    if (!commitSave(QStringLiteral("keywords"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "keywords"))) {
         had ? void(m_keywords.insert(path, prev)) : void(m_keywords.remove(path));
         return;
     }
@@ -1272,7 +1272,7 @@ int Library::renameKeywordEverywhere(const QString &oldName, const QString &newN
         }
     }
     if (updated > 0) {
-        if (!commitSave(QStringLiteral("renamed keyword"))) {
+        if (!commitSave(QCoreApplication::translate("Ambrosia", "renamed keyword"))) {
             m_keywords = prev;
             return 0;
         }
@@ -1310,7 +1310,7 @@ int Library::removeKeywordEverywhere(const QString &name)
     for (const QString &k : toErase)
         m_keywords.remove(k);
     if (updated > 0) {
-        if (!commitSave(QStringLiteral("removed keyword"))) {
+        if (!commitSave(QCoreApplication::translate("Ambrosia", "removed keyword"))) {
             m_keywords = prev;
             return 0;
         }
@@ -1346,7 +1346,7 @@ int Library::adjustDateTime(const QStringList &paths, qint64 deltaMs)
         ++updated;
     }
     if (updated > 0) {
-        if (!commitSave(QStringLiteral("date and time changes"))) {
+        if (!commitSave(QCoreApplication::translate("Ambrosia", "date and time changes"))) {
             m_photos = prevPhotos;
             m_rows = prevRows;
             m_adjustedDates = prevDates;
@@ -1382,7 +1382,7 @@ QString Library::newSmartAlbum(const QString &name, const QString &matchMode, co
 {
     SmartAlbum made{
         QUuid::createUuid().toString(QUuid::WithoutBraces).left(8),
-        name.trimmed().isEmpty() ? QStringLiteral("Untitled Smart Album") : name.trimmed(),
+        name.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Untitled Smart Album") : name.trimmed(),
         matchMode.compare(QLatin1String("any"), Qt::CaseInsensitive) == 0 ? QStringLiteral("any") : QStringLiteral("all"),
         {},
     };
@@ -1397,7 +1397,7 @@ QString Library::newSmartAlbum(const QString &name, const QString &matchMode, co
     if (made.rules.isEmpty())
         made.rules.append(SmartRule{QStringLiteral("Photo"), QStringLiteral("is"), QStringLiteral("favorite")});
     m_smartAlbums.append(made);
-    if (!commitSave(QStringLiteral("new smart album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "new smart album"))) {
         m_smartAlbums.removeLast();
         return {};
     }
@@ -1428,7 +1428,7 @@ void Library::updateSmartAlbum(const QString &id, const QString &name, const QSt
     }
     if (target->rules.isEmpty())
         target->rules.append(SmartRule{QStringLiteral("Photo"), QStringLiteral("is"), QStringLiteral("favorite")});
-    if (!commitSave(QStringLiteral("smart album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "smart album"))) {
         *target = prev;
         return;
     }
@@ -1443,7 +1443,7 @@ void Library::renameSmartAlbum(const QString &id, const QString &name)
         return;
     const QString prev = which->name;
     which->name = trimmed;
-    if (!commitSave(QStringLiteral("renamed smart album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "renamed smart album"))) {
         which->name = prev;
         return;
     }
@@ -1455,7 +1455,7 @@ void Library::deleteSmartAlbum(const QString &id)
     for (qsizetype i = 0; i < m_smartAlbums.size(); ++i) {
         if (m_smartAlbums.at(i).id == id) {
             const SmartAlbum removed = m_smartAlbums.takeAt(i);
-            if (!commitSave(QStringLiteral("deleted smart album"))) {
+            if (!commitSave(QCoreApplication::translate("Ambrosia", "deleted smart album"))) {
                 m_smartAlbums.insert(i, removed);
                 return;
             }
@@ -1496,7 +1496,7 @@ QString Library::newAlbum(const QString &name, const QStringList &paths)
             made.photos.append(path);
     }
     m_albums.append(made);
-    if (!commitSave(QStringLiteral("new album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "new album"))) {
         m_albums.removeLast();
         return {};
     }
@@ -1511,7 +1511,7 @@ void Library::renameAlbum(const QString &id, const QString &name)
         return;
     const QString prev = which->name;
     which->name = name.trimmed();
-    if (!commitSave(QStringLiteral("renamed album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "renamed album"))) {
         which->name = prev;
         return;
     }
@@ -1524,7 +1524,7 @@ void Library::deleteAlbum(const QString &id)
     m_albums.removeIf([&](const Album &album) { return album.id == id; });
     if (m_albums.size() == prev.size())
         return;
-    if (!commitSave(QStringLiteral("deleted album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "deleted album"))) {
         m_albums = prev;
         return;
     }
@@ -1546,7 +1546,7 @@ bool Library::addToAlbum(const QString &id, const QStringList &paths)
     }
     if (!any)
         return true;
-    if (!commitSave(QStringLiteral("album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "album"))) {
         which->photos = prev;
         return false;
     }
@@ -1563,7 +1563,7 @@ bool Library::removeFromAlbum(const QString &id, const QStringList &paths)
     which->photos.removeIf([&](const QString &path) { return paths.contains(path); });
     if (which->photos.size() == prev.size())
         return false;
-    if (!commitSave(QStringLiteral("album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "album"))) {
         which->photos = prev;
         return false;
     }
@@ -1598,7 +1598,7 @@ bool Library::insertIntoAlbumAt(const QString &id, const QVariantList &entries)
     }
     if (!any)
         return true;
-    if (!commitSave(QStringLiteral("album"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "album"))) {
         which->photos = prev;
         return false;
     }
@@ -1651,7 +1651,7 @@ void Library::reorderAlbum(const QString &id, const QStringList &movedPaths, int
         return;
     const QStringList prev = which->photos;
     which->photos = reordered;
-    if (!commitSave(QStringLiteral("album order"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "album order"))) {
         which->photos = prev;
         return;
     }
@@ -1675,9 +1675,9 @@ Library::AlbumFolder *Library::albumFolder(const QString &id)
 QString Library::newAlbumFolder(const QString &name)
 {
     const QString clean = name.trimmed();
-    AlbumFolder af{QUuid::createUuid().toString(QUuid::WithoutBraces), clean.isEmpty() ? QStringLiteral("Untitled Folder") : clean};
+    AlbumFolder af{QUuid::createUuid().toString(QUuid::WithoutBraces), clean.isEmpty() ? QCoreApplication::translate("Ambrosia", "Untitled Folder") : clean};
     m_albumFolders.append(af);
-    if (!commitSave(QStringLiteral("new folder"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "new folder"))) {
         m_albumFolders.removeLast();
         return {};
     }
@@ -1693,7 +1693,7 @@ void Library::renameAlbumFolder(const QString &id, const QString &name)
         return;
     const QString prev = af->name;
     af->name = clean;
-    if (!commitSave(QStringLiteral("renamed folder"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "renamed folder"))) {
         af->name = prev;
         return;
     }
@@ -1719,7 +1719,7 @@ void Library::deleteAlbumFolder(const QString &id)
         if (a.folderId == id)
             a.folderId.clear();
     }
-    if (!commitSave(QStringLiteral("deleted folder"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "deleted folder"))) {
         m_albumFolders = prevFolders;
         m_albums = prevAlbums;
         return;
@@ -1744,7 +1744,7 @@ void Library::moveAlbumToFolder(const QString &albumId, const QString &folderId)
         return;
     const QString prev = which->folderId;
     which->folderId = folderId;
-    if (!commitSave(QStringLiteral("album folder"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "album folder"))) {
         which->folderId = prev;
         return;
     }
@@ -1767,7 +1767,7 @@ int Library::trash(const QStringList &paths)
             album.photos.removeAll(path);
     }
     if (gone > 0) {
-        commitSave(QStringLiteral("library metadata after deleting photos"));
+        commitSave(QCoreApplication::translate("Ambrosia", "library metadata after deleting photos"));
         // At once, not when the walk has seen it: the grid closes up.
         QList<Photo> left;
         left.reserve(m_photos.size());
@@ -2354,12 +2354,12 @@ int Library::mergeDuplicateGroup(const QString &key)
         if (inheritedEdits) {
             if (!renderEditStaged(cluster.bestPath, m_edits.value(cluster.bestPath), &outPath, &stagedPath)) {
                 rollbackMeta();
-                Q_EMIT saveError(QStringLiteral("Couldn’t render merged photo edits. No duplicate photos were removed."));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t render merged photo edits. No duplicate photos were removed."));
                 return 0;
             }
             m_editFiles.insert(cluster.bestPath, outPath);
         }
-        if (!commitSave(QStringLiteral("merged duplicate metadata"))) {
+        if (!commitSave(QCoreApplication::translate("Ambrosia", "merged duplicate metadata"))) {
             if (!stagedPath.isEmpty())
                 QFile::remove(stagedPath);
             rollbackMeta();
@@ -2371,7 +2371,7 @@ int Library::mergeDuplicateGroup(const QString &key)
                 QFile::remove(stagedPath);
                 rollbackMeta();
                 save();
-                Q_EMIT saveError(QStringLiteral("Couldn’t write merged photo edits. No duplicate photos were removed."));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t write merged photo edits. No duplicate photos were removed."));
                 return 0;
             }
             if (!prevEditFile.isEmpty() && prevEditFile != outPath)
@@ -2429,7 +2429,7 @@ int Library::mergeAllDuplicates()
             QString outPath, stagedPath;
             if (!renderEditStaged(cluster.bestPath, m_edits.value(cluster.bestPath), &outPath, &stagedPath)) {
                 rollbackAll();
-                Q_EMIT saveError(QStringLiteral("Couldn’t render merged photo edits. No duplicate photos were removed."));
+                Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t render merged photo edits. No duplicate photos were removed."));
                 return 0;
             }
             staged.append({cluster.bestPath, outPath, stagedPath, prevEditFiles.value(cluster.bestPath)});
@@ -2439,7 +2439,7 @@ int Library::mergeAllDuplicates()
     }
     if (allExtras.isEmpty())
         return 0;
-    if (!commitSave(QStringLiteral("merged duplicate metadata"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "merged duplicate metadata"))) {
         rollbackAll();
         return 0;
     }
@@ -2458,7 +2458,7 @@ int Library::mergeAllDuplicates()
             m_editFiles = prevEditFiles;
             m_albums = prevAlbums;
             save();
-            Q_EMIT saveError(QStringLiteral("Couldn’t write merged photo edits. No duplicate photos were removed."));
+            Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t write merged photo edits. No duplicate photos were removed."));
             return 0;
         }
         if (!s.prevFile.isEmpty() && s.prevFile != s.outPath)
@@ -2537,7 +2537,7 @@ bool renderEditIntoCache(const QString &cacheDir, const QString &path, const QVa
     return true;
 }
 
-QString formatFailedPhotoList(const QString &verb, const QStringList &failedNames)
+QString formatFailedPrintList(const QStringList &failedNames)
 {
     if (failedNames.isEmpty())
         return {};
@@ -2545,10 +2545,10 @@ QString formatFailedPhotoList(const QString &verb, const QStringList &failedName
     QStringList shown = failedNames.mid(0, kMaxShown);
     QString list = shown.join(QStringLiteral(", "));
     if (failedNames.size() > kMaxShown)
-        list += QStringLiteral("… and %1 more").arg(failedNames.size() - kMaxShown);
+        list += QCoreApplication::translate("Ambrosia", "… and %1 more").arg(failedNames.size() - kMaxShown);
     if (failedNames.size() == 1)
-        return QStringLiteral("Couldn’t %1 1 photo: %2.").arg(verb, list);
-    return QStringLiteral("Couldn’t %1 %2 photos: %3.").arg(verb).arg(failedNames.size()).arg(list);
+        return QCoreApplication::translate("Ambrosia", "Couldn’t print 1 photo: %1.").arg(list);
+    return QCoreApplication::translate("Ambrosia", "Couldn’t print %1 photos: %2.").arg(failedNames.size()).arg(list);
 }
 } // namespace
 
@@ -2569,7 +2569,7 @@ QString Library::resolvedFileFor(const QString &path, bool *failedOut) const
     }
     if (failedOut)
         *failedOut = true;
-    const QString msg = QStringLiteral("Couldn’t render saved edits for “%1”.").arg(QFileInfo(path).fileName());
+    const QString msg = QCoreApplication::translate("Ambrosia", "Couldn’t render saved edits for “%1”.").arg(QFileInfo(path).fileName());
     m_editRenderErrors.insert(path, msg);
     return {};
 }
@@ -3090,7 +3090,7 @@ void Library::startNextPrepareJob()
                 QSet<QString> currentFailed;
                 for (const FailedItem &f : failedItems) {
                     if (self->m_edits.contains(f.origPath) && self->m_edits.value(f.origPath) == f.params) {
-                        self->m_editRenderErrors.insert(f.origPath, QStringLiteral("Showing original — saved edits couldn’t be rendered."));
+                        self->m_editRenderErrors.insert(f.origPath, QCoreApplication::translate("Ambrosia", "Showing original — saved edits couldn’t be rendered."));
                         currentFailed.insert(f.origPath);
                         touched = true;
                     }
@@ -3172,7 +3172,7 @@ void Library::ensureEditRenderedAsync(const QString &path) const
                     return;
                 }
                 if (!ok) {
-                    const QString msg = QStringLiteral("Showing original — saved edits couldn’t be rendered.");
+                    const QString msg = QCoreApplication::translate("Ambrosia", "Showing original — saved edits couldn’t be rendered.");
                     self->m_editRenderErrors.insert(path, msg);
                     Q_EMIT self->saveError(msg);
                     self->tell(false, {path});
@@ -3213,7 +3213,7 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
     const QString prevFile = m_editFiles.value(path);
     m_edits.insert(path, params);
     m_editFiles.insert(path, outPath);
-    if (!commitSave(QStringLiteral("photo edits"))) {
+    if (!commitSave(QCoreApplication::translate("Ambrosia", "photo edits"))) {
         QFile::remove(stagedPath);
         hadEdits ? void(m_edits.insert(path, prevEdits)) : void(m_edits.remove(path));
         hadFile ? void(m_editFiles.insert(path, prevFile)) : void(m_editFiles.remove(path));
@@ -3225,7 +3225,7 @@ bool Library::applyEdits(const QString &path, const QVariantMap &params)
         hadEdits ? void(m_edits.insert(path, prevEdits)) : void(m_edits.remove(path));
         hadFile ? void(m_editFiles.insert(path, prevFile)) : void(m_editFiles.remove(path));
         save();
-        Q_EMIT saveError(QStringLiteral("Couldn’t write rendered photo edits."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t write rendered photo edits."));
         return false;
     }
     if (hadFile && !prevFile.isEmpty() && prevFile != outPath)
@@ -3264,7 +3264,7 @@ void Library::revertEdits(const QString &path)
     m_edits.remove(path);
     m_editFiles.remove(path);
     if (had) {
-        if (!commitSave(QStringLiteral("reverted edits"))) {
+        if (!commitSave(QCoreApplication::translate("Ambrosia", "reverted edits"))) {
             m_edits.insert(path, prevEdits);
             if (!prevFile.isEmpty())
                 m_editFiles.insert(path, prevFile);
@@ -3315,11 +3315,11 @@ int Library::duplicate(const QStringList &paths)
         }
     }
     if (made == 0 && !paths.isEmpty()) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t duplicate selected photos. Check folder permissions and disk space."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t duplicate selected photos. Check folder permissions and disk space."));
         return 0;
     }
     if (made > 0) {
-        if (!commitSave(QStringLiteral("duplicated photo metadata"))) {
+        if (!commitSave(QCoreApplication::translate("Ambrosia", "duplicated photo metadata"))) {
             m_favorites = prevFav;
             m_titles = prevTitles;
             m_captions = prevCaptions;
@@ -4057,7 +4057,7 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
     if (first) {
         QFile::remove(tmpOut);
         if (!m_lastActionFailures.isEmpty())
-            Q_EMIT const_cast<Library *>(this)->saveError(formatFailedPhotoList(QStringLiteral("print"), m_lastActionFailures));
+            Q_EMIT const_cast<Library *>(this)->saveError(formatFailedPrintList(m_lastActionFailures));
         return false;
     }
     painter.end();
@@ -4067,7 +4067,7 @@ bool Library::makePrintPdf(const QStringList &paths, const QUrl &target, const Q
         return false;
     }
     if (!m_lastActionFailures.isEmpty())
-        Q_EMIT const_cast<Library *>(this)->saveError(formatFailedPhotoList(QStringLiteral("print"), m_lastActionFailures));
+        Q_EMIT const_cast<Library *>(this)->saveError(formatFailedPrintList(m_lastActionFailures));
     return true;
 }
 
@@ -4138,7 +4138,7 @@ bool Library::exportSlideshow(const QStringList &paths, const QString &outputPat
                             return;
                         self->m_slideshowExportsRunning = std::max(0, self->m_slideshowExportsRunning - 1);
                         Q_EMIT self->prepareEditsChanged();
-                        Q_EMIT self->saveError(QStringLiteral("Couldn’t render saved edits for “%1” — slideshow export canceled.").arg(failedName));
+                        Q_EMIT self->saveError(QCoreApplication::translate("Ambrosia", "Couldn’t render saved edits for “%1” — slideshow export canceled.").arg(failedName));
                         Q_EMIT self->slideshowExported(false, outputPath);
                     }, Qt::QueuedConnection);
                 }

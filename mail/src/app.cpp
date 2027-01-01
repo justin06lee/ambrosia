@@ -232,7 +232,7 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
     pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
     pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
     const QString subject = msg.value(QStringLiteral("subject")).toString().trimmed();
-    pdf.setTitle(subject.isEmpty() ? QStringLiteral("Mail Message") : subject);
+    pdf.setTitle(subject.isEmpty() ? QCoreApplication::translate("Ambrosia", "Mail Message") : subject);
 
     QPainter painter(&pdf);
     if (!painter.isActive()) {
@@ -254,11 +254,11 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
     const QFont subjFont = makeFont(15.0, QFont::DemiBold);
     painter.setFont(subjFont);
     painter.setPen(QColor(QStringLiteral("#111111")));
+    const QString shownSubj = subject.isEmpty() ? QCoreApplication::translate("Ambrosia", "(No Subject)") : subject;
     const QRectF subjRect = painter.boundingRect(QRectF(area.left(), y, area.width(), 120.0),
                                                  Qt::AlignLeft | Qt::TextWordWrap,
-                                                 subject.isEmpty() ? QStringLiteral("(No Subject)") : subject);
-    painter.drawText(subjRect, Qt::AlignLeft | Qt::TextWordWrap,
-                     subject.isEmpty() ? QStringLiteral("(No Subject)") : subject);
+                                                 shownSubj);
+    painter.drawText(subjRect, Qt::AlignLeft | Qt::TextWordWrap, shownSubj);
     y = subjRect.bottom() + 10.0;
 
     // Header rows (From, To, Cc, Date)
@@ -281,10 +281,10 @@ bool App::makePrintPdf(const QVariantMap &msg, const QUrl &target, const QSizeF 
     const QString fromLine = (!sender.isEmpty() && !from.isEmpty() && sender != from)
         ? (sender + QStringLiteral(" <") + from + QStringLiteral(">"))
         : (!from.isEmpty() ? from : sender);
-    drawMeta(QStringLiteral("From:"), fromLine);
-    drawMeta(QStringLiteral("To:"), msg.value(QStringLiteral("to")).toString().trimmed());
-    drawMeta(QStringLiteral("Cc:"), msg.value(QStringLiteral("cc")).toString().trimmed());
-    drawMeta(QStringLiteral("Date:"), msg.value(QStringLiteral("dateLabel")).toString().trimmed());
+    drawMeta(QCoreApplication::translate("Ambrosia", "From:"), fromLine);
+    drawMeta(QCoreApplication::translate("Ambrosia", "To:"), msg.value(QStringLiteral("to")).toString().trimmed());
+    drawMeta(QCoreApplication::translate("Ambrosia", "Cc:"), msg.value(QStringLiteral("cc")).toString().trimmed());
+    drawMeta(QCoreApplication::translate("Ambrosia", "Date:"), msg.value(QStringLiteral("dateLabel")).toString().trimmed());
 
     y += 8.0;
     painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
@@ -419,9 +419,9 @@ void App::chooseAttachments(QQuickWindow *parent)
 {
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Attach Files"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Attach Files"));
     dialog->setFileMode(QFileDialog::ExistingFiles);
-    dialog->setNameFilter(QStringLiteral("All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "All Files (*)"));
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     dialog->winId();
@@ -491,7 +491,7 @@ void App::chooseDownloadsFolder(QQuickWindow *parent, const QString &current)
 {
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Choose Downloads Folder"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Choose Downloads Folder"));
     dialog->setFileMode(QFileDialog::Directory);
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
     dialog->setDirectory(resolveDownloadsDir(current));
@@ -527,7 +527,7 @@ void App::saveAttachment(QQuickWindow *parent, const QString &sourcePath, const 
 
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Save Attachment"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Save Attachment"));
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     const QString dir = resolveDownloadsDir(defaultDir);
     dialog->selectFile(dir + QLatin1Char('/') + cleanName);
@@ -597,7 +597,7 @@ void App::saveAllAttachments(QQuickWindow *parent, const QVariantList &attachmen
 
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Save Attachments"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Save Attachments"));
     dialog->setFileMode(QFileDialog::Directory);
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
     dialog->setDirectory(resolveDownloadsDir(defaultDir));
@@ -658,9 +658,9 @@ void App::chooseImportMail(QQuickWindow *parent)
 {
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Import Mailboxes"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Import Mailboxes"));
     dialog->setFileMode(QFileDialog::ExistingFiles);
-    dialog->setNameFilter(QStringLiteral("Mail Files (*.eml *.mbox);;All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "Mail Files (*.eml *.mbox);;All Files (*)"));
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     dialog->setDirectory(docs.isEmpty() ? QDir::homePath() : docs);
     dialog->winId();
@@ -677,10 +677,10 @@ void App::chooseExportMailbox(QQuickWindow *parent, const QString &suggestedName
 {
     auto *dialog = new QFileDialog();
     dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(QStringLiteral("Export Mailbox"));
+    dialog->setWindowTitle(QCoreApplication::translate("Ambrosia", "Export Mailbox"));
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setDefaultSuffix(QStringLiteral("mbox"));
-    dialog->setNameFilter(QStringLiteral("Mailbox Archive (*.mbox);;All Files (*)"));
+    dialog->setNameFilter(QCoreApplication::translate("Ambrosia", "Mailbox Archive (*.mbox);;All Files (*)"));
     QString base = suggestedName.trimmed().isEmpty() ? QStringLiteral("Mailbox") : suggestedName.trimmed();
     base.replace(QLatin1Char('/'), QLatin1Char('-')).replace(QLatin1Char('\\'), QLatin1Char('-'));
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
@@ -747,8 +747,8 @@ bool App::scheduleReminder(const QString &subject, const QString &sender, const 
 
     const QString nowUtc = QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMdd'T'HHmmss'Z'"));
     const QString uid = QUuid::createUuid().toString(QUuid::WithoutBraces) + QStringLiteral("@ambrosia-mail");
-    const QString summary = escapeIcsText(subject.trimmed().isEmpty() ? QStringLiteral("Follow up on email") : subject.trimmed());
-    const QString desc = escapeIcsText(sender.trimmed().isEmpty() ? QStringLiteral("Mail reminder") : (QStringLiteral("Mail from ") + sender.trimmed()));
+    const QString summary = escapeIcsText(subject.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Follow up on email") : subject.trimmed());
+    const QString desc = escapeIcsText(sender.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Mail reminder") : QCoreApplication::translate("Ambrosia", "Mail from %1").arg(sender.trimmed()));
 
     QString vtodo;
     vtodo += QStringLiteral("BEGIN:VTODO\r\n");

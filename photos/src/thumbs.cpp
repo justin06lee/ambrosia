@@ -1,6 +1,7 @@
 #include "thumbs.h"
 #include "video.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -93,7 +94,7 @@ private:
         const QString time = m_id.section(QLatin1Char('/'), 1, 1);
         const QString path = QString::fromUtf8(QByteArray::fromBase64(m_id.section(QLatin1Char('/'), 2).toLatin1(), QByteArray::Base64UrlEncoding));
         if (path.isEmpty() || !QFileInfo(path).isFile()) {
-            m_error = QStringLiteral("No such picture");
+            m_error = QCoreApplication::translate("Ambrosia", "No such picture");
             return;
         }
         if (side <= 0) {
@@ -102,7 +103,7 @@ private:
                 : QSize();
             m_picture = read(path, 0, bounded);
             if (m_picture.isNull())
-                m_error = QStringLiteral("The picture can't be read");
+                m_error = QCoreApplication::translate("Ambrosia", "The picture can't be read");
             return;
         }
         const QString folder = m_cache + QStringLiteral("/thumbs/") + QString::number(side);
@@ -113,7 +114,7 @@ private:
         }
         m_picture = read(path, side, {});
         if (m_picture.isNull()) {
-            m_error = QStringLiteral("The picture can't be read");
+            m_error = QCoreApplication::translate("Ambrosia", "The picture can't be read");
             return;
         }
         // (A JPEG holds nothing see-through: such a picture lies on white.)

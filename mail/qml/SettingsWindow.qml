@@ -932,7 +932,7 @@ PreferencesWindow {
             anchors.fill: parent
             dark: settings.dark
             activeControls: true
-            onHelpClicked: settings.showHelp("SMTP Servers", "Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account. TLS encryption is always required (--ssl-reqd): port 465 uses Implicit TLS and port 587 uses STARTTLS.")
+            onHelpClicked: settings.showHelp(qsTr("SMTP Servers"), qsTr("Edit the outgoing SMTP host, port, and TLS/SSL encryption for each configured Mail account. TLS encryption is always required (--ssl-reqd): port 465 uses Implicit TLS and port 587 uses STARTTLS."))
             onCancelled: smtpDialogWin.close()
             onAccepted: {
                 if (!smtpSheet.hasSelection) {
@@ -950,7 +950,7 @@ PreferencesWindow {
                     const portNum = parseInt(String(row.portText !== undefined ? row.portText : row.port).trim(), 10);
                     if (!Number.isFinite(portNum) || portNum < 1 || portNum > 65535) {
                         smtpSheet.selectRow(i);
-                        smtpSheet.errorText = "Port must be between 1 and 65535.";
+                        smtpSheet.errorText = qsTr("Port must be between 1 and 65535.");
                         return;
                     }
                     const norm = MailStore.splitSmtpHostPort(String(row.host || ""), portNum, row.useTls !== false);
@@ -961,7 +961,7 @@ PreferencesWindow {
                     const res = MailStore.updateAccountSmtp(item.accountId, item.host, item.port, item.useTls);
                     if (!res || !res.ok) {
                         smtpSheet.selectRow(item.index);
-                        smtpSheet.errorText = (res && res.error) ? String(res.error) : "Couldn't save SMTP settings.";
+                        smtpSheet.errorText = (res && res.error) ? String(res.error) : qsTr("Couldn't save SMTP settings.");
                         return;
                     }
                 }

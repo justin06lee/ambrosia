@@ -1,5 +1,6 @@
 #include "library.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QDirIterator>
@@ -336,8 +337,8 @@ QVariantMap Library::readTrack(const QString &filePath)
 {
     const QFileInfo fi(filePath);
     QString title = fi.completeBaseName();
-    QString artist = QStringLiteral("Unknown Artist");
-    QString album = QStringLiteral("Unknown Album");
+    QString artist;
+    QString album;
     QString genre;
     int trackNum = 0;
     int year = 0;
@@ -371,8 +372,12 @@ QVariantMap Library::readTrack(const QString &filePath)
     }
     }
 
+    const bool untagged = (artist.isEmpty() && album.isEmpty());
+    if (artist.isEmpty())
+        artist = QCoreApplication::translate("Ambrosia", "Unknown Artist");
+    if (album.isEmpty())
+        album = QCoreApplication::translate("Ambrosia", "Unknown Album");
     const QString albumKey = artist + QStringLiteral(" — ") + album;
-    const bool untagged = (artist == QLatin1String("Unknown Artist") && album == QLatin1String("Unknown Album"));
     const QString art = extractArtwork(filePath, untagged ? filePath : albumKey);
 
     QVariantMap m;
@@ -922,7 +927,7 @@ void Library::loadPlaylists()
 bool Library::savePlaylists()
 {
     if (m_playlistsCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save playlists: playlists.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save playlists: playlists.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonArray arr;
@@ -930,13 +935,13 @@ bool Library::savePlaylists()
         arr.append(QJsonObject::fromVariantMap(v.toMap()));
     QSaveFile f(m_playlistFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save playlists (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save playlists (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
     if (f.write(payload) != payload.size() || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save playlists (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save playlists (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     return true;
@@ -944,7 +949,7 @@ bool Library::savePlaylists()
 
 QString Library::createPlaylist(const QString &name)
 {
-    const QString clean = name.trimmed().isEmpty() ? QStringLiteral("Untitled Playlist") : name.trimmed();
+    const QString clean = name.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Untitled Playlist") : name.trimmed();
     const QString id = QUuid::createUuid().toString(QUuid::WithoutBraces);
     QVariantMap p;
     p[QStringLiteral("id")] = id;
@@ -1005,7 +1010,7 @@ bool Library::restorePlaylist(const QString &id, const QString &name, const QStr
         if (v.toMap().value(QStringLiteral("id")).toString() == id)
             return false;
     }
-    const QString clean = name.trimmed().isEmpty() ? QStringLiteral("Untitled Playlist") : name.trimmed();
+    const QString clean = name.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Untitled Playlist") : name.trimmed();
     QVariantMap pm;
     pm[QStringLiteral("id")] = id;
     pm[QStringLiteral("name")] = clean;
@@ -1186,7 +1191,7 @@ QString Library::importPlaylistM3u(const QString &filePath)
         return {};
     rescan();
     const QString name = fi.completeBaseName().trimmed().isEmpty()
-        ? QStringLiteral("Imported Playlist")
+        ? QCoreApplication::translate("Ambrosia", "Imported Playlist")
         : fi.completeBaseName().trimmed();
     const QString pid = createPlaylist(name);
     for (const QString &p : std::as_const(importedPaths))
@@ -1305,7 +1310,7 @@ void Library::loadFavorites()
 bool Library::saveFavorites()
 {
     if (m_favoritesCorrupt) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save favorites: favorites.json is unreadable or corrupt and was left unchanged."));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save favorites: favorites.json is unreadable or corrupt and was left unchanged."));
         return false;
     }
     QJsonArray arr;
@@ -1313,13 +1318,13 @@ bool Library::saveFavorites()
         arr.append(s);
     QSaveFile f(m_favoritesFile);
     if (!f.open(QIODevice::WriteOnly)) {
-        Q_EMIT saveError(QStringLiteral("Couldn’t save favorites (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save favorites (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     const QByteArray payload = QJsonDocument(arr).toJson(QJsonDocument::Indented);
     if (f.write(payload) != payload.size() || !f.commit()) {
         f.cancelWriting();
-        Q_EMIT saveError(QStringLiteral("Couldn’t save favorites (%1). Check disk space and permissions.").arg(f.errorString()));
+        Q_EMIT saveError(QCoreApplication::translate("Ambrosia", "Couldn’t save favorites (%1). Check disk space and permissions.").arg(f.errorString()));
         return false;
     }
     return true;

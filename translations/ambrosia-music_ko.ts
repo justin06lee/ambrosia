@@ -1113,5 +1113,101 @@
       <source>Theme</source>
       <translation>테마</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 songs · %2</source>
+        <translation>%1곡 · %2</translation>
+    </message>
+    <message>
+        <source>%1 · %2 songs</source>
+        <translation>%1 · %2곡</translation>
+    </message>
+    <message>
+        <source>%1 · 1 song</source>
+        <translation>%1 · 1곡</translation>
+    </message>
+    <message>
+        <source>1 song · %1</source>
+        <translation>1곡 · %1</translation>
+    </message>
+    <message>
+        <source>Album List · %1 albums</source>
+        <translation>앨범 목록 · 앨범 %1개</translation>
+    </message>
+    <message>
+        <source>Album List · 1 album</source>
+        <translation>앨범 목록 · 앨범 1개</translation>
+    </message>
+    <message>
+        <source>Audio Files (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;All Files (*)</source>
+        <translation>오디오 파일 (*.mp3 *.flac *.m4a *.m4b *.alac *.aac *.ogg *.oga *.opus *.wav *.aiff *.aif *.wv *.ape *.dsf *.dff);;모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>CD Insert</source>
+        <translation>CD 삽입지</translation>
+    </message>
+    <message>
+        <source>Change Media Folder Location</source>
+        <translation>미디어 폴더 위치 변경</translation>
+    </message>
+    <message>
+        <source>Couldn’t save favorites (%1). Check disk space and permissions.</source>
+        <translation>즐겨찾기를 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save favorites: favorites.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>즐겨찾기를 저장할 수 없습니다: favorites.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save playlists (%1). Check disk space and permissions.</source>
+        <translation>플레이리스트를 저장할 수 없습니다(%1). 디스크 공간 및 권한을 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save playlists: playlists.json is unreadable or corrupt and was left unchanged.</source>
+        <translation>플레이리스트를 저장할 수 없습니다: playlists.json을 읽을 수 없거나 손상되어 변경되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Export Playlist</source>
+        <translation>플레이리스트 내보내기</translation>
+    </message>
+    <message>
+        <source>Import Music</source>
+        <translation>음악 가져오기</translation>
+    </message>
+    <message>
+        <source>Import Playlist</source>
+        <translation>플레이리스트 가져오기</translation>
+    </message>
+    <message>
+        <source>Imported Playlist</source>
+        <translation>가져온 플레이리스트</translation>
+    </message>
+    <message>
+        <source>M3U8 Playlist (*.m3u8);;M3U Playlist (*.m3u);;All Files (*)</source>
+        <translation>M3U8 플레이리스트 (*.m3u8);;M3U 플레이리스트 (*.m3u);;모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Music Library</source>
+        <translation>음악 보관함</translation>
+    </message>
+    <message>
+        <source>Playlists (*.m3u8 *.m3u);;All Files (*)</source>
+        <translation>플레이리스트 (*.m3u8 *.m3u);;모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>Song List · %1 songs · %2</source>
+        <translation>노래 목록 · %1곡 · %2</translation>
+    </message>
+    <message>
+        <source>Song List · 1 song · %1</source>
+        <translation>노래 목록 · 1곡 · %1</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>시간</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>제목</translation>
+    </message>
+</context>
 </TS>
