@@ -6,6 +6,8 @@ import Mail
 // Mail.app RulesPreferences.nib).
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -97,7 +99,9 @@ Item {
 
         // Table box (20, 20, 306x130 when live so inline add field fits cleanly; 306x157 in matchNib)
         Rectangle {
-            x: 20; y: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20
             width: 306; height: root.matchNib ? 157 : 124
             color: root.tableBg
             border.width: 1
@@ -105,7 +109,10 @@ Item {
 
             // Header label
             Text {
-                x: 10; y: 8.5
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                y: 8.5
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Header")
                 color: root.ink
                 font.family: Theme.uiFont
@@ -117,26 +124,40 @@ Item {
 
             // Column divider tick
             Rectangle {
-                x: 260; y: 7
+                anchors.left: parent.left
+                anchors.leftMargin: 260
+                y: 7
                 width: 1; height: 16
                 color: root.colTick
             }
 
             // Header bottom hairline
             Rectangle {
-                x: 1; y: 28
-                width: 304; height: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
+                anchors.right: parent.right
+                anchors.rightMargin: 1
+                y: 28
+                height: 1
                 color: root.hdrSep
             }
             Rectangle {
-                x: 1; y: 29
-                width: 304; height: 0.5
+                anchors.left: parent.left
+                anchors.leftMargin: 1
+                anchors.right: parent.right
+                anchors.rightMargin: 1
+                y: 29
+                height: 0.5
                 color: root.hdrSubSep
             }
 
             ListView {
-                x: 1; y: 30
-                width: 304; height: parent.height - 31
+                anchors.left: parent.left
+                anchors.leftMargin: 1
+                anchors.right: parent.right
+                anchors.rightMargin: 1
+                y: 30
+                height: parent.height - 31
                 clip: true
                 model: root.headers
                 ScrollKeeper { scopeKey: "headers"; keyRole: "$self" }
@@ -151,8 +172,11 @@ Item {
                         color: index === root.selectedIndex ? Theme.accent.bg : "transparent"
                     }
                     Text {
-                        x: 9
-                        width: parent.width - 18
+                        anchors.left: parent.left
+                        anchors.leftMargin: 9
+                        anchors.right: parent.right
+                        anchors.rightMargin: 9
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData
@@ -172,7 +196,9 @@ Item {
         // Inline new-header input (live mode only; hidden in matchNib)
         Rectangle {
             visible: !root.matchNib
-            x: 20; y: 150
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 150
             width: 306; height: 22
             radius: 5
             color: root.tableBg
@@ -182,6 +208,7 @@ Item {
                 id: headerInput
                 objectName: "msgHeaderAddInput"
                 anchors { fill: parent; leftMargin: 7; rightMargin: 7 }
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 color: root.ink
                 font.family: Theme.uiFont
@@ -193,7 +220,11 @@ Item {
                 Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } root.commitDraftHeader(); }
                 Text {
                     visible: headerInput.text === ""
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
+                    elide: Text.ElideRight
                     text: qsTr("Add header (e.g. X-Mailer, List-Id)")
                     color: root.dark ? "#7a7a7a" : "#8c8c8c"
                     font.family: Theme.uiFont
@@ -205,8 +236,11 @@ Item {
         Text {
             objectName: "msgHeaderErrorLabel"
             visible: !root.matchNib && root.errorText !== ""
-            x: 20; y: 173
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 173
             width: 306
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: root.errorText
             color: Theme.color.palette.red
@@ -217,19 +251,21 @@ Item {
 
         // "+" button (20, 187, 37.5x24, r=7)
         Rectangle {
-            x: 20; y: 187
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 187
             width: 37.5; height: 24
             radius: 7
             color: addMa.pressed ? root.btnPressed : root.btnBg
 
             Rectangle {
-                x: 13.75; y: 11.5
+                anchors.centerIn: parent
                 width: 10; height: 1.15
                 radius: 0.5
                 color: root.ink
             }
             Rectangle {
-                x: 18.175; y: 7
+                anchors.centerIn: parent
                 width: 1.15; height: 10
                 radius: 0.5
                 color: root.ink
@@ -251,7 +287,9 @@ Item {
         // "-" remove button (live mode only)
         Rectangle {
             visible: !root.matchNib
-            x: 63; y: 187
+            anchors.left: parent.left
+            anchors.leftMargin: 63
+            y: 187
             width: 37.5; height: 24
             radius: 7
             opacity: root.selectedIndex >= 0 ? 1.0 : 0.45
@@ -273,7 +311,9 @@ Item {
 
         // Cancel button (174, 187, 70x24, r=7)
         Rectangle {
-            x: 174; y: 187
+            anchors.left: parent.left
+            anchors.leftMargin: 174
+            y: 187
             width: 70; height: 24
             radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
@@ -297,7 +337,9 @@ Item {
 
         // OK button (256, 187, 70x24, r=7)
         Rectangle {
-            x: 256; y: 187
+            anchors.left: parent.left
+            anchors.leftMargin: 256
+            y: 187
             width: 70; height: 24
             radius: 7
             color: okMa.pressed ? root.btnPressed : root.btnBg

@@ -10,6 +10,8 @@ import Mail
 // ? help, Show Detail / Hide Detail expandable log drawer, and Check Again).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 730
     implicitHeight: detailOpen ? 534 : 414
@@ -163,7 +165,7 @@ Item {
         // Bordered 4-column diagnostic table (x=20, y=20, w=690, h=286)
         Rectangle {
             id: tableBox
-            x: 20; y: 20; width: 690; height: 286
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 690; height: 286
             color: sheet.tableFill
             border.width: 1
             border.color: sheet.boxBorder
@@ -171,10 +173,13 @@ Item {
 
             // Header row (y=1..28 inside tableBox)
             Item {
-                x: 1; y: 1; width: parent.width - 2; height: 27
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 1; anchors.rightMargin: 1
+                y: 1; height: 27
 
                 Text {
-                    x: 13; width: 31; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 13; width: 35; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Status")
@@ -183,10 +188,11 @@ Item {
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
-                Rectangle { x: 51; y: 6; width: 1; height: 16; color: sheet.hdrSep }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 51; y: 6; width: 1; height: 16; color: sheet.hdrSep }
 
                 Text {
-                    x: 57; width: 126; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 57; width: 126; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Account Name")
@@ -195,10 +201,11 @@ Item {
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
-                Rectangle { x: 189; y: 6; width: 1; height: 16; color: sheet.hdrSep }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 189; y: 6; width: 1; height: 16; color: sheet.hdrSep }
 
                 Text {
-                    x: 195; width: 104; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 195; width: 104; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Account Type")
@@ -207,10 +214,11 @@ Item {
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
-                Rectangle { x: 303.5; y: 6; width: 1; height: 16; color: sheet.hdrSep }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 303.5; y: 6; width: 1; height: 16; color: sheet.hdrSep }
 
                 Text {
-                    x: 309.5; width: 350; elide: Text.ElideRight
+                    anchors.left: parent.left; anchors.leftMargin: 309.5; width: 350; elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Details")
@@ -219,30 +227,36 @@ Item {
                     color: sheet.bodyInk
                     renderType: Text.NativeRendering
                 }
-                Rectangle { x: 664; y: 6; width: 1; height: 16; color: sheet.hdrSep }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 664; y: 6; width: 1; height: 16; color: sheet.hdrSep }
             }
 
             // Header bottom hairline (tableBox local y=28 -> window y=48..49.5)
             Rectangle {
-                x: 1; y: 28; width: parent.width - 2; height: 1
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 1; anchors.rightMargin: 1
+                y: 28; height: 1
                 color: sheet.hdrLine
             }
             Rectangle {
-                x: 1; y: 29; width: parent.width - 2; height: 0.5
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 1; anchors.rightMargin: 1
+                y: 29; height: 0.5
                 color: sheet.hdrLineBot
             }
 
             // Alternating 72 pt stripes (window y=49.5..305 -> tableBox local y=29.5..285)
             Item {
-                x: 1; y: 29.5; width: parent.width - 2; height: parent.height - 30.5
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 1; anchors.rightMargin: 1
+                y: 29.5; height: parent.height - 30.5
                 clip: true
 
                 // Row 0: local y=0..71.5 (even -> ground)
                 // Row 1: local y=71.5..143.5 (odd -> stripeOdd)
-                Rectangle { x: 0; y: 71.5; width: parent.width; height: 72; color: sheet.stripeOdd }
+                Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 71.5; height: 72; color: sheet.stripeOdd }
                 // Row 2: local y=143.5..215.5 (even -> ground)
                 // Row 3: local y=215.5..255.5 (odd -> stripeOdd)
-                Rectangle { x: 0; y: 215.5; width: parent.width; height: 72; color: sheet.stripeOdd }
+                Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 215.5; height: 72; color: sheet.stripeOdd }
 
                 ListView {
                     visible: sheet.showRows
@@ -257,11 +271,12 @@ Item {
                         height: 72
 
                         Rectangle {
-                            x: 20; y: 29; width: 12; height: 12; radius: 6
+                            anchors.left: parent.left; anchors.leftMargin: 20; y: 29; width: 12; height: 12; radius: 6
                             color: modelData.ok ? "#34c759" : "#ff3b30"
                         }
                         Text {
-                            x: 57; y: 26; width: 126; elide: Text.ElideRight
+                            anchors.left: parent.left; anchors.leftMargin: 57; y: 26; width: 126; elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.name
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 500
@@ -269,7 +284,8 @@ Item {
                             renderType: Text.NativeRendering
                         }
                         Text {
-                            x: 195; y: 26; width: 104; elide: Text.ElideRight
+                            anchors.left: parent.left; anchors.leftMargin: 195; y: 26; width: 104; elide: Text.ElideRight
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.kind
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
@@ -277,7 +293,8 @@ Item {
                             renderType: Text.NativeRendering
                         }
                         Text {
-                            x: 309.5; y: 26; width: 356; wrapMode: Text.WordWrap
+                            anchors.left: parent.left; anchors.leftMargin: 309.5; y: 26; width: 356; wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignLeft
                             text: modelData.detail
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
@@ -291,10 +308,10 @@ Item {
 
         // Log Connection Activity checkbox (x=445.5, y=330)
         Item {
-            x: 445.5; y: 330; width: 168; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 445.5; y: 330; width: 168; height: 16
 
             Rectangle {
-                x: 0; y: 0; width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
                 color: sheet.logActivity ? sheet.chkOnFill : sheet.chkFill
                 Canvas {
                     visible: sheet.logActivity
@@ -318,9 +335,10 @@ Item {
                 }
             }
             Text {
-                x: 22
+                anchors.left: parent.left; anchors.leftMargin: 22
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Log Connection Activity")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -335,7 +353,7 @@ Item {
 
         // Show Logs button (x=620, y=326, w=90, h=24, r=7)
         Rectangle {
-            x: 620; y: 326; width: 90; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 620; y: 326; width: 90; height: 24; radius: 7
             color: logsMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -358,7 +376,7 @@ Item {
 
         // Circular ? help button (x=20, y=370, 24×24, r=12)
         Rectangle {
-            x: 20; y: 370; width: 24; height: 24; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 370; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -378,11 +396,12 @@ Item {
         Rectangle {
             visible: sheet.helpOpen
             z: 30
-            x: 20; y: 320; width: 280; height: 42; radius: 8
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 320; width: 280; height: 42; radius: 8
             color: sheet.dark ? "#2c2c2c" : "#f9f9f9"
             border.width: 1; border.color: sheet.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Connection Doctor tests IMAP and SMTP connectivity for every configured Mail account.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ opsz: 10 }); color: sheet.bodyInk
@@ -392,7 +411,7 @@ Item {
 
         // Show Detail button (x=502, y=370, w=96, h=24, r=7)
         Rectangle {
-            x: 502; y: 370; width: 96; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 502; y: 370; width: 96; height: 24; radius: 7
             color: detailMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -412,7 +431,7 @@ Item {
 
         // Check Again button (x=610, y=370, w=100, h=24, r=7)
         Rectangle {
-            x: 610; y: 370; width: 100; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 610; y: 370; width: 100; height: 24; radius: 7
             color: checkMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -433,13 +452,14 @@ Item {
         // Expandable connection detail log drawer
         Rectangle {
             visible: sheet.detailOpen
-            x: 20; y: 408; width: 690; height: 108
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 408; width: 690; height: 108
             color: sheet.dark ? "#161616" : "#fafafa"
             border.width: 1; border.color: sheet.boxBorder
             clip: true
 
             TextEdit {
                 id: logEdit
+                LayoutMirroring.enabled: false
                 anchors.fill: parent
                 anchors.margins: 8
                 readOnly: true

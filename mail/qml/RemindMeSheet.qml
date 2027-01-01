@@ -7,6 +7,8 @@ import Mail
 // DatePickerViewController.nib).
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -156,8 +158,9 @@ Item {
         color: root.btnBg
 
         Rectangle {
-            x: 3; y: 11.5
-            width: 14; height: 1
+            anchors.left: parent.left; anchors.right: parent.right
+            anchors.leftMargin: 3; anchors.rightMargin: 3
+            y: 11.5; height: 1
             color: root.stepDiv
         }
 
@@ -202,7 +205,8 @@ Item {
 
         // Title
         Text {
-            x: 36; y: 28.5
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 28.5
+            horizontalAlignment: Text.AlignLeft
             text: root.title
             color: root.ink
             font.family: Theme.uiFont
@@ -215,8 +219,9 @@ Item {
 
         // Subtitle
         Text {
-            x: 36; y: 47.5
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 47.5
             width: 295
+            horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
             text: root.subtitle
             color: root.ink
@@ -229,7 +234,7 @@ Item {
 
         // Date text field (53.5, 84, 80x26, r=6)
         Rectangle {
-            x: 53.5; y: 84
+            anchors.left: parent.left; anchors.leftMargin: 53.5; y: 84
             width: 80; height: 26
             radius: 6
             color: root.fieldBg
@@ -255,13 +260,13 @@ Item {
 
         StepperControl {
             objectName: "dateStepper"
-            x: 136.5; y: 85
+            anchors.left: parent.left; anchors.leftMargin: 136.5; y: 85
             onStepped: (d) => root.stepDay(d)
         }
 
         // Time text field (219.5, 84, 65x26, r=6)
         Rectangle {
-            x: 219.5; y: 84
+            anchors.left: parent.left; anchors.leftMargin: 219.5; y: 84
             width: 65; height: 26
             radius: 6
             color: root.fieldBg
@@ -287,31 +292,32 @@ Item {
 
         StepperControl {
             objectName: "timeStepper"
-            x: 287.5; y: 85
+            anchors.left: parent.left; anchors.leftMargin: 287.5; y: 85
             onStepped: (d) => root.stepMinute(d)
         }
 
         // Graphical Month Calendar (Dark: 37, 116, 136.5x146; Light: 36.5, 115.5, 137.5x147.5)
         Rectangle {
-            x: root.dark ? 37 : 36.5
+            anchors.left: parent.left; anchors.leftMargin: root.dark ? 37 : 36.5
             y: root.dark ? 116 : 115.5
             width: root.dark ? 136.5 : 137.5
             height: root.dark ? 146 : 147.5
             color: root.calBg
 
             // Exact 0.5pt outer + inner borders matching AppKit graphical NSDatePicker
-            Rectangle { x: 0; y: 0; width: parent.width; height: 0.5; color: root.dark ? "#413f3f" : "#ebebeb" }
-            Rectangle { visible: root.dark; x: 0.5; y: 0.5; width: parent.width - 1; height: 0.5; color: "#2c2a2a" }
-            Rectangle { x: 0; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
-            Rectangle { visible: root.dark; x: 0.5; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
+            Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 0; height: 0.5; color: root.dark ? "#413f3f" : "#ebebeb" }
+            Rectangle { visible: root.dark; anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 0.5; anchors.rightMargin: 0.5; y: 0.5; height: 0.5; color: "#2c2a2a" }
+            Rectangle { anchors.left: parent.left; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
+            Rectangle { visible: root.dark; anchors.left: parent.left; anchors.leftMargin: 0.5; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
             Rectangle { anchors.right: parent.right; y: 0.5; width: 0.5; height: parent.height - 1; color: root.dark ? "#393838" : "#ebebeb" }
             Rectangle { visible: root.dark; anchors.right: parent.right; anchors.rightMargin: 0.5; y: 1; width: 0.5; height: parent.height - 2; color: "#2f2d2d" }
-            Rectangle { x: 0; y: parent.height - 1; width: parent.width; height: 0.5; color: root.dark ? "#3f3e3e" : "#c2c2c2" }
-            Rectangle { x: 0; y: parent.height - 0.5; width: parent.width; height: 0.5; color: root.dark ? "#5d5b5b" : "#e0e0e0" }
+            Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: parent.height - 1; height: 0.5; color: root.dark ? "#3f3e3e" : "#c2c2c2" }
+            Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: parent.height - 0.5; height: 0.5; color: root.dark ? "#5d5b5b" : "#e0e0e0" }
 
             // Month header + navigation
             Text {
-                x: 3; y: 1.5
+                anchors.left: parent.left; anchors.leftMargin: 3; y: 1.5
+                horizontalAlignment: Text.AlignLeft
                 text: root.monthNames[root.month - 1] + " " + root.year
                 color: root.calHeaderInk
                 font.family: Theme.uiFont
@@ -348,14 +354,14 @@ Item {
                     ctx.moveTo(35.0, 5.5); ctx.lineTo(29.0, 2.0); ctx.lineTo(29.0, 9.0);
                     ctx.closePath(); ctx.fill();
                 }
-                MouseArea { objectName: "prevMonthBtn"; x: 0; y: 0; width: 11; height: 11; onClicked: root.stepMonth(-1) }
-                MouseArea { objectName: "todayBtn"; x: 11; y: 0; width: 13; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
-                MouseArea { objectName: "nextMonthBtn"; x: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(1) }
+                MouseArea { objectName: "prevMonthBtn"; anchors.left: parent.left; y: 0; width: 11; height: 11; onClicked: root.stepMonth(-1) }
+                MouseArea { objectName: "todayBtn"; anchors.left: parent.left; anchors.leftMargin: 11; y: 0; width: 13; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
+                MouseArea { objectName: "nextMonthBtn"; anchors.left: parent.left; anchors.leftMargin: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(1) }
             }
 
             // Weekday row
             Row {
-                x: 4; y: 21.5
+                anchors.left: parent.left; anchors.leftMargin: 4; y: 21.5
                 Repeater {
                     model: root.weekdays
                     delegate: Item {
@@ -378,14 +384,15 @@ Item {
 
             // Weekday hairline
             Rectangle {
-                x: 3; y: 36.5
-                width: parent.width - 6; height: 1
+                anchors.left: parent.left; anchors.right: parent.right
+                anchors.leftMargin: 3; anchors.rightMargin: 3
+                y: 36.5; height: 1
                 color: root.dark ? "#464646" : "#e9e9e9"
             }
 
             // 6x7 day grid
             Grid {
-                x: 4; y: 38
+                anchors.left: parent.left; anchors.leftMargin: 4; y: 38
                 columns: 7
                 Repeater {
                     model: root.calendarCells
@@ -432,11 +439,15 @@ Item {
             }
         }
 
-        // Graphical Analog Clock (204.5, 127.5, 120x120)
+        // Graphical Analog Clock (204.5, 127.5, 120x120; outer position mirrors, inner dial stays physically clockwise)
         Item {
             objectName: "clockFace"
-            x: 204.5; y: 127.5
+            anchors.left: parent.left; anchors.leftMargin: 204.5; y: 127.5
             width: 120; height: 120
+            Item {
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
 
             MouseArea {
                 anchors.fill: parent
@@ -533,8 +544,8 @@ Item {
                     required property int index
                     readonly property int num: index + 1
                     readonly property real ang: (num * 30 - 90) * Math.PI / 180
-                    x: 60 + Math.cos(ang) * 44.5 - implicitWidth / 2
-                    y: 60 + Math.sin(ang) * 43.5 - implicitHeight / 2
+                    x: parent.width / 2 + Math.cos(ang) * 44.5 - implicitWidth / 2
+                    y: parent.height / 2 + Math.sin(ang) * 43.5 - implicitHeight / 2
                     text: "" + num
                     color: "#000000"
                     font.family: Theme.uiFont
@@ -564,13 +575,14 @@ Item {
                     onClicked: root.isPM = !root.isPM
                 }
             }
+            }
         }
 
         // Remove button (36, 283, 72.5x24, r=6)
         Rectangle {
             objectName: "removeBtn"
             visible: root.showRemove
-            x: 36; y: 283
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 283
             width: 72.5; height: 24
             radius: 6
             color: remMa.pressed ? root.btnPressed : root.btnBg
@@ -597,7 +609,7 @@ Item {
         // Cancel button (182.5, 283, 66x24, r=6)
         Rectangle {
             objectName: "cancelBtn"
-            x: 182.5; y: 283
+            anchors.left: parent.left; anchors.leftMargin: 182.5; y: 283
             width: 66; height: 24
             radius: 6
             activeFocusOnTab: true
@@ -631,7 +643,7 @@ Item {
         Text {
             objectName: "pastErrorLabel"
             visible: root.validationError !== ""
-            x: 36; y: 264; width: 301; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 36; y: 264; width: 301; height: 14
             text: root.validationError
             textFormat: Text.PlainText
             color: root.dark ? "#ff6961" : "#d70015"
@@ -647,7 +659,7 @@ Item {
         // Schedule button (256.5, 283, 80.5x24, r=5.5)
         Rectangle {
             objectName: "scheduleBtn"
-            x: 256.5; y: 283
+            anchors.left: parent.left; anchors.leftMargin: 256.5; y: 283
             width: 80.5; height: 24
             radius: 5.5
             enabled: root.canSchedule

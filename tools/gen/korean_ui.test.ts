@@ -2727,4 +2727,40 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(sp).toContain('qsTr("points")');
         expect(sp).toContain('qsTr("times")');
     });
+
+    test("Round AIR: top 10 Mail modal sheets wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const sheets = [
+            "mail/qml/SmtpServerListSheet.qml",
+            "mail/qml/ConnectionDoctorSheet.qml",
+            "mail/qml/ImapQuotaSheet.qml",
+            "mail/qml/PreviousRecipientsSheet.qml",
+            "mail/qml/RemindMeSheet.qml",
+            "mail/qml/OutOfOfficeSheet.qml",
+            "mail/qml/NewMailboxSheet.qml",
+            "mail/qml/MessageHeadersSheet.qml",
+            "mail/qml/DeliveryFallbackSheet.qml",
+            "mail/qml/NewFavoriteSheet.qml",
+        ];
+        for (const rel of sheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // Physical-LTR inner containers preserved for [ + | - ], raw protocol log, and analog clock face
+        expect(readFileSync(join(ROOT, "mail/qml/SmtpServerListSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "mail/qml/ConnectionDoctorSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        // Live AR eye-check catches: NewMailboxSheet z-order/subtitle, NewFavoriteSheet RTL width/localized mailbox, ImapQuotaSheet localized Overall/status
+        const nm = readFileSync(join(ROOT, "mail/qml/NewMailboxSheet.qml"), "utf8");
+        expect(nm).toContain('qsTr("Choose a location for the new mailbox, then enter a name for it.")');
+        expect(nm).toContain("z: 45");
+        const nf = readFileSync(join(ROOT, "mail/qml/NewFavoriteSheet.qml"), "utf8");
+        expect(nf).toContain("localizeMailbox(");
+        expect(nf).toContain("Theme.isRtl ? 142 : 87.5");
+        const iq = readFileSync(join(ROOT, "mail/qml/ImapQuotaSheet.qml"), "utf8");
+        expect(iq).toContain('qsTr("Quota information is up to date.")');
+        expect(iq).toContain('qsTr("Overall")');
+    });
 });

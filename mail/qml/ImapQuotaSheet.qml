@@ -6,6 +6,8 @@ import Ambrosia
 // IMAPQuota.nib (511×356 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 511
     implicitHeight: 356
@@ -47,7 +49,7 @@ Item {
         ];
         currentlyInUse = used || "191.2 MB (3.8%)";
         totalAvailable = avail || "5.00 GB";
-        statusText = "Quota information is up to date.";
+        statusText = qsTr("Quota information is up to date.");
         selectedRow = -1;
         visible = true;
     }
@@ -97,7 +99,7 @@ Item {
 
         // "Quota:" label (x=14, y=18.5, w=37, AlignRight)
         Text {
-            x: 14
+            anchors.left: parent.left; anchors.leftMargin: 14
             y: 18.5
             width: 37
             height: 14
@@ -115,7 +117,7 @@ Item {
         PopupButton {
             id: quotaPop
             objectName: "mailImapQuotaPopup"
-            x: 58.5
+            anchors.left: parent.left; anchors.leftMargin: 58.5
             y: 16
             width: 120
             height: 20
@@ -127,14 +129,14 @@ Item {
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
             accessibleLabel: qsTr("Quota root")
-            items: sheet.quotaOptions
+            items: sheet.quotaOptions.map(o => ({ text: o === "Overall" ? qsTr("Overall") : String(o), value: String(o) }))
             current: sheet.selectedQuota
             onChosen: (v) => sheet.selectedQuota = String(v || sheet.selectedQuota)
         }
 
         // "Currently in use:" (x=126, y=90, w=88, AlignRight) + value (x=220.5, y=90)
         Text {
-            x: 126
+            anchors.left: parent.left; anchors.leftMargin: 126
             y: 90
             width: 88
             height: 14
@@ -148,10 +150,11 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            x: 220.5
+            anchors.left: parent.left; anchors.leftMargin: 220.5
             y: 90
             width: 274
             height: 14
+            horizontalAlignment: Text.AlignLeft
             text: sheet.currentlyInUse
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -165,7 +168,7 @@ Item {
 
         // "Total available:" (x=126, y=108, w=88, AlignRight) + value (x=220.5, y=108)
         Text {
-            x: 126
+            anchors.left: parent.left; anchors.leftMargin: 126
             y: 108
             width: 88
             height: 14
@@ -179,10 +182,11 @@ Item {
             verticalAlignment: Text.AlignVCenter
         }
         Text {
-            x: 220.5
+            anchors.left: parent.left; anchors.leftMargin: 220.5
             y: 108
             width: 274
             height: 14
+            horizontalAlignment: Text.AlignLeft
             text: sheet.totalAvailable
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -196,7 +200,7 @@ Item {
 
         // 3-column zebra table well (x=17, y=148, w=477, h=166)
         Rectangle {
-            x: 17
+            anchors.left: parent.left; anchors.leftMargin: 17
             y: 148
             width: 477
             height: 166
@@ -207,16 +211,17 @@ Item {
 
             // Header band (1..476, 1..29)
             Item {
-                x: 1
+                anchors.left: parent.left; anchors.leftMargin: 1
                 y: 1
                 width: 475
                 height: 28
                 z: 2
 
                 Text {
-                    x: 10
+                    anchors.left: parent.left; anchors.leftMargin: 10
                     y: 0
                     height: 28
+                    horizontalAlignment: Text.AlignLeft
                     text: qsTr("Mailbox")
                     color: sheet.dark ? "#e3e3e3" : "#343434"
                     font.family: Theme.uiFont
@@ -226,14 +231,14 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Rectangle {
-                    x: 303
+                    anchors.left: parent.left; anchors.leftMargin: 303
                     y: 6
                     width: 1
                     height: 16
                     color: sheet.headerTick
                 }
                 Text {
-                    x: 308
+                    anchors.left: parent.left; anchors.leftMargin: 308
                     y: 0
                     width: 78
                     height: 28
@@ -247,14 +252,14 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Rectangle {
-                    x: 391.5
+                    anchors.left: parent.left; anchors.leftMargin: 391.5
                     y: 6
                     width: 1
                     height: 16
                     color: sheet.headerTick
                 }
                 Text {
-                    x: 396
+                    anchors.left: parent.left; anchors.leftMargin: 396
                     y: 0
                     width: 76
                     height: 28
@@ -268,16 +273,14 @@ Item {
                     verticalAlignment: Text.AlignVCenter
                 }
                 Rectangle {
-                    x: 0
+                    anchors.left: parent.left; anchors.right: parent.right
                     y: 27
-                    width: parent.width
                     height: 1
                     color: sheet.headerLine
                 }
                 Rectangle {
-                    x: 0
+                    anchors.left: parent.left; anchors.right: parent.right
                     y: 28
-                    width: parent.width
                     height: 0.5
                     color: sheet.headerLineSub
                 }
@@ -285,7 +288,7 @@ Item {
 
             // Zebra rows (starting at y=29, exact 16pt height)
             Item {
-                x: 1
+                anchors.left: parent.left; anchors.leftMargin: 1
                 y: 29
                 width: 475
                 height: 136
@@ -295,9 +298,8 @@ Item {
                     model: Math.max(9, sheet.mailboxes.length)
                     Rectangle {
                         required property int index
-                        x: 0
+                        anchors.left: parent.left; anchors.right: parent.right
                         y: index * 16
-                        width: parent.width
                         height: 16
                         color: sheet.selectedRow === index
                             ? "#017aff"
@@ -307,9 +309,10 @@ Item {
 
                         Text {
                             visible: parent.rowData !== null
-                            x: 10
+                            anchors.left: parent.left; anchors.leftMargin: 10
                             width: 290
                             height: 16
+                            horizontalAlignment: Text.AlignLeft
                             text: parent.rowData ? parent.rowData.name : ""
                             textFormat: Text.PlainText
                             color: sheet.selectedRow === index ? "#ffffff" : sheet.labelInk
@@ -322,7 +325,7 @@ Item {
                         }
                         Text {
                             visible: parent.rowData !== null
-                            x: 308
+                            anchors.left: parent.left; anchors.leftMargin: 308
                             width: 78
                             height: 16
                             text: parent.rowData ? String(parent.rowData.count) : ""
@@ -336,7 +339,7 @@ Item {
                         }
                         Text {
                             visible: parent.rowData !== null
-                            x: 396
+                            anchors.left: parent.left; anchors.leftMargin: 396
                             width: 76
                             height: 16
                             text: parent.rowData ? parent.rowData.size : ""
@@ -360,10 +363,11 @@ Item {
 
         // Status text (x=40.5, y=324, w=342, h=14)
         Text {
-            x: 40.5
+            anchors.left: parent.left; anchors.leftMargin: 40.5
             y: 324
             width: 342
             height: 14
+            horizontalAlignment: Text.AlignLeft
             text: sheet.matchNib ? "progress... <noloc>" : sheet.statusText
             textFormat: Text.PlainText
             color: sheet.labelInk
@@ -378,7 +382,7 @@ Item {
         // "Show Messages" small button (x=389.5, y=322, w=104.5, h=20, radius=5)
         Rectangle {
             readonly property bool enabledBtn: sheet.selectedRow >= 0
-            x: 389.5
+            anchors.left: parent.left; anchors.leftMargin: 389.5
             y: 322
             width: 104.5
             height: 20

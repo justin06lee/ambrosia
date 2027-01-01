@@ -1140,5 +1140,29 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>Welcome to Mail</source>
         <translation>مرحباً بك في البريد</translation>
     </message>
+    <message>
+        <source>Choose a location for the new mailbox, then enter a name for it.</source>
+        <translation>اختر موقعاً لصندوق البريد الجديد، ثم أدخل اسماً له.</translation>
+    </message>
+    <message>
+        <source>Quota information is up to date.</source>
+        <translation>معلومات الحصة محدّثة.</translation>
+    </message>
+    <message>
+        <source>Overall</source>
+        <translation>الإجمالي</translation>
+    </message>
+    <message>
+        <source>Local Mail Store</source>
+        <translation>مخزن البريد المحلي</translation>
+    </message>
+    <message>
+        <source>%1 (1 message)</source>
+        <translation>%1 (رسالة واحدة)</translation>
+    </message>
+    <message>
+        <source>%1 (%2 messages)</source>
+        <translation>%1 (%2 رسائل)</translation>
+    </message>
 </context>
 </TS>

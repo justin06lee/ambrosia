@@ -9,13 +9,15 @@ import Mail
 // Location pop-up, Name text field, ? help button, Cancel / OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 418
     implicitHeight: 216
     property bool dark: Theme.dark
     property bool activeControls: true
     property bool matchNib: false
-    property string subtitleText: "Choose a location for the new mailbox, then enter a name for it."
+    property string subtitleText: qsTr("Choose a location for the new mailbox, then enter a name for it.")
     property string location: "On My Computer"
     property var locations: ["On My Computer", "iCloud"]
     property bool locOpen: false
@@ -60,6 +62,7 @@ Item {
 
     anchors.fill: parent
     visible: false
+    z: 45
 
     Rectangle {
         visible: !sheet.matchNib
@@ -76,7 +79,7 @@ Item {
     Rectangle {
         id: card
         anchors.centerIn: sheet.matchNib ? undefined : parent
-        x: 0; y: 0
+        y: 0
         width: 418
         height: 216
         radius: sheet.matchNib ? 0 : 16
@@ -104,7 +107,9 @@ Item {
 
         // 64×64 macOS 26 blue folder icon (x=20, y=20, art 22.5..81.5 × 28.5..75.5)
         Canvas {
-            x: 20; y: 20; width: 64; height: 64
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 20; width: 64; height: 64
             onPaint: {
                 const ctx = getContext("2d");
                 if (!ctx) return;
@@ -146,7 +151,11 @@ Item {
 
         // Title: "New Mailbox" (x=92, y=20.5, 13 pt Bold)
         Text {
-            x: 92; y: 20.5
+            anchors.left: parent.left
+            anchors.leftMargin: 92
+            y: 20.5
+            width: 306
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("New Mailbox")
             font.family: Theme.uiFont
             font.pixelSize: 13
@@ -158,7 +167,10 @@ Item {
 
         // Instruction message (x=92, y=49.5, w=310, 11 pt Regular, 14 pt lineHeight)
         Text {
-            x: 92; y: 49.5; width: 310
+            anchors.left: parent.left
+            anchors.leftMargin: 92
+            y: 49.5; width: 310
+            horizontalAlignment: Text.AlignLeft
             textFormat: Text.PlainText
             text: sheet.subtitleText
             wrapMode: Text.WordWrap
@@ -174,7 +186,9 @@ Item {
 
         // "Location:" label (right-aligned to x=84, y=110.5)
         Text {
-            x: 20; y: 110.5; width: 64
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 110.5; width: 64
             horizontalAlignment: Text.AlignRight
             text: qsTr("Location:")
             font.family: Theme.uiFont
@@ -188,16 +202,20 @@ Item {
         // Location pop-up button (x=92, y=104, w=236, h=24, radius=7)
         Rectangle {
             id: locBtn
-            x: 92; y: 104; width: 236; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 92
+            y: 104; width: 236; height: 24; radius: 7
             color: locMa.pressed ? sheet.btnPressed : sheet.btnFace
 
             Text {
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 width: parent.width - 30
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
-                text: sheet.location
+                text: sheet.location === "On My Computer" ? qsTr("On My Computer") : sheet.location
                 textFormat: Text.PlainText
                 font.family: Theme.uiFont
                 font.pixelSize: 11
@@ -247,7 +265,8 @@ Item {
         Rectangle {
             visible: sheet.locOpen
             z: 30
-            x: 92; y: 130; width: 236
+            anchors.left: locBtn.left
+            y: 130; width: 236
             height: locCol.implicitHeight + 8
             radius: 7
             color: Theme.dark ? "#2b2b2b" : "#f8f8f8"
@@ -256,7 +275,11 @@ Item {
 
             Column {
                 id: locCol
-                x: 4; y: 4; width: parent.width - 8
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+                y: 4
                 Repeater {
                     model: sheet.locations
                     delegate: Rectangle {
@@ -264,8 +287,14 @@ Item {
                         width: parent.width; height: 22; radius: 4
                         color: itemMa.containsMouse ? "#017aff" : "transparent"
                         Text {
-                            x: 18; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
+                            anchors.left: parent.left
+                            anchors.leftMargin: 18
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            horizontalAlignment: Text.AlignLeft
+                            elide: Text.ElideRight
+                            text: modelData === "On My Computer" ? qsTr("On My Computer") : modelData
                             textFormat: Text.PlainText
                             font.family: Theme.uiFont; font.pixelSize: 12
                             color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
@@ -273,7 +302,9 @@ Item {
                         }
                         Text {
                             visible: modelData === sheet.location
-                            x: 5; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left
+                            anchors.leftMargin: 5
+                            anchors.verticalCenter: parent.verticalCenter
                             text: "✓"
                             font.family: Theme.uiFont; font.pixelSize: 11
                             color: itemMa.containsMouse ? "#ffffff" : sheet.bodyInk
@@ -295,7 +326,9 @@ Item {
 
         // "Name:" label (right-aligned to x=83.5, y=143.5)
         Text {
-            x: 20; y: 143.5; width: 63.5
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 143.5; width: 63.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Name:")
             font.family: Theme.uiFont
@@ -308,7 +341,9 @@ Item {
 
         // Name text field (x=91, y=138, w=308, h=24, radius=6)
         Rectangle {
-            x: 91; y: 138; width: 308; height: 24; radius: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 91
+            y: 138; width: 308; height: 24; radius: 6
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -318,6 +353,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont
                 font.pixelSize: 12
@@ -359,7 +395,9 @@ Item {
 
         // Help ? circular button (x=20, y=172, w=24, h=24, radius=12)
         Rectangle {
-            x: 20; y: 172; width: 24; height: 24; radius: 12
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 172; width: 24; height: 24; radius: 12
             color: helpMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -385,12 +423,15 @@ Item {
         Rectangle {
             visible: sheet.helpOpen
             z: 30
-            x: 20; y: 124; width: 224; height: 42; radius: 8
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            y: 124; width: 224; height: 42; radius: 8
             color: Theme.dark ? "#2c2c2c" : "#f9f9f9"
             border.width: 1
             border.color: Theme.dark ? "#4a4a4a" : "#d8d8d8"
             Text {
                 anchors.fill: parent; anchors.margins: 8
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Create a local mailbox on your computer or inside an IMAP account.")
                 wrapMode: Text.WordWrap
                 font.family: Theme.uiFont; font.pixelSize: 10
@@ -402,7 +443,9 @@ Item {
         // Cancel button (x=254, y=172, w=66, h=24, radius=7)
         Rectangle {
             objectName: "cancelBtn"
-            x: 254; y: 172; width: 66; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 254
+            y: 172; width: 66; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Cancel")
@@ -433,7 +476,9 @@ Item {
         // OK button (x=332, y=172, w=66, h=24, radius=7)
         Rectangle {
             objectName: "okBtn"
-            x: 332; y: 172; width: 66; height: 24; radius: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 332
+            y: 172; width: 66; height: 24; radius: 7
             enabled: sheet.canCreate
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
