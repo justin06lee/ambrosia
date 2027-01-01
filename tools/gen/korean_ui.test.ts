@@ -3352,4 +3352,29 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const cpuHist = readFileSync(join(ROOT, "activity-monitor/qml/CpuHistoryWindow.qml"), "utf8");
         expect(cpuHist).toContain('qsTr("Core %1")');
     });
+
+    test("Round AJI: Shell MenuView/Overlay/MenuBar/NotificationCenter prefer left-opening RTL submenus, right-aligned RTL menus, and left-anchored RTL Control/Notification Centers", () => {
+        const menuView = readFileSync(join(ROOT, "shell/MenuView.qml"), "utf8");
+        expect(menuView).toContain("Tr.isRtl ? (menu.x + menu.padding) : (menu.x + menu.width - menu.padding)");
+        expect(menuView).toContain("xScale: Tr.isRtl ? -1 : 1");
+
+        const overlay = readFileSync(join(ROOT, "shell/Overlay.qml"), "utf8");
+        expect(overlay).toContain("const leftX = parentMenu.x - width + padding;");
+        expect(overlay).toContain("leftX >= 0 ? leftX : Math.max(0, Math.min(area.width - width, parentMenu.x + parentMenu.width - padding))");
+        expect(overlay).toContain("level.alignRight ? level.x - width : level.x");
+        expect(overlay).toContain("x: Tr.isRtl ? 0 : (parent.width - width)");
+        expect(overlay).toContain("x: Tr.isRtl ? 16 : (parent.width - width - 16)");
+        expect(overlay).toContain("if (Tr.isRtl) {\n                            if (!menu.openCurrent()) Popups.step(1);");
+
+        const popups = readFileSync(join(ROOT, "shell/Popups.qml"), "utf8");
+        expect(popups).toContain("level.alignRight = alignRight === true;");
+
+        const menuBar = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(menuBar).toContain("item.mapToItem(null, item.width, 0).x + 4");
+        expect(menuBar).toContain("Popups.openMenu(bar.screen, item.owner, source, x, 1, Tr.isRtl);");
+
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        expect(nc).toContain("Tr.isRtl ? -(nc.width + Theme.space.s6) : (nc.width + Theme.space.s6)");
+        expect(nc).toContain("Math.abs(panel.x) < width");
+    });
 });

@@ -959,8 +959,10 @@ PanelWindow {
         }
         const source = item.menu;
         if (!source) return;
-        const x = Math.max(5, item.mapToItem(null, 0, 0).x - 4);
-        Popups.openMenu(bar.screen, item.owner, source, x, 1);
+        const x = Tr.isRtl
+            ? Math.min(bar.width - 5, item.mapToItem(null, item.width, 0).x + 4)
+            : Math.max(5, item.mapToItem(null, 0, 0).x - 4);
+        Popups.openMenu(bar.screen, item.owner, source, x, 1, Tr.isRtl);
     }
 
     // The menus in order, for moving between them with the arrow keys.
@@ -996,8 +998,8 @@ PanelWindow {
                 Popups.clearHelpPreview();
                 return;
             }
-            const x = target.mapToItem(null, 0, 0).x;
-            Popups.setHelpPreview(target.owner, target.menu, x, Theme.space.s0_5, text);
+            const x = Tr.isRtl ? target.mapToItem(null, target.width, 0).x : target.mapToItem(null, 0, 0).x;
+            Popups.setHelpPreview(target.owner, target.menu, x, Theme.space.s0_5, text, Tr.isRtl);
         }
     }
 
