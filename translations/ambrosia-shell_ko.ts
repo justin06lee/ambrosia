@@ -2071,5 +2071,13 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>%1% CPU</source>
       <translation>CPU %1%</translation>
     </message>
-  </context>
+      <message>
+      <source>Ambrosia</source>
+      <translation>Ambrosia</translation>
+    </message>
+    <message>
+      <source>Input Sources</source>
+      <translation>입력 소스</translation>
+    </message>
+</context>
 </TS>

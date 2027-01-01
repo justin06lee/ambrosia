@@ -44,7 +44,7 @@ describe("Menu Bar adaptive ink (macOS 27.3)", () => {
         const cc = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
         const pillIdx = cc.indexOf("component Pill: Module {");
         expect(pillIdx).toBeGreaterThan(0);
-        const pillBlock = cc.slice(pillIdx, pillIdx + 1200);
+        const pillBlock = cc.slice(pillIdx, pillIdx + 1600);
         // Must NOT dim the entire Pill Module container (which thins Glass + scrim over #ffffff).
         expect(pillBlock).not.toContain("opacity: enabled ? 1 : 0.5");
         // Must dim inner toggle & label column instead.

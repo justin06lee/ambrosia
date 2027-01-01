@@ -166,7 +166,8 @@ Item {
             }
 
             Row {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 9
                 spacing: 9
                 // macOS 27.3 canonical spherical traffic lights (matching TrafficLights.qml): Close, Minimize, disabled Zoom.
@@ -288,9 +289,11 @@ Item {
             Rectangle {
                 id: comboBox
                 readonly property bool focused: addressInput.activeFocus || sheet.forceFocus
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 20
-                width: 446
                 height: 24
                 radius: 7
                 color: sheet.fieldFill
@@ -309,8 +312,10 @@ Item {
 
                 TextInput {
                     id: addressInput
-                    x: 6
-                    width: parent.width - 36
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: dropPill.left
+                    anchors.rightMargin: 3
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -419,9 +424,11 @@ Item {
             // Bordered Favorite Servers well (x=20, y=78, 446×72)
             Rectangle {
                 id: favTable
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 78
-                width: 446
                 height: 72
                 color: sheet.tableFill
                 border.width: 1
@@ -458,8 +465,10 @@ Item {
                             height: 19
                             color: chosen ? Theme.accent.bg : "transparent"
                             Label {
-                                x: 6
-                                width: parent.width - 12
+                                anchors.left: parent.left
+                                anchors.leftMargin: 6
+                                anchors.right: parent.right
+                                anchors.rightMargin: 6
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: modelData
@@ -482,102 +491,110 @@ Item {
             // Bottom-left 3-segment control [ + | − | (⋯) ⌄ ] (x=20, y=158, 87×24, r=7)
             Rectangle {
                 id: segBar
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 158
                 width: 87
                 height: 24
                 radius: 7
                 color: sheet.btnFace
 
-                Rectangle { x: 24; y: 5; width: 0.5; height: 14; color: sheet.divColor }
-                Rectangle { x: 48.5; y: 5; width: 0.5; height: 14; color: sheet.divColor }
-
-                // Segment 0: +
                 Item {
-                    x: 0; y: 0; width: 24; height: 24
-                    Canvas {
-                        anchors.fill: parent
-                        property color ink: sheet.canConnect ? sheet.btnInk : sheet.disabledInk
-                        property bool active: sheet.canConnect
-                        onInkChanged: requestPaint()
-                        onActiveChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            if (!ctx) return;
-                            ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = ink;
-                            ctx.lineWidth = 1.4;
-                            ctx.lineCap = "round";
-                            ctx.beginPath();
-                            ctx.moveTo(12, 7); ctx.lineTo(12, 17);
-                            ctx.moveTo(7, 12); ctx.lineTo(17, 12);
-                            ctx.stroke();
-                        }
-                    }
-                    MouseArea { anchors.fill: parent; enabled: sheet.canConnect; onClicked: sheet.addFavorite() }
-                }
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
 
-                // Segment 1: −
-                Item {
-                    x: 24.5; y: 0; width: 24; height: 24
-                    Canvas {
-                        anchors.fill: parent
-                        property color ink: sheet.selectedFavorite >= 0 ? sheet.btnInk : sheet.disabledInk
-                        onInkChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            if (!ctx) return;
-                            ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = ink;
-                            ctx.lineWidth = 1.4;
-                            ctx.lineCap = "round";
-                            ctx.beginPath();
-                            ctx.moveTo(7, 12); ctx.lineTo(17, 12);
-                            ctx.stroke();
-                        }
-                    }
-                    MouseArea { anchors.fill: parent; enabled: sheet.selectedFavorite >= 0; onClicked: sheet.removeFavorite() }
-                }
+                    Rectangle { x: 24; y: 5; width: 0.5; height: 14; color: sheet.divColor }
+                    Rectangle { x: 48.5; y: 5; width: 0.5; height: 14; color: sheet.divColor }
 
-                // Segment 2: (⋯) ⌄
-                Item {
-                    x: 49; y: 0; width: 38; height: 24
-                    Canvas {
-                        anchors.fill: parent
-                        property color ink: sheet.btnInk
-                        onInkChanged: requestPaint()
-                        onPaint: {
-                            const ctx = getContext("2d");
-                            if (!ctx) return;
-                            ctx.clearRect(0, 0, width, height);
-                            ctx.strokeStyle = ink;
-                            ctx.fillStyle = ink;
-                            ctx.lineWidth = 1.25;
-                            ctx.lineCap = "round";
-                            ctx.lineJoin = "round";
-                            ctx.beginPath();
-                            ctx.arc(11.5, 12, 6.0, 0, Math.PI * 2);
-                            ctx.stroke();
-                            for (const dx of [-2.8, 0, 2.8]) {
+                    // Segment 0: +
+                    Item {
+                        x: 0; y: 0; width: 24; height: 24
+                        Canvas {
+                            anchors.fill: parent
+                            property color ink: sheet.canConnect ? sheet.btnInk : sheet.disabledInk
+                            property bool active: sheet.canConnect
+                            onInkChanged: requestPaint()
+                            onActiveChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                if (!ctx) return;
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.strokeStyle = ink;
+                                ctx.lineWidth = 1.4;
+                                ctx.lineCap = "round";
                                 ctx.beginPath();
-                                ctx.arc(11.5 + dx, 12, 0.85, 0, Math.PI * 2);
-                                ctx.fill();
+                                ctx.moveTo(12, 7); ctx.lineTo(12, 17);
+                                ctx.moveTo(7, 12); ctx.lineTo(17, 12);
+                                ctx.stroke();
                             }
-                            ctx.lineWidth = 1.3;
-                            ctx.beginPath();
-                            ctx.moveTo(23.5, 10.4);
-                            ctx.lineTo(27.0, 13.9);
-                            ctx.lineTo(30.5, 10.4);
-                            ctx.stroke();
                         }
+                        MouseArea { anchors.fill: parent; enabled: sheet.canConnect; onClicked: sheet.addFavorite() }
                     }
-                    MouseArea { anchors.fill: parent; onClicked: sheet.moreOpen = !sheet.moreOpen }
+
+                    // Segment 1: −
+                    Item {
+                        x: 24.5; y: 0; width: 24; height: 24
+                        Canvas {
+                            anchors.fill: parent
+                            property color ink: sheet.selectedFavorite >= 0 ? sheet.btnInk : sheet.disabledInk
+                            onInkChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                if (!ctx) return;
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.strokeStyle = ink;
+                                ctx.lineWidth = 1.4;
+                                ctx.lineCap = "round";
+                                ctx.beginPath();
+                                ctx.moveTo(7, 12); ctx.lineTo(17, 12);
+                                ctx.stroke();
+                            }
+                        }
+                        MouseArea { anchors.fill: parent; enabled: sheet.selectedFavorite >= 0; onClicked: sheet.removeFavorite() }
+                    }
+
+                    // Segment 2: (⋯) ⌄
+                    Item {
+                        x: 49; y: 0; width: 38; height: 24
+                        Canvas {
+                            anchors.fill: parent
+                            property color ink: sheet.btnInk
+                            onInkChanged: requestPaint()
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                if (!ctx) return;
+                                ctx.clearRect(0, 0, width, height);
+                                ctx.strokeStyle = ink;
+                                ctx.fillStyle = ink;
+                                ctx.lineWidth = 1.25;
+                                ctx.lineCap = "round";
+                                ctx.lineJoin = "round";
+                                ctx.beginPath();
+                                ctx.arc(11.5, 12, 6.0, 0, Math.PI * 2);
+                                ctx.stroke();
+                                for (const dx of [-2.8, 0, 2.8]) {
+                                    ctx.beginPath();
+                                    ctx.arc(11.5 + dx, 12, 0.85, 0, Math.PI * 2);
+                                    ctx.fill();
+                                }
+                                ctx.lineWidth = 1.3;
+                                ctx.beginPath();
+                                ctx.moveTo(23.5, 10.4);
+                                ctx.lineTo(27.0, 13.9);
+                                ctx.lineTo(30.5, 10.4);
+                                ctx.stroke();
+                            }
+                        }
+                        MouseArea { anchors.fill: parent; onClicked: sheet.moreOpen = !sheet.moreOpen }
+                    }
                 }
             }
 
             // ? Help circle (x=119, y=158, 24×24)
             Rectangle {
-                x: 119
+                anchors.left: segBar.right
+                anchors.leftMargin: 12
                 y: 158
                 width: 24
                 height: 24
@@ -599,7 +616,8 @@ Item {
 
             // Browse button (x=310, y=158, 68.5×24, r=7)
             Rectangle {
-                x: 310
+                anchors.right: connectBtn.left
+                anchors.rightMargin: 12
                 y: 158
                 width: 68.5
                 height: 24
@@ -628,7 +646,9 @@ Item {
 
             // Connect button (x=390.5, y=158, 75.5×24, r=7)
             Rectangle {
-                x: 390.5
+                id: connectBtn
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 158
                 width: 75.5
                 height: 24
@@ -655,9 +675,9 @@ Item {
             // Recent servers dropdown
             Rectangle {
                 visible: sheet.recentsOpen && sheet.recents.length > 0
-                x: comboBox.x
+                anchors.left: comboBox.left
+                anchors.right: comboBox.right
                 y: comboBox.y + comboBox.height + 2
-                width: comboBox.width
                 height: Math.min(120, sheet.recents.length * 22 + 8)
                 radius: 8
                 color: Theme.dark ? "#2c2c2c" : "#ffffff"
@@ -673,7 +693,10 @@ Item {
                             width: parent.width; height: 22; radius: 5
                             color: rMa.containsMouse ? Theme.accent.bg : "transparent"
                             Label {
-                                x: 8; width: parent.width - 16
+                                anchors.left: parent.left
+                                anchors.leftMargin: 8
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
                                 anchors.verticalCenter: parent.verticalCenter
                                 elide: Text.ElideRight
                                 text: modelData
@@ -693,7 +716,8 @@ Item {
             // Action menu (⋯)
             Rectangle {
                 visible: sheet.moreOpen
-                x: segBar.x + 44
+                anchors.left: segBar.left
+                anchors.leftMargin: 44
                 y: segBar.y - 34
                 width: 148
                 height: 30
@@ -723,9 +747,11 @@ Item {
             // Inline help hint popover
             Rectangle {
                 visible: sheet.helpOpen
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 94
-                width: 446
                 height: 58
                 radius: 8
                 color: Theme.dark ? "#2c2c2c" : "#ffffff"

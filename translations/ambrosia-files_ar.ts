@@ -1906,5 +1906,13 @@ For help creating a good password, click the key.</source>
         <source>“%1”: couldn’t pick a free filename</source>
         <translation>“%1”: تعذر اختيار اسم ملف متاح</translation>
     </message>
+    <message>
+      <source>Actions</source>
+      <translation>إجراءات</translation>
+    </message>
+    <message>
+      <source>More</source>
+      <translation>المزيد</translation>
+    </message>
 </context>
 </TS>

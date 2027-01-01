@@ -1055,7 +1055,7 @@ PanelWindow {
         Accessible.role: Accessible.MenuBar
         Accessible.name: Tr.t("Application menu bar")
 
-        MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
+        MenuBarItem { id: logo; owner: "ambrosia"; accessibleName: Tr.t("Ambrosia"); icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
         MenuBarItem { id: appName; owner: "app"; text: (!Apps.activeName || Apps.activeName === "Files" || Apps.activeName === "System Settings") ? Tr.t(Apps.activeName || "Files") : Apps.activeName; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles
@@ -1214,6 +1214,18 @@ PanelWindow {
             MenuBarItem {
                 required property string modelData
                 owner: modelData
+                accessibleName: modelData === "input" ? Tr.t("Input Sources")
+                    : modelData === "battery" ? Tr.t("Battery")
+                    : modelData === "wifi" ? Tr.t("Wi-Fi")
+                    : modelData === "bluetooth" ? Tr.t("Bluetooth")
+                    : modelData === "airdrop" ? Tr.t("AirDrop")
+                    : modelData === "mirror" ? Tr.t("Screen Mirroring")
+                    : modelData === "display" ? Tr.t("Display")
+                    : modelData === "nowplaying" ? Tr.t("Now Playing")
+                    : modelData === "sound" ? Tr.t("Sound")
+                    : modelData === "hearing" ? Tr.t("Hearing")
+                    : modelData === "focus" ? Tr.t("Focus")
+                    : Tr.t("Spotlight")
                 reorderable: true
                 badge: modelData === "input"
                 lightInk: bar.lightInk
@@ -1409,7 +1421,7 @@ PanelWindow {
         }
         MenuBarItem {
             id: ccMenuItem
-            owner: "controlCenter"; icon: "controls"; iconSize: 16; leftPadding: 10.5; padding: 10.5
+            owner: "controlCenter"; accessibleName: Tr.t("Control Center"); icon: "controls"; iconSize: 16; leftPadding: 10.5; padding: 10.5
             lightInk: bar.lightInk
             inkColor: bar.inkColor
             active: Popups.kind === "controlCenter" && Popups.screen === bar.screen

@@ -65,7 +65,7 @@ Item {
         anchors.leftMargin: Look.sidebarWidth - Look.edge - 2 * Look.control - Look.gap
         glyph: "folderPlus"
         glyphSize: 23
-        name: "New Folder"
+        name: qsTr("New Folder")
         onClicked: toolbar.window.newFolder()
     }
     Round {
@@ -74,7 +74,7 @@ Item {
         anchors.leftMargin: toolbar.window.sidebarShown ? Look.sidebarWidth - Look.edge - Look.control : Look.lightsX + 3 * Look.lightPitch + 4
         glyph: "sidebar"
         glyphSize: 22.5
-        name: toolbar.window.sidebarShown ? "Hide Folders" : "Show Folders"
+        name: toolbar.window.sidebarShown ? qsTr("Hide Folders") : qsTr("Show Folders")
         onClicked: toolbar.window.sidebarShown = !toolbar.window.sidebarShown
     }
 
@@ -114,7 +114,7 @@ Item {
         anchors.leftMargin: toolbar.listX + toolbar.window.listWidth - Look.edge - Look.control
         glyph: "more"
         glyphSize: 19.5
-        name: "View Options"
+        name: qsTr("View Options")
         Item { id: underOptions; y: Look.control + 4; width: 1; height: 1 }
         onClicked: optionsMenu.open(underOptions)
     }
@@ -125,7 +125,7 @@ Item {
         anchors.leftMargin: toolbar.noteX + Look.composeX
         glyph: "compose"
         glyphSize: 21
-        name: "New Note"
+        name: qsTr("New Note")
         onClicked: toolbar.window.newNote()
     }
 
@@ -282,7 +282,7 @@ Item {
         anchors.rightMargin: Look.edge
         glyph: "search"
         glyphSize: 20.5
-        name: "Search"
+        name: qsTr("Search")
         onClicked: toolbar.focusSearch()
     }
 

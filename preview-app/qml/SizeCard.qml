@@ -25,8 +25,8 @@ Rectangle {
     property var then: null
 
     function formatBytes(bytes) {
-        if (!(bytes > 0)) return "0 bytes";
-        if (bytes < 1000) return Math.round(bytes) + " bytes";
+        if (!(bytes > 0)) return qsTr("0 bytes");
+        if (bytes < 1000) return qsTr("%1 bytes").arg(Math.round(bytes));
         if (bytes < 1000000) return Math.max(1, Math.round(bytes / 1000)) + " KB";
         if (bytes < 1000000000) return (bytes / 1000000).toFixed(1).replace(/\.0$/, "") + " MB";
         return (bytes / 1000000000).toFixed(2).replace(/\.00$/, "") + " GB";
@@ -189,7 +189,7 @@ Rectangle {
             anchors.rightMargin: 7
             topPadding: 0.5
             verticalAlignment: TextInput.AlignVCenter
-            horizontalAlignment: TextInput.AlignLeft
+            horizontalAlignment: Theme.isRtl ? TextInput.AlignRight : TextInput.AlignLeft
             font.family: Theme.uiFont
             font.pixelSize: 13
             font.letterSpacing: Theme.trackingFor(13, text)
@@ -264,7 +264,8 @@ Rectangle {
 
         // Section 1 heading: Image Dimensions.
         Text {
-            x: 31
+            anchors.left: parent.left
+            anchors.leftMargin: 31
             y: 20.5
             z: 1
             text: qsTr("Image Dimensions")
@@ -279,19 +280,22 @@ Rectangle {
         // Section 1 grouped card (x=20, y=32, 375×222, r=13).
         Rectangle {
             id: dimCard
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 32
-            width: 375
             height: 222
             radius: 13
             color: sheet.cardBg
 
             // Fit into row (y=20).
             Text {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 20.5 + Math.round((24 - height) / 2)
                 width: 72
-                horizontalAlignment: Text.AlignRight
+                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
                 text: qsTr("Fit into:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -301,7 +305,8 @@ Rectangle {
                 renderType: Text.NativeRendering
             }
             PrefPopup {
-                x: 89
+                anchors.left: parent.left
+                anchors.leftMargin: 89
                 y: 20
                 width: 124
                 color: sheet.popupBg
@@ -318,7 +323,8 @@ Rectangle {
                 onChosen: (v) => sheet.applyPreset(v)
             }
             Text {
-                x: 221
+                anchors.left: parent.left
+                anchors.leftMargin: 221
                 y: 20.5 + Math.round((24 - height) / 2)
                 text: qsTr("pixels")
                 font.family: Theme.uiFont
@@ -331,10 +337,11 @@ Rectangle {
 
             // Width row (y=63).
             Text {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 63.5 + Math.round((26 - height) / 2)
                 width: 72
-                horizontalAlignment: Text.AlignRight
+                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
                 text: qsTr("Width:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -345,9 +352,10 @@ Rectangle {
             }
             Field {
                 id: wide
-                x: 88
+                anchors.left: parent.left
+                anchors.leftMargin: 88
                 y: 63
-                name: "Width"
+                name: qsTr("Width")
                 forceFocused: sheet.forceFocusWidth
                 input.KeyNavigation.tab: tall.input
                 input.KeyNavigation.backtab: resField.input
@@ -356,10 +364,11 @@ Rectangle {
 
             // Height row (y=97).
             Text {
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 y: 97.5 + Math.round((26 - height) / 2)
                 width: 72
-                horizontalAlignment: Text.AlignRight
+                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
                 text: qsTr("Height:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -370,9 +379,10 @@ Rectangle {
             }
             Field {
                 id: tall
-                x: 88
+                anchors.left: parent.left
+                anchors.leftMargin: 88
                 y: 97
-                name: "Height"
+                name: qsTr("Height")
                 input.KeyNavigation.tab: resField.input
                 input.KeyNavigation.backtab: wide.input
                 onTyped: sheet.follow(false)
@@ -380,27 +390,36 @@ Rectangle {
 
             // Proportional lock bracket connecting Width and Height.
             Item {
+                id: lockBracket
                 visible: sheet.locked
-                x: 200
+                anchors.left: parent.left
+                anchors.leftMargin: 200
                 y: 73.5
                 width: 26
                 height: 37
-                Rectangle { x: 0; y: 0; width: 12.5; height: 2.0; color: "#000000" }
-                Rectangle { x: 10.5; y: 0; width: 2.0; height: 37; color: "#000000" }
-                Rectangle { x: 0; y: 35.0; width: 12.5; height: 2.0; color: "#000000" }
-                Glyph {
-                    x: 12.25
-                    anchors.verticalCenter: parent.verticalCenter
-                    anchors.verticalCenterOffset: 0.75
-                    name: "lock"
-                    size: 13.0
-                    color: Theme.dark ? "#acaaa9" : "#878787"
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    transform: Scale { origin.x: lockBracket.width / 2; xScale: Theme.isRtl ? -1 : 1 }
+                    Rectangle { x: 0; y: 0; width: 12.5; height: 2.0; color: "#000000" }
+                    Rectangle { x: 10.5; y: 0; width: 2.0; height: 37; color: "#000000" }
+                    Rectangle { x: 0; y: 35.0; width: 12.5; height: 2.0; color: "#000000" }
+                    Glyph {
+                        x: 12.25
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.verticalCenterOffset: 0.75
+                        name: "lock"
+                        size: 13.0
+                        color: Theme.dark ? "#acaaa9" : "#878787"
+                    }
                 }
             }
 
             // Units pop-up (x=235, y=81, w=124).
             PrefPopup {
-                x: 235
+                anchors.left: parent.left
+                anchors.leftMargin: 235
                 y: 81
                 width: 124
                 color: sheet.popupBg
@@ -423,10 +442,11 @@ Rectangle {
 
             // Resolution row (y=131).
             Text {
-                x: 5
+                anchors.left: parent.left
+                anchors.leftMargin: 5
                 y: 131.5 + Math.round((26 - height) / 2)
                 width: 76
-                horizontalAlignment: Text.AlignRight
+                horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight
                 text: qsTr("Resolution:")
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -437,9 +457,10 @@ Rectangle {
             }
             Field {
                 id: resField
-                x: 88
+                anchors.left: parent.left
+                anchors.leftMargin: 88
                 y: 131
-                name: "Resolution"
+                name: qsTr("Resolution")
                 input.text: String(Math.round(sheet.dpi))
                 input.KeyNavigation.tab: wide.input
                 input.KeyNavigation.backtab: tall.input
@@ -449,7 +470,8 @@ Rectangle {
                 }
             }
             PrefPopup {
-                x: 235
+                anchors.left: parent.left
+                anchors.leftMargin: 235
                 y: 132
                 width: 124
                 color: sheet.popupBg
@@ -463,7 +485,8 @@ Rectangle {
 
             // Checkboxes (x=89, y=164 & y=186).
             PrefCheck {
-                x: 89
+                anchors.left: parent.left
+                anchors.leftMargin: 89
                 y: 164
                 dark: Theme.dark
                 front: true
@@ -475,7 +498,8 @@ Rectangle {
                 }
             }
             PrefCheck {
-                x: 89
+                anchors.left: parent.left
+                anchors.leftMargin: 89
                 y: 186
                 dark: Theme.dark
                 front: true
@@ -487,7 +511,8 @@ Rectangle {
 
         // Section 2 heading: Resulting Size.
         Text {
-            x: 31
+            anchors.left: parent.left
+            anchors.leftMargin: 31
             y: 262.5
             z: 1
             text: qsTr("Resulting Size")
@@ -501,18 +526,24 @@ Rectangle {
 
         // Section 2 grouped card (x=20, y=274, 375×76, r=13).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 274
-            width: 375
             height: 76
             radius: 13
             color: sheet.cardBg
 
             Text {
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 y: 10.5
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
-                    : Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))) + " percent"
+                    : qsTr("%1 percent").arg(Math.round(100 * Math.sqrt((sheet.across * sheet.down) / (sheet.was.width * sheet.was.height))))
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13, text)
@@ -521,12 +552,16 @@ Rectangle {
                 renderType: Text.NativeRendering
             }
             Text {
-                x: 16
+                anchors.left: parent.left
+                anchors.leftMargin: 16
+                anchors.right: parent.right
+                anchors.rightMargin: 16
                 y: 50.5
+                horizontalAlignment: Theme.isRtl ? Text.AlignRight : Text.AlignLeft
                 text: !sheet.fine || sheet.was.width <= 0 ? " "
                     : (sheet.originalBytes > 0
-                        ? (sheet.formatBytes(sheet.estimatedBytes) + " (was " + sheet.formatBytes(sheet.originalBytes) + ")")
-                        : (sheet.across + " × " + sheet.down + " pixels (was " + sheet.was.width + " × " + sheet.was.height + ")"))
+                        ? qsTr("%1 (was %2)").arg(sheet.formatBytes(sheet.estimatedBytes)).arg(sheet.formatBytes(sheet.originalBytes))
+                        : qsTr("%1 × %2 pixels (was %3 × %4)").arg(sheet.across).arg(sheet.down).arg(sheet.was.width).arg(sheet.was.height))
                 font.family: Theme.uiFont
                 font.pixelSize: 13
                 font.letterSpacing: Theme.trackingFor(13, text)
@@ -540,7 +575,8 @@ Rectangle {
         Rectangle {
             id: cancelBtn
             objectName: "previewSizeCancelBtn"
-            x: 251
+            anchors.right: okBtn.left
+            anchors.rightMargin: 12
             y: 370
             width: 66
             height: 24
@@ -576,7 +612,8 @@ Rectangle {
         Rectangle {
             id: okBtn
             objectName: "previewSizeOkBtn"
-            x: 329
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 370
             width: 66
             height: 24

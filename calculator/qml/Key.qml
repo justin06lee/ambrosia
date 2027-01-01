@@ -51,7 +51,12 @@ Item {
     height: 48
     activeFocusOnTab: key.usable && !key.dimmed
     Accessible.role: Accessible.Button
-    Accessible.name: key.name || key.label || key.glyph
+    Accessible.name: key.name === "back" ? qsTr("Delete")
+        : key.name === "ac" ? qsTr("All Clear")
+        : key.name === "c" ? qsTr("Clear")
+        : key.name === "pct" ? qsTr("Percent")
+        : key.name === "neg" ? qsTr("Plus/Minus")
+        : (key.label || key.name || key.glyph)
     Keys.onSpacePressed: (event) => { if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }
     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (key.usable && !key.dimmed) { key.pressed(); event.accepted = true; } }

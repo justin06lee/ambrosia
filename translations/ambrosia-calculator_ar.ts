@@ -169,5 +169,13 @@
       <source>Swap Units</source>
       <translation>تبديل الوحدات</translation>
     </message>
+    <message>
+      <source>Percent</source>
+      <translation>نسبة مئوية</translation>
+    </message>
+    <message>
+      <source>Plus/Minus</source>
+      <translation>موجب/سالب</translation>
+    </message>
   </context>
 </TS>

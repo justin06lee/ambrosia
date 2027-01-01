@@ -155,8 +155,8 @@ Item {
 
         Repeater {
             model: [
-                { glyph: "back", name: "Back", enabled: toolbar.settings.canGoBack, act: () => toolbar.settings.back() },
-                { glyph: "forward", name: "Forward", enabled: toolbar.settings.canGoForward, act: () => toolbar.settings.forward() },
+                { glyph: "back", name: qsTr("Back"), enabled: toolbar.settings.canGoBack, act: () => toolbar.settings.back() },
+                { glyph: "forward", name: qsTr("Forward"), enabled: toolbar.settings.canGoForward, act: () => toolbar.settings.forward() },
             ]
             Item {
                 id: button

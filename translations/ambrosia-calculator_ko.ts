@@ -169,5 +169,13 @@
       <source>Swap Units</source>
       <translation>단위 바꾸기</translation>
     </message>
+    <message>
+      <source>Percent</source>
+      <translation>퍼센트</translation>
+    </message>
+    <message>
+      <source>Plus/Minus</source>
+      <translation>양수/음수</translation>
+    </message>
   </context>
 </TS>

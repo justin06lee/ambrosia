@@ -792,5 +792,9 @@
       <source>Not available</source>
       <translation>사용할 수 없음</translation>
     </message>
-  </context>
+      <message>
+      <source>View Options</source>
+      <translation>보기 옵션</translation>
+    </message>
+</context>
 </TS>

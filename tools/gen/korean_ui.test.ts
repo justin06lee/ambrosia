@@ -2199,4 +2199,68 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         checkCatalog("files", extract(filesCpp));
         checkCatalog("settings", extract(settingsCpp));
     });
+
+    test("Round AIE: live AT-SPI accessibility wiring + everyday sheet/inspector RTL anchors (ConnectToCard, InspectorWindow, SizeCard, EventCard body)", () => {
+        const startAmbrosia = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+        expect(startAmbrosia).toContain("a11yVoiceOver");
+        expect(startAmbrosia).toContain("QT_LINUX_ACCESSIBILITY_ALWAYS_ON=1");
+
+        const mbi = readFileSync(join(ROOT, "shell/MenuBarItem.qml"), "utf8");
+        expect(mbi).toContain("property string accessibleName");
+        expect(mbi).toContain("Accessible.name: item.accessibleName || item.text || item.owner");
+
+        const shellBar = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(shellBar).toContain('accessibleName: Tr.t("Ambrosia")');
+        expect(shellBar).toContain('accessibleName: Tr.t("Control Center")');
+        expect(shellBar).toContain('Tr.t("Input Sources")');
+
+        const calcKey = readFileSync(join(ROOT, "calculator/qml/Key.qml"), "utf8");
+        expect(calcKey).toContain('qsTr("Delete")');
+        expect(calcKey).toContain('qsTr("All Clear")');
+        expect(calcKey).toContain('qsTr("Percent")');
+        expect(calcKey).toContain('qsTr("Plus/Minus")');
+
+        const filesTb = readFileSync(join(ROOT, "files/qml/Toolbar.qml"), "utf8");
+        expect(filesTb).toContain('label: qsTr("Back")');
+        expect(filesTb).toContain('label: qsTr("Forward")');
+        expect(filesTb).toContain('label: qsTr("Actions")');
+        expect(filesTb).toContain('label: qsTr("Search")');
+
+        const settingsTb = readFileSync(join(ROOT, "settings/qml/Toolbar.qml"), "utf8");
+        expect(settingsTb).toContain('name: qsTr("Back")');
+        expect(settingsTb).toContain('name: qsTr("Forward")');
+
+        const notesTb = readFileSync(join(ROOT, "notes/qml/Toolbar.qml"), "utf8");
+        expect(notesTb).toContain('name: qsTr("New Folder")');
+        expect(notesTb).toContain('qsTr("Hide Folders") : qsTr("Show Folders")');
+        expect(notesTb).toContain('name: qsTr("View Options")');
+        expect(notesTb).toContain('name: qsTr("New Note")');
+
+        // Everyday sheet/inspector RTL anchors & localization
+        const connectCard = readFileSync(join(ROOT, "files/qml/ConnectToCard.qml"), "utf8");
+        expect(connectCard).toContain("anchors.left: segBar.right");
+        expect(connectCard).toContain("anchors.right: connectBtn.left");
+        expect(connectCard).not.toMatch(/^\s+x:\s*(?:9|20|119|310|390\.5)\b/m);
+
+        const inspector = readFileSync(join(ROOT, "preview-app/qml/InspectorWindow.qml"), "utf8");
+        expect(inspector).toContain('name: qsTr("General Info")');
+        expect(inspector).toContain('name: qsTr("Encryption")');
+        expect(inspector).toContain("horizontalAlignment: Theme.isRtl ? Text.AlignLeft : Text.AlignRight");
+        expect(inspector).not.toMatch(/^\s+x:\s*(?:6|10|parent\.width \* 0\.48)\b/m);
+
+        const sizeCard = readFileSync(join(ROOT, "preview-app/qml/SizeCard.qml"), "utf8");
+        expect(sizeCard).toContain('qsTr("%1 percent")');
+        expect(sizeCard).toContain('qsTr("%1 (was %2)")');
+        expect(sizeCard).toContain('qsTr("%1 × %2 pixels (was %3 × %4)")');
+        expect(sizeCard).toContain("xScale: Theme.isRtl ? -1 : 1");
+        expect(sizeCard).toContain("anchors.right: okBtn.left");
+        expect(sizeCard).not.toMatch(/^\s+x:\s*(?:5|9|16|20|31|88|89|200|221|235|251|329)\b/m);
+
+        const eventCard = readFileSync(join(ROOT, "calendar/qml/EventCard.qml"), "utf8");
+        expect(eventCard).toContain("anchors.left: parent.left\n                    anchors.leftMargin: 78");
+        expect(eventCard).toContain("anchors.left: startDay.right");
+        expect(eventCard).toContain("anchors.left: endDay.right");
+        expect(eventCard).toContain("anchors.left: untilKind.right");
+        expect(eventCard).not.toMatch(/^\s+x:\s*(?:8|11|16|78)\b/m);
+    });
 });
