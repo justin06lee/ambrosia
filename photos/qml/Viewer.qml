@@ -374,7 +374,8 @@ Item {
         border.color: "#33ffffff"
 
         Label {
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             font.pixelSize: 11
             font.weight: 600
@@ -384,9 +385,13 @@ Item {
         }
         Item {
             id: trimTrack
-            x: 116
-            width: parent.width - x - 128
+            anchors.left: parent.left
+            anchors.leftMargin: 116
+            anchors.right: parent.right
+            anchors.rightMargin: 128
             height: parent.height
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             readonly property real dur: Math.max(1, bar.length)
             readonly property real sx: Math.round(width * Math.max(0, Math.min(1, viewer.trimStart / dur)))
             readonly property real ex: Math.round(width * Math.max(0, Math.min(1, viewer.trimEnd / dur)))

@@ -138,9 +138,11 @@ Window {
 
         // Search all units.
         Rectangle {
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 9
-            width: 310
             height: 26
             radius: 13
             color: "#1c1c1c"
@@ -234,6 +236,7 @@ Window {
 
                 Text {
                     visible: search.text === ""
+                    anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     text: qsTr("Search all units")
@@ -276,9 +279,9 @@ Window {
         // The kinds of measure.
         ListView {
             id: kinds
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 42
-            width: parent.width
             height: 49
             orientation: ListView.Horizontal
             clip: true
@@ -306,7 +309,7 @@ Window {
                 }
                 Text {
                     id: kindName
-                    x: 10.5
+                    anchors.horizontalCenter: parent.horizontalCenter
                     y: 4
                     height: 24.5
                     verticalAlignment: Text.AlignVCenter
@@ -333,9 +336,11 @@ Window {
         // Horizontal scrollbar under categories when overflowing (matches macOS 27.3).
         Rectangle {
             visible: kinds.contentWidth > kinds.width
-            x: 3
+            anchors.left: parent.left
+            anchors.leftMargin: 3
+            anchors.right: parent.right
+            anchors.rightMargin: 3
             y: 77
-            width: parent.width - 6
             height: 11
             radius: 5.5
             color: "#141414"
@@ -374,9 +379,11 @@ Window {
 
                 Rectangle {
                     visible: rowArea.pressed || row.index === picker.highlighted
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     y: 4
-                    width: parent.width - 16
                     height: 38
                     radius: 8
                     color: "#424140"

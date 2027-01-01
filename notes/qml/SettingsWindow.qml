@@ -201,14 +201,14 @@ PreferencesWindow {
                     LayoutMirroring.enabled: false
                     LayoutMirroring.childrenInherit: true
                 Text {
-                    x: 1.5; y: 8
+                    anchors.left: parent.left; anchors.leftMargin: 1.5; y: 8
                     text: "A"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 10
                     renderType: Text.NativeRendering
                 }
                 Text {
-                    x: 368.5 - implicitWidth; y: 0
+                    anchors.right: parent.right; anchors.rightMargin: 2.5; y: 0
                     text: "A"
                     color: settings.colors.label.primary
                     font.family: Theme.uiFont; font.pixelSize: 20
@@ -217,7 +217,7 @@ PreferencesWindow {
                 // 5-step Default text size slider (x = 157..528, w = 371, track y = 497.5..503.5).
                 Item {
                     id: sizeSlider
-                    x: 0; y: 24; width: 371; height: 16
+                    anchors.left: parent.left; anchors.right: parent.right; y: 24; height: 16
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Slider
                 Accessible.name: qsTr("Default text size")
@@ -230,7 +230,7 @@ PreferencesWindow {
                 readonly property real frac: Math.max(0, Math.min(1, Prefs.textSizeStep / 4))
                 Rectangle {
                     visible: sizeSlider.activeFocus && sizeSlider.focusReason === Qt.TabFocusReason
-                    x: -3; y: -2; width: parent.width + 6; height: 20; radius: 10
+                    anchors.fill: parent; anchors.leftMargin: -3; anchors.rightMargin: -3; anchors.topMargin: -2; anchors.bottomMargin: -2; radius: 10
                     color: "transparent"; border.width: 2; border.color: settings.amber
                 }
                 Rectangle {

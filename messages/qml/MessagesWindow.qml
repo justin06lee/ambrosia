@@ -740,8 +740,10 @@ Window {
                 // Search pill + Unread filter toggle
                 Item {
                     id: searchBox
-                    x: 10; y: sideHeader.height
-                    width: parent.width - 20; height: 30
+                    anchors.left: parent.left; anchors.leftMargin: 10
+                    anchors.right: parent.right; anchors.rightMargin: 10
+                    y: sideHeader.height
+                    height: 30
 
                     Rectangle {
                         anchors { left: parent.left; right: unreadFilterBtn.left; rightMargin: 6; top: parent.top; bottom: parent.bottom }
@@ -852,9 +854,11 @@ Window {
                     id: pinnedGrid
                     readonly property var pinned: (MessagesClient.chats, MessagesClient.pinnedGuids, win.searchQuery === "" ? MessagesClient.pinnedChats() : [])
                     visible: pinned.length > 0
-                    x: 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 12
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
                     y: searchBox.y + searchBox.height + 10
-                    width: parent.width - 24
                     columns: 3
                     columnSpacing: 8
                     rowSpacing: 8
@@ -954,8 +958,10 @@ Window {
                         height: 66
 
                         Rectangle {
-                            x: 8; y: 1
-                            width: parent.width - 16; height: parent.height - 2
+                            anchors.left: parent.left; anchors.leftMargin: 8
+                            anchors.right: parent.right; anchors.rightMargin: 8
+                            y: 1
+                            height: parent.height - 2
                             radius: 12
                             color: chatRow.selected
                                 ? (win.looksActive ? Look.selectedRow : Look.selectedRowInactive)
@@ -2025,12 +2031,12 @@ Window {
                                 }
                                 // Soft drop shadow
                                 Rectangle {
-                                    x: 1; y: 2; width: 26; height: 26; radius: 13
+                                    anchors.horizontalCenter: parent.horizontalCenter; y: 2; width: 26; height: 26; radius: 13
                                     color: Look.dark ? "#40000000" : "#18000000"
                                 }
                                 // Main circular tapback disc
                                 Rectangle {
-                                    x: 1; y: 0; width: 26; height: 26; radius: 13
+                                    anchors.horizontalCenter: parent.horizontalCenter; y: 0; width: 26; height: 26; radius: 13
                                     color: parent.pinBg
                                     border.width: 0.5; border.color: Look.pillRim
                                     Text { anchors.centerIn: parent; text: modelData; textFormat: Text.PlainText; font.pixelSize: 13 }

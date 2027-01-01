@@ -4,6 +4,8 @@ import Ambrosia
 
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 415
     implicitHeight: 55
     width: implicitWidth
@@ -30,7 +32,8 @@ Rectangle {
     // 16x16 8-spoke NSProgressIndicator at x=20..36, y=20..36
     Canvas {
         id: spinnerCanvas
-        x: 19
+        anchors.left: parent.left
+        anchors.leftMargin: 19
         y: 19
         width: 18
         height: 18
@@ -62,7 +65,8 @@ Rectangle {
     }
 
     Text {
-        x: 44
+        anchors.left: parent.left
+        anchors.leftMargin: 44
         y: 21
         text: root.statusText
         font.family: Theme.uiFont
@@ -75,7 +79,8 @@ Rectangle {
     // Circular stop button at x=379.5..391.5, y=21.5..33.5 (12x12)
     Canvas {
         id: stopCanvas
-        x: 378
+        anchors.left: parent.left
+        anchors.leftMargin: 378
         y: 20
         width: 15
         height: 15

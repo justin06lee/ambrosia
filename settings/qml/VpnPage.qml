@@ -46,7 +46,8 @@ Page {
                     elide: Text.ElideRight
                 }
                 StatusLine {
-                    x: 54
+                    anchors.left: parent.left
+                    anchors.leftMargin: 54
                     y: 28.5
                     state: vpn.modelData.state
                 }
@@ -118,14 +119,16 @@ Page {
                 border.width: addButton.activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                 border.color: addButton.activeFocus ? Look.focusRing : ((Theme.increaseContrast || Theme.showBorders) ? (Look.dark ? "#9a9a9a" : "#444444") : "transparent")
                 Glyph {
-                    x: 15
+                    anchors.left: parent.left
+                    anchors.leftMargin: 15
                     anchors.verticalCenter: parent.verticalCenter
                     name: "plus"
                     size: 13
                     color: Theme.color.label.primary
                 }
                 Glyph {
-                    x: 38
+                    anchors.left: parent.left
+                    anchors.leftMargin: 38
                     anchors.verticalCenter: parent.verticalCenter
                     name: "chevronDown"
                     size: 11

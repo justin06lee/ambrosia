@@ -10,6 +10,8 @@ import Notes
 // away. With Replace checked a second row replaces the one found, or all.
 Rectangle {
     id: bar
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Look.dark
@@ -295,7 +297,7 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 16
+            anchors.horizontalCenter: parent.horizontalCenter
             y: 4
             width: 1
             height: 12
@@ -454,7 +456,8 @@ Rectangle {
             }
         }
         Rectangle {
-            x: 62
+            anchors.left: parent.left
+            anchors.leftMargin: 62
             y: 4
             width: 1
             height: 12

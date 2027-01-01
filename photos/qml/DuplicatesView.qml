@@ -10,6 +10,8 @@ import Photos
 // keywords, edits, and albums before moving redundant copies to the Trash.
 Item {
     id: view
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property var shelf: null
@@ -80,9 +82,11 @@ Item {
 
         Column {
             id: stack
-            x: 24
+            anchors.left: parent.left
+            anchors.leftMargin: 24
+            anchors.right: parent.right
+            anchors.rightMargin: 24
             y: 96
-            width: Math.max(240, flick.width - 48)
             spacing: 16
 
             // Summary header banner with "Merge All" button.
@@ -105,6 +109,7 @@ Item {
                         width: parent.width - mergeAllBtn.width - 14
                         spacing: 3
                         Text {
+                            width: parent.width
                             text: view.groups.length === 1
                                 ? qsTr("1 Duplicate Group · Save %1").arg(view.formatBytes(view.totalSavedBytes))
                                 : qsTr("%1 Duplicate Groups · Save %2").arg(view.groups.length).arg(view.formatBytes(view.totalSavedBytes))
@@ -305,7 +310,9 @@ Item {
 
                                             Rectangle {
                                                 visible: Boolean(tile.modelData.isBest)
-                                                x: 6; y: 6
+                                                anchors.left: parent.left
+                                                anchors.leftMargin: 6
+                                                y: 6
                                                 height: 18
                                                 width: bestTxt.implicitWidth + 10
                                                 radius: 9

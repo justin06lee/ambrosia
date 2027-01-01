@@ -94,8 +94,10 @@ Item {
             readonly property bool selected: sidebar.current === key && (playlistId === "" || sidebar.selectedPlaylist === playlistId)
             readonly property bool dropHot: sidebar.dragTargetPlaylistId !== "" && key === "playlist" && playlistId === sidebar.dragTargetPlaylistId
 
-            x: 10
-            width: card.width - 20
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             height: 32
             radius: 10
             color: dropHot ? Qt.alpha(Look.accent, 0.16)
@@ -174,7 +176,10 @@ Item {
         }
 
         component SectionHead: Text {
-            x: 18
+            anchors.left: parent.left
+            anchors.leftMargin: 18
+            anchors.right: parent.right
+            anchors.rightMargin: 18
             topPadding: 14
             bottomPadding: 4
             font.family: Theme.uiFont
@@ -236,8 +241,10 @@ Item {
 
                 // + New Playlist button
                 Rectangle {
-                    x: 10
-                    width: card.width - 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     height: 30
                     radius: 10
                     color: addMouse.containsMouse ? Look.hoverRow : "transparent"

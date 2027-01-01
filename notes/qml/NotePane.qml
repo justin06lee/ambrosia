@@ -611,9 +611,11 @@ Item {
                     model: Math.max(0, grid.modelData.rows - 1)
                     Rectangle {
                         required property int index
-                        x: 1
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 1
+                        anchors.rightMargin: 1
                         y: (grid.lines.ys[index + 1] ?? 0) - grid.y
-                        width: grid.width - 2
                         height: 1
                         color: Look.tableLine
                     }
@@ -1188,7 +1190,7 @@ Item {
             // Tool strip
             Row {
                 id: toolRow
-                x: 14; y: 10
+                anchors.left: parent.left; anchors.leftMargin: 14; y: 10
                 spacing: 6
                 Repeater {
                     model: [
@@ -1256,8 +1258,9 @@ Item {
             // Drawing surface
             Rectangle {
                 id: canvasFrame
-                x: 14; y: 44
-                width: parent.width - 28
+                anchors.left: parent.left; anchors.leftMargin: 14
+                anchors.right: parent.right; anchors.rightMargin: 14
+                y: 44
                 height: parent.height - 96
                 radius: 8
                 color: sketchSheet.canvasBg

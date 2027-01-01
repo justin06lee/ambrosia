@@ -5,6 +5,8 @@ import Ambrosia
 // FocusBarViewController.nib (525×56 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 525
     implicitHeight: 56
@@ -25,7 +27,7 @@ Rectangle {
 
     // Focus crescent-in-circle glyph (x=13, y=21.5, 13×13)
     Canvas {
-        x: 13; y: 21.5; width: 13; height: 13
+        anchors.left: parent.left; anchors.leftMargin: 13; y: 21.5; width: 13; height: 13
         property color fg: root.iconFill
         property color bg: root.color
         onFgChanged: requestPaint()
@@ -51,7 +53,9 @@ Rectangle {
     }
 
     Text {
-        x: 33; y: 21; width: root.width - 120; height: 14
+        anchors.left: parent.left; anchors.leftMargin: 33
+        anchors.right: parent.right; anchors.rightMargin: 87
+        y: 21; height: 14
         text: root.labelText
         color: root.labelInk
         font.family: Theme.uiFont
