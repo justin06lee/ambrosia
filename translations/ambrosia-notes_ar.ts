@@ -880,5 +880,9 @@
       <source>Import %1 files into Notes?</source>
       <translation>هل تريد استيراد %1 ملفات إلى الملاحظات؟</translation>
     </message>
+    <message>
+      <source>Untitled</source>
+      <translation>بلا عنوان</translation>
+    </message>
 </context>
 </TS>

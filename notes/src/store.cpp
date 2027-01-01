@@ -2,6 +2,7 @@
 #include "crypto.h"
 #include "../../kit/docmeta.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
@@ -296,6 +297,10 @@ QVariantList Store::readSummaries() const
     const QStringList names = folders();
     const QStringList filters{QLatin1Char('*') + suffix};
     const QVariantList emptyList;
+    const QString lockedNoteStr = QCoreApplication::translate("Ambrosia", "Locked Note");
+    const QString lockedStr = QCoreApplication::translate("Ambrosia", "Locked");
+    const QString newNoteStr = QCoreApplication::translate("Ambrosia", "New Note");
+    const QString noAddTextStr = QCoreApplication::translate("Ambrosia", "No additional text");
     for (const QString &folder : names) {
         QDirIterator it(dir(folder), filters, QDir::Files | QDir::Readable);
         while (it.hasNext()) {
@@ -365,7 +370,7 @@ QVariantList Store::readSummaries() const
                         break;
                     }
                 }
-                const QString t = lockTitle.isEmpty() ? QStringLiteral("Locked Note") : lockTitle;
+                const QString t = lockTitle.isEmpty() ? lockedNoteStr : lockTitle;
                 out.append(QVariantMap{
                     {QStringLiteral("folder"), folder},
                     {QStringLiteral("id"), id},
@@ -380,7 +385,7 @@ QVariantList Store::readSummaries() const
                     {QStringLiteral("lockHint"), lockHint},
                     {QStringLiteral("lockPayload"), lockPayload},
                     {QStringLiteral("title"), t},
-                    {QStringLiteral("snippet"), QStringLiteral("Locked")},
+                    {QStringLiteral("snippet"), lockedStr},
                     {QStringLiteral("plain"), lockTitle.toLower()},
                     {QStringLiteral("pictures"), emptyList},
                     {QStringLiteral("links"), emptyList},
@@ -481,8 +486,8 @@ QVariantList Store::readSummaries() const
                 {QStringLiteral("locked"), false},
                 {QStringLiteral("lockHint"), QString()},
                 {QStringLiteral("lockPayload"), QString()},
-                {QStringLiteral("title"), title.isEmpty() ? QStringLiteral("New Note") : title},
-                {QStringLiteral("snippet"), snippet.isEmpty() ? QStringLiteral("No additional text") : snippet},
+                {QStringLiteral("title"), title.isEmpty() ? newNoteStr : title},
+                {QStringLiteral("snippet"), snippet.isEmpty() ? noAddTextStr : snippet},
                 {QStringLiteral("plain"), plain.toLower()},
                 {QStringLiteral("pictures"), emptyList},
                 {QStringLiteral("links"), emptyList},
@@ -597,6 +602,11 @@ QString Store::readSummariesJson() const
         QByteArray json;
     };
 
+    const QString lockedNoteStr = QCoreApplication::translate("Ambrosia", "Locked Note");
+    const QString lockedStr = QCoreApplication::translate("Ambrosia", "Locked");
+    const QString newNoteStr = QCoreApplication::translate("Ambrosia", "New Note");
+    const QString noAddTextStr = QCoreApplication::translate("Ambrosia", "No additional text");
+
     auto processRange = [&](size_t begin, size_t end, std::vector<NoteRec> &recs) {
         recs.reserve(end - begin);
         char stackBuf[8192];
@@ -701,7 +711,7 @@ QString Store::readSummariesJson() const
                         break;
                     }
                 }
-                const QString t = lockTitle.isEmpty() ? QStringLiteral("Locked Note") : lockTitle;
+                const QString t = lockTitle.isEmpty() ? lockedNoteStr : lockTitle;
                 keyBytes = folderUtf8; keyBytes.append('/'); keyBytes.append(idUtf8.data(), idUtf8.size());
                 out.append("{\"folder\":"); appendJsonEscaped(out, folderUtf8);
                 out.append(",\"id\":"); appendJsonEscaped(out, idUtf8);
@@ -715,7 +725,8 @@ QString Store::readSummariesJson() const
                 out.append(",\"locked\":true,\"lockHint\":"); appendJsonString(out, lockHint);
                 out.append(",\"lockPayload\":"); appendJsonString(out, lockPayload);
                 out.append(",\"title\":"); appendJsonString(out, t);
-                out.append(",\"snippet\":\"Locked\",\"plain\":"); appendJsonString(out, lockTitle.toLower());
+                out.append(",\"snippet\":"); appendJsonString(out, lockedStr);
+                out.append(",\"plain\":"); appendJsonString(out, lockTitle.toLower());
                 out.append('}');
                 recs.push_back({modified, QByteArray(idUtf8.data(), idUtf8.size()), out});
                 continue;
@@ -808,9 +819,9 @@ QString Store::readSummariesJson() const
             if (del != 0) { out.append(",\"deleted\":"); appendJsonInt(out, del); }
             if (!from.isEmpty()) { out.append(",\"from\":"); appendJsonString(out, from); }
             out.append(",\"title\":");
-            appendJsonString(out, title.isEmpty() ? QStringLiteral("New Note") : title);
+            appendJsonString(out, title.isEmpty() ? newNoteStr : title);
             out.append(",\"snippet\":");
-            appendJsonString(out, snippet.isEmpty() ? QStringLiteral("No additional text") : snippet);
+            appendJsonString(out, snippet.isEmpty() ? noAddTextStr : snippet);
             out.append(",\"plain\":"); appendJsonString(out, plain.toLower());
             if (!tags.isEmpty()) {
                 out.append(",\"tags\":[");

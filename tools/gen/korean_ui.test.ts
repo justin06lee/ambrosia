@@ -3502,4 +3502,29 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const info = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
         expect(info).toContain("parent.modelData.privilegeLabel || parent.modelData.privilege");
     });
+
+    test("Round AJN: Notes/Mail/Preview C++ display strings localized without breaking canonical keys & Music SettingsWindow dividers anchored", () => {
+        const notesStore = readFileSync(join(ROOT, "notes/src/store.cpp"), "utf8");
+        expect(notesStore).toContain('QCoreApplication::translate("Ambrosia", "Locked Note")');
+        expect(notesStore).toContain('QCoreApplication::translate("Ambrosia", "Locked")');
+        expect(notesStore).toContain('QCoreApplication::translate("Ambrosia", "New Note")');
+        expect(notesStore).toContain('QCoreApplication::translate("Ambrosia", "No additional text")');
+        expect(notesStore).not.toContain('QStringLiteral("Locked Note")');
+        expect(notesStore).not.toContain('QStringLiteral("New Note")');
+        expect(notesStore).not.toContain('QStringLiteral("No additional text")');
+
+        const mailStore = readFileSync(join(ROOT, "mail/src/store.cpp"), "utf8");
+        expect(mailStore).toContain('MailStore::displayAccountName');
+        expect(mailStore).toContain('QCoreApplication::translate("Ambrosia", "On My Computer")');
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailWin).toContain("MailStore.displayAccountName(mailbox.slice(8))");
+
+        const prevApp = readFileSync(join(ROOT, "preview-app/src/app.cpp"), "utf8");
+        expect(prevApp).toContain('App::displayProfileName');
+        expect(prevApp).toContain('QCoreApplication::translate("Ambrosia", "Existing Profile in Image")');
+
+        const musicSettings = readFileSync(join(ROOT, "music/qml/SettingsWindow.qml"), "utf8");
+        expect(musicSettings).not.toMatch(/Rectangle\s*\{\s*x:\s*20\b/);
+        expect(musicSettings).not.toMatch(/width:\s*842\b/);
+    });
 });

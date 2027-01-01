@@ -880,5 +880,9 @@
       <source>Import %1 files into Notes?</source>
       <translation>메모로 파일 %1개를 가져오겠습니까?</translation>
     </message>
+    <message>
+      <source>Untitled</source>
+      <translation>제목 없음</translation>
+    </message>
 </context>
 </TS>

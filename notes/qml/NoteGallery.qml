@@ -224,7 +224,7 @@ Item {
                                 width: gallery.cardWidth
                                 height: gallery.cardPreviewH + 46
                                 Accessible.role: Accessible.ListItem
-                                Accessible.name: modelData.title || qsTr("Note")
+                                Accessible.name: gallery.localizeTitle(modelData.title) || qsTr("Note")
 
                                 // Preview sheet
                                 Rectangle {

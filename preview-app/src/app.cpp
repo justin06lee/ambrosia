@@ -892,7 +892,9 @@ QColorSpace colorSpaceForProfile(const QString &name, bool *wantGray = nullptr)
         *wantGray = false;
     const QString key = name.trimmed();
     QColorSpace cs;
-    if (key.isEmpty() || key == QLatin1String("Existing Profile in Image"))
+    if (key.isEmpty()
+        || key == QLatin1String("Existing Profile in Image")
+        || key == QCoreApplication::translate("Ambrosia", "Existing Profile in Image"))
         return {};
     if (key.startsWith(QLatin1String("sRGB"))) {
         cs = QColorSpace(QColorSpace::SRgb);
@@ -951,6 +953,14 @@ QString App::colorProfile(const QUrl &file) const
         return QStringLiteral("Existing Profile in Image");
     const QString desc = picture.colorSpace().description().trimmed();
     return desc.isEmpty() ? QStringLiteral("Existing Profile in Image") : desc;
+}
+
+QString App::displayProfileName(const QString &profileName) const
+{
+    const QString key = profileName.trimmed();
+    if (key.isEmpty() || key == QLatin1String("Existing Profile in Image"))
+        return QCoreApplication::translate("Ambrosia", "Existing Profile in Image");
+    return key;
 }
 
 bool App::draw(const QUrl &file, int quarterTurns, const QVariantList &marks, const QString &family)

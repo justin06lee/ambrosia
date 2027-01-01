@@ -43,6 +43,7 @@ public:
     Q_INVOKABLE QVariantList filtered(const QString &mailbox, const QString &category, const QString &query, bool unreadOnly) const;
     Q_INVOKABLE int countFor(const QString &mailbox, bool unreadOnly) const;
     Q_INVOKABLE QVariantMap messageById(const QString &id) const;
+    Q_INVOKABLE QString displayAccountName(const QString &name) const;
 
     Q_INVOKABLE void markRead(const QString &id, bool read);
     Q_INVOKABLE void markAllRead(const QString &mailbox);

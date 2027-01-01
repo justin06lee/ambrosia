@@ -300,7 +300,7 @@ Item {
                         required property var modelData
                         key: "account:" + modelData.name
                         iconName: "folder"
-                        label: modelData.name
+                        label: MailStore.displayAccountName(modelData.name)
                         badgeCount: (sidebar.rev, MailStore.countFor("account:" + modelData.name, false))
                     }
                 }
