@@ -3251,4 +3251,23 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(startAmbrosia).toContain('export LC_MESSAGES="$LC_ALL"');
         expect(startAmbrosia).toContain('export LC_MESSAGES="$_ui_lang"');
     });
+
+    test("Round AJE: Settings PrivacyPage, DeviceTable, StatusLine, EditList & DateTimeManualPrefsPane use RTL-safe anchors", () => {
+        for (const rel of [
+            "settings/qml/PrivacyPage.qml",
+            "settings/qml/DeviceTable.qml",
+            "settings/qml/StatusLine.qml",
+            "settings/qml/EditList.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+            const rawNamedX = src.split("\n").filter(l => !l.trim().startsWith("//") && /^\s*x:\s*(?:Look\.|index ===)/.test(l));
+            expect(rawNamedX, `${rel} regressed raw x: (${rawNamedX.join(" | ")})`).toEqual([]);
+        }
+        const dtPane = readFileSync(join(ROOT, "settings/qml/DateTimeManualPrefsPane.qml"), "utf8");
+        expect(dtPane).toContain("LayoutMirroring.enabled: Theme.isRtl");
+        expect(dtPane).toContain("LayoutMirroring.enabled: false");
+        expect(dtPane).not.toMatch(/^\s*x:\s*(?:0|4)\b/m);
+    });
 });

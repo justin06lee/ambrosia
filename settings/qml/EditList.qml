@@ -52,9 +52,11 @@ Item {
                     height: Look.editListRow
                     color: list.chosen === index && list.items.length > 0 ? Look.accentBlue : "transparent"
                     Label {
-                        x: Look.boxPadding
+                        anchors.left: parent.left
+                        anchors.leftMargin: Look.boxPadding
+                        anchors.right: parent.right
+                        anchors.rightMargin: Look.boxPadding
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - 2 * x
                         elide: Text.ElideRight
                         text: parent.modelData
                         color: list.items.length === 0 ? Theme.color.label.secondary
@@ -79,9 +81,11 @@ Item {
                     Keys.onShortcutOverride: (event) => event.accepted = event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Escape
                     Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } focus = false; }
                     Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } focus = false; }
-                    x: Look.boxPadding
+                    anchors.left: parent.left
+                    anchors.leftMargin: Look.boxPadding
+                    anchors.right: parent.right
+                    anchors.rightMargin: Look.boxPadding
                     anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - 2 * x
                     font.family: Theme.uiFont
                     font.pixelSize: Theme.text.body.size
                     color: Theme.color.label.primary
@@ -114,7 +118,8 @@ Item {
     }
     // + and −, 9.5 glyphs 25 apart.
     Row {
-        x: 4
+        anchors.left: parent.left
+        anchors.leftMargin: 4
         y: rows.height + 1
         height: Look.editListBar - 1
         Repeater {

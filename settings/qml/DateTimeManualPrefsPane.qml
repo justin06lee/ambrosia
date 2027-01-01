@@ -5,6 +5,8 @@ import Ambrosia 1.0
 
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     implicitWidth: 622
     implicitHeight: 376
     width: implicitWidth
@@ -294,13 +296,13 @@ Rectangle {
         }
         MouseArea {
             objectName: "dtManualDateUp"
-            x: 0; y: 0; width: parent.width; height: 12
+            anchors.left: parent.left; anchors.right: parent.right; y: 0; height: 12
             enabled: root.manualEnabled
             onClicked: root.stepDay(1)
         }
         MouseArea {
             objectName: "dtManualDateDown"
-            x: 0; y: 12; width: parent.width; height: 12
+            anchors.left: parent.left; anchors.right: parent.right; y: 12; height: 12
             enabled: root.manualEnabled
             onClicked: root.stepDay(-1)
         }
@@ -317,11 +319,11 @@ Rectangle {
         enabled: root.manualEnabled
 
         Rectangle {
-            x: 0; y: 0; width: parent.width; height: 0.5
+            anchors.left: parent.left; anchors.right: parent.right; y: 0; height: 0.5
             color: root.calTopBorder
         }
         Rectangle {
-            x: 0; y: parent.height - 0.5; width: parent.width; height: 0.5
+            anchors.left: parent.left; anchors.right: parent.right; y: parent.height - 0.5; height: 0.5
             color: root.calBotBorder
         }
 
@@ -336,10 +338,12 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Prev / Today / Next glyphs
+        // Prev / Today / Next glyphs (keep canvas & hit areas physically aligned)
         Canvas {
             id: calNav
-            anchors.left: parent.left; anchors.leftMargin: 96; y: 5; width: 38; height: 12
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            anchors.right: parent.right; anchors.rightMargin: 2.5; y: 5; width: 38; height: 12
             onPaint: {
                 var ctx = getContext("2d")
                 if (!ctx) return
@@ -356,9 +360,9 @@ Rectangle {
                 ctx.moveTo(37, 6); ctx.lineTo(31, 2.5); ctx.lineTo(31, 9.5); ctx.closePath(); ctx.fill()
             }
             Connections { target: root; function onDarkChanged() { calNav.requestPaint() } }
-            MouseArea { objectName: "dtManualPrevMonth"; x: 0; y: 0; width: 12; height: 12; onClicked: root.stepMonth(-1) }
+            MouseArea { objectName: "dtManualPrevMonth"; anchors.left: parent.left; y: 0; width: 12; height: 12; onClicked: root.stepMonth(Theme.isRtl ? 1 : -1) }
             MouseArea { objectName: "dtManualToday"; anchors.left: parent.left; anchors.leftMargin: 13; y: 0; width: 12; height: 12; onClicked: root.setFromDate(new Date()) }
-            MouseArea { objectName: "dtManualNextMonth"; anchors.left: parent.left; anchors.leftMargin: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(1) }
+            MouseArea { objectName: "dtManualNextMonth"; anchors.left: parent.left; anchors.leftMargin: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(Theme.isRtl ? -1 : 1) }
         }
 
         // Weekday headers
@@ -367,7 +371,7 @@ Rectangle {
             Text {
                 required property int index
                 required property string modelData
-                x: 4 + index * 18.6; y: 23; width: 18; height: 12
+                anchors.left: parent.left; anchors.leftMargin: 4 + index * 18.6; y: 23; width: 18; height: 12
                 text: modelData
                 font.family: Theme.uiFont; font.pixelSize: 10; font.weight: Font.Bold
                 font.variableAxes: Theme.axesFor(10, root.dark, 700)
@@ -403,7 +407,7 @@ Rectangle {
                 objectName: modelData.cur ? ("dtManualDay_" + modelData.d) : ""
                 property int col: index % 7
                 property int row: Math.floor(index / 7)
-                x: 4 + col * 18.6; y: 39 + row * 17.5
+                anchors.left: parent.left; anchors.leftMargin: 4 + col * 18.6; y: 39 + row * 17.5
                 width: 18; height: 16
 
                 Rectangle {
@@ -464,20 +468,22 @@ Rectangle {
         }
         MouseArea {
             objectName: "dtManualTimeUp"
-            x: 0; y: 0; width: parent.width; height: 12
+            anchors.left: parent.left; anchors.right: parent.right; y: 0; height: 12
             enabled: root.manualEnabled
             onClicked: root.stepMinute(1)
         }
         MouseArea {
             objectName: "dtManualTimeDown"
-            x: 0; y: 12; width: parent.width; height: 12
+            anchors.left: parent.left; anchors.right: parent.right; y: 12; height: 12
             enabled: root.manualEnabled
             onClicked: root.stepMinute(-1)
         }
     }
 
-    // Classic macOS Analog Clock (120x120 at x: 367, y: 122.5)
+    // Classic macOS Analog Clock (120x120 at x: 367, y: 122.5; face stays physically LTR clockwise)
     Item {
+        LayoutMirroring.enabled: false
+        LayoutMirroring.childrenInherit: true
         anchors.left: parent.left; anchors.leftMargin: 367; y: 122.5; width: 120; height: 120
 
         // Clock face + bezel

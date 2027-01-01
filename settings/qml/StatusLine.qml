@@ -12,6 +12,8 @@ Item {
     implicitHeight: label.implicitHeight
 
     Rectangle {
+        id: dot
+        anchors.left: parent.left
         y: 2
         width: 8.25
         height: 8.25
@@ -21,7 +23,8 @@ Item {
     }
     Label {
         id: label
-        x: 12.5
+        anchors.left: dot.right
+        anchors.leftMargin: 4.25
         style: Theme.text.caption
         color: Theme.color.label.secondary
         text: ({

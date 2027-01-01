@@ -37,10 +37,14 @@ FocusScope {
         Label {
             required property int index
             required property string modelData
-            x: index === 0 ? 8 : Look.tableNameWidth + 15
+            anchors.left: parent.left
+            anchors.leftMargin: index === 0 ? 8 : Look.tableNameWidth + 15
+            width: index === 0 ? (Look.tableNameWidth - 16) : Math.max(0, table.width - (Look.tableNameWidth + 15) - 8)
             y: (Look.tableHeader - 1 - height) / 2
             text: modelData
             style: Theme.text.caption
+            horizontalAlignment: Text.AlignLeft
+            elide: Text.ElideRight
         }
     }
     Rectangle {
@@ -67,17 +71,22 @@ FocusScope {
             Accessible.name: modelData.title
 
             Label {
-                x: 10
+                anchors.left: parent.left
+                anchors.leftMargin: 10
                 width: Look.tableNameWidth - 20
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: row.modelData.title
                 color: row.emphasized ? Theme.accent.fg : Theme.color.label.primary
             }
             Label {
-                x: Look.tableNameWidth + 17
-                width: table.width - x - 10
+                anchors.left: parent.left
+                anchors.leftMargin: Look.tableNameWidth + 17
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: row.modelData.kind
                 color: row.emphasized ? Theme.accent.fg : Theme.color.label.primary
