@@ -5,7 +5,11 @@
 [Desktop Entry]
 Type=Application
 Name=Screenshot of the Screen
+Name[ko]=전체 화면 스크린샷
+Name[ar]=لقطة لكامل الشاشة
 Comment=Save a picture of the screen to the Desktop
+Comment[ko]=전체 화면의 스크린샷을 데스크탑에 저장합니다
+Comment[ar]=حفظ صورة لكامل الشاشة على سطح المكتب
 Icon=applets-screenshooter
 Exec=/usr/bin/ambrosia screenshot screen
 NoDisplay=true

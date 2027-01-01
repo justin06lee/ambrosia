@@ -1,11 +1,19 @@
 [Desktop Entry]
 Type=Application
 Name=System Settings
+Name[ko]=시스템 설정
+Name[ar]=إعدادات النظام
 GenericName=Settings
+GenericName[ko]=설정
+GenericName[ar]=الإعدادات
 Comment=Set up this computer
+Comment[ko]=이 컴퓨터의 시스템 설정을 구성합니다
+Comment[ar]=إعداد هذا الكمبيوتر وتخصيصه
 Icon=org.ambrosia.settings
 Exec=ambrosia-settings
 Categories=Qt;KDE;Settings;
 Keywords=settings;preferences;system;configuration;
+Keywords[ko]=설정;시스템 설정;환경설정;구성;제어판;settings;preferences;system;
+Keywords[ar]=الإعدادات;إعدادات النظام;تفضيلات;نظام;تكوين;settings;preferences;system;
 StartupNotify=true
 StartupWMClass=org.ambrosia.settings

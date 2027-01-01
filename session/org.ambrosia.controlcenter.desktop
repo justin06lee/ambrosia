@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Control Center
+Name[ko]=제어 센터
+Name[ar]=مركز التحكم
 Comment=Open or close Control Center
+Comment[ko]=제어 센터를 열거나 닫습니다
+Comment[ar]=فتح مركز التحكم أو إغلاقه
 Icon=org.ambrosia.settings
 Exec=/usr/bin/ambrosia control-center
 NoDisplay=true

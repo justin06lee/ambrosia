@@ -1,17 +1,27 @@
 [Desktop Entry]
 Type=Application
 Name=Calendar
+Name[ko]=캘린더
+Name[ar]=التقويم
 GenericName=Calendar
+GenericName[ko]=캘린더
+GenericName[ar]=تقويم
 Comment=Events by day, week, month and year
+Comment[ko]=일, 주, 월, 연도별로 일정을 관리합니다
+Comment[ar]=الأحداث حسب اليوم والأسبوع والشهر والسنة
 Icon=org.ambrosia.calendar
 Exec=ambrosia-calendar %U
 MimeType=text/calendar;application/ics;x-scheme-handler/webcal;x-scheme-handler/webcals;
 Categories=Qt;Office;Calendar;
 Keywords=calendar;event;events;date;schedule;appointment;meeting;month;week;ics;
+Keywords[ko]=캘린더;일정;이벤트;날짜;약속;회의;달력;주;월;calendar;event;schedule;date;
+Keywords[ar]=التقويم;حدث;أحداث;تاريخ;جدول;موعد;اجتماع;شهر;أسبوع;calendar;event;schedule;date;
 StartupNotify=true
 StartupWMClass=org.ambrosia.calendar
 Actions=new-event;
 
 [Desktop Action new-event]
 Name=New Event
+Name[ko]=새로운 이벤트
+Name[ar]=حدث جديد
 Exec=ambrosia-calendar --new

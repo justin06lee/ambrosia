@@ -5,7 +5,11 @@
 [Desktop Entry]
 Type=Application
 Name=Archive Utility
+Name[ko]=아카이브 유틸리티
+Name[ar]=أداة الأرشيف
 Comment=Expands an archive beside itself
+Comment[ko]=압축 파일을 같은 위치에 압축 해제합니다
+Comment[ar]=فك ضغط الأرشيف في الموقع نفسه
 Icon=org.ambrosia.archive
 Exec=ambrosia-files --unarchive %F
 MimeType=application/zip;application/x-tar;application/x-compressed-tar;application/x-bzip-compressed-tar;application/x-bzip2-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-lzma-compressed-tar;application/x-lz4-compressed-tar;application/x-tarz;application/gzip;application/x-bzip;application/x-bzip2;application/x-xz;application/zstd;application/x-lzma;application/x-lz4;application/x-compress;application/x-7z-compressed;application/vnd.rar;application/x-cpio;application/x-cpio-compressed;application/x-lha;application/vnd.ms-cab-compressed;application/x-xar;

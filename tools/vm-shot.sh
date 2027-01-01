@@ -84,6 +84,7 @@ export VM_PTR_SOCK="/run/vm-ptr.sock"
 export KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
 export LANG="${AMBROSIA_LANG:-en_US.UTF-8}"
 export LC_ALL="${AMBROSIA_LANG:-en_US.UTF-8}"
+export LC_MESSAGES="${AMBROSIA_LANG:-en_US.UTF-8}"
 
 # Decide installed vs staged mode
 if [ -z "$STAGE" ] && [ "$ATTACH" = "0" ] && [ ! -x /usr/bin/startambrosia ]; then
@@ -505,12 +506,12 @@ if [ "$ATTACH" = "0" ]; then
       "AMBROSIA_WALLPAPERS=$AMBROSIA_WALLPAPERS" \
       "KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1" \
       "QT_FORCE_STDERR_LOGGING=1" \
-      "LANG=$LANG" "LC_ALL=$LC_ALL"
+      "LANG=$LANG" "LC_ALL=$LC_ALL" "LC_MESSAGES=$LC_MESSAGES"
   else
     systemctl --user set-environment \
       "KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1" \
       "QT_FORCE_STDERR_LOGGING=1" \
-      "LANG=$LANG" "LC_ALL=$LC_ALL"
+      "LANG=$LANG" "LC_ALL=$LC_ALL" "LC_MESSAGES=$LC_MESSAGES"
   fi
 
   sudo systemctl stop ambrosia-vm-session.service getty@tty1.service 2>/dev/null || true
@@ -541,6 +542,7 @@ if [ "$ATTACH" = "0" ]; then
     -p Environment=XDG_VTNR=1
     -p "Environment=LANG=$LANG"
     -p "Environment=LC_ALL=$LC_ALL"
+    -p "Environment=LC_MESSAGES=$LC_MESSAGES"
     -p Environment=KWIN_SCREENSHOT_NO_PERMISSION_CHECKS=1
   )
   if [ -n "$STAGE" ]; then

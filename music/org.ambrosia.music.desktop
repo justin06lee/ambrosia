@@ -1,13 +1,21 @@
 [Desktop Entry]
 Type=Application
 Name=Music
+Name[ko]=음악
+Name[ar]=الموسيقى
 GenericName=Music Player
+GenericName[ko]=음악 플레이어
+GenericName[ar]=مشغل الموسيقى
 Comment=Play and organize your music library
+Comment[ko]=음악 보관함을 재생하고 정리합니다
+Comment[ar]=تشغيل مكتبة الموسيقى وتنظيمها
 Icon=org.ambrosia.music
 Exec=ambrosia-music %U
 Categories=AudioVideo;Audio;Player;Music;
 MimeType=audio/mpeg;audio/flac;audio/x-flac;audio/mp4;audio/x-m4a;audio/x-alac;audio/aiff;audio/x-aiff;audio/ogg;audio/opus;audio/webm;audio/wav;audio/x-wav;audio/aac;audio/x-mpegurl;application/vnd.apple.mpegurl;audio/x-scpls;
 Keywords=music;audio;songs;albums;artists;playlists;player;mp3;flac;
+Keywords[ko]=음악;오디오;노래;앨범;아티스트;플레이리스트;재생;music;audio;songs;playlists;
+Keywords[ar]=الموسيقى;صوت;أغاني;ألبومات;فنانون;قوائم تشغيل;مشغل;music;audio;songs;playlists;
 StartupNotify=true
 StartupWMClass=org.ambrosia.music
 SingleMainWindow=true

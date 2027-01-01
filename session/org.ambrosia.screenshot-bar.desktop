@@ -3,7 +3,11 @@
 [Desktop Entry]
 Type=Application
 Name=Screenshot Toolbar
+Name[ko]=스크린샷 도구 막대
+Name[ar]=شريط أدوات لقطة الشاشة
 Comment=Open the floating Screenshot and Screen Recording toolbar
+Comment[ko]=플로팅 스크린샷 및 화면 기록 도구 막대를 엽니다
+Comment[ar]=فتح شريط أدوات لقطة الشاشة وتسجيل الشاشة العائم
 Icon=applets-screenshooter
 Exec=/usr/bin/ambrosia screenshot bar
 NoDisplay=true

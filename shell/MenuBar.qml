@@ -194,6 +194,7 @@ PanelWindow {
             item.path = Qt.binding(() => Apps.menuPath);
             item.appName = Qt.binding(() => Apps.activeName);
             item.appNameAlt = Qt.binding(() => Tr.t(Apps.activeName));
+            item.appNameCanonical = Qt.binding(() => Apps.canonicalAppName(Apps.activeId));
         }
     }
     // The app's About, settings and Quit rows ({ about, settings, quit },
@@ -578,7 +579,7 @@ PanelWindow {
             const base = Array.from(own ?? []).filter(item => item);
             const hasOwnHelp = base.some(item => !item.isSeparator && !item.separator && /help$/i.test(String(item.text ?? "").trim()));
             if (hasOwnHelp) return base;
-            const appName = Apps.activeName || "Files";
+            const appName = Apps.activeName || Tr.t("Files");
             const extra = [
                 { text: Tr.fmt("%1 Help", Tr.t(appName)), icon: "lightbulb", action: () => bar.showAppHelp(appName) },
                 { text: Tr.t("Ambrosia Keyboard Shortcuts"), icon: "lightbulb", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
@@ -622,7 +623,7 @@ PanelWindow {
                 }
             }
         };
-        walk(bar.appNameMenu(), [Apps.activeName || "Files"]);
+        walk(bar.appNameMenu(), [Apps.activeName || Tr.t("Files")]);
         for (const top of bar.appTitles) {
             if (bar.isKnownMenuTitle(top.text, "Window")) walk(bar.appWindowMenu(top.loadedChildren?.values ?? []), [top.text]);
             else if (bar.isKnownMenuTitle(top.text, "Edit")) walk(bar.appEditMenu(top.loadedChildren?.values ?? []), [top.text]);
@@ -673,7 +674,7 @@ PanelWindow {
     function helpTargetFor(path) {
         if (!Array.isArray(path) || path.length === 0) return null;
         const top = path[0];
-        if (top === (Apps.activeName || "Files")) return appName;
+        if (top === (Apps.activeName || Tr.t("Files"))) return appName;
         for (let i = 0; i < titles.count; i++) {
             const item = titles.itemAt(i);
             if (item && item.text === top) return item;
@@ -1072,7 +1073,7 @@ PanelWindow {
                     : bar.isKnownMenuTitle(modelData.text, "Edit") ? ({ handle: modelData, compose: bar.appEditMenu }) : modelData
             }
         }
-        readonly property bool showDesktopMenus: Apps.activeName === "" || (Apps.activeName === "Files" && bar.appTitles.length === 0)
+        readonly property bool showDesktopMenus: Apps.activeName === "" || ((Apps.normAppId(Apps.activeId) === "org.ambrosia.files" || Apps.activeName === "Files") && bar.appTitles.length === 0)
         MenuBarItem { id: fileTitle; owner: "file"; visible: parent.showDesktopMenus; text: Tr.t("File"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopFileMenu }
         MenuBarItem { id: editTitle; owner: "edit"; visible: parent.showDesktopMenus; text: Tr.t("Edit"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopEditMenu }
         MenuBarItem { id: viewTitle; owner: "view"; visible: parent.showDesktopMenus; text: Tr.t("View"); lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.desktopViewMenu }

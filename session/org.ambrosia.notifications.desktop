@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Notification Center
+Name[ko]=알림 센터
+Name[ar]=مركز الإشعارات
 Comment=Open or close Notification Center
+Comment[ko]=알림 센터를 열거나 닫습니다
+Comment[ar]=فتح مركز الإشعارات أو إغلاقه
 Icon=preferences-desktop-notifications
 Exec=/usr/bin/ambrosia notification-center
 NoDisplay=true

@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Ambrosia
+Name[ko]=Ambrosia
+Name[ar]=Ambrosia
 Comment=Types the emoji picker's choice into the app in front
+Comment[ko]=이모티콘 선택기에서 고른 문자를 현재 앱에 입력합니다
+Comment[ar]=إدخال الرمز التعبيري المختار في التطبيق الأمامي
 Exec=/usr/lib/ambrosia/ambrosia-input
 NoDisplay=true
 StartupNotify=false

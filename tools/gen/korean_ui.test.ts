@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readdirSync, readFileSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { scanReachability } from "../reachability";
 
@@ -3187,5 +3187,68 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const msgSettings = readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8");
         expect(msgSettings).toContain("LayoutMirroring.enabled: false");
         expect(msgSettings).not.toMatch(/^\s*x:\s*(?:14|20|22|156|164|176)\b/m);
+    });
+
+    test("Round AJC: all 37 tracked .desktop files localize Name/Comment/GenericName/Keywords/Actions in KO & AR and shell keeps English Spotlight/AppMenu aliases", () => {
+        const listed = Bun.spawnSync(["git", "ls-files", "*.desktop"], { cwd: ROOT });
+        expect(listed.exitCode).toBe(0);
+        const allPaths = listed.stdout.toString("utf8").trim().split("\n").filter(Boolean);
+        // Filter out symlinks (iso/airootfs/etc/xdg/autostart/ambrosia-installer.desktop -> /usr/share/applications/...)
+        const realFiles = allPaths.filter(rel => {
+            const p = join(ROOT, rel);
+            try {
+                return !lstatSync(p).isSymbolicLink();
+            } catch {
+                return false;
+            }
+        });
+        expect(realFiles.length).toBeGreaterThanOrEqual(37);
+
+        const missing: string[] = [];
+        for (const rel of realFiles) {
+            const raw = readFileSync(join(ROOT, rel), "utf8");
+            // Parse per [Section] so [Desktop Entry] and [Desktop Action ...] are each verified
+            let section = "";
+            const bySection = new Map<string, Set<string>>();
+            for (const line of raw.split("\n")) {
+                const t = line.trim();
+                if (!t || t.startsWith("#")) continue;
+                if (t.startsWith("[") && t.endsWith("]")) {
+                    section = t;
+                    if (!bySection.has(section)) bySection.set(section, new Set());
+                    continue;
+                }
+                const eq = t.indexOf("=");
+                if (eq > 0 && section) {
+                    const key = t.slice(0, eq).trim();
+                    const val = t.slice(eq + 1).trim();
+                    if (val.length > 0) bySection.get(section)!.add(key);
+                }
+            }
+            for (const [sec, keys] of bySection) {
+                for (const base of ["Name", "Comment", "Description", "GenericName", "Keywords"]) {
+                    if (!keys.has(base)) continue;
+                    if (!keys.has(`${base}[ko]`)) missing.push(`${rel} ${sec} missing ${base}[ko]`);
+                    if (!keys.has(`${base}[ar]`)) missing.push(`${rel} ${sec} missing ${base}[ar]`);
+                }
+            }
+        }
+        expect(missing, `Missing KO/AR .desktop localization keys:\n${missing.join("\n")}`).toEqual([]);
+
+        // Shell resolves localized activeName via DesktopEntries, keeps canonical English names for AppMenu deduplication & Spotlight search
+        const appsQml = readFileSync(join(ROOT, "shell/Apps.qml"), "utf8");
+        expect(appsQml).toContain("function canonicalAppName(appId)");
+        expect(appsQml).toContain("activeName = activeEntry?.name || rawApp;");
+        const appMenuQml = readFileSync(join(ROOT, "shell/AppMenu.qml"), "utf8");
+        expect(appMenuQml).toContain("property string appNameCanonical");
+        expect(appMenuQml).toContain("top?.text === appMenu.appNameCanonical");
+        const menuBarQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(menuBarQml).toContain("item.appNameCanonical = Qt.binding(() => Apps.canonicalAppName(Apps.activeId))");
+        expect(menuBarQml).toContain('Apps.normAppId(Apps.activeId) === "org.ambrosia.files"');
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        expect(searchQml).toContain("const enName = Apps.canonicalAppName(entry.id).toLowerCase();");
+        const startAmbrosia = readFileSync(join(ROOT, "session/startambrosia"), "utf8");
+        expect(startAmbrosia).toContain('export LC_MESSAGES="$LC_ALL"');
+        expect(startAmbrosia).toContain('export LC_MESSAGES="$_ui_lang"');
     });
 });

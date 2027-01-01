@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Quick Note
+Name[ko]=빠른 메모
+Name[ar]=ملاحظة سريعة
 Comment=Create a new note in Notes
+Comment[ko]=메모 앱에서 새로운 메모를 생성합니다
+Comment[ar]=إنشاء ملاحظة جديدة في تطبيق الملاحظات
 Icon=org.ambrosia.notes
 Exec=/usr/bin/ambrosia quick-note
 NoDisplay=true

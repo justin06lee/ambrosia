@@ -4,7 +4,11 @@
 [Desktop Entry]
 Type=Application
 Name=Search
+Name[ko]=Spotlight 검색
+Name[ar]=بحث Spotlight
 Comment=Find and open apps
+Comment[ko]=앱, 파일 및 설정을 검색하고 엽니다
+Comment[ar]=البحث عن التطبيقات والملفات والإعدادات وفتحها
 Icon=search
 Exec=/usr/bin/ambrosia search
 NoDisplay=true

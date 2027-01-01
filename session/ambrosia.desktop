@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Ambrosia
+Name[ko]=Ambrosia
+Name[ar]=Ambrosia
 Comment=The Ambrosia desktop
+Comment[ko]=Ambrosia 데스크탑
+Comment[ar]=سطح مكتب Ambrosia
 Exec=/usr/bin/startambrosia
 TryExec=/usr/bin/startambrosia
 DesktopNames=KDE

@@ -1,12 +1,20 @@
 [Desktop Entry]
 Type=Application
 Name=Photos
+Name[ko]=사진
+Name[ar]=الصور
 GenericName=Photo Library
+GenericName[ko]=사진 보관함
+GenericName[ar]=مكتبة الصور
 Comment=Your pictures by year, month and day, with favorites and albums
+Comment[ko]=연도, 월, 일별 사진과 즐겨찾기 및 앨범을 정리합니다
+Comment[ar]=صورك حسب السنة والشهر واليوم مع المفضلة والألبومات
 Icon=org.ambrosia.photos
 Exec=ambrosia-photos %F
 MimeType=image/png;image/jpeg;image/heif;image/heic;image/webp;image/gif;image/tiff;image/bmp;video/mp4;video/quicktime;
 Categories=Qt;Graphics;Photography;Viewer;
 Keywords=photos;pictures;images;album;gallery;camera;library;
+Keywords[ko]=사진;이미지;그림;앨범;갤러리;카메라;보관함;photos;pictures;images;album;
+Keywords[ar]=الصور;صورة;ألبوم;معرض;كاميرا;مكتبة;photos;pictures;images;album;
 StartupNotify=true
 StartupWMClass=org.ambrosia.photos

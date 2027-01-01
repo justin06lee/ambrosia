@@ -1,8 +1,14 @@
 [Desktop Entry]
 Type=Application
 Name=Messages
+Name[ko]=메시지
+Name[ar]=الرسائل
 GenericName=Messaging
+GenericName[ko]=메시징
+GenericName[ar]=المراسلة
 Comment=iMessage and SMS via BlueBubbles
+Comment[ko]=BlueBubbles를 통한 iMessage 및 SMS 메시징
+Comment[ar]=iMessage والرسائل النصية عبر BlueBubbles
 Exec=ambrosia-messages %U
 Icon=org.ambrosia.messages
 Terminal=false
@@ -11,8 +17,12 @@ MimeType=x-scheme-handler/sms;x-scheme-handler/imessage;
 StartupNotify=true
 StartupWMClass=org.ambrosia.messages
 Keywords=imessage;sms;chat;text;bluebubbles;apple;
+Keywords[ko]=메시지;문자;채팅;대화;imessage;sms;chat;messages;
+Keywords[ar]=الرسائل;رسائل;دردشة;محادثة;نصية;imessage;sms;chat;messages;
 Actions=new-message;
 
 [Desktop Action new-message]
 Name=New Message
+Name[ko]=새로운 메시지
+Name[ar]=رسالة جديدة
 Exec=ambrosia-messages --new

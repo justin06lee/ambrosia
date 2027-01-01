@@ -1,7 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Put Display to Sleep
+Name[ko]=디스플레이 잠자기
+Name[ar]=إسبات الشاشة
 Comment=Turn off displays immediately
+Comment[ko]=디스플레이를 즉시 끕니다
+Comment[ar]=إيقاف تشغيل الشاشات فوراً
 Icon=preferences-desktop-display
 Exec=/usr/bin/ambrosia sleep-display
 NoDisplay=true

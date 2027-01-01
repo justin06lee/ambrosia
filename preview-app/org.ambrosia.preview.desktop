@@ -1,13 +1,21 @@
 [Desktop Entry]
 Type=Application
 Name=Preview
+Name[ko]=미리보기
+Name[ar]=المعاينة
 GenericName=Picture and PDF Viewer
+GenericName[ko]=이미지 및 PDF 뷰어
+GenericName[ar]=عارض الصور وملفات PDF
 Comment=Look at pictures and PDF documents
+Comment[ko]=이미지와 PDF 문서를 보고 마크업합니다
+Comment[ar]=عرض الصور ومستندات PDF والتعليق عليها
 Icon=org.ambrosia.preview
 Exec=ambrosia-preview %U
 MimeType=application/pdf;image/png;image/jpeg;image/gif;image/webp;image/tiff;image/bmp;image/svg+xml;image/svg+xml-compressed;image/heif;image/heic;image/avif;image/jxl;image/jp2;image/vnd.microsoft.icon;image/x-icon;image/x-icns;image/x-tga;image/x-portable-pixmap;image/x-portable-graymap;image/x-portable-bitmap;image/vnd.adobe.photoshop;image/x-xcf;image/x-exr;image/vnd.radiance;image/qoi;application/postscript;application/x-postscript;image/x-eps;
 Categories=Qt;Graphics;Viewer;
 Keywords=preview;picture;image;photo;pdf;viewer;
+Keywords[ko]=미리보기;사진;이미지;PDF;뷰어;문서;preview;picture;image;pdf;
+Keywords[ar]=المعاينة;صورة;ملف PDF;عارض;مستند;preview;picture;image;pdf;
 StartupNotify=true
 StartupWMClass=org.ambrosia.preview
 InitialPreference=20
@@ -15,12 +23,18 @@ Actions=shot-region;shot-window;shot-screen;
 
 [Desktop Action shot-region]
 Name=Take Screenshot from Selection…
+Name[ko]=선택 부분에서 스크린샷 찍기…
+Name[ar]=التقاط لقطة شاشة من التحديد…
 Exec=ambrosia screenshot region
 
 [Desktop Action shot-window]
 Name=Take Screenshot from Window…
+Name[ko]=윈도우에서 스크린샷 찍기…
+Name[ar]=التقاط لقطة شاشة من النافذة…
 Exec=ambrosia screenshot window
 
 [Desktop Action shot-screen]
 Name=Take Screenshot from Entire Screen
+Name[ko]=전체 화면에서 스크린샷 찍기
+Name[ar]=التقاط لقطة شاشة لكامل الشاشة
 Exec=ambrosia screenshot screen
