@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 #include <cmath>
 
@@ -20,7 +21,7 @@ inline RulerMarkerParseResult parseRulerMarkerPosition(const QString &raw, bool 
     RulerMarkerParseResult out;
     QString s = raw.trimmed().toLower();
     if (s.isEmpty()) {
-        out.error = QStringLiteral("Enter a marker position.");
+        out.error = QCoreApplication::translate("Ambrosia", "Enter a marker position.");
         return out;
     }
 
@@ -39,16 +40,16 @@ inline RulerMarkerParseResult parseRulerMarkerPosition(const QString &raw, bool 
     bool ok = false;
     const double val = s.trimmed().toDouble(&ok);
     if (!ok || !std::isfinite(val)) {
-        out.error = QStringLiteral("Enter a valid number.");
+        out.error = QCoreApplication::translate("Ambrosia", "Enter a valid number.");
         return out;
     }
     if (val < 0.0) {
-        out.error = QStringLiteral("Position cannot be negative.");
+        out.error = QCoreApplication::translate("Ambrosia", "Position cannot be negative.");
         return out;
     }
     const double pts = val * unitScale;
     if (maxPoints > 0.0 && pts > maxPoints + 0.01) {
-        out.error = QStringLiteral("Position exceeds the text margin.");
+        out.error = QCoreApplication::translate("Ambrosia", "Position exceeds the text margin.");
         return out;
     }
     out.ok = true;

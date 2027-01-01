@@ -177,5 +177,21 @@
       <source>Plus/Minus</source>
       <translation>양수/음수</translation>
     </message>
-  </context>
+      <message>
+      <source>Save History</source>
+      <translation>기록 저장</translation>
+    </message>
+    <message>
+      <source>Plain Text (*.txt);;All Files (*)</source>
+      <translation>일반 텍스트 (*.txt);;모든 파일 (*)</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>저장</translation>
+    </message>
+    <message>
+      <source>Calculator Tape</source>
+      <translation>계산기 테이프</translation>
+    </message>
+</context>
 </TS>

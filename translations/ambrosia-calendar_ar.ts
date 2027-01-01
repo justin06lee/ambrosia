@@ -745,5 +745,89 @@
       <source>Importing Calendar Data…</source>
       <translation>جاري استيراد بيانات التقويم…</translation>
     </message>
-  </context>
+      <message>
+      <source>The file “%1” could not be read.</source>
+      <translation>تعذّرت قراءة الملف “%1”.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is empty. No events have been added to your Calendar.</source>
+      <translation>الملف “%1” فارغ. لم تتم إضافة أي أحداث إلى التقويم.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is too large for Calendar to read.</source>
+      <translation>الملف “%1” كبير جدًا بحيث لا يمكن للتقويم قراءته.</translation>
+    </message>
+    <message>
+      <source>“%1” isn’t a valid calendar file. No events have been added to your Calendar.</source>
+      <translation>“%1” ليس ملف تقويم صالحًا. لم تتم إضافة أي أحداث إلى التقويم.</translation>
+    </message>
+    <message>
+      <source>Calendar files (*.ics)</source>
+      <translation>ملفات التقويم (*.ics)</translation>
+    </message>
+    <message>
+      <source>Export Calendar Archive</source>
+      <translation>تصدير أرشيف التقويم</translation>
+    </message>
+    <message>
+      <source>Calendar Archive (*.icbu)</source>
+      <translation>أرشيف التقويم (*.icbu)</translation>
+    </message>
+    <message>
+      <source>Page %1</source>
+      <translation>الصفحة %1</translation>
+    </message>
+    <message>
+      <source>Printed %1</source>
+      <translation>طُبع في %1</translation>
+    </message>
+    <message>
+      <source>+%1 more</source>
+      <translation>+%1 إضافية</translation>
+    </message>
+    <message>
+      <source>No events in this period.</source>
+      <translation>لا توجد أحداث في هذه الفترة.</translation>
+    </message>
+    <message>
+      <source>No events</source>
+      <translation>لا توجد أحداث</translation>
+    </message>
+    <message>
+      <source>Snooze 5 min</source>
+      <translation>غفوة 5 دقائق</translation>
+    </message>
+    <message>
+      <source>Snooze 15 min</source>
+      <translation>غفوة 15 دقيقة</translation>
+    </message>
+    <message>
+      <source>Snooze 1 hr</source>
+      <translation>غفوة ساعة واحدة</translation>
+    </message>
+    <message>
+      <source>Tomorrow</source>
+      <translation>غدًا</translation>
+    </message>
+    <message>
+      <source>Publishing calendars isn’t available.</source>
+      <translation>نشر التقويمات غير متوفر.</translation>
+    </message>
+    <message>
+      <source>Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file.</source>
+      <translation>نشر التقويم إلى خادم بعيد غير مدعوم بعد. استخدم ملف ▸ تصدير… لحفظ ملف .ics.</translation>
+    </message>
+    <message>
+      <source>Calendar can’t read this calendar file.</source>
+      <translation>لا يمكن للتقويم قراءة ملف التقويم هذا.</translation>
+    </message>
+    <message>
+      <source>The calendar couldn’t be exported.</source>
+      <translation>تعذّر تصدير التقويم.</translation>
+    </message>
+    <message>
+      <source>The file couldn’t be written there.</source>
+      <translation>تعذّرت كتابة الملف في هذا الموقع.</translation>
+    </message>
+</context>
 </TS>

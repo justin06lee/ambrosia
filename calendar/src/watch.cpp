@@ -218,10 +218,10 @@ uint Watcher::notify(const QString &title, const QString &body)
     QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, QStringLiteral("Notify"));
     const QStringList actions{
         QStringLiteral("default"), QString(),
-        QStringLiteral("snooze-5"), QStringLiteral("Snooze 5 min"),
-        QStringLiteral("snooze-15"), QStringLiteral("Snooze 15 min"),
-        QStringLiteral("snooze-60"), QStringLiteral("Snooze 1 hr"),
-        QStringLiteral("snooze-1440"), QStringLiteral("Tomorrow"),
+        QStringLiteral("snooze-5"), tr("Snooze 5 min"),
+        QStringLiteral("snooze-15"), tr("Snooze 15 min"),
+        QStringLiteral("snooze-60"), tr("Snooze 1 hr"),
+        QStringLiteral("snooze-1440"), tr("Tomorrow"),
     };
     const QVariantMap hints{
         {QStringLiteral("desktop-entry"), QStringLiteral("org.ambrosia.calendar")},
@@ -231,7 +231,7 @@ uint Watcher::notify(const QString &title, const QString &body)
     // (The shell reads a body as marked-up text: the words are made plain
     // and a new line said its way.)
     const QString said = body.toHtmlEscaped().replace(QLatin1Char('\n'), QLatin1String("<br/>"));
-    call << QStringLiteral("Calendar") << uint(0) << QStringLiteral("org.ambrosia.calendar") << title << said << actions << hints << int(0);
+    call << tr("Calendar") << uint(0) << QStringLiteral("org.ambrosia.calendar") << title << said << actions << hints << int(0);
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;

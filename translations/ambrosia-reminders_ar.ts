@@ -686,5 +686,37 @@ You can make regular lists into Smart Lists. Select the list, then choose File &
       <source>URL</source>
       <translation>الرابط</translation>
     </message>
-  </context>
+      <message>
+      <source>Page %1</source>
+      <translation>الصفحة %1</translation>
+    </message>
+    <message>
+      <source>Printed %1</source>
+      <translation>طُبع في %1</translation>
+    </message>
+    <message>
+      <source>The file “%1” could not be read.</source>
+      <translation>تعذّرت قراءة الملف “%1”.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is empty and contains no reminders.</source>
+      <translation>الملف “%1” فارغ ولا يحتوي على تذكيرات.</translation>
+    </message>
+    <message>
+      <source>The file “%1” is too large for Reminders to read.</source>
+      <translation>الملف “%1” كبير جدًا بحيث لا يمكن للتذكيرات قراءته.</translation>
+    </message>
+    <message>
+      <source>“%1” isn’t a valid reminders file.</source>
+      <translation>“%1” ليس ملف تذكيرات صالحًا.</translation>
+    </message>
+    <message>
+      <source>Complete</source>
+      <translation>إكمال</translation>
+    </message>
+    <message>
+      <source>In an Hour</source>
+      <translation>بعد ساعة</translation>
+    </message>
+</context>
 </TS>

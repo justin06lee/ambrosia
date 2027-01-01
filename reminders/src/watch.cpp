@@ -140,15 +140,15 @@ void Watcher::check()
 uint Watcher::notify(const QString &title, const QString &body)
 {
     QDBusMessage call = QDBusMessage::createMethodCall(service, path, service, QStringLiteral("Notify"));
-    const QStringList actions{QStringLiteral("default"), QString(), QStringLiteral("complete"), QStringLiteral("Complete"), QStringLiteral("later"),
-                              QStringLiteral("In an Hour")};
+    const QStringList actions{QStringLiteral("default"), QString(), QStringLiteral("complete"), tr("Complete"), QStringLiteral("later"),
+                              tr("In an Hour")};
     const QVariantMap hints{
         {QStringLiteral("desktop-entry"), QStringLiteral("org.ambrosia.reminders")},
         {QStringLiteral("sound-name"), QStringLiteral("bell")},
     };
     // 0: it stays until it is answered, as a Mac's reminder does.
     // (The shell reads a body as marked-up text: the words are made plain.)
-    call << QStringLiteral("Reminders") << uint(0) << QStringLiteral("org.ambrosia.reminders") << title << body.toHtmlEscaped() << actions << hints << int(0);
+    call << tr("Reminders") << uint(0) << QStringLiteral("org.ambrosia.reminders") << title << body.toHtmlEscaped() << actions << hints << int(0);
     const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
     if (reply.type() != QDBusMessage::ReplyMessage || reply.arguments().isEmpty())
         return 0;

@@ -1115,8 +1115,8 @@ Window {
         subscribeSheet.open();
     }
     function openPublish() {
-        tell("Publishing calendars isn’t available.",
-            "Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file.");
+        tell(qsTr("Publishing calendars isn’t available."),
+            qsTr("Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file."));
     }
     function openSubscriptionInfo(info, cb) {
         subscriptionInfoSheet.open(info, cb);
@@ -1389,7 +1389,7 @@ Window {
             last = calendarOf(id);
         }
         if (errors.length > 0)
-            tell("Calendar can’t read this calendar file.", errors[0]);
+            tell(qsTr("Calendar can’t read this calendar file."), errors[0]);
         if (interactiveBatch.length > 0) {
             pendingImportQueue = pendingImportQueue.concat([interactiveBatch]);
             pumpImportQueue();
@@ -1557,7 +1557,7 @@ Window {
     Connections {
         target: App
         function onRemindersChanged() { win.loadReminders(); }
-        function onExportFailed() { win.tell("The calendar couldn’t be exported.", "The file couldn’t be written there."); }
+        function onExportFailed() { win.tell(qsTr("The calendar couldn’t be exported."), qsTr("The file couldn’t be written there.")); }
         function onClockChanged() {
             Logic.useZones({ here: App.zoneHere, offset: (name, at) => App.zoneOffset(name, at) });
             win.now = Date.now();
@@ -2119,8 +2119,8 @@ Window {
             window: win
             activeControls: true
             onPublished: (name, baseUrl, login, password, options) => {
-                win.tell("Publishing calendars isn’t available.",
-                    "Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file.");
+                win.tell(qsTr("Publishing calendars isn’t available."),
+                    qsTr("Publishing a calendar to a remote server is not supported yet. Use File ▸ Export… to save an .ics file."));
             }
         }
         PasswordSheet {

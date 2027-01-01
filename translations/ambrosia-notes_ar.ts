@@ -796,5 +796,73 @@
       <source>View Options</source>
       <translation>خيارات العرض</translation>
     </message>
+    <message>
+      <source>Attach</source>
+      <translation>إرفاق</translation>
+    </message>
+    <message>
+      <source>All Files (*);;Pictures (%1);;PDF Documents (*.pdf)</source>
+      <translation>كل الملفات (*);;الصور (%1);;مستندات PDF (*.pdf)</translation>
+    </message>
+    <message>
+      <source>Import to Notes</source>
+      <translation>استيراد إلى الملاحظات</translation>
+    </message>
+    <message>
+      <source>Notes Documents (*.md *.markdown *.txt *.html *.htm);;All Files (*)</source>
+      <translation>مستندات الملاحظات (*.md *.markdown *.txt *.html *.htm);;كل الملفات (*)</translation>
+    </message>
+    <message>
+      <source>PDF Document</source>
+      <translation>مستند PDF</translation>
+    </message>
+    <message>
+      <source>Document</source>
+      <translation>مستند</translation>
+    </message>
+    <message>
+      <source>Text File</source>
+      <translation>ملف نصي</translation>
+    </message>
+    <message>
+      <source>Spreadsheet</source>
+      <translation>جدول بيانات</translation>
+    </message>
+    <message>
+      <source>Presentation</source>
+      <translation>عرض تقديمي</translation>
+    </message>
+    <message>
+      <source>Archive</source>
+      <translation>أرشيف</translation>
+    </message>
+    <message>
+      <source>Audio</source>
+      <translation>صوت</translation>
+    </message>
+    <message>
+      <source>Video</source>
+      <translation>فيديو</translation>
+    </message>
+    <message>
+      <source>1 page</source>
+      <translation>صفحة واحدة</translation>
+    </message>
+    <message>
+      <source>%1 pages</source>
+      <translation>%1 صفحات</translation>
+    </message>
+    <message>
+      <source>The file could not be read.</source>
+      <translation>تعذّرت قراءة الملف.</translation>
+    </message>
+    <message>
+      <source>The file is too large to import into Notes.</source>
+      <translation>الملف كبير جدًا بحيث لا يمكن استيراده إلى الملاحظات.</translation>
+    </message>
+    <message>
+      <source>The file isn’t in a format that Notes can import.</source>
+      <translation>الملف ليس بتنسيق يمكن للملاحظات استيراده.</translation>
+    </message>
 </context>
 </TS>

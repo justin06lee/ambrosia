@@ -1,5 +1,6 @@
 #include "app.h"
 #include "shadow.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/titlebar.h"
 
@@ -198,14 +199,14 @@ void App::saveText(const QString &suggestedName, const QString &content)
     name.remove(QChar(0));
     if (name == QLatin1String(".") || name == QLatin1String(".."))
         name = QStringLiteral("Calculator History.txt");
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Save History"),
+    auto *dialog = new QFileDialog(nullptr, tr("Save History"),
         QDir(base).filePath(name),
-        QStringLiteral("Plain Text (*.txt);;All Files (*)"));
+        tr("Plain Text (*.txt);;All Files (*)"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setDefaultSuffix(QStringLiteral("txt"));
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Save"));
+    dialog->setLabelText(QFileDialog::Accept, tr("Save"));
     dialog->winId();
     if (QWindow *parent = QGuiApplication::focusWindow(); parent && dialog->windowHandle())
         dialog->windowHandle()->setTransientParent(parent);
@@ -244,7 +245,7 @@ bool App::makePrintPdf(const QString &title, const QString &content, const QUrl 
         pdf.setResolution(72);
         pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
         pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
-        const QString heading = title.trimmed().isEmpty() ? QStringLiteral("Calculator Tape") : title.trimmed();
+        const QString heading = title.trimmed().isEmpty() ? tr("Calculator Tape") : title.trimmed();
         pdf.setTitle(heading);
 
         QPainter painter(&pdf);
@@ -271,7 +272,7 @@ bool App::makePrintPdf(const QString &title, const QString &content, const QUrl 
         painter.setFont(makeFont(QStringLiteral("Inter"), 9.0));
         painter.setPen(QColor(QStringLiteral("#6e6e73")));
         painter.drawText(QRectF(area.left(), y, area.width(), 20.0), Qt::AlignRight | Qt::AlignVCenter,
-                         QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy")));
+                         kitFormatMediumDate(QDate::currentDate(), QLocale()));
         y += 24.0;
         painter.setPen(QPen(QColor(QStringLiteral("#d2d2d7")), 0.75));
         painter.drawLine(QPointF(area.left(), y), QPointF(area.right(), y));

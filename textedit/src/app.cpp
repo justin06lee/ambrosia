@@ -335,20 +335,20 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
     const QFileInfo sourceInfo(sourcePath);
     if (!sourceInfo.isFile())
         return {{QStringLiteral("ok"), false},
-                {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.")
-                                                  : QStringLiteral("The file could not be read.")}};
+                {QStringLiteral("error"), package ? tr("It is a folder without a rich text document’s text in it.")
+                                                  : tr("The file could not be read.")}};
     QFile source(sourcePath);
     if (!source.open(QIODevice::ReadOnly))
         return {{QStringLiteral("ok"), false},
-                {QStringLiteral("error"), package ? QStringLiteral("It is a folder without a rich text document’s text in it.") : source.errorString()}};
+                {QStringLiteral("error"), package ? tr("It is a folder without a rich text document’s text in it.") : source.errorString()}};
     constexpr qint64 maxDocumentBytes = 64ll * 1024 * 1024;
     if (source.size() > maxDocumentBytes)
         return {{QStringLiteral("ok"), false},
-                {QStringLiteral("error"), QStringLiteral("The file is too large for TextEdit to open.")}};
+                {QStringLiteral("error"), tr("The file is too large for TextEdit to open.")}};
     const QByteArray data = source.read(maxDocumentBytes + 1);
     if (data.size() > maxDocumentBytes)
         return {{QStringLiteral("ok"), false},
-                {QStringLiteral("error"), QStringLiteral("The file is too large for TextEdit to open.")}};
+                {QStringLiteral("error"), tr("The file is too large for TextEdit to open.")}};
     QVariantMap out{{QStringLiteral("ok"), true}, {QStringLiteral("package"), package}};
     const QString suffix = package ? QString() : sourceInfo.suffix().toLower();
     // A zip: a Word document's parts for docx.mjs, an OpenDocument
@@ -357,7 +357,7 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
         QVariantMap parts;
         QString media, kind;
         if (!Docx::read(data, &parts, &media, &kind))
-            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("The file isn’t in a format that TextEdit can open.")}};
         out[QStringLiteral("rtf")] = false;
         out[kind] = true;
         out[QStringLiteral("parts")] = parts;
@@ -365,7 +365,7 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
         return out;
     }
     if (!package && (suffix == QLatin1String("docx") || suffix == QLatin1String("odt"))) {
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("The file isn’t in a format that TextEdit can open.")}};
     }
     if (data.startsWith("{\\rtf")) {
         out[QStringLiteral("rtf")] = true;
@@ -391,24 +391,24 @@ QVariantMap App::read(const QUrl &file, const QString &encoding) const
             || *marked == QStringConverter::Utf16BE || *marked == QStringConverter::Utf32
             || *marked == QStringConverter::Utf32LE || *marked == QStringConverter::Utf32BE);
     if (hasNul && !isWideBom && explicitEnc != QStringConverter::Utf16) {
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("The file isn’t in a format that TextEdit can open.")}};
     }
     QStringDecoder decoder = html ? QStringDecoder::decoderForHtml(data) : QStringDecoder(explicitEnc.value_or(marked.value_or(QStringConverter::Utf8)));
     QString text = decoder.decode(data);
     if (decoder.hasError()) {
         if (explicitEnc.has_value()) {
             const QString encLabel = (*explicitEnc == QStringConverter::Utf8)
-                ? QStringLiteral("Unicode (UTF-8)")
-                : (*explicitEnc == QStringConverter::Utf16 ? QStringLiteral("Unicode (UTF-16)") : QStringLiteral("Western (ISO Latin 1)"));
+                ? tr("Unicode (UTF-8)")
+                : (*explicitEnc == QStringConverter::Utf16 ? tr("Unicode (UTF-16)") : tr("Western (ISO Latin 1)"));
             return {{QStringLiteral("ok"), false},
-                    {QStringLiteral("error"), QStringLiteral("The file cannot be opened using text encoding %1.").arg(encLabel)}};
+                    {QStringLiteral("error"), tr("The file cannot be opened using text encoding %1.").arg(encLabel)}};
         }
         if (isWideBom)
-            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+            return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("The file isn’t in a format that TextEdit can open.")}};
         text = QString::fromLatin1(data);
     }
     if (text.contains(QChar(0)))
-        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), QStringLiteral("The file isn’t in a format that TextEdit can open.")}};
+        return {{QStringLiteral("ok"), false}, {QStringLiteral("error"), tr("The file isn’t in a format that TextEdit can open.")}};
     // One kind of line end inside; a file's own is not kept.
     if (text.contains(QLatin1Char('\r'))) {
         text.replace(QLatin1String("\r\n"), QLatin1String("\n"));
@@ -529,10 +529,10 @@ QString App::write(const QUrl &file, const QString &text, bool bytes, const QStr
 {
     const QString rawPath = file.toLocalFile();
     if (rawPath.isEmpty())
-        return QStringLiteral("Invalid file path.");
+        return tr("Invalid file path.");
     const QString targetPath = DocMeta::resolveSaveTarget(rawPath);
     if (DocMeta::isLocked(targetPath))
-        return QStringLiteral("The file is locked. Unlock it before saving.");
+        return tr("The file is locked. Unlock it before saving.");
     const QFileInfo existingInfo(targetPath);
     const auto savedXattrs = existingInfo.exists() ? DocMeta::snapshotXattrs(targetPath) : QList<QPair<QByteArray, QByteArray>>{};
     const QFileDevice::Permissions savedPerms = existingInfo.exists() ? existingInfo.permissions() : QFileDevice::Permissions{};
@@ -552,7 +552,7 @@ QString App::write(const QUrl &file, const QString &text, bool bytes, const QStr
     if (target.write(payload) != payload.size() || !target.flush()) {
         const QString err = target.errorString();
         target.cancelWriting();
-        return err.isEmpty() ? QStringLiteral("Could not write all bytes to file.") : err;
+        return err.isEmpty() ? tr("Could not write all bytes to file.") : err;
     }
     if (savedPerms != QFileDevice::Permissions{})
         target.setPermissions(savedPerms);
@@ -561,7 +561,7 @@ QString App::write(const QUrl &file, const QString &text, bool bytes, const QStr
     if (target.handle() >= 0 && ::fsync(target.handle()) != 0) {
         const QString err = QString::fromLocal8Bit(std::strerror(errno));
         target.cancelWriting();
-        return err.isEmpty() ? QStringLiteral("Could not flush file to disk.") : err;
+        return err.isEmpty() ? tr("Could not flush file to disk.") : err;
     }
     if (!target.commit())
         return target.errorString();
@@ -653,7 +653,7 @@ void App::chooseFiles()
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Open"));
+    auto *dialog = new QFileDialog(nullptr, tr("Open"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
@@ -687,11 +687,11 @@ void App::chooseAttachments(QQuickWindow *asker)
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Attach"));
+    auto *dialog = new QFileDialog(nullptr, tr("Attach"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Open"));
+    dialog->setLabelText(QFileDialog::Accept, tr("Open"));
     const QStringList documents = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation);
     if (!documents.isEmpty())
         dialog->setDirectory(documents.first());
@@ -720,13 +720,13 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     const QString src = from.isLocalFile() ? from.toLocalFile() : from.toString();
     const QString dst = to.isLocalFile() ? to.toLocalFile() : to.toString();
     if (src.isEmpty() || dst.isEmpty())
-        return QStringLiteral("Invalid path.");
+        return tr("Invalid path.");
     const QFileInfo srcInfo(src);
     const QFileInfo dstInfo(dst);
     if (QDir::cleanPath(srcInfo.absoluteFilePath()) == QDir::cleanPath(dstInfo.absoluteFilePath()))
         return {};
     if (!srcInfo.exists())
-        return QStringLiteral("The original file could not be found.");
+        return tr("The original file could not be found.");
     if (dstInfo.exists() && !srcInfo.canonicalFilePath().isEmpty()
         && srcInfo.canonicalFilePath() == dstInfo.canonicalFilePath())
         return {};
@@ -738,8 +738,8 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
     if (dstInfo.exists()) {
         backup = dst + QStringLiteral(".ambrosia-replace-") + QUuid::createUuid().toString(QUuid::Id128);
         if (!QFile::rename(dst, backup))
-            return dstWasDir ? QStringLiteral("Could not replace existing package.")
-                             : QStringLiteral("Could not replace existing file.");
+            return dstWasDir ? tr("Could not replace existing package.")
+                             : tr("Could not replace existing file.");
     }
 
     auto cleanupBackup = [&]() {
@@ -770,7 +770,7 @@ QString App::relocate(const QUrl &from, const QUrl &to) const
         QFile::remove(tmp);
     }
     restoreBackup();
-    return QStringLiteral("The document could not be moved or renamed.");
+    return tr("The document could not be moved or renamed.");
 }
 
 bool App::moveToTrash(const QUrl &file) const

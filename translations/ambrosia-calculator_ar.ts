@@ -177,5 +177,21 @@
       <source>Plus/Minus</source>
       <translation>موجب/سالب</translation>
     </message>
-  </context>
+      <message>
+      <source>Save History</source>
+      <translation>حفظ السجل</translation>
+    </message>
+    <message>
+      <source>Plain Text (*.txt);;All Files (*)</source>
+      <translation>نص عادي (*.txt);;كل الملفات (*)</translation>
+    </message>
+    <message>
+      <source>Save</source>
+      <translation>حفظ</translation>
+    </message>
+    <message>
+      <source>Calculator Tape</source>
+      <translation>شريط الحاسبة</translation>
+    </message>
+</context>
 </TS>
