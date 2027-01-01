@@ -516,7 +516,7 @@ Item {
             + 'for _, ln in rows[:6]: print(ln)\n']
         stdout: StdioCollector {
             onStreamFinished: {
-                nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date, Settings.clock24);
+                nc.recentNotes = NcNotes.parseRecentNotes(text, 3, clock.date, Settings.clock24, Tr);
             }
         }
     }
@@ -525,7 +525,7 @@ Item {
         command: ["sh", "-c", 'base="${XDG_DATA_HOME:-$HOME/.local/share}"; for f in "$base/ambrosia/ambrosia-mail/messages.json" "$base/ambrosia-mail/messages.json" "$base/ambrosia/mail/messages.json"; do if [ -f "$f" ]; then head -c 8388608 -- "$f"; break; fi; done']
         stdout: StdioCollector {
             onStreamFinished: {
-                nc.mailSummary = NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24);
+                nc.mailSummary = NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24, Tr);
             }
         }
     }
@@ -608,7 +608,7 @@ Item {
             + 'for _, ln in rows[:12]: print(ln)\n']
         stdout: StdioCollector {
             onStreamFinished: {
-                const parsed = NcPhotos.parseFeaturedPhotos(text, 12);
+                const parsed = NcPhotos.parseFeaturedPhotos(text, 12, Tr);
                 nc.featuredPhotos = parsed;
                 if (parsed.length > 0 && nc.photoIndex >= parsed.length)
                     nc.photoIndex = NcPhotos.dailyFeaturedIndex(parsed.length, clock.date);

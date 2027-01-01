@@ -2139,5 +2139,77 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>Day %1</source>
       <translation>%1일차</translation>
     </message>
+    <message>
+      <source>AM</source>
+      <translation>오전</translation>
+    </message>
+    <message>
+      <source>PM</source>
+      <translation>오후</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>알 수 없음</translation>
+    </message>
+    <message>
+      <source>Photo</source>
+      <translation>사진</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>잠김</translation>
+    </message>
+    <message>
+      <source>%1 %2</source>
+      <translation>%1 %2일</translation>
+    </message>
+    <message>
+      <source>%1 %2, %3</source>
+      <translation>%3년 %1 %2일</translation>
+    </message>
+    <message>
+      <source>Jan</source>
+      <translation>1월</translation>
+    </message>
+    <message>
+      <source>Feb</source>
+      <translation>2월</translation>
+    </message>
+    <message>
+      <source>Mar</source>
+      <translation>3월</translation>
+    </message>
+    <message>
+      <source>Apr</source>
+      <translation>4월</translation>
+    </message>
+    <message>
+      <source>Jun</source>
+      <translation>6월</translation>
+    </message>
+    <message>
+      <source>Jul</source>
+      <translation>7월</translation>
+    </message>
+    <message>
+      <source>Aug</source>
+      <translation>8월</translation>
+    </message>
+    <message>
+      <source>Sep</source>
+      <translation>9월</translation>
+    </message>
+    <message>
+      <source>Oct</source>
+      <translation>10월</translation>
+    </message>
+    <message>
+      <source>Nov</source>
+      <translation>11월</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>12월</translation>
+    </message>
 </context>
 </TS>

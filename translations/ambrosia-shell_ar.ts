@@ -2139,5 +2139,77 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>Day %1</source>
       <translation>اليوم %1</translation>
     </message>
+    <message>
+      <source>AM</source>
+      <translation>ص</translation>
+    </message>
+    <message>
+      <source>PM</source>
+      <translation>م</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>غير معروف</translation>
+    </message>
+    <message>
+      <source>Photo</source>
+      <translation>صورة</translation>
+    </message>
+    <message>
+      <source>Locked</source>
+      <translation>مقفل</translation>
+    </message>
+    <message>
+      <source>%1 %2</source>
+      <translation>%2 %1</translation>
+    </message>
+    <message>
+      <source>%1 %2, %3</source>
+      <translation>%2 %1 %3</translation>
+    </message>
+    <message>
+      <source>Jan</source>
+      <translation>يناير</translation>
+    </message>
+    <message>
+      <source>Feb</source>
+      <translation>فبراير</translation>
+    </message>
+    <message>
+      <source>Mar</source>
+      <translation>مارس</translation>
+    </message>
+    <message>
+      <source>Apr</source>
+      <translation>أبريل</translation>
+    </message>
+    <message>
+      <source>Jun</source>
+      <translation>يونيو</translation>
+    </message>
+    <message>
+      <source>Jul</source>
+      <translation>يوليو</translation>
+    </message>
+    <message>
+      <source>Aug</source>
+      <translation>أغسطس</translation>
+    </message>
+    <message>
+      <source>Sep</source>
+      <translation>سبتمبر</translation>
+    </message>
+    <message>
+      <source>Oct</source>
+      <translation>أكتوبر</translation>
+    </message>
+    <message>
+      <source>Nov</source>
+      <translation>نوفمبر</translation>
+    </message>
+    <message>
+      <source>Dec</source>
+      <translation>ديسمبر</translation>
+    </message>
 </context>
 </TS>

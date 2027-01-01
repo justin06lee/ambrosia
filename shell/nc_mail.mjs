@@ -4,15 +4,29 @@
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-function shortMonth(idx) {
+function trText(tr, key) {
+    return (tr && typeof tr.t === "function") ? tr.t(key) : key;
+}
+
+function trFmt(tr, key, ...args) {
+    if (tr && typeof tr.fmt === "function")
+        return tr.fmt(key, ...args);
+    let out = key;
+    for (let i = 0; i < args.length; i++)
+        out = out.replace("%" + (i + 1), String(args[i]));
+    return out;
+}
+
+function shortMonth(idx, tr) {
     if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
         const s = Qt.locale().monthName(idx, 1);
         if (s && s.length > 0) return s;
     }
-    return MONTHS[idx] || "";
+    const base = MONTHS[idx] || "";
+    return base ? trText(tr, base) : "";
 }
 
-function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
+function formatWhen(tsSec, fallbackLabel, nowDate, clock24, tr = null) {
     const ts = Number(tsSec);
     if (!Number.isFinite(ts) || ts <= 0)
         return String(fallbackLabel || "");
@@ -29,17 +43,17 @@ function formatWhen(tsSec, fallbackLabel, nowDate, clock24) {
         if (clock24)
             return `${String(h).padStart(2, "0")}:${m}`;
         const h12 = h % 12 === 0 ? 12 : h % 12;
-        return `${h12}:${m} ${h < 12 ? "AM" : "PM"}`;
+        return `${h12}:${m} ${h < 12 ? trText(tr, "AM") : trText(tr, "PM")}`;
     }
     const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
     if (d.getFullYear() === yest.getFullYear()
         && d.getMonth() === yest.getMonth()
         && d.getDate() === yest.getDate())
-        return "Yesterday";
-    return `${shortMonth(d.getMonth())} ${d.getDate()}`;
+        return trText(tr, "Yesterday");
+    return trFmt(tr, "%1 %2", shortMonth(d.getMonth(), tr), d.getDate());
 }
 
-export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
+export function parseInboxSummary(rawJson, limit, nowDate, clock24, tr = null) {
     const maxItems = Math.max(1, Math.min(10, Number(limit) || 3));
     const empty = { unreadCount: 0, totalCount: 0, items: [] };
     if (!rawJson || typeof rawJson !== "string")
@@ -55,6 +69,8 @@ export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
 
     const inbox = [];
     let unreadCount = 0;
+    const unknownSender = trText(tr, "Unknown");
+    const noSubject = trText(tr, "(No Subject)");
     for (let i = 0; i < parsed.length; i++) {
         const m = parsed[i];
         if (!m || typeof m !== "object")
@@ -64,8 +80,10 @@ export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
         const unread = m.read === false;
         if (unread)
             unreadCount += 1;
-        const sender = String(m.sender || m.from || "Unknown").trim() || "Unknown";
-        const subject = String(m.subject || "(No Subject)").trim() || "(No Subject)";
+        const rawSender = String(m.sender || m.from || "").trim();
+        const sender = rawSender || unknownSender;
+        const rawSubject = String(m.subject || "").trim();
+        const subject = rawSubject || noSubject;
         const preview = String(m.preview || "").replace(/\s+/g, " ").trim();
         const rawTs = Number(m.timestamp);
         const ts = Number.isFinite(rawTs) ? rawTs : 0;
@@ -77,7 +95,7 @@ export function parseInboxSummary(rawJson, limit, nowDate, clock24) {
             unread,
             flagged: m.flagged === true,
             timestamp: ts,
-            when: formatWhen(ts, m.dateLabel, nowDate, clock24),
+            when: formatWhen(ts, m.dateLabel, nowDate, clock24, tr),
         });
     }
     inbox.sort((a, b) => b.timestamp - a.timestamp);
