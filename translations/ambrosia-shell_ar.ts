@@ -2011,5 +2011,65 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>charging</source>
       <translation>قيد الشحن</translation>
     </message>
+      <message>
+      <source>%1 Remaining</source>
+      <translation>المتبقي %1</translation>
+    </message>
+    <message>
+      <source>%1 Until Full</source>
+      <translation>%1 حتى الامتلاء</translation>
+    </message>
+    <message>
+      <source>Hearing</source>
+      <translation>السمع</translation>
+    </message>
+    <message>
+      <source>Known Networks</source>
+      <translation>الشبكات المعروفة</translation>
+    </message>
+    <message>
+      <source>Devices</source>
+      <translation>الأجهزة</translation>
+    </message>
+    <message>
+      <source>Connected Displays</source>
+      <translation>شاشات العرض المتصلة</translation>
+    </message>
+    <message>
+      <source>Background Sounds</source>
+      <translation>الأصوات في الخلفية</translation>
+    </message>
+    <message>
+      <source>Output</source>
+      <translation>الإخراج</translation>
+    </message>
+    <message>
+      <source>Wi-Fi Settings…</source>
+      <translation>إعدادات Wi-Fi…</translation>
+    </message>
+    <message>
+      <source>Menu Bar &amp; Control Center Settings…</source>
+      <translation>إعدادات شريط القوائم ومركز التحكم…</translation>
+    </message>
+    <message>
+      <source>Until %1</source>
+      <translation>حتى %1</translation>
+    </message>
+    <message>
+      <source>Camera &amp; Mic · %1</source>
+      <translation>الكاميرا والميكروفون · %1</translation>
+    </message>
+    <message>
+      <source>Camera · %1</source>
+      <translation>الكاميرا · %1</translation>
+    </message>
+    <message>
+      <source>Microphone · %1</source>
+      <translation>الميكروفون · %1</translation>
+    </message>
+    <message>
+      <source>%1% CPU</source>
+      <translation>‏%1% CPU</translation>
+    </message>
   </context>
 </TS>

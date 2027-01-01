@@ -83,14 +83,15 @@ Item {
         if (cameraApps.length > 0 && micApps.length > 0) {
             const merged = cameraApps.slice();
             for (const m of micApps) if (!merged.includes(m)) merged.push(m);
-            return "Camera & Mic · " + merged.join(", ");
+            return Tr.fmt("Camera & Mic · %1", merged.join(", "));
         }
-        if (cameraApps.length > 0) return "Camera · " + cameraApps.join(", ");
-        if (micApps.length > 0) return "Microphone · " + micApps.join(", ");
-        if (Popups.recordingActive) return "Screen Recording Active";
+        if (cameraApps.length > 0) return Tr.fmt("Camera · %1", cameraApps.join(", "));
+        if (micApps.length > 0) return Tr.fmt("Microphone · %1", micApps.join(", "));
+        if (Popups.recordingActive) return Tr.t("Screen Recording Active");
         return "";
     }
     readonly property int privacyOffset: privacyActive ? 36 : 0
+    readonly property real popoverX: Tr.isRtl ? 160 : ((QsWindow.window?.width ?? 1440) - 160)
 
     width: 4 * unit + 3 * gap + 2 * pad
     height: privacyOffset + rowCount * unit + (rowCount - 1) * gap + editControlsGap + editControlsHeight + 2 * pad
@@ -367,7 +368,7 @@ Item {
             readonly property var network: (device?.networks?.values ?? []).find(n => n && n.connected) ?? null
             detail: !Networking.wifiEnabled ? Tr.t("Off") : network ? network.name : Tr.t("Not Connected")
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
-            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", (QsWindow.window?.width ?? 1440) - 160)
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "wifi", cc.popoverX)
             onAltOpened: { Popups.close(); Session.settings("wifi"); }
             onRightOpened: (gx, gy) => cc.openModuleMenu("wifi", "wifi", Tr.t("Wi‑Fi Settings…"), gx, gy)
         }
@@ -385,7 +386,7 @@ Item {
             enabled: adapter !== null
             detail: !adapter ? Tr.t("Unavailable") : !adapter.enabled ? Tr.t("Off") : device ? (device.name || device.address || Tr.t("Connected")) : Tr.t("On")
             onToggled: { if (adapter) adapter.enabled = !adapter.enabled; }
-            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", (QsWindow.window?.width ?? 1440) - 160)
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "bluetooth", cc.popoverX)
             onAltOpened: { Popups.close(); Session.settings("bluetooth"); }
             onRightOpened: (gx, gy) => cc.openModuleMenu("bluetooth", "bluetooth", Tr.t("Bluetooth Settings…"), gx, gy)
         }
@@ -408,7 +409,7 @@ Item {
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) {
                         const pt = nowPlaying.mapToItem(null, mouse.x, mouse.y);
-                        cc.openModuleMenu("nowplaying", "sound", "Sound Settings…", pt.x, pt.y);
+                        cc.openModuleMenu("nowplaying", "sound", Tr.t("Sound Settings…"), pt.x, pt.y);
                         return;
                     }
                     const pt = nowPlaying.mapToItem(null, nowPlaying.width / 2, 0);
@@ -419,7 +420,8 @@ Item {
             // Translucent rounded album-art placeholder when idle, real art when playing (macOS 27.3).
             Item {
                 id: art
-                x: 15
+                anchors.left: parent.left
+                anchors.leftMargin: 15
                 y: 14
                 width: 42
                 height: 42
@@ -493,12 +495,15 @@ Item {
             }
 
             Column {
-                x: 15
+                anchors.left: parent.left
+                anchors.leftMargin: 15
+                anchors.right: parent.right
+                anchors.rightMargin: 15
                 y: nowPlaying.player !== null ? 66 : 74
-                width: parent.width - 30
 
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: nowPlaying.player?.trackTitle || Tr.t("Not Playing")
                     style: Theme.text.headline
                     color: cc.ccInk
@@ -506,6 +511,7 @@ Item {
                 }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     visible: text !== ""
                     text: nowPlaying.player?.trackArtist ?? ""
                     style: Theme.text.caption
@@ -516,6 +522,8 @@ Item {
 
             Row {
                 id: transport
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 15; rightMargin: 15; bottomMargin: 13 }
                 spacing: (width - 28 - 34 - 28) / 2
                 enabled: nowPlaying.player !== null
@@ -542,7 +550,7 @@ Item {
             on: Settings.airdrop !== "off"
             detail: Settings.airdrop === "off" ? Tr.t("Off") : Settings.airdrop === "everyone" ? Tr.t("Everyone") : Tr.t("Contacts\nOnly")
             onToggled: Settings.airdrop = Settings.airdrop === "off" ? "contacts" : "off"
-            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", (QsWindow.window?.width ?? 1440) - 160)
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "airdrop", cc.popoverX)
             onAltOpened: { Popups.close(); Session.settings("sharing"); }
             onRightOpened: (gx, gy) => cc.openModuleMenu("airdrop", "sharing", Tr.t("AirDrop & Handoff Settings…"), gx, gy)
         }
@@ -571,7 +579,7 @@ Item {
             accessibleTitle: Tr.t("Screen Mirroring")
             iconSize: 36
             on: Quickshell.screens.length > 1
-            onToggled: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "displays", (QsWindow.window?.width ?? 1440) - 160)
+            onToggled: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "displays", cc.popoverX)
             onAltOpened: { Popups.close(); Session.settings("displays"); }
             onRightOpened: (gx, gy) => cc.openModuleMenu("mirror", "displays", Tr.t("Display Settings…"), gx, gy)
         }
@@ -613,7 +621,7 @@ Item {
             glyph: 21
             title: Tr.t("Focus")
             detail: !on ? "" : (Settings.dndUntil > Date.now()
-                ? "Until " + Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP")
+                ? Tr.fmt("Until %1", Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP"))
                 : Tr.t(FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList)))
             on: Settings.doNotDisturb
             onToggled: {
@@ -625,7 +633,7 @@ Item {
                     Settings.focusMode = "dnd";
                 }
             }
-            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", (QsWindow.window?.width ?? 1440) - 160)
+            onOpened: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "focus", cc.popoverX)
             onAltOpened: { Popups.close(); Session.settings("focus"); }
             onRightOpened: (gx, gy) => cc.openModuleMenu("focus", "focus", Tr.t("Focus Settings…"), gx, gy)
         }
@@ -677,9 +685,9 @@ Item {
                 sink.audio.volume = Math.min(1, sink.audio.volume + 0.1);
                 Session.sound("audio-volume-change");
             }
-            onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", (QsWindow.window?.width ?? 1440) - 160)
+            onEndClicked: Popups.toggleStatusPopover(QsWindow.window?.screen ?? null, "sound", cc.popoverX)
             onAltOpened: { Popups.close(); Session.settings("sound"); }
-            onRightOpened: (gx, gy) => cc.openModuleMenu("sound", "sound", "Sound Settings…", gx, gy)
+            onRightOpened: (gx, gy) => cc.openModuleMenu("sound", "sound", Tr.t("Sound Settings…"), gx, gy)
 
             PwObjectTracker { objects: [sound.sink] }
         }
@@ -712,7 +720,7 @@ Item {
                 onClicked: mouse => {
                     if (mouse.button === Qt.RightButton) {
                         const pt = editControlsMod.mapToItem(null, mouse.x, mouse.y);
-                        cc.openModuleMenu("", "menubar", "Menu Bar & Control Center Settings…", pt.x, pt.y);
+                        cc.openModuleMenu("", "menubar", Tr.t("Menu Bar & Control Center Settings…"), pt.x, pt.y);
                         return;
                     }
                     Popups.close();
@@ -845,7 +853,8 @@ Item {
         }
         Toggle {
             id: pillToggle
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             anchors.verticalCenter: parent.verticalCenter
             icon: pill.icon
             glyph: pill.glyph
@@ -859,6 +868,7 @@ Item {
 
             Label {
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 text: pill.title
                 style: Theme.text.headline
                 color: cc.ccInk
@@ -866,6 +876,7 @@ Item {
             }
             Label {
                 width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 visible: text !== ""
                 text: pill.detail
                 style: Theme.text.caption
@@ -1057,6 +1068,8 @@ Item {
             spacing: 2
 
             Label {
+                width: parent.width
+                horizontalAlignment: Text.AlignLeft
                 text: barModule.title
                 style: Theme.text.headline
                 color: cc.ccInk
@@ -1067,84 +1080,92 @@ Item {
                 height: 30
                 spacing: 8
 
-                Icon {
-                    id: low
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: barModule.lowIcon
-                    size: barModule.lowIcon === "sunMin" ? 17 : 16
-                    color: cc.ccInk
-                    opacity: (barModule.lowIcon === "sunMin" ? 0.84 : 0.94) * (barModule.sliderEnabled ? 1 : 0.78)
+                Row {
+                    id: sliderRow
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    width: parent.width - (end.visible ? end.width + parent.spacing : 0)
+                    height: 30
+                    spacing: 8
 
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        enabled: barModule.sliderEnabled
-                        onClicked: barModule.lowIconClicked()
-                    }
-                }
-
-                Item {
-                    id: track
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: parent.width - low.width - parent.spacing
-                        - (high.visible ? high.width + parent.spacing : 0)
-                        - (end.visible ? end.width + parent.spacing : 0)
-                    height: 16
-
-                    Rectangle {
+                    Icon {
+                        id: low
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width
-                        height: Theme.size.controlCenter.track
-                        radius: height / 2
-                        color: Theme.increaseContrast ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(1, 1, 1, 0.24)
-                        border.width: (Theme.increaseContrast || Theme.showBorders) ? 0.75 : 0
-                        border.color: Qt.rgba(1, 1, 1, 0.52)
+                        name: barModule.lowIcon
+                        size: barModule.lowIcon === "sunMin" ? 17 : 16
+                        color: cc.ccInk
+                        opacity: (barModule.lowIcon === "sunMin" ? 0.84 : 0.94) * (barModule.sliderEnabled ? 1 : 0.78)
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            enabled: barModule.sliderEnabled
+                            onClicked: barModule.lowIconClicked()
+                        }
+                    }
+
+                    Item {
+                        id: track
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: sliderRow.width - low.width - sliderRow.spacing
+                            - (high.visible ? high.width + sliderRow.spacing : 0)
+                        height: 16
 
                         Rectangle {
-                            width: parent.width * Math.max(0, Math.min(1, barModule.value))
-                            height: parent.height
-                            radius: Math.min(width, height) / 2
-                            color: "#ffffff"
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width
+                            height: Theme.size.controlCenter.track
+                            radius: height / 2
+                            color: Theme.increaseContrast ? Qt.rgba(1, 1, 1, 0.44) : Qt.rgba(1, 1, 1, 0.24)
+                            border.width: (Theme.increaseContrast || Theme.showBorders) ? 0.75 : 0
+                            border.color: Qt.rgba(1, 1, 1, 0.52)
+
+                            Rectangle {
+                                width: parent.width * Math.max(0, Math.min(1, barModule.value))
+                                height: parent.height
+                                radius: Math.min(width, height) / 2
+                                color: "#ffffff"
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.topMargin: -8
+                            anchors.bottomMargin: -8
+                            enabled: barModule.sliderEnabled
+                            preventStealing: true
+                            function set(mouseX) {
+                                barModule.moved(Math.max(0, Math.min(1, mouseX / Math.max(1, track.width))));
+                            }
+                            onPressed: mouse => set(mouse.x)
+                            onPositionChanged: mouse => { if (pressed) set(mouse.x); }
+                            onReleased: barModule.released()
+                            onWheel: wheel => {
+                                const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+                                if (dy === 0) return;
+                                const step = dy > 0 ? 0.05 : -0.05;
+                                barModule.moved(Math.max(0, Math.min(1, barModule.value + step)));
+                                wheel.accepted = true;
+                            }
                         }
                     }
 
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.topMargin: -8
-                        anchors.bottomMargin: -8
-                        enabled: barModule.sliderEnabled
-                        preventStealing: true
-                        function set(mouseX) {
-                            barModule.moved(Math.max(0, Math.min(1, mouseX / Math.max(1, track.width))));
-                        }
-                        onPressed: mouse => set(mouse.x)
-                        onPositionChanged: mouse => { if (pressed) set(mouse.x); }
-                        onReleased: barModule.released()
-                        onWheel: wheel => {
-                            const dy = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
-                            if (dy === 0) return;
-                            const step = dy > 0 ? 0.05 : -0.05;
-                            barModule.moved(Math.max(0, Math.min(1, barModule.value + step)));
-                            wheel.accepted = true;
-                        }
-                    }
-                }
+                    Icon {
+                        id: high
+                        visible: barModule.highIcon !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        name: barModule.highIcon
+                        size: barModule.highIcon === "sunMax" ? 20 : 18
+                        color: cc.ccInk
+                        opacity: barModule.highIcon === "sunMax" ? 0.85 : 0.94
 
-                Icon {
-                    id: high
-                    visible: barModule.highIcon !== ""
-                    anchors.verticalCenter: parent.verticalCenter
-                    name: barModule.highIcon
-                    size: barModule.highIcon === "sunMax" ? 20 : 18
-                    color: cc.ccInk
-                    opacity: barModule.highIcon === "sunMax" ? 0.85 : 0.94
-
-                    MouseArea {
-                        anchors.fill: parent
-                        anchors.margins: -4
-                        enabled: barModule.sliderEnabled
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: barModule.highIconClicked()
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            enabled: barModule.sliderEnabled
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: barModule.highIconClicked()
+                        }
                     }
                 }
 

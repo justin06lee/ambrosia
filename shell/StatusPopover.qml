@@ -151,7 +151,7 @@ Item {
     function formatUntil(ms) {
         if (!ms || ms <= Date.now())
             return "";
-        return "Until " + Qt.formatTime(new Date(ms), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP");
+        return Tr.fmt("Until %1", Qt.formatTime(new Date(ms), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP"));
     }
 
     Process {
@@ -265,36 +265,36 @@ Item {
     }
 
     readonly property string heading:
-        kind === "wifi" ? "Wi-Fi"
-        : kind === "bluetooth" ? "Bluetooth"
-        : kind === "battery" ? "Battery"
-        : kind === "focus" ? "Focus"
-        : kind === "airdrop" ? "AirDrop"
-        : kind === "displays" ? "Screen Mirroring"
-        : kind === "display" ? "Display"
-        : kind === "hearing" ? "Hearing"
-        : "Sound"
+        kind === "wifi" ? Tr.t("Wi-Fi")
+        : kind === "bluetooth" ? Tr.t("Bluetooth")
+        : kind === "battery" ? Tr.t("Battery")
+        : kind === "focus" ? Tr.t("Focus")
+        : kind === "airdrop" ? Tr.t("AirDrop")
+        : kind === "displays" ? Tr.t("Screen Mirroring")
+        : kind === "display" ? Tr.t("Display")
+        : kind === "hearing" ? Tr.t("Hearing")
+        : Tr.t("Sound")
 
     readonly property string sectionHeading:
-        kind === "wifi" ? "Known Networks"
-        : kind === "bluetooth" ? "Devices"
+        kind === "wifi" ? Tr.t("Known Networks")
+        : kind === "bluetooth" ? Tr.t("Devices")
         : kind === "focus" ? ""
         : kind === "battery" ? ""
         : kind === "airdrop" ? ""
-        : kind === "displays" ? (Quickshell.screens.length > 1 ? "Connected Displays" : "Display")
+        : kind === "displays" ? (Quickshell.screens.length > 1 ? Tr.t("Connected Displays") : Tr.t("Display"))
         : kind === "display" ? ""
-        : kind === "hearing" ? "Background Sounds"
-        : "Output"
+        : kind === "hearing" ? Tr.t("Background Sounds")
+        : Tr.t("Output")
 
     readonly property string settingsText:
-        kind === "wifi" ? "Wi-Fi Settings…"
-        : kind === "bluetooth" ? "Bluetooth Settings…"
-        : kind === "battery" ? "Battery Settings…"
-        : kind === "focus" ? "Focus Settings…"
-        : kind === "airdrop" ? "AirDrop & Handoff Settings…"
-        : (kind === "displays" || kind === "display") ? "Display Settings…"
-        : kind === "hearing" ? "Audio Settings…"
-        : "Sound Settings…"
+        kind === "wifi" ? Tr.t("Wi-Fi Settings…")
+        : kind === "bluetooth" ? Tr.t("Bluetooth Settings…")
+        : kind === "battery" ? Tr.t("Battery Settings…")
+        : kind === "focus" ? Tr.t("Focus Settings…")
+        : kind === "airdrop" ? Tr.t("AirDrop & Handoff Settings…")
+        : (kind === "displays" || kind === "display") ? Tr.t("Display Settings…")
+        : kind === "hearing" ? Tr.t("Audio Settings…")
+        : Tr.t("Sound Settings…")
 
     readonly property string settingsPage:
         kind === "wifi" ? "wifi"
@@ -682,7 +682,8 @@ Item {
         // 40×40 rounded album art tile (translucent placeholder when idle)
         Rectangle {
             id: npArt
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
             y: 18
             width: 40
             height: 40
@@ -723,7 +724,7 @@ Item {
         Item {
             anchors {
                 left: npArt.right; leftMargin: 13
-                right: npTransport.left; rightMargin: 10
+                right: npTransportWrap.left; rightMargin: 10
                 verticalCenter: npArt.verticalCenter
             }
             height: npInfoCol.implicitHeight
@@ -735,6 +736,7 @@ Item {
 
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     text: pop.player?.trackTitle || Tr.t("Not Playing")
                     font.pixelSize: 13
                     font.weight: Font.DemiBold
@@ -743,6 +745,7 @@ Item {
                 }
                 Label {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     visible: text !== ""
                     text: pop.player?.trackArtist ?? ""
                     font.pixelSize: 11
@@ -761,10 +764,17 @@ Item {
             }
         }
 
-        Row {
-            id: npTransport
+        Item {
+            id: npTransportWrap
             anchors { right: parent.right; rightMargin: 14; verticalCenter: npArt.verticalCenter }
-            spacing: 5
+            width: npTransport.implicitWidth
+            height: npTransport.implicitHeight
+
+            Row {
+                id: npTransport
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                spacing: 5
 
             // Back button shown when a track is active
             Item {
@@ -822,15 +832,20 @@ Item {
                     onClicked: { if (pop.player) pop.player.next(); }
                 }
             }
+            }
         }
 
         // Elapsed / duration scrubber bar with drag-to-seek & timestamps
         Item {
             id: npScrub
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             visible: pop.npScrubVisible
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            anchors.right: parent.right
+            anchors.rightMargin: 14
             y: 70
-            width: parent.width - 28
             height: 32
 
             readonly property real posSecs: (pop.npTickRev, pop.player ? Math.max(0, pop.player.position ?? 0) : 0)
@@ -904,9 +919,11 @@ Item {
         // Source switcher pills when multiple media players are running (hidden at 0–1 players).
         Row {
             visible: pop.npMultiPlayer
-            x: 14
+            anchors.left: parent.left
+            anchors.leftMargin: 14
+            anchors.right: parent.right
+            anchors.rightMargin: 14
             y: pop.npScrubVisible ? 108 : 72
-            width: parent.width - 28
             spacing: 6
 
             Repeater {
@@ -1069,8 +1086,8 @@ Item {
             width: parent.width
             readonly property bool discharging: typeof UPowerDeviceState !== "undefined" && pop.battery?.state === UPowerDeviceState.Discharging
             readonly property string timeNote: discharging
-                ? (pop.formatBatteryDuration(pop.battery?.timeToEmpty ?? 0) !== "" ? pop.formatBatteryDuration(pop.battery.timeToEmpty) + " Remaining" : "")
-                : (pop.formatBatteryDuration(pop.battery?.timeToFull ?? 0) !== "" ? pop.formatBatteryDuration(pop.battery.timeToFull) + " Until Full" : "")
+                ? (pop.formatBatteryDuration(pop.battery?.timeToEmpty ?? 0) !== "" ? Tr.fmt("%1 Remaining", pop.formatBatteryDuration(pop.battery.timeToEmpty)) : "")
+                : (pop.formatBatteryDuration(pop.battery?.timeToFull ?? 0) !== "" ? Tr.fmt("%1 Until Full", pop.formatBatteryDuration(pop.battery.timeToFull)) : "")
             height: visible ? (timeNote !== "" ? 38 : 22) : 0
             Column {
                 anchors.left: parent.left
@@ -1378,9 +1395,11 @@ Item {
             width: parent.width
             height: visible ? 9 : 0
             Rectangle {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 28
                 height: 0.5
                 color: pop.ruleColor
             }
@@ -1415,9 +1434,11 @@ Item {
                 height: 32
 
                 Rectangle {
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     y: 1
-                    width: parent.width - 12
                     height: parent.height - 2
                     radius: 10
                     color: (rowMouse.containsMouse || pop.selectedIndex === rowItem.index) ? pop.hoverFill : "transparent"
@@ -1447,6 +1468,7 @@ Item {
                         right: parent.right; rightMargin: rowItem.modelData.detail === "lock" ? 32 : (rowItem.modelData.detail !== "" ? 92 : 14)
                         verticalCenter: parent.verticalCenter
                     }
+                    horizontalAlignment: Text.AlignLeft
                     text: rowItem.modelData.label
                     font.pixelSize: 13
                     font.weight: Font.Medium
@@ -1489,9 +1511,11 @@ Item {
             width: parent.width
             height: visible ? 9 : 0
             Rectangle {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 28
                 height: 0.5
                 color: pop.ruleColor
             }
@@ -1523,9 +1547,11 @@ Item {
                 height: 32
 
                 Rectangle {
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     y: 1
-                    width: parent.width - 12
                     height: parent.height - 2
                     radius: 10
                     color: (inRowMouse.containsMouse || pop.selectedIndex === inRowItem.flatIndex) ? pop.hoverFill : "transparent"
@@ -1552,6 +1578,7 @@ Item {
                         right: parent.right; rightMargin: 14
                         verticalCenter: parent.verticalCenter
                     }
+                    horizontalAlignment: Text.AlignLeft
                     text: inRowItem.modelData.label
                     font.pixelSize: 13
                     font.weight: Font.Medium
@@ -1577,9 +1604,11 @@ Item {
             width: parent.width
             height: visible ? 9 : 0
             Rectangle {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 28
                 height: 0.5
                 color: pop.ruleColor
             }
@@ -1611,9 +1640,11 @@ Item {
                 height: 32
 
                 Rectangle {
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     y: 1
-                    width: parent.width - 12
                     height: parent.height - 2
                     radius: 10
                     color: (nearRowMouse.containsMouse || pop.selectedIndex === nearRowItem.flatIndex) ? pop.hoverFill : "transparent"
@@ -1640,6 +1671,7 @@ Item {
                         right: parent.right; rightMargin: 52
                         verticalCenter: parent.verticalCenter
                     }
+                    horizontalAlignment: Text.AlignLeft
                     text: nearRowItem.modelData.label
                     font.pixelSize: 13
                     font.weight: Font.Medium
@@ -1673,17 +1705,21 @@ Item {
             height: visible ? energyCol.implicitHeight + 12 : 0
 
             Rectangle {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 y: 4
-                width: parent.width - 28
                 height: 0.5
                 color: pop.ruleColor
             }
             Column {
                 id: energyCol
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
+                anchors.rightMargin: 6
                 y: 10
-                width: parent.width - 12
                 spacing: 2
 
                 Label {
@@ -1722,7 +1758,7 @@ Item {
                         }
                         Label {
                             anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                            text: (eRow.modelData.cpu ?? 0) + "% CPU"
+                            text: Tr.fmt("%1% CPU", eRow.modelData.cpu ?? 0)
                             font.pixelSize: 11
                             font.features: ({ "tnum": 1 })
                             color: pop.subInk
@@ -1775,17 +1811,21 @@ Item {
             height: visible ? diagCol.implicitHeight + 12 : 0
 
             Rectangle {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 y: 4
-                width: parent.width - 28
                 height: 0.5
                 color: pop.ruleColor
             }
             Column {
                 id: diagCol
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 y: 10
-                width: parent.width - 28
                 spacing: 2
                 Repeater {
                     model: diagWrap.lines
@@ -1824,9 +1864,11 @@ Item {
             width: parent.width
             height: 8
             Rectangle {
-                x: 14
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width - 28
                 height: 0.5
                 color: pop.ruleColor
             }
@@ -1839,9 +1881,11 @@ Item {
             height: 24
 
             Rectangle {
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
+                anchors.rightMargin: 6
                 y: 0
-                width: parent.width - 12
                 height: parent.height
                 radius: 8
                 color: (setMouse.containsMouse || pop.selectedIndex === parent.footerIndex) ? pop.hoverFill : "transparent"

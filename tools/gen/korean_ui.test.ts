@@ -2031,4 +2031,32 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         }
         expect(violations, `Bare English a11y names found:\n${violations.join("\n")}`).toEqual([]);
     });
+
+    test("Round AIA: shell TilePopover and StatusPopover use RTL-safe anchors with physical-LTR previews/transport/sliders", () => {
+        const tile = readFileSync(join(ROOT, "shell/TilePopover.qml"), "utf8");
+        expect(tile).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(tile).toContain("LayoutMirroring.enabled: false");
+        expect(tile).toContain("Accessible.name: Tr.t(spec.name)");
+        expect(tile).toContain("xScale: Tr.isRtl ? -1 : 1");
+        expect(tile).not.toMatch(/x:\s*popover\.bodyW\s*-\s*16\s*-\s*implicitWidth/);
+        expect(tile).not.toMatch(/^\s*x:\s*16\s*$/m);
+        expect(tile).not.toMatch(/^\s*x:\s*207\.75\s*$/m);
+
+        const pop = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        expect(pop).toContain("LayoutMirroring.enabled: Tr.isRtl");
+        expect(pop).toContain('Tr.fmt("%1 Remaining"');
+        expect(pop).toContain('Tr.fmt("%1 Until Full"');
+        expect(pop).toContain('Tr.t("Focus Settings…")');
+        expect(pop).toContain('Tr.t("Wi-Fi Settings…")');
+        expect(pop).toContain('Tr.t("Known Networks")');
+        expect(pop).not.toMatch(/kind === "focus" \? "Focus"/);
+        // Zero raw x: 14 or x: 6 row offsets in StatusPopover
+        expect(pop).not.toMatch(/^\s*x:\s*(?:14|6)\s*$/m);
+
+        const cc = readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8");
+        expect(cc).toContain("readonly property real popoverX: Tr.isRtl ? 160");
+        expect(cc).toContain("id: pillToggle\n            anchors.left: parent.left");
+        expect(cc).toContain("id: sliderRow\n                    LayoutMirroring.enabled: false");
+        expect(cc).not.toContain('id: pillToggle\n            x: 14');
+    });
 });
