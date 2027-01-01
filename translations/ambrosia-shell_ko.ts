@@ -2011,5 +2011,65 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>charging</source>
       <translation>충전 중</translation>
     </message>
+      <message>
+      <source>%1 Remaining</source>
+      <translation>%1 남음</translation>
+    </message>
+    <message>
+      <source>%1 Until Full</source>
+      <translation>완충까지 %1</translation>
+    </message>
+    <message>
+      <source>Hearing</source>
+      <translation>청각</translation>
+    </message>
+    <message>
+      <source>Known Networks</source>
+      <translation>알려진 네트워크</translation>
+    </message>
+    <message>
+      <source>Devices</source>
+      <translation>기기</translation>
+    </message>
+    <message>
+      <source>Connected Displays</source>
+      <translation>연결된 디스플레이</translation>
+    </message>
+    <message>
+      <source>Background Sounds</source>
+      <translation>배경 사운드</translation>
+    </message>
+    <message>
+      <source>Output</source>
+      <translation>출력</translation>
+    </message>
+    <message>
+      <source>Wi-Fi Settings…</source>
+      <translation>Wi-Fi 설정…</translation>
+    </message>
+    <message>
+      <source>Menu Bar &amp; Control Center Settings…</source>
+      <translation>메뉴 막대 및 제어 센터 설정…</translation>
+    </message>
+    <message>
+      <source>Until %1</source>
+      <translation>%1까지</translation>
+    </message>
+    <message>
+      <source>Camera &amp; Mic · %1</source>
+      <translation>카메라 및 마이크 · %1</translation>
+    </message>
+    <message>
+      <source>Camera · %1</source>
+      <translation>카메라 · %1</translation>
+    </message>
+    <message>
+      <source>Microphone · %1</source>
+      <translation>마이크 · %1</translation>
+    </message>
+    <message>
+      <source>%1% CPU</source>
+      <translation>CPU %1%</translation>
+    </message>
   </context>
 </TS>

@@ -237,7 +237,7 @@ Item {
         width: 48
         height: 36
         Accessible.role: Accessible.Button
-        Accessible.name: spec.name
+        Accessible.name: Tr.t(spec.name)
 
         readonly property bool hot: cellArea.containsMouse || popover.selectedIndex === cell.flatIndex
         readonly property bool mutedFrame: spec.muted === true && !hot
@@ -263,7 +263,10 @@ Item {
         }
 
         // Exact 25.0 x 20 pt mini-screen frame with 2.0 pt rounded border (macOS 27.3).
+        // Keep physical screen-side geometry LTR even in Arabic RTL so Left/Right match the physical display.
         Item {
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
             anchors.centerIn: parent
             width: 25.0
             height: 20
@@ -408,6 +411,9 @@ Item {
 
     // Content positioned to exact macOS 26 measured coordinates inside bodyBox.
     Item {
+        id: bodyContent
+        LayoutMirroring.enabled: Tr.isRtl
+        LayoutMirroring.childrenInherit: true
         x: 0
         y: popover.caretH
         width: popover.bodyW
@@ -415,7 +421,8 @@ Item {
 
         // Section 1: Move & Resize
         Label {
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             y: 13.5
             text: Tr.t("Move & Resize")
             font.pixelSize: 11
@@ -428,7 +435,8 @@ Item {
         }
         Label {
             visible: popover.activeMoveSubtitle !== ""
-            x: popover.bodyW - 16 - implicitWidth
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             y: 13.5
             text: Tr.t(popover.activeMoveSubtitle)
             font.pixelSize: 11
@@ -451,11 +459,13 @@ Item {
             }
         }
 
-        // Separator 1 (y = 79 pt, x = 16..223.5 pt)
+        // Separator 1 (y = 79 pt, x = 16..224 pt)
         Rectangle {
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.right: parent.right
+            anchors.rightMargin: 18
             y: 79.0
-            width: 208
             height: 1
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#9c9997" : "#8c8c8c")
@@ -464,7 +474,8 @@ Item {
 
         // Section 2: Fill & Arrange
         Label {
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             y: 92.0
             text: Tr.t("Fill & Arrange")
             font.pixelSize: 11
@@ -477,7 +488,8 @@ Item {
         }
         Label {
             visible: popover.activeArrangeSubtitle !== ""
-            x: popover.bodyW - 16 - implicitWidth
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             y: 92.0
             text: Tr.t(popover.activeArrangeSubtitle)
             font.pixelSize: 11
@@ -500,11 +512,13 @@ Item {
             }
         }
 
-        // Separator 2 (y = 158 pt, x = 16..223.5 pt)
+        // Separator 2 (y = 158 pt, x = 16..224 pt)
         Rectangle {
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.right: parent.right
+            anchors.rightMargin: 18
             y: 158.0
-            width: 208
             height: 1
             color: Theme.increaseContrast
                 ? (Theme.dark ? "#9c9997" : "#8c8c8c")
@@ -515,9 +529,11 @@ Item {
         Rectangle {
             id: fsRow
             readonly property bool fsHot: fsArea.containsMouse || popover.selectedIndex === 8
-            x: 6
+            anchors.left: parent.left
+            anchors.leftMargin: 6
+            anchors.right: parent.right
+            anchors.rightMargin: 6
             y: 164
-            width: parent.width - 12
             height: 24
             radius: 6
             Accessible.role: Accessible.Button
@@ -526,9 +542,10 @@ Item {
             border.width: (Theme.increaseContrast || Theme.showBorders) && fsRow.fsHot ? 1 : 0
             border.color: Theme.dark ? "#ffffff" : "#000000"
 
-            // Crisp 12x9.5 pt split-window icon on left (x = 10.5 inside row -> x = 16.5 in body).
+            // Crisp 12x9.5 pt split-window icon on leading edge (x = 10.5 inside row -> x = 16.5 in body).
             Rectangle {
-                x: 10.5
+                anchors.left: parent.left
+                anchors.leftMargin: 10.5
                 anchors.verticalCenter: parent.verticalCenter
                 width: 12
                 height: 9.5
@@ -548,7 +565,8 @@ Item {
             }
 
             Label {
-                x: 31
+                anchors.left: parent.left
+                anchors.leftMargin: 31
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: popover.optionHeld ? Tr.t("Zoom") : (Apps.activeFullScreen ? Tr.t("Exit Full Screen") : Tr.t("Full Screen"))
@@ -559,16 +577,19 @@ Item {
                 color: fsRow.fsHot ? "#ffffff" : (Theme.dark ? "#e5e5e4" : "#2c2c2c")
             }
 
-            // Right chevron (>) at x = 213.75 in body -> x = 207.75 in row.
+            // Trailing chevron (>) at x = 213.75 in body -> x = 207.75 in row (rightMargin = 16.25).
             Shape {
+                id: fsChevron
                 visible: !popover.optionHeld
-                x: 207.75
+                anchors.right: parent.right
+                anchors.rightMargin: 16.25
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 width: 6
                 height: 9.5
                 preferredRendererType: Shape.CurveRenderer
                 antialiasing: true
+                transform: Scale { origin.x: fsChevron.width / 2; xScale: Tr.isRtl ? -1 : 1 }
 
                 ShapePath {
                     fillColor: "transparent"
