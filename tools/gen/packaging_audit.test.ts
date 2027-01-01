@@ -688,4 +688,29 @@ sys.exit(rc)
       rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  test("Round AJD: tools/vm-shot.sh registers idempotent cleanup trap on EXIT/INT/TERM/HUP immediately after mktemp so /tmp/ambrosia-vm-shot.* never leaks", () => {
+    const src = readFileSync(join(ROOT, "tools/vm-shot.sh"), "utf8");
+    const mkIdx = src.indexOf('TMP_DIR="$(mktemp -d /tmp/ambrosia-vm-shot.XXXXXX)"');
+    const trapExitIdx = src.indexOf("trap cleanup EXIT");
+    const settingsMutIdx = src.indexOf('SETTINGS_BAK="$TMP_DIR/settings.json.bak"');
+    expect(mkIdx).toBeGreaterThan(0);
+    expect(trapExitIdx).toBeGreaterThan(mkIdx);
+    expect(trapExitIdx).toBeLessThan(settingsMutIdx);
+    expect(src).toContain("trap 'cleanup; exit 130' INT");
+    expect(src).toContain("trap 'cleanup; exit 143' TERM");
+    expect(src).toContain("trap 'cleanup; exit 129' HUP");
+    expect(src).toContain('rm -rf -- "$TMP_DIR"');
+    expect(src).toContain("unset-environment WAYLAND_DISPLAY DISPLAY LANG LC_ALL LC_MESSAGES");
+    // Verify shell syntax is valid
+    const check = spawnSync("bash", ["-n", join(ROOT, "tools/vm-shot.sh")], { encoding: "utf8" });
+    expect(check.status, check.stderr).toBe(0);
+
+    // Calendar Day view < Today > nav buttons stay inside the day schedule column (never colliding with dayPanel MiniMonth)
+    const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+    expect(calWin).toContain('win.view === "day"');
+    expect(calWin).toContain("(parent.width - Math.round(parent.width * Look.dayColumn)) + Look.navEnd");
+    expect(calWin).toContain('name: qsTr("Next")');
+    expect(calWin).toContain('name: qsTr("Previous")');
+  });
 });

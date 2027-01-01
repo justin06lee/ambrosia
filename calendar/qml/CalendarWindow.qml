@@ -1848,9 +1848,11 @@ Window {
             Nav {
                 id: onward
                 anchors.right: parent.right
-                anchors.rightMargin: Look.navEnd
+                anchors.rightMargin: win.view === "day"
+                    ? (parent.width - Math.round(parent.width * Look.dayColumn)) + Look.navEnd
+                    : Look.navEnd
                 glyph: "chevronRight"
-                name: "Next"
+                name: qsTr("Next")
                 onClicked: win.go(1)
             }
             Nav {
@@ -1866,7 +1868,7 @@ Window {
                 anchors.right: todayButton.left
                 anchors.rightMargin: Look.navGap
                 glyph: "chevronLeft"
-                name: "Previous"
+                name: qsTr("Previous")
                 onClicked: win.go(-1)
             }
 
