@@ -1308,7 +1308,7 @@ PanelWindow {
             TextInput {
                 id: field
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Spotlight Search"
+                Accessible.name: Tr.t("Spotlight Search")
                 anchors {
                     left: scopeChip.visible ? scopeChip.right : magnifier.right
                     right: topHitTile.visible ? topHitTile.left : parent.right
@@ -1617,7 +1617,7 @@ PanelWindow {
             id: list
             anchors { top: fieldRow.bottom; topMargin: 1 + Theme.space.s1; left: parent.left; right: parent.right; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
             Accessible.role: Accessible.List
-            Accessible.name: "Search Results"
+            Accessible.name: Tr.t("Search Results")
 
             Repeater {
                 // Fixed reusable 16-slot pool so typing never destroys/recreates

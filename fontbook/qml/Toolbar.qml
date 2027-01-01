@@ -132,7 +132,7 @@ Item {
                 height: Look.control
                 activeFocusOnTab: toolbar.page
                 Accessible.role: Accessible.Button
-                Accessible.name: "Font Style"
+                Accessible.name: qsTr("Font Style")
                 Keys.onSpacePressed: (event) => { stylesMenu.open(stylesUnder); event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } stylesMenu.open(stylesUnder); event.accepted = true; }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } stylesMenu.open(stylesUnder); event.accepted = true; }
@@ -213,7 +213,7 @@ Item {
                 height: Look.control
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: toolbar.window.infoShown ? "Hide Font Info" : "Show Font Info"
+                Accessible.name: toolbar.window.infoShown ? qsTr("Hide Font Info") : qsTr("Show Font Info")
                 Accessible.checked: toolbar.window.infoShown
                 Keys.onSpacePressed: (event) => { toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } toolbar.window.infoShown = !toolbar.window.infoShown; event.accepted = true; }

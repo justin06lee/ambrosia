@@ -77,7 +77,7 @@ Rectangle {
             clip: true
             readOnly: !field.item.url.toString().startsWith("file:")
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Tags"
+            Accessible.name: qsTr("Tags")
             font.family: Theme.uiFont
             font.pixelSize: 11
             color: Theme.color.label.primary

@@ -531,7 +531,7 @@ PreferencesWindow {
                     width: 23.5
                     height: parent.height
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Add"
+                    Accessible.name: qsTr("Add")
                     onClicked: page.add()
                 }
                 MouseArea {
@@ -540,7 +540,7 @@ PreferencesWindow {
                     height: parent.height
                     enabled: page.has(page.chosen)
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Remove"
+                    Accessible.name: qsTr("Remove")
                     onClicked: Tags.askRemove(page.chosen)
                 }
             }
@@ -630,7 +630,7 @@ PreferencesWindow {
                          : settings.looksActive ? (page.dark ? "#127dfd" : "#0077f9") : page.dark ? Qt.rgba(1, 1, 1, 0.24) : Qt.rgba(0, 0, 0, 0.26)
                     activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: "Tint folders based on tags"
+                    Accessible.name: qsTr("Tint folders based on tags")
                     Accessible.checkable: true
                     Accessible.checked: Prefs.tintFolders
                     Keys.onSpacePressed: Prefs.tintFolders = !Prefs.tintFolders
@@ -684,7 +684,7 @@ PreferencesWindow {
                             color: page.fill(modelData)
                             border.width: 1
                             border.color: page.rim(modelData)
-                            Accessible.name: modelData === "" ? "No Color" : modelData.charAt(0).toUpperCase() + modelData.slice(1)
+                            Accessible.name: modelData === "" ? qsTr("No Color") : qsTr(modelData.charAt(0).toUpperCase() + modelData.slice(1))
 
                             Glyph {
                                 visible: parent.current

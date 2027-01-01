@@ -124,7 +124,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 onTextEdited: toolbar.window.query = text
                 Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                     text = "";

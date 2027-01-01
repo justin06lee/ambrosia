@@ -277,7 +277,7 @@ Item {
             inkColor: sheet.btnInk
             textInset: 8
             showSwatch: sheet.swatchColor.a > 0
-            accessibleLabel: "Subscription color"
+            accessibleLabel: qsTr("Subscription color")
             items: sheet.colorSwatches.map(c => ({ text: c.name, value: c.hex.toLowerCase(), swatch: c.hex }))
             current: sheet.swatchColor.toString().toLowerCase()
             onChosen: (v) => sheet.swatchColor = String(v || "#1b89f5")

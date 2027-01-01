@@ -52,9 +52,9 @@ Rectangle {
         HoverHandler { id: hover }
         Repeater {
             model: [
-                { label: "Close", glass: bar.closeGlass, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, on: true },
-                { label: "Minimize", glass: bar.closeGlass, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, on: false },
-                { label: "Zoom", glass: bar.zoomGlass, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, on: bar.zoomable }
+                { label: qsTr("Close"), glass: bar.closeGlass, glyph: Theme.windowGlyphs.close, glyphColor: Theme.windowControls.closeGlyph, on: true },
+                { label: qsTr("Minimize"), glass: bar.closeGlass, glyph: Theme.windowGlyphs.minimize, glyphColor: Theme.windowControls.minimizeGlyph, on: false },
+                { label: qsTr("Zoom"), glass: bar.zoomGlass, glyph: Theme.windowGlyphs.zoom, glyphColor: Theme.windowControls.zoomGlyph, on: bar.zoomable }
             ]
             Item {
                 id: light

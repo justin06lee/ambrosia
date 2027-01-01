@@ -292,7 +292,7 @@ Item {
                 border.color: sheet.capBorder
                 activeFocusOnTab: visible
                 Accessible.role: Accessible.ComboBox
-                Accessible.name: "Filter validation results: " + sheet.filterLabel
+                Accessible.name: qsTr("Filter validation results: %1").arg(sheet.filterLabel)
                 Keys.onSpacePressed: filterMenu.open(filterAnchor)
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } filterMenu.open(filterAnchor); }
 
@@ -907,7 +907,7 @@ Item {
             color: helpTap.pressed ? (sheet.dark ? "#4a4846" : "#dfdfdf") : (sheet.dark ? "#383735" : "#efefef")
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Font Validation Help"
+            Accessible.name: qsTr("Font Validation Help")
             Keys.onSpacePressed: sheet.helpOpen = !sheet.helpOpen
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.helpOpen = !sheet.helpOpen; }
             Label {
@@ -968,7 +968,7 @@ Item {
             border.color: sheet.dark ? "#8e8c8a" : "#707070"
             activeFocusOnTab: canRemove
             Accessible.role: Accessible.Button
-            Accessible.name: "Remove Checked"
+            Accessible.name: qsTr("Remove Checked")
             Keys.onSpacePressed: if (canRemove) sheet.removeChecked()
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } if (canRemove) sheet.removeChecked(); }
             Label {

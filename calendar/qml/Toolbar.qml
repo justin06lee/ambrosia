@@ -105,7 +105,7 @@ Item {
                 glyph: "calendars"
                 glyphSize: 20
                 Accessible.role: Accessible.Button
-                Accessible.name: toolbar.window.sidebarShown ? "Hide Calendar List" : "Show Calendar List"
+                Accessible.name: toolbar.window.sidebarShown ? qsTr("Hide Calendar List") : qsTr("Show Calendar List")
                 onClicked: toolbar.window.toggleSidebar()
             }
             ToolButton {
@@ -117,7 +117,7 @@ Item {
                 glyph: "inbox"
                 glyphSize: 21
                 Accessible.role: Accessible.Button
-                Accessible.name: "Invitations"
+                Accessible.name: qsTr("Invitations")
                 onClicked: toolbar.inboxOpen = !toolbar.inboxOpen
                 // Red pending-invitation count badge (0 px when inbox is empty).
                 Rectangle {
@@ -314,7 +314,7 @@ Item {
         y: Look.controlY
         width: Look.control
         Accessible.role: Accessible.Button
-        Accessible.name: "Add Event"
+        Accessible.name: qsTr("Add Event")
         ToolButton {
             window: toolbar.window
             glyph: "plus"
@@ -335,7 +335,7 @@ Item {
         width: Look.switcher
         height: Look.circle
         Accessible.role: Accessible.PageTabList
-        Accessible.name: "View"
+        Accessible.name: qsTr("View")
         Item {
             width: switcher.width
             height: switcher.height
@@ -429,7 +429,7 @@ Item {
                 anchors.fill: parent
                 enabled: !finder.wide
                 Accessible.role: Accessible.Button
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 onClicked: toolbar.focusSearch()
             }
             TextInput {
@@ -449,7 +449,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Search"
+                Accessible.name: qsTr("Search")
                 onTextEdited: toolbar.window.query = text
                 Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } toolbar.closeSearch(); }
                 Keys.onPressed: (event) => {

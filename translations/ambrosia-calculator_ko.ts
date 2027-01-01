@@ -129,5 +129,45 @@
       <source>Copied</source>
       <translation>복사됨</translation>
     </message>
+      <message>
+      <source>Base</source>
+      <translation>진수</translation>
+    </message>
+    <message>
+      <source>Bit %1</source>
+      <translation>비트 %1</translation>
+    </message>
+    <message>
+      <source>Character</source>
+      <translation>문자</translation>
+    </message>
+    <message>
+      <source>Hide Sidebar</source>
+      <translation>사이드바 가리기</translation>
+    </message>
+    <message>
+      <source>Input Unit: %1</source>
+      <translation>입력 단위: %1</translation>
+    </message>
+    <message>
+      <source>Mode</source>
+      <translation>모드</translation>
+    </message>
+    <message>
+      <source>Result Unit: %1</source>
+      <translation>결과 단위: %1</translation>
+    </message>
+    <message>
+      <source>Save Math Notes</source>
+      <translation>수학 메모 저장</translation>
+    </message>
+    <message>
+      <source>Show Sidebar</source>
+      <translation>사이드바 보기</translation>
+    </message>
+    <message>
+      <source>Swap Units</source>
+      <translation>단위 바꾸기</translation>
+    </message>
   </context>
 </TS>

@@ -85,7 +85,7 @@ Item {
         chosen: panel.window.charMode
         // The chosen one clicked again is neither.
         onPicked: (name) => panel.window.charMode = panel.window.charMode === name ? "none" : name
-        Accessible.name: "Character"
+        Accessible.name: qsTr("Character")
     }
     Rectangle {
         // Centered at x=260.8 pt (w=94 pt, matching macOS 27.3 Programmer).
@@ -121,7 +121,7 @@ Item {
         choices: [{ name: "8", label: "8", width: 38.5 }, { name: "10", label: "10", width: 38.5 }, { name: "16", label: "16", width: 38.5 }]
         chosen: String(panel.window.base)
         onPicked: (name) => panel.window.setBase(Number(name))
-        Accessible.name: "Base"
+        Accessible.name: qsTr("Base")
     }
 
     Item {
@@ -148,7 +148,7 @@ Item {
                 font.variableAxes: ({ "opsz": 12 })
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.Button
-                Accessible.name: "Bit " + place
+                Accessible.name: qsTr("Bit %1").arg(place)
                 MouseArea {
                     anchors.fill: parent
                     onClicked: panel.window.toggleBit(digit.place)

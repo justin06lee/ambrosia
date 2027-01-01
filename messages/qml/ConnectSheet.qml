@@ -108,7 +108,7 @@ Rectangle {
                     verticalAlignment: TextInput.AlignVCenter
                     echoMode: il.secret ? TextInput.Password : TextInput.Normal
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: il.placeholder || (il.secret ? "Password" : "Text Field")
+                    Accessible.name: il.placeholder || (il.secret ? qsTr("Password") : qsTr("Text Field"))
                     Accessible.passwordEdit: il.secret
                     font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; renderType: Text.NativeRendering; selectByMouse: true; clip: true
                     Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } sheet.dismiss(); }
@@ -172,7 +172,7 @@ Rectangle {
                     width: 90; height: 24; radius: 12; color: Look.formPush
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Disconnect"
+                    Accessible.name: qsTr("Disconnect")
                     border.width: activeFocus ? 2 : 0
                     border.color: Look.focusRing
                     Keys.onSpacePressed: (ev) => { ev.accepted = true; MessagesClient.disconnectServer(); sheet.visible = false; sheet.closed(); }
@@ -196,7 +196,7 @@ Rectangle {
                         width: 76; height: 24; radius: 12; color: Look.formPush
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Cancel"
+                        Accessible.name: qsTr("Cancel")
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.dismiss(); }
@@ -212,7 +212,7 @@ Rectangle {
                         enabled: !MessagesClient.busy && urlIn.text.trim() !== ""
                         activeFocusOnTab: true
                         Accessible.role: Accessible.Button
-                        Accessible.name: MessagesClient.busy ? "Testing connection" : "Connect"
+                        Accessible.name: MessagesClient.busy ? qsTr("Testing connection") : qsTr("Connect")
                         border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
                         border.color: activeFocus ? Look.focusRing : Look.fieldRim
                         Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submitConnect(); }

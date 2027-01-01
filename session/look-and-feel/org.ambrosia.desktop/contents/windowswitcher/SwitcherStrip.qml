@@ -62,8 +62,10 @@ Item {
 
     implicitWidth: Math.max(1, count) * cell - gap + 2 * margin
     implicitHeight: haloSize + 2 * vPad
+    readonly property bool isKorean: Qt.locale().name.startsWith("ko")
+    readonly property bool isArabic: Qt.locale().name.startsWith("ar")
     Accessible.role: Accessible.Dialog
-    Accessible.name: "Application Switcher"
+    Accessible.name: isKorean ? "앱 전환기" : (isArabic ? "مبدّل التطبيقات" : "Application Switcher")
 
     Glass {
         anchors.fill: parent

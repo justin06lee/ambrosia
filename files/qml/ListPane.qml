@@ -186,7 +186,9 @@ FocusScope {
                         height: header.height
                         activeFocusOnTab: true
                         Accessible.role: Accessible.ColumnHeader
-                        Accessible.name: modelData.title + (sorted ? (pane.model.ascending ? ", sorted ascending" : ", sorted descending") : "")
+                        Accessible.name: sorted
+                    ? (pane.model.ascending ? qsTr("%1, sorted ascending").arg(modelData.title) : qsTr("%1, sorted descending").arg(modelData.title))
+                    : modelData.title
                         Keys.onPressed: (event) => {
                             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                                 const col = column.modelData.column;
@@ -411,7 +413,7 @@ FocusScope {
             reuseItems: true
             boundsBehavior: Flickable.StopAtBounds
             Accessible.role: Accessible.Table
-            Accessible.name: (pane.finder.title || "Files") + " list"
+            Accessible.name: qsTr("%1 list").arg(pane.finder.title || qsTr("Files"))
             acceptedButtons: Qt.NoButton // the mouse drags items, not the list
             currentIndex: pane.finder.current
             highlightFollowsCurrentItem: false

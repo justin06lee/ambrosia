@@ -108,7 +108,7 @@ Window {
                     width: 10; height: 10; radius: 5
                     readonly property bool lit: win.looksActive || lightHover.hovered
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Close"
+                    Accessible.name: qsTr("Close")
                     color: closeLight.lit ? (win.dark ? "#d4554c" : "#de463c") : (win.dark ? "#575655" : "#f0f0f2")
                     border.width: closeLight.lit ? 0 : (win.dark ? 0.5 : 0.75)
                     border.color: win.dark ? "#6b6a69" : "#d4d3d7"

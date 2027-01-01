@@ -246,7 +246,7 @@ Item {
                     selectByMouse: true
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Title"
+                    Accessible.name: qsTr("Title")
                     // (A focus scope gives the keys straight back to its
                     // field unless the field lets go first.)
                     function done() {
@@ -267,7 +267,7 @@ Item {
                     width: 22
                     height: 20
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Flag"
+                    Accessible.name: qsTr("Flag")
                     Glyph {
                         anchors.centerIn: parent
                         name: "flag"
@@ -289,7 +289,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Notes"
+                Accessible.name: qsTr("Notes")
                 onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
                 MouseArea {
                     anchors.fill: parent
@@ -317,7 +317,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Tags"
+                Accessible.name: qsTr("Tags")
                 function done() {
                     focus = false;
                     box.forceActiveFocus();
@@ -356,7 +356,7 @@ Item {
                     selectByMouse: true
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "URL"
+                    Accessible.name: qsTr("URL")
                     function done() {
                         focus = false;
                         box.forceActiveFocus();

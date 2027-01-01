@@ -62,7 +62,7 @@ Item {
                 color: saveMa.containsMouse ? "#4d4a48" : "#3a3836"
                 activeFocusOnTab: visible
                 Accessible.role: Accessible.Button
-                Accessible.name: "Save Math Notes"
+                Accessible.name: qsTr("Save Math Notes")
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         panel.window.saveMathNotesAs(); event.accepted = true;
@@ -100,7 +100,7 @@ Item {
                 color: panel.copiedFlash ? "#30d158" : (copyMa.containsMouse ? "#4d4a48" : "#3a3836")
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Copy Results"
+                Accessible.name: qsTr("Copy Results")
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         panel.window.copyMathNotesResults();
@@ -146,7 +146,7 @@ Item {
                 color: clrMa.containsMouse ? "#4d4a48" : "#3a3836"
                 activeFocusOnTab: visible
                 Accessible.role: Accessible.Button
-                Accessible.name: "Clear Math Notes"
+                Accessible.name: qsTr("Clear Math Notes")
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         panel.window.mathNotesText = "";
@@ -236,7 +236,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Math Notes"
+                Accessible.name: qsTr("Math Notes")
                 cursorDelegate: Rectangle {
                     width: 2
                     radius: 1

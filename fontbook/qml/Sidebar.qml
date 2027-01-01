@@ -67,7 +67,7 @@ Item {
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         Accessible.role: Accessible.List
-        Accessible.name: "Font collections"
+        Accessible.name: qsTr("Font collections")
 
         Column {
             id: column

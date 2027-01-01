@@ -92,7 +92,7 @@ Item {
         border.width: 1
         border.color: pop.rimColor
         Accessible.role: Accessible.Dialog
-        Accessible.name: "Create Quick Event"
+        Accessible.name: qsTr("Create Quick Event")
 
         layer.enabled: true
         layer.effect: MultiEffect {
@@ -155,7 +155,7 @@ Item {
                     selectedTextColor: pop.inkPrimary
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Quick Event"
+                    Accessible.name: qsTr("Quick Event")
                     Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pop.commit(); }
                     Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pop.commit(); }
                     Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } pop.dismiss(); }

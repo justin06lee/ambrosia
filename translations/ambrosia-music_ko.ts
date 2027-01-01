@@ -1082,5 +1082,37 @@
       <source>time remaining</source>
       <translation>남은 시간</translation>
     </message>
+      <message>
+      <source>Close</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Crossfade Duration</source>
+      <translation>크로스페이드 길이</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>필터</translation>
+    </message>
+    <message>
+      <source>Music library</source>
+      <translation>음악 보관함</translation>
+    </message>
+    <message>
+      <source>Reload</source>
+      <translation>다시 로드</translation>
+    </message>
+    <message>
+      <source>Search Music</source>
+      <translation>음악 검색</translation>
+    </message>
+    <message>
+      <source>Stop loading</source>
+      <translation>로드 중단</translation>
+    </message>
+    <message>
+      <source>Theme</source>
+      <translation>테마</translation>
+    </message>
   </context>
 </TS>

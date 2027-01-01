@@ -177,7 +177,7 @@ Item {
             radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             color: cancelArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             border.width: activeFocus ? 2 : 0
             border.color: "#017aff"
@@ -213,7 +213,7 @@ Item {
             radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             border.width: activeFocus ? 2 : 0
             border.color: "#93b3f7"
             Keys.onSpacePressed: (ev) => { ev.accepted = true; sheet.submit(); }

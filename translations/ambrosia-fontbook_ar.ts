@@ -565,5 +565,61 @@ already installed</source><translation>يوجد إصدار من هذا الخط
       <source>Unknown Font</source>
       <translation>خط غير معروف</translation>
     </message>
+      <message>
+      <source>Collapse %1</source>
+      <translation>طي %1</translation>
+    </message>
+    <message>
+      <source>Custom sample text</source>
+      <translation>نص عينة مخصص</translation>
+    </message>
+    <message>
+      <source>Expand %1</source>
+      <translation>توسيع %1</translation>
+    </message>
+    <message>
+      <source>Filter validation results: %1</source>
+      <translation>تصفية نتائج التحقق: %1</translation>
+    </message>
+    <message>
+      <source>Font Info</source>
+      <translation>معلومات الخط</translation>
+    </message>
+    <message>
+      <source>Font Size</source>
+      <translation>حجم الخط</translation>
+    </message>
+    <message>
+      <source>Font Style</source>
+      <translation>نمط الخط</translation>
+    </message>
+    <message>
+      <source>Font Validation Help</source>
+      <translation>مساعدة التحقق من صحة الخطوط</translation>
+    </message>
+    <message>
+      <source>Font collections</source>
+      <translation>مجموعات الخطوط</translation>
+    </message>
+    <message>
+      <source>Font preview</source>
+      <translation>معاينة الخط</translation>
+    </message>
+    <message>
+      <source>Font samples</source>
+      <translation>عينات الخطوط</translation>
+    </message>
+    <message>
+      <source>Hide Font Info</source>
+      <translation>إخفاء معلومات الخط</translation>
+    </message>
+    <message>
+      <source>Reset sample text</source>
+      <translation>إعادة تعيين نص العينة</translation>
+    </message>
+    <message>
+      <source>Show Font Info</source>
+      <translation>إظهار معلومات الخط</translation>
+    </message>
   </context>
 </TS>

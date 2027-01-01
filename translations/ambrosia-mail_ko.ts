@@ -692,5 +692,69 @@
       <source>Updated just now</source>
       <translation>방금 업데이트됨</translation>
     </message>
+      <message>
+      <source>%1, %2 unread</source>
+      <translation>%1, 읽지 않음 %2개</translation>
+    </message>
+    <message>
+      <source>Attach Files</source>
+      <translation>파일 첨부</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Condition field</source>
+      <translation>조건 필드</translation>
+    </message>
+    <message>
+      <source>Condition operator</source>
+      <translation>조건 연산자</translation>
+    </message>
+    <message>
+      <source>Fixed-width font</source>
+      <translation>고정폭 서체</translation>
+    </message>
+    <message>
+      <source>Help</source>
+      <translation>도움말</translation>
+    </message>
+    <message>
+      <source>Mailboxes</source>
+      <translation>메일상자</translation>
+    </message>
+    <message>
+      <source>Match mode</source>
+      <translation>일치 모드</translation>
+    </message>
+    <message>
+      <source>Message font</source>
+      <translation>메시지 서체</translation>
+    </message>
+    <message>
+      <source>Message list font</source>
+      <translation>메시지 목록 서체</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>암호</translation>
+    </message>
+    <message>
+      <source>Quota root</source>
+      <translation>할당량 루트</translation>
+    </message>
+    <message>
+      <source>Save All Attachments</source>
+      <translation>모든 첨부 파일 저장</translation>
+    </message>
+    <message>
+      <source>Search Mail</source>
+      <translation>Mail 검색</translation>
+    </message>
+    <message>
+      <source>Text Field</source>
+      <translation>텍스트 필드</translation>
+    </message>
   </context>
 </TS>

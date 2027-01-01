@@ -201,7 +201,7 @@ Rectangle {
                     border.color: Theme.accent.bg
                     activeFocusOnTab: true
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: "Black & White"
+                    Accessible.name: qsTr("Black & White")
                     Accessible.checked: !!panel.params.bw
                     Keys.onSpacePressed: (e) => { panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }
                     Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ bw: !panel.params.bw }); e.accepted = true; }

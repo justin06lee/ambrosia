@@ -15,7 +15,7 @@ Capsule {
 
     width: items.length * Look.segment + 9
     Accessible.role: Accessible.PageTabList
-    Accessible.name: "View"
+    Accessible.name: qsTr("View")
 
     Item {
         width: segments.width

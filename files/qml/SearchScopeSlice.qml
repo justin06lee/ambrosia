@@ -143,7 +143,7 @@ Rectangle {
         color: saveMa.pressed ? Theme.accent.bg : root.pillFill
         activeFocusOnTab: visible
         Accessible.role: Accessible.Button
-        Accessible.name: "Save Search"
+        Accessible.name: qsTr("Save Search")
         Keys.onSpacePressed: (event) => { root.saveClicked(); event.accepted = true; }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.saveClicked(); event.accepted = true; }
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.saveClicked(); event.accepted = true; }
@@ -189,7 +189,7 @@ Rectangle {
         color: root.addActive ? Theme.accent.bg : root.pillFill
         activeFocusOnTab: visible
         Accessible.role: Accessible.Button
-        Accessible.name: root.addActive ? "Hide Search Criterion" : "Add Search Criterion"
+        Accessible.name: root.addActive ? qsTr("Hide Search Criterion") : qsTr("Add Search Criterion")
         Keys.onSpacePressed: (event) => { root.addCriterionClicked(); event.accepted = true; }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.addCriterionClicked(); event.accepted = true; }
         Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.addCriterionClicked(); event.accepted = true; }

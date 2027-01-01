@@ -1121,7 +1121,7 @@ Window {
                     border.color: topFilterBtn.activeFocus ? Theme.accent.bg : Look.pillRim
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Filter"
+                    Accessible.name: qsTr("Filter")
                     Keys.onSpacePressed: (event) => { topFilterMenu.open(); event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } topFilterMenu.open(); event.accepted = true; }
                     Glyph {
@@ -1342,7 +1342,7 @@ Window {
                         font.family: Theme.uiFont; font.pixelSize: 14
                         color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "Search Music"
+                        Accessible.name: qsTr("Search Music")
                         onTextChanged: win.searchQuery = text
                         Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; focus = false; }
                         Keys.onPressed: (event) => {
@@ -3132,7 +3132,7 @@ Window {
                             anchors { left: volLo.right; right: volHi.left; leftMargin: 10; rightMargin: 10; verticalCenter: parent.verticalCenter }
                             height: 14
                             Accessible.role: Accessible.Slider
-                            Accessible.name: "Volume"
+                            Accessible.name: qsTr("Volume")
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
                                 width: parent.width; height: 4; radius: 2

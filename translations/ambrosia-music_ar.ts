@@ -1082,5 +1082,37 @@
       <source>time remaining</source>
       <translation>الوقت المتبقي</translation>
     </message>
+      <message>
+      <source>Close</source>
+      <translation>إغلاق</translation>
+    </message>
+    <message>
+      <source>Crossfade Duration</source>
+      <translation>مدة التداخل الصوتي</translation>
+    </message>
+    <message>
+      <source>Filter</source>
+      <translation>تصفية</translation>
+    </message>
+    <message>
+      <source>Music library</source>
+      <translation>مكتبة الموسيقى</translation>
+    </message>
+    <message>
+      <source>Reload</source>
+      <translation>إعادة تحميل</translation>
+    </message>
+    <message>
+      <source>Search Music</source>
+      <translation>بحث في الموسيقى</translation>
+    </message>
+    <message>
+      <source>Stop loading</source>
+      <translation>إيقاف التحميل</translation>
+    </message>
+    <message>
+      <source>Theme</source>
+      <translation>السمة</translation>
+    </message>
   </context>
 </TS>

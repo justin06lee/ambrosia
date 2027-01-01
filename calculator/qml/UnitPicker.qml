@@ -230,7 +230,7 @@ Window {
                     Platform.MenuItem { text: qsTr("Select All"); enabled: search.text.length > 0; onTriggered: search.selectAll() }
                     Platform.MenuItem { text: qsTr("Clear"); enabled: search.text.length > 0; onTriggered: { search.text = ""; picker.query = ""; } }
                 }
-                Accessible.name: "Search all units"
+                Accessible.name: qsTr("Search all units")
 
                 Text {
                     visible: search.text === ""

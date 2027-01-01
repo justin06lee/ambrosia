@@ -951,5 +951,53 @@
       <source>sparse bundle disk image</source>
       <translation>صورة قرص حزمة متفرقة</translation>
     </message>
+      <message>
+      <source>Add Volume</source>
+      <translation>إضافة وحدة تخزين</translation>
+    </message>
+    <message>
+      <source>Choose another folder</source>
+      <translation>اختيار مجلد آخر</translation>
+    </message>
+    <message>
+      <source>Delete Volume</source>
+      <translation>حذف وحدة التخزين</translation>
+    </message>
+    <message>
+      <source>Disk details</source>
+      <translation>تفاصيل القرص</translation>
+    </message>
+    <message>
+      <source>Encryption</source>
+      <translation>التشفير</translation>
+    </message>
+    <message>
+      <source>Image Format</source>
+      <translation>تنسيق الصورة</translation>
+    </message>
+    <message>
+      <source>Partitions</source>
+      <translation>الأقسام</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>كلمة السر</translation>
+    </message>
+    <message>
+      <source>Quota size unit</source>
+      <translation>وحدة حجم الحصة</translation>
+    </message>
+    <message>
+      <source>Reserve size unit</source>
+      <translation>وحدة الحجم المحجوز</translation>
+    </message>
+    <message>
+      <source>Scheme</source>
+      <translation>المخطط</translation>
+    </message>
+    <message>
+      <source>Text field</source>
+      <translation>حقل نص</translation>
+    </message>
   </context>
 </TS>

@@ -308,7 +308,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Format"
+            accessibleLabel: qsTr("Format")
             items: sheet.formatOptions
             current: sheet.selectedFormat
             onChosen: (v) => sheet.selectedFormat = String(v || sheet.selectedFormat)
@@ -347,7 +347,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Scheme"
+            accessibleLabel: qsTr("Scheme")
             items: sheet.schemeOptions
             current: sheet.selectedScheme
             onChosen: (v) => sheet.selectedScheme = String(v || sheet.selectedScheme)

@@ -117,7 +117,7 @@ Rectangle {
             text: root.word
             onTextChanged: root.word = text
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Misspelled word"
+            Accessible.name: qsTr("Misspelled word")
             onAccepted: root.changeClicked()
             Keys.onUpPressed: {
                 if (root.guesses.length > 0)
@@ -196,7 +196,7 @@ Rectangle {
             clip: true
             model: root.guesses
             Accessible.role: Accessible.List
-            Accessible.name: "Spelling Suggestions"
+            Accessible.name: qsTr("Spelling Suggestions")
             delegate: Rectangle {
                 width: ListView.view.width; height: 20
                 color: index === root.selectedGuess ? Theme.accent.bg : "transparent"
@@ -234,7 +234,7 @@ Rectangle {
         border.color: root.fieldBorder
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
-        Accessible.name: "Spelling Language"
+        Accessible.name: qsTr("Spelling Language")
         Accessible.description: root.language
         Keys.onSpacePressed: event => { langMenu.open(langPop); event.accepted = true; }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } langMenu.open(langPop); event.accepted = true; }
@@ -325,7 +325,7 @@ Rectangle {
         x: 309.5; y: 232; width: 110; height: 14
         activeFocusOnTab: true
         Accessible.role: Accessible.CheckBox
-        Accessible.name: "Check grammar"
+        Accessible.name: qsTr("Check grammar")
         Accessible.checked: root.checkGrammar
         Keys.onSpacePressed: event => { root.checkGrammar = !root.checkGrammar; event.accepted = true; }
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.checkGrammar = !root.checkGrammar; event.accepted = true; }

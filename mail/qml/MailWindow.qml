@@ -1775,7 +1775,7 @@ Window {
                     Item {
                         anchors.fill: parent
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Show Sidebar"
+                        Accessible.name: qsTr("Show Sidebar")
                         Glyph { anchors.centerIn: parent; name: "sidebar"; width: 16; height: 16; color: Look.ink }
                         MouseArea { anchors.fill: parent; onClicked: win.sidebarShown = true }
                     }
@@ -2333,7 +2333,7 @@ Window {
                         id: searchInput
                         visible: win.searchOpen
                         Accessible.role: Accessible.EditableText
-                        Accessible.name: "Search Mail"
+                        Accessible.name: qsTr("Search Mail")
                         anchors { left: parent.left; leftMargin: 32; right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                         font.family: Theme.uiFont; font.pixelSize: 13; color: Look.ink; selectionColor: Theme.textHighlight; selectedTextColor: Look.ink; selectByMouse: true; clip: true
                         Timer {
@@ -2705,7 +2705,7 @@ Window {
                             border.width: 0.75
                             border.color: Look.hairline
                             Accessible.role: Accessible.Button
-                            Accessible.name: "Save All Attachments"
+                            Accessible.name: qsTr("Save All Attachments")
                             Text {
                                 id: saveAllLbl
                                 anchors.centerIn: parent

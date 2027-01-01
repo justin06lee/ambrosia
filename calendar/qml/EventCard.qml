@@ -935,7 +935,7 @@ Item {
                     selectByMouse: true
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Add Invitees"
+                    Accessible.name: qsTr("Add Invitees")
                     Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
                         const raw = text.trim();
                         if (raw !== "") {
@@ -1061,7 +1061,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Notes"
+                Accessible.name: qsTr("Notes")
                 onActiveFocusChanged: if (!activeFocus && card.window.active) card.commit()
                 MouseArea {
                     anchors.fill: parent

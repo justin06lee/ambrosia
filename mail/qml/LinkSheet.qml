@@ -170,7 +170,7 @@ Item {
             enabled: sheet.canRemove
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Remove Link"
+            Accessible.name: qsTr("Remove Link")
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canRemove ? sheet.btnDisabled
                 : remMa.pressed ? sheet.btnPressed : sheet.btnFace
@@ -209,7 +209,7 @@ Item {
             x: 189; y: 108; width: 72; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             border.width: activeFocus ? 2 : ((Theme.increaseContrast || Theme.showBorders) ? 1 : 0)
             border.color: activeFocus ? "#017aff" : sheet.fieldRim
@@ -241,7 +241,7 @@ Item {
             enabled: sheet.canConfirm
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             color: !sheet.activeControls ? sheet.btnFace
                 : !sheet.canConfirm ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

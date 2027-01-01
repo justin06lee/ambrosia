@@ -323,7 +323,7 @@ PreferencesWindow {
                 width: 201; height: 22
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Slider
-                Accessible.name: "Text Size"
+                Accessible.name: qsTr("Text Size")
                 Keys.onLeftPressed: Prefs.textSize = Math.max(0, Prefs.textSize - 1)
                 Keys.onRightPressed: Prefs.textSize = Math.min(6, Prefs.textSize + 1)
                 Keys.onPressed: (event) => {

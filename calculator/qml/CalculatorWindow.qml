@@ -945,7 +945,7 @@ Window {
             glyph: "trash"
             lit: win.looksActive
             onSidebar: true
-            Accessible.name: "Delete"
+            Accessible.name: qsTr("Delete")
             onClicked: win.askDelete()
         }
         RoundButton {
@@ -957,7 +957,7 @@ Window {
             glyph: "sidebar"
             lit: win.looksActive
             onSidebar: win.sidebar
-            Accessible.name: win.sidebar ? "Hide Sidebar" : "Show Sidebar"
+            Accessible.name: win.sidebar ? qsTr("Hide Sidebar") : qsTr("Show Sidebar")
             onClicked: win.historyShown = !win.historyShown
         }
         RoundButton {
@@ -966,7 +966,7 @@ Window {
             y: 8
             glyph: "mode"
             lit: win.looksActive
-            Accessible.name: "Mode"
+            Accessible.name: qsTr("Mode")
             onClicked: modeMenu.open(underMode)
             Item { id: underMode; y: 40; width: 1; height: 1 }
         }

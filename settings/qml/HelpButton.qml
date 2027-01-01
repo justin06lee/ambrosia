@@ -19,7 +19,7 @@ Rectangle {
     border.color: Theme.increaseContrast ? (Look.dark ? "#8e8c8a" : "#636366") : (Look.dark ? "#5a5856" : "#b8b8bc")
     activeFocusOnTab: true
     Accessible.role: Accessible.Button
-    Accessible.name: "Help"
+    Accessible.name: qsTr("Help")
 
     function activate() {
         button.clicked();

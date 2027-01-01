@@ -167,7 +167,7 @@ Item {
             text: Logic.weekNumber(month.weeks[index]?.[0] ?? month.window.day, month.window.firstWeekday)
             font.pixelSize: 11
             color: Look.otherMonth
-            Accessible.name: "Week " + text
+            Accessible.name: qsTr("Week %1").arg(text)
         }
     }
     // The lines between them, and the rule under the names.

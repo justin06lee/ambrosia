@@ -77,7 +77,7 @@ PanelWindow {
                 width: strip.cardWidth
                 height: strip.cardHeight
                 Accessible.role: Accessible.Button
-                Accessible.name: card.modelData.appName + (card.modelData.windowCount > 1 ? (", " + card.modelData.windowCount + " windows") : "")
+                Accessible.name: card.modelData.windowCount > 1 ? Tr.fmt("%1, %2 windows", card.modelData.appName, card.modelData.windowCount) : card.modelData.appName
                 scale: Settings.reduceMotion ? 1.0 : (cardMa.pressed ? 0.96 : (hovered ? 1.05 : 1.0))
                 Behavior on scale { NumberAnimation { duration: Settings.reduceMotion ? 0 : 140; easing.type: Easing.OutCubic } }
 

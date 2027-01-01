@@ -49,7 +49,7 @@ Item {
     width: Look.sidebarWidth
     clip: true
     Accessible.role: Accessible.List
-    Accessible.name: "Mailboxes"
+    Accessible.name: qsTr("Mailboxes")
 
     // Flush left-rounded backdrop matching the window's top-left & bottom-left corners
     Rectangle {
@@ -90,7 +90,7 @@ Item {
                     anchors.fill: parent
                     activeFocusOnTab: true
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Hide Sidebar"
+                    Accessible.name: qsTr("Hide Sidebar")
                     Keys.onSpacePressed: (event) => { sidebar.window.sidebarShown = false; event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sidebar.window.sidebarShown = false; event.accepted = true; }
                     Rectangle {
@@ -135,7 +135,7 @@ Item {
             border.color: Look.accent
             activeFocusOnTab: true
             Accessible.role: Accessible.ListItem
-            Accessible.name: br.label + (br.badgeCount > 0 ? (", " + br.badgeCount + " unread") : "")
+            Accessible.name: br.badgeCount > 0 ? qsTr("%1, %2 unread").arg(br.label).arg(br.badgeCount) : br.label
             Keys.onPressed: (event) => {
                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     sidebar.selectMailbox(br.key);

@@ -17,7 +17,7 @@ Item {
     required property Window window
     required property Document doc
     Accessible.role: Accessible.Document
-    Accessible.name: (window.title || "PDF Document") + ", page " + (currentPage + 1) + " of " + pageCount
+    Accessible.name: qsTr("%1, page %2 of %3").arg(window.title || qsTr("PDF Document")).arg(currentPage + 1).arg(pageCount)
 
     // 1 is actual size: a point of the page for a point of the screen.
     property real zoom: 1

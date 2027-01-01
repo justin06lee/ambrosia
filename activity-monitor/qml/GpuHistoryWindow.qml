@@ -106,9 +106,9 @@ Window {
                 HoverHandler { id: lightHover }
                 Repeater {
                     model: [
-                        { label: "Close", enabled: true, rimL: "#de463c", rimD: "#d4554c", topL: "#ff736a", midL: "#fb746e", botL: "#f78b84", topD: "#fa6a5f", midD: "#f55a50", botD: "#ef6b63", act: () => win.close() },
-                        { label: "Minimize", enabled: false, rimL: "#c8c8c8", rimD: "#7b7a79", topL: "#f2f2f2", midL: "#ebebeb", botL: "#e8e8e8", topD: "#5c5b5a", midD: "#555453", botD: "#525150", act: () => {} },
-                        { label: "Zoom", enabled: true, rimL: "#25ad36", rimD: "#22a732", topL: "#61d84e", midL: "#55cc41", botL: "#71d243", topD: "#38cf4d", midD: "#27c100", botD: "#2ec92e", act: () => win.toggleZoom() },
+                        { label: qsTr("Close"), enabled: true, rimL: "#de463c", rimD: "#d4554c", topL: "#ff736a", midL: "#fb746e", botL: "#f78b84", topD: "#fa6a5f", midD: "#f55a50", botD: "#ef6b63", act: () => win.close() },
+                        { label: qsTr("Minimize"), enabled: false, rimL: "#c8c8c8", rimD: "#7b7a79", topL: "#f2f2f2", midL: "#ebebeb", botL: "#e8e8e8", topD: "#5c5b5a", midD: "#555453", botD: "#525150", act: () => {} },
+                        { label: qsTr("Zoom"), enabled: true, rimL: "#25ad36", rimD: "#22a732", topL: "#61d84e", midL: "#55cc41", botL: "#71d243", topD: "#38cf4d", midD: "#27c100", botD: "#2ec92e", act: () => win.toggleZoom() },
                     ]
                     Rectangle {
                         id: uLight

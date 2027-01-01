@@ -135,7 +135,7 @@ Controls.Popup {
         LayoutMirroring.childrenInherit: true
         focus: true
         Accessible.role: Accessible.PopupMenu
-        Accessible.name: "Menu"
+        Accessible.name: qsTr("Menu")
         Keys.onUpPressed: menu.step(-1)
         Keys.onDownPressed: menu.step(1)
         Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } menu.choose(menu.lit); }

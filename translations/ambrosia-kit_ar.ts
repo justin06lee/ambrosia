@@ -231,5 +231,93 @@
         <source>Print Help</source>
         <translation>مساعدة الطباعة</translation>
     </message>
-</context>
+    <message>
+      <source>%1, %2, %3 percent</source>
+      <translation>%1، %2، %3 بالمئة</translation>
+    </message>
+    <message>
+      <source>Color wheel</source>
+      <translation>عجلة الألوان</translation>
+    </message>
+    <message>
+      <source>Current color (drag to a swatch to save)</source>
+      <translation>اللون الحالي (اسحبه إلى عينة للحفظ)</translation>
+    </message>
+    <message>
+      <source>Double Quote Style</source>
+      <translation>نمط علامات الاقتباس المزدوجة</translation>
+    </message>
+    <message>
+      <source>Empty swatch</source>
+      <translation>عينة فارغة</translation>
+    </message>
+    <message>
+      <source>Hide password</source>
+      <translation>إخفاء كلمة السر</translation>
+    </message>
+    <message>
+      <source>Misspelled word</source>
+      <translation>كلمة بها خطأ إملائي</translation>
+    </message>
+    <message>
+      <source>Name</source>
+      <translation>الاسم</translation>
+    </message>
+    <message>
+      <source>PDF</source>
+      <translation>PDF</translation>
+    </message>
+    <message>
+      <source>Pick a color from the screen</source>
+      <translation>اختيار لون من الشاشة</translation>
+    </message>
+    <message>
+      <source>Quote Style</source>
+      <translation>نمط علامات الاقتباس</translation>
+    </message>
+    <message>
+      <source>Save As</source>
+      <translation>حفظ باسم</translation>
+    </message>
+    <message>
+      <source>Show more options</source>
+      <translation>إظهار المزيد من الخيارات</translation>
+    </message>
+    <message>
+      <source>Show password</source>
+      <translation>إظهار كلمة السر</translation>
+    </message>
+    <message>
+      <source>Single Quote Style</source>
+      <translation>نمط علامات الاقتباس المفردة</translation>
+    </message>
+    <message>
+      <source>Spelling Language</source>
+      <translation>لغة التدقيق الإملائي</translation>
+    </message>
+    <message>
+      <source>Spelling Suggestions</source>
+      <translation>اقتراحات التدقيق الإملائي</translation>
+    </message>
+    <message>
+      <source>Swatch %1</source>
+      <translation>عينة %1</translation>
+    </message>
+    <message>
+      <source>Tags</source>
+      <translation>الوسوم</translation>
+    </message>
+    <message>
+      <source>Where: %1</source>
+      <translation>الموقع: %1</translation>
+    </message>
+    <message>
+      <source>landscape</source>
+      <translation>أفقي</translation>
+    </message>
+    <message>
+      <source>portrait</source>
+      <translation>عمودي</translation>
+    </message>
+  </context>
 </TS>

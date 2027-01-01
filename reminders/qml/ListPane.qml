@@ -704,7 +704,7 @@ Item {
                     border.width: 1.5
                     border.color: row.modelData.completed ? row.tint : Look.ring
                     Accessible.role: Accessible.CheckBox
-                    Accessible.name: row.modelData.completed ? "Completed" : "Not completed"
+                    Accessible.name: row.modelData.completed ? qsTr("Completed") : qsTr("Not completed")
                     Rectangle {
                         anchors.centerIn: parent
                         width: Look.box - 7
@@ -845,7 +845,7 @@ Item {
                     width: Look.rowButton
                     height: Look.rowButton
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Info"
+                    Accessible.name: qsTr("Info")
                     Glyph {
                         anchors.centerIn: parent
                         name: "info"
@@ -882,7 +882,7 @@ Item {
                     width: Look.fold
                     height: Look.fold
                     Accessible.role: Accessible.Button
-                    Accessible.name: row.modelData.folded ? "Show Subtasks" : "Hide Subtasks"
+                    Accessible.name: row.modelData.folded ? qsTr("Show Subtasks") : qsTr("Hide Subtasks")
                     Glyph {
                         anchors.centerIn: parent
                         name: row.modelData.folded ? "chevronRight" : "chevronDown"
@@ -990,7 +990,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Title"
+                Accessible.name: qsTr("Title")
                 onTextEdited: { pane.window.draft = text; pane.window.editSaveFailed = false; }
                 Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
                 Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
@@ -1034,7 +1034,7 @@ Item {
                 selectByMouse: true
                 renderType: Text.NativeRendering
                 Accessible.role: Accessible.EditableText
-                Accessible.name: "Notes"
+                Accessible.name: qsTr("Notes")
                 onTextEdited: { pane.window.draftNotes = text; pane.window.editSaveFailed = false; }
                 Keys.onReturnPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }
                 Keys.onEnterPressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } editor.next(); }

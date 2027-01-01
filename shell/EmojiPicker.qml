@@ -429,7 +429,7 @@ Item {
     width: 320
     height: 444
     Accessible.role: Accessible.Dialog
-    Accessible.name: "Emoji & Symbols"
+    Accessible.name: Tr.t("Emoji & Symbols")
 
     Glass {
         anchors.fill: parent
@@ -509,7 +509,7 @@ Item {
                 focus: panel.visible
                 readOnly: true
                 Accessible.role: Accessible.EditableText
-                Accessible.name: panel.symbolsMode ? "Search Symbols" : "Search Emoji"
+                Accessible.name: panel.symbolsMode ? Tr.t("Search Symbols") : Tr.t("Search Emoji")
 
                 // macOS 27 blue I-beam caret (drawn explicitly because readOnly suppresses Qt's cursor for Wayland IME isolation).
                 Rectangle {
@@ -1067,7 +1067,7 @@ Item {
             width: 18.5
             height: strip.height
             Accessible.role: Accessible.Button
-            Accessible.name: panel.symbolsMode ? "Show Emoji" : "Show Symbols"
+            Accessible.name: panel.symbolsMode ? Tr.t("Show Emoji") : Tr.t("Show Symbols")
             Rectangle {
                 anchors.centerIn: parent
                 width: 24

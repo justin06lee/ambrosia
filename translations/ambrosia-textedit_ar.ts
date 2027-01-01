@@ -464,5 +464,61 @@
       <source>␣ / ⇥ Insert</source>
       <translation>␣ / ⇥ إدراج</translation>
     </message>
+      <message>
+      <source>Clear %1</source>
+      <translation>مسح %1</translation>
+    </message>
+    <message>
+      <source>Comment</source>
+      <translation>تعليق</translation>
+    </message>
+    <message>
+      <source>Document property</source>
+      <translation>خاصية المستند</translation>
+    </message>
+    <message>
+      <source>Field</source>
+      <translation>حقل</translation>
+    </message>
+    <message>
+      <source>Font Size</source>
+      <translation>حجم الخط</translation>
+    </message>
+    <message>
+      <source>Highlight Color</source>
+      <translation>لون التمييز</translation>
+    </message>
+    <message>
+      <source>Keywords</source>
+      <translation>الكلمات المفتاحية</translation>
+    </message>
+    <message>
+      <source>Line</source>
+      <translation>السطر</translation>
+    </message>
+    <message>
+      <source>Next match</source>
+      <translation>المطابقة التالية</translation>
+    </message>
+    <message>
+      <source>Number value</source>
+      <translation>قيمة رقمية</translation>
+    </message>
+    <message>
+      <source>Previous match</source>
+      <translation>المطابقة السابقة</translation>
+    </message>
+    <message>
+      <source>Property</source>
+      <translation>خاصية</translation>
+    </message>
+    <message>
+      <source>Replace All</source>
+      <translation>استبدال الكل</translation>
+    </message>
+    <message>
+      <source>Text Color</source>
+      <translation>لون النص</translation>
+    </message>
   </context>
 </TS>

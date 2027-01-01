@@ -127,7 +127,7 @@ Item {
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Cancel"
+            Accessible.name: qsTr("Cancel")
             Keys.onSpacePressed: (event) => { root.cancelled(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.cancelled(); event.accepted = true; }
             Rectangle {
@@ -146,7 +146,7 @@ Item {
             color: createMa.pressed ? root.btnPressed : root.btnBg
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Create"
+            Accessible.name: qsTr("Create")
             Keys.onSpacePressed: (event) => { root.submit(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.submit(); event.accepted = true; }
             Rectangle {

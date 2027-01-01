@@ -229,7 +229,7 @@ Item {
                     opacity: 0
                     activeFocusOnTab: false
                     dark: sheet.dark
-                    accessibleLabel: "City timezone"
+                    accessibleLabel: qsTr("City timezone")
                     items: sheet.cityOptions
                     current: sheet.cityText
                     onChosen: (v) => {

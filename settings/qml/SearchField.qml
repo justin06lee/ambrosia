@@ -60,7 +60,7 @@ Rectangle {
         clip: true
         selectByMouse: true
         Accessible.role: Accessible.EditableText
-        Accessible.name: "Search Settings"
+        Accessible.name: qsTr("Search Settings")
         Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; }
             if (text !== "") text = "";
             else { focus = false; field.cancelled(); }
@@ -117,7 +117,7 @@ Rectangle {
         radius: 7
         color: Theme.color.label.tertiary
         Accessible.role: Accessible.Button
-        Accessible.name: "Clear search"
+        Accessible.name: qsTr("Clear search")
         Glyph {
             anchors.centerIn: parent
             name: "cross"

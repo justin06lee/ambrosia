@@ -701,5 +701,41 @@
       <source>“Birthdays” Info</source>
       <translation>معلومات «أعياد الميلاد»</translation>
     </message>
+      <message>
+      <source>Add Event</source>
+      <translation>إضافة حدث</translation>
+    </message>
+    <message>
+      <source>City timezone</source>
+      <translation>المنطقة الزمنية للمدينة</translation>
+    </message>
+    <message>
+      <source>Completed</source>
+      <translation>مكتمل</translation>
+    </message>
+    <message>
+      <source>Create Quick Event</source>
+      <translation>إنشاء حدث سريع</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>التاريخ</translation>
+    </message>
+    <message>
+      <source>Quick Event</source>
+      <translation>حدث سريع</translation>
+    </message>
+    <message>
+      <source>Subscription color</source>
+      <translation>لون الاشتراك</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>الوقت</translation>
+    </message>
+    <message>
+      <source>Week %1</source>
+      <translation>الأسبوع %1</translation>
+    </message>
   </context>
 </TS>

@@ -372,7 +372,7 @@ Rectangle {
                         border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                         border.color: Look.fieldRim
                         Accessible.role: Accessible.Button
-                        Accessible.name: "Attach Files"
+                        Accessible.name: qsTr("Attach Files")
                         Text { anchors.centerIn: parent; text: qsTr("Attach…"); font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; color: Look.ink; renderType: Text.NativeRendering }
                         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: App.chooseAttachments(sheet.hostWindow) }
                     }

@@ -9,7 +9,7 @@ Item {
     id: listPanel
 
     Accessible.role: Accessible.PopupMenu
-    Accessible.name: listPanel.folderName + " Stack"
+    Accessible.name: Tr.fmt("%1 Stack", listPanel.folderName)
 
     // Rows of { name, path, kind, url, icon, spare }.
     property var items: []
@@ -73,7 +73,7 @@ Item {
             height: 22
             radius: 6
             Accessible.role: Accessible.Button
-            Accessible.name: "Back"
+            Accessible.name: Tr.t("Back")
             color: backArea.pressed ? Theme.color.fill.primary : backArea.containsMouse ? Theme.color.fill.secondary : "transparent"
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
             border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28)
@@ -233,7 +233,7 @@ Item {
         width: listPanel.panelWidth - 2 * listPanel.pad
         height: listPanel.rowHeight
         Accessible.role: Accessible.MenuItem
-        Accessible.name: "Open in Files"
+        Accessible.name: Tr.t("Open in Files")
 
         Rectangle {
             anchors.fill: parent

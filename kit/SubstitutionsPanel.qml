@@ -97,7 +97,7 @@ Rectangle {
     component QuotePopup: Rectangle {
         id: qPop
         property string label: ""
-        property string accessibleName: "Quote Style"
+        property string accessibleName: qsTr("Quote Style")
         property var options: []
         signal picked(string value)
         height: 20; radius: 5
@@ -226,14 +226,14 @@ Rectangle {
     SubCheck { x: 157.5; y: 20; width: 140; label: qsTr("Smart Quotes"); checked: root.smartQuotes; onToggled: root.smartQuotes = !root.smartQuotes }
     QuotePopup {
         x: 175.5; y: 42; width: 80
-        accessibleName: "Double Quote Style"
+        accessibleName: qsTr("Double Quote Style")
         label: root.doubleQuoteStyle
         options: ["\u201cabc\u201d", "\u00ababc\u00bb", "\u201eabc\u201c", "\u201eabc\u201d", "\u00bbabc\u00ab", "\"abc\""]
         onPicked: (value) => root.doubleQuoteStyle = value
     }
     QuotePopup {
         x: 263.5; y: 42; width: 75
-        accessibleName: "Single Quote Style"
+        accessibleName: qsTr("Single Quote Style")
         label: root.singleQuoteStyle
         options: ["\u2018abc\u2019", "\u2039abc\u203a", "\u201aabc\u2018", "\u201aabc\u2019", "'abc'"]
         onPicked: (value) => root.singleQuoteStyle = value

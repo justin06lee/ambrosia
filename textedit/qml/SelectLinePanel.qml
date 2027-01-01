@@ -132,7 +132,7 @@ Window {
                     selectedTextColor: panel.dark ? "#ffffff" : "#000000"
                     renderType: Text.NativeRendering
                     selectByMouse: true
-                    Accessible.name: "Line"
+                    Accessible.name: qsTr("Line")
                     onAccepted: panel.select()
                     MouseArea {
                         anchors.fill: parent
@@ -169,7 +169,7 @@ Window {
                 border.color: isPrimary ? (panel.dark ? "#ffffff" : "#1c1c1e") : (panel.dark ? "#9a9a9a" : "#444444")
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: "Select"
+                Accessible.name: qsTr("Select")
                 Keys.onSpacePressed: panel.select()
                 Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } panel.select(); }
                 Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } panel.select(); }

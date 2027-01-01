@@ -100,7 +100,7 @@ Item {
             border.color: Look.capsuleRim
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Done"
+            Accessible.name: qsTr("Done")
             Keys.onPressed: (event) => {
                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     browser.window.setViewMode("list");

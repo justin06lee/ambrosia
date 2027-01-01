@@ -580,5 +580,57 @@
       <source>lines of note content</source>
       <translation>줄의 메모 콘텐츠</translation>
     </message>
+      <message>
+      <source>%1, page %2 of %3</source>
+      <translation>%1, %3페이지 중 %2페이지</translation>
+    </message>
+    <message>
+      <source>Allowed</source>
+      <translation>허용됨</translation>
+    </message>
+    <message>
+      <source>Close</source>
+      <translation>닫기</translation>
+    </message>
+    <message>
+      <source>Contact sheet</source>
+      <translation>밀착 인화지</translation>
+    </message>
+    <message>
+      <source>Image</source>
+      <translation>이미지</translation>
+    </message>
+    <message>
+      <source>Item %1</source>
+      <translation>항목 %1</translation>
+    </message>
+    <message>
+      <source>Not allowed</source>
+      <translation>허용되지 않음</translation>
+    </message>
+    <message>
+      <source>PDF Document</source>
+      <translation>PDF 문서</translation>
+    </message>
+    <message>
+      <source>Page</source>
+      <translation>페이지</translation>
+    </message>
+    <message>
+      <source>Sidebar</source>
+      <translation>사이드바</translation>
+    </message>
+    <message>
+      <source>Unknown</source>
+      <translation>알 수 없음</translation>
+    </message>
+    <message>
+      <source>White balance eyedropper (not available)</source>
+      <translation>화이트 밸런스 스포이드(사용할 수 없음)</translation>
+    </message>
+    <message>
+      <source>Window background</source>
+      <translation>윈도우 배경</translation>
+    </message>
   </context>
 </TS>

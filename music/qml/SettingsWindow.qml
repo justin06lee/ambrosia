@@ -246,7 +246,7 @@ PreferencesWindow {
                 anchors.left: parent.left; anchors.leftMargin: 286; y: 48; width: 243; height: 16
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Slider
-                Accessible.name: "Crossfade Duration"
+                Accessible.name: qsTr("Crossfade Duration")
                 Keys.onLeftPressed: Prefs.crossfadeSeconds = Math.max(1, Prefs.crossfadeSeconds - 1)
                 Keys.onRightPressed: Prefs.crossfadeSeconds = Math.min(12, Prefs.crossfadeSeconds + 1)
                 Keys.onPressed: (event) => {

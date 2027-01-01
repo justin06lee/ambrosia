@@ -813,7 +813,7 @@ PanelWindow {
             id: input
             anchors { fill: parent; leftMargin: Theme.space.s2; rightMargin: Theme.space.s2 }
             Accessible.role: Accessible.EditableText
-            Accessible.name: field.placeholder || "Input"
+            Accessible.name: field.placeholder || Tr.t("Input")
             Accessible.passwordEdit: field.secret
             focus: true
             horizontalAlignment: TextInput.AlignLeft

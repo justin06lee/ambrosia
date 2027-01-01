@@ -86,7 +86,7 @@ Window {
                 radius: 7
                 readonly property bool lit: about.looksActive || lightHover.hovered
                 Accessible.role: Accessible.Button
-                Accessible.name: "Close"
+                Accessible.name: qsTr("Close")
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: closeLight.lit ? (about.dark ? "#d4554c" : "#de463c") : (about.dark ? "#a2a0a0" : "#eaecef") }
                     GradientStop { position: 0.5; color: closeLight.lit ? (about.dark ? "#c94940" : "#d43d34") : (about.dark ? "#545353" : "#c8c8cc") }

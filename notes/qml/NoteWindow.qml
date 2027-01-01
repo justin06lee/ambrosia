@@ -488,7 +488,7 @@ Window {
                 width: Look.groupCell
                 height: Look.control
                 Accessible.role: Accessible.Button
-                Accessible.name: "Format"
+                Accessible.name: qsTr("Format")
                 Rectangle {
                     anchors.centerIn: parent
                     width: parent.width - 6
@@ -521,7 +521,7 @@ Window {
                 glyphSize: 23.5
                 usable: win.editable
                 Accessible.role: Accessible.Button
-                Accessible.name: "Checklist"
+                Accessible.name: qsTr("Checklist")
                 onClicked: win.format("check")
             }
             ToolButton {
@@ -531,7 +531,7 @@ Window {
                 glyphSize: 23.5
                 usable: win.editable && !win.inTable
                 Accessible.role: Accessible.Button
-                Accessible.name: "Table"
+                Accessible.name: qsTr("Table")
                 onClicked: win.table("insert")
             }
         }
@@ -542,7 +542,7 @@ Window {
             y: Look.controlY
             width: Look.control
             Accessible.role: Accessible.Button
-            Accessible.name: "More"
+            Accessible.name: qsTr("More")
             ToolButton {
                 window: win
                 glyph: "more"

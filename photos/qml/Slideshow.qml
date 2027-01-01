@@ -701,7 +701,7 @@ Window {
                 width: 42
                 height: 40
                 Accessible.role: Accessible.Button
-                Accessible.name: "Close"
+                Accessible.name: qsTr("Close")
                 Rectangle {
                     anchors.centerIn: parent
                     width: 34

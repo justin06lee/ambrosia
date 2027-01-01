@@ -24,7 +24,7 @@ Item {
 
     width: Look.infoWidth
     Accessible.role: Accessible.Pane
-    Accessible.name: "Font Info"
+    Accessible.name: qsTr("Font Info")
 
     Rectangle { anchors.fill: parent; color: Look.infoFill }
     Rectangle { anchors.left: parent.left; width: 0.5; height: parent.height; color: Look.infoLeftRule }
@@ -99,7 +99,7 @@ Item {
             height: 52
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: (part.isOpen ? "Collapse " : "Expand ") + part.title
+            Accessible.name: part.isOpen ? qsTr("Collapse %1").arg(part.title) : qsTr("Expand %1").arg(part.title)
             Keys.onPressed: (event) => {
                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     const open = Object.assign({}, pane.open);

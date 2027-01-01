@@ -93,7 +93,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
     Accessible.role: Accessible.PopupMenu
-    Accessible.name: "Menu"
+    Accessible.name: Tr.t("Menu")
 
     // A shortcut as a Mac menu shows it. Ours come as text; an app's as its
     // DBusMenu key names, a list per key of the sequence, modifiers first
@@ -280,7 +280,7 @@ Item {
             id: field
             anchors { left: magnifier.right; right: clearBtn.visible ? clearBtn.left : parent.right; leftMargin: 4; rightMargin: 6; verticalCenter: parent.verticalCenter }
             Accessible.role: Accessible.EditableText
-            Accessible.name: "Search Help"
+            Accessible.name: Tr.t("Search Help")
             font.family: Theme.uiFont
             font.pixelSize: Theme.text.body.size
             font.weight: 400
@@ -324,7 +324,7 @@ Item {
             id: clearBtn
             visible: field.text !== ""
             Accessible.role: Accessible.Button
-            Accessible.name: "Clear search"
+            Accessible.name: Tr.t("Clear search")
             anchors.right: parent.right
             anchors.rightMargin: 6
             anchors.verticalCenter: parent.verticalCenter

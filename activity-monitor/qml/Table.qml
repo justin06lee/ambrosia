@@ -91,7 +91,7 @@ Item {
         height: Look.header
         activeFocusOnTab: true
         Accessible.role: Accessible.ColumnHeader
-        Accessible.name: heading.title + (heading.sorting ? (table.window.sort.descending ? ", sorted descending" : ", sorted ascending") : "")
+        Accessible.name: heading.sorting ? (table.window.sort.descending ? qsTr("%1, sorted descending").arg(heading.title) : qsTr("%1, sorted ascending").arg(heading.title)) : heading.title
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 table.window.sortBy(heading.key);
@@ -274,7 +274,7 @@ Item {
         }
         onDraggingHorizontallyChanged: if (draggingHorizontally) userScrolledX = true
         Accessible.role: Accessible.Table
-        Accessible.name: table.tab.name + " table"
+        Accessible.name: qsTr("%1 table").arg(table.tab.name)
         Controls.ScrollBar.vertical: ScrollThumb {}
         Controls.ScrollBar.horizontal: ScrollThumb {}
 

@@ -134,7 +134,7 @@ Item {
                     selectByMouse: true
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Volume name"
+                    Accessible.name: qsTr("Volume name")
                     property bool done: false
                     property string key
                     function finish(keep) {

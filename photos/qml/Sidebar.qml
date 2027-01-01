@@ -257,7 +257,7 @@ Rectangle {
                                 selectByMouse: true
                                 renderType: Text.NativeRendering
                                 Accessible.role: Accessible.EditableText
-                                Accessible.name: "Album name"
+                                Accessible.name: qsTr("Album name")
                                 property bool done: false
                                 function finish(keep) {
                                     if (done)

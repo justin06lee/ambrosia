@@ -1815,5 +1815,21 @@ located in the Utilities folder.</source>
       <source>Try Again</source>
       <translation>حاول مجددًا</translation>
     </message>
+      <message>
+      <source>Clear search</source>
+      <translation>مسح البحث</translation>
+    </message>
+    <message>
+      <source>Menu</source>
+      <translation>القائمة</translation>
+    </message>
+    <message>
+      <source>Search Settings</source>
+      <translation>بحث في الإعدادات</translation>
+    </message>
+    <message>
+      <source>Settings categories</source>
+      <translation>فئات الإعدادات</translation>
+    </message>
   </context>
 </TS>

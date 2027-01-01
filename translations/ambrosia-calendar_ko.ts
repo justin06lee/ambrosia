@@ -701,5 +701,41 @@
       <source>“Birthdays” Info</source>
       <translation>‘생일’ 정보</translation>
     </message>
+      <message>
+      <source>Add Event</source>
+      <translation>이벤트 추가</translation>
+    </message>
+    <message>
+      <source>City timezone</source>
+      <translation>도시 시간대</translation>
+    </message>
+    <message>
+      <source>Completed</source>
+      <translation>완료됨</translation>
+    </message>
+    <message>
+      <source>Create Quick Event</source>
+      <translation>빠른 이벤트 생성</translation>
+    </message>
+    <message>
+      <source>Date</source>
+      <translation>날짜</translation>
+    </message>
+    <message>
+      <source>Quick Event</source>
+      <translation>빠른 이벤트</translation>
+    </message>
+    <message>
+      <source>Subscription color</source>
+      <translation>구독 색상</translation>
+    </message>
+    <message>
+      <source>Time</source>
+      <translation>시간</translation>
+    </message>
+    <message>
+      <source>Week %1</source>
+      <translation>%1주차</translation>
+    </message>
   </context>
 </TS>

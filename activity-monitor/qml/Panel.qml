@@ -37,7 +37,7 @@ Item {
 
     height: Look.panel + 1
     Accessible.role: Accessible.Pane
-    Accessible.name: panel.tabKey + " summary"
+    Accessible.name: qsTr("%1 summary").arg(panel.tabKey)
 
     Rectangle {
         width: parent.width

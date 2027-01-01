@@ -948,7 +948,7 @@ Window {
                 height: 178
                 readonly property real r: width / 2
                 Accessible.role: Accessible.Graphic
-                Accessible.name: "Color wheel"
+                Accessible.name: qsTr("Color wheel")
                 Shape {
                     anchors.fill: parent
                     ShapePath {
@@ -1791,7 +1791,7 @@ Window {
                 radius: 6
                 color: panel.value
                 Accessible.role: Accessible.Graphic
-                Accessible.name: "Current color (drag to a swatch to save)"
+                Accessible.name: qsTr("Current color (drag to a swatch to save)")
                 // Inner translucent rim painted over panel.value (matching macOS 27.3 light-blue / dark-blue well border).
                 Rectangle {
                     anchors.fill: parent
@@ -1868,7 +1868,7 @@ Window {
                 height: 22
                 readonly property color dropInk: panel.dark ? "#a6a6a5" : "#8b8b8b"
                 Accessible.role: Accessible.Button
-                Accessible.name: "Pick a color from the screen"
+                Accessible.name: qsTr("Pick a color from the screen")
                 Shape {
                     anchors.fill: parent
                     preferredRendererType: Shape.CurveRenderer
@@ -1908,7 +1908,7 @@ Window {
                     border.width: bottom.dropSwatchIndex === index ? 2 : 1
                     border.color: bottom.dropSwatchIndex === index ? Theme.accent.bg : (modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000"))
                     Accessible.role: Accessible.Button
-                    Accessible.name: modelData === "" ? "Empty swatch" : "Swatch " + modelData
+                    Accessible.name: modelData === "" ? qsTr("Empty swatch") : qsTr("Swatch %1").arg(modelData)
                     MouseArea {
                         anchors.fill: parent
                         acceptedButtons: Qt.LeftButton | Qt.RightButton

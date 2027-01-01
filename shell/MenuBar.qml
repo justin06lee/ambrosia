@@ -1053,7 +1053,7 @@ PanelWindow {
     Row {
         anchors { left: parent.left; leftMargin: 6; verticalCenter: parent.verticalCenter }
         Accessible.role: Accessible.MenuBar
-        Accessible.name: "Application menu bar"
+        Accessible.name: Tr.t("Application menu bar")
 
         MenuBarItem { id: logo; owner: "ambrosia"; icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
         MenuBarItem { id: appName; owner: "app"; text: (!Apps.activeName || Apps.activeName === "Files" || Apps.activeName === "System Settings") ? Tr.t(Apps.activeName || "Files") : Apps.activeName; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
@@ -1092,7 +1092,7 @@ PanelWindow {
     Row {
         anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
         Accessible.role: Accessible.ToolBar
-        Accessible.name: "System status bar"
+        Accessible.name: Tr.t("System status bar")
 
         // Apps' own status items, left of ours as on a Mac. One is a menu
         // there: a press opens the app's menu where it has one, and does
@@ -1131,7 +1131,7 @@ PanelWindow {
             width: visible ? recRow.implicitWidth + (Settings.liveActivityScreenshot ? 14 : 10) : 0
             height: bar.height
             Accessible.role: Accessible.Button
-            Accessible.name: "Stop Screen Recording"
+            Accessible.name: Tr.t("Stop Screen Recording")
 
             Rectangle {
                 anchors { fill: parent; topMargin: 3; bottomMargin: 3 }

@@ -740,5 +740,53 @@
       <source>␣ / ⇥ Insert</source>
       <translation>␣ / ⇥ إدراج</translation>
     </message>
+      <message>
+      <source>Default text size</source>
+      <translation>حجم النص الافتراضي</translation>
+    </message>
+    <message>
+      <source>Filter kind</source>
+      <translation>نوع الفلتر</translation>
+    </message>
+    <message>
+      <source>Folder name</source>
+      <translation>اسم المجلد</translation>
+    </message>
+    <message>
+      <source>Highlight %1</source>
+      <translation>تمييز %1</translation>
+    </message>
+    <message>
+      <source>Link</source>
+      <translation>رابط</translation>
+    </message>
+    <message>
+      <source>Next</source>
+      <translation>التالي</translation>
+    </message>
+    <message>
+      <source>Note password</source>
+      <translation>كلمة سر الملاحظة</translation>
+    </message>
+    <message>
+      <source>Notes gallery</source>
+      <translation>معرض الملاحظات</translation>
+    </message>
+    <message>
+      <source>Password</source>
+      <translation>كلمة السر</translation>
+    </message>
+    <message>
+      <source>Previous</source>
+      <translation>السابق</translation>
+    </message>
+    <message>
+      <source>Unlock note</source>
+      <translation>إلغاء قفل الملاحظة</translation>
+    </message>
+    <message>
+      <source>Verify Password</source>
+      <translation>تأكيد كلمة السر</translation>
+    </message>
   </context>
 </TS>

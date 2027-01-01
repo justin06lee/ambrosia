@@ -35,6 +35,11 @@ Item {
                 "Restart": "재시동",
                 "Shut Down": "시스템 종료",
                 "Switch User": "사용자 전환",
+                "Password": "암호",
+                "Show Password Hint": "암호 힌트 보기",
+                "Submit Password": "암호 제출",
+                "Keyboard Layout: %1": "키보드 레이아웃: %1",
+                "Session: %1": "세션: %1",
             };
             return ko[source] ?? source;
         }
@@ -47,6 +52,11 @@ Item {
                 "Restart": "إعادة التشغيل",
                 "Shut Down": "إيقاف التشغيل",
                 "Switch User": "تبديل المستخدم",
+                "Password": "كلمة السر",
+                "Show Password Hint": "إظهار تلميح كلمة السر",
+                "Submit Password": "إرسال كلمة السر",
+                "Keyboard Layout: %1": "تخطيط لوحة المفاتيح: %1",
+                "Session: %1": "الجلسة: %1",
             };
             return ar[source] ?? source;
         }
@@ -553,7 +563,7 @@ Item {
                     selectedTextColor: root.ink
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Password"
+                    Accessible.name: root.t("Password")
                     Accessible.description: "Enter password"
                     Accessible.passwordEdit: true
                     font.family: Theme.uiFont
@@ -615,7 +625,7 @@ Item {
                     border.color: Theme.accent.bg
                     activeFocusOnTab: visible
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Show Password Hint"
+                    Accessible.name: root.t("Show Password Hint")
                     Keys.onSpacePressed: (event) => { root.hintRevealed = !root.hintRevealed; event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.hintRevealed = !root.hintRevealed; event.accepted = true; }
                     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.hintRevealed = !root.hintRevealed; event.accepted = true; }
@@ -648,7 +658,7 @@ Item {
                     border.color: Theme.accent.bg
                     activeFocusOnTab: visible
                     Accessible.role: Accessible.Button
-                    Accessible.name: "Submit Password"
+                    Accessible.name: root.t("Submit Password")
                     Keys.onSpacePressed: (event) => { root.login(); event.accepted = true; }
                     Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.login(); event.accepted = true; }
                     Keys.onEnterPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } root.login(); event.accepted = true; }
@@ -798,7 +808,7 @@ Item {
                 border.color: activeFocus ? Theme.accent.bg : ((root.increaseContrast || root.showBorders) ? root.rim : Qt.rgba(1, 1, 1, 0.36))
                 activeFocusOnTab: visible
                 Accessible.role: Accessible.Button
-                Accessible.name: "Keyboard Layout: " + parent.layoutShort
+                Accessible.name: root.t("Keyboard Layout: %1").replace("%1", parent.layoutShort)
                 function cycleLayout() {
                     if (parent.layoutCount > 1)
                         keyboard.currentLayout = (keyboard.currentLayout + 1) % parent.layoutCount;
@@ -838,7 +848,7 @@ Item {
                 border.color: Theme.accent.bg
                 activeFocusOnTab: visible
                 Accessible.role: Accessible.Button
-                Accessible.name: "Session: " + root.sessionName
+                Accessible.name: root.t("Session: %1").replace("%1", root.sessionName)
                 function cycleSession() {
                     if (sessions.count > 0) root.sessionIndex = (root.sessionIndex + 1) % sessions.count;
                 }

@@ -34,7 +34,7 @@ Item {
                 opacity: web.canGoBack ? 1 : 0.35
                 activeFocusOnTab: web.canGoBack
                 Accessible.role: Accessible.Button
-                Accessible.name: "Back"
+                Accessible.name: qsTr("Back")
                 Keys.onPressed: (event) => {
                     if (web.canGoBack && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                         web.goBack(); event.accepted = true;
@@ -55,7 +55,7 @@ Item {
                 opacity: web.canGoForward ? 1 : 0.35
                 activeFocusOnTab: web.canGoForward
                 Accessible.role: Accessible.Button
-                Accessible.name: "Forward"
+                Accessible.name: qsTr("Forward")
                 Keys.onPressed: (event) => {
                     if (web.canGoForward && (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter)) {
                         web.goForward(); event.accepted = true;
@@ -75,7 +75,7 @@ Item {
                 color: Look.cardFill
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Button
-                Accessible.name: web.loading ? "Stop loading" : "Reload"
+                Accessible.name: web.loading ? qsTr("Stop loading") : qsTr("Reload")
                 Keys.onPressed: (event) => {
                     if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                         if (web.loading) web.stop(); else web.reload();
@@ -106,7 +106,7 @@ Item {
             color: Look.accent
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "Sign In / Account"
+            Accessible.name: qsTr("Sign In / Account")
             Keys.onPressed: (event) => {
                 if (event.key === Qt.Key_Space || event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     web.url = "https://music.apple.com/login";

@@ -191,7 +191,7 @@ Rectangle {
                 border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
                 border.color: Theme.dark ? Qt.rgba(1, 1, 1, 0.30) : Qt.rgba(0, 0, 0, 0.24)
                 Accessible.role: Accessible.Button
-                Accessible.name: "New Tab"
+                Accessible.name: qsTr("New Tab")
                 Text {
                     anchors.centerIn: parent
                     text: "+"

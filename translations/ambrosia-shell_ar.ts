@@ -1879,5 +1879,137 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>Player %1</source>
       <translation>المشغّل %1</translation>
     </message>
+      <message>
+      <source>%1 Popover</source>
+      <translation>نافذة %1 المنبثقة</translation>
+    </message>
+    <message>
+      <source>%1 Stack</source>
+      <translation>مكدس %1</translation>
+    </message>
+    <message>
+      <source>%1, %2 windows</source>
+      <translation>%1، %2 نوافذ</translation>
+    </message>
+    <message>
+      <source>%1, running</source>
+      <translation>%1، قيد التشغيل</translation>
+    </message>
+    <message>
+      <source>Account</source>
+      <translation>الحساب</translation>
+    </message>
+    <message>
+      <source>Account: %1</source>
+      <translation>الحساب: %1</translation>
+    </message>
+    <message>
+      <source>Add one minute to timer</source>
+      <translation>إضافة دقيقة واحدة للمؤقت</translation>
+    </message>
+    <message>
+      <source>Application menu bar</source>
+      <translation>شريط قوائم التطبيق</translation>
+    </message>
+    <message>
+      <source>Background Sounds Volume</source>
+      <translation>مستوى صوت أصوات الخلفية</translation>
+    </message>
+    <message>
+      <source>Cancel timer</source>
+      <translation>إلغاء المؤقت</translation>
+    </message>
+    <message>
+      <source>Clear search</source>
+      <translation>مسح البحث</translation>
+    </message>
+    <message>
+      <source>Close Screenshot</source>
+      <translation>إغلاق لقطة الشاشة</translation>
+    </message>
+    <message>
+      <source>Confirmation</source>
+      <translation>تأكيد</translation>
+    </message>
+    <message>
+      <source>Display Brightness</source>
+      <translation>سطوع الشاشة</translation>
+    </message>
+    <message>
+      <source>Done editing widgets</source>
+      <translation>الانتهاء من تعديل الأدوات</translation>
+    </message>
+    <message>
+      <source>Hide Password</source>
+      <translation>إخفاء كلمة السر</translation>
+    </message>
+    <message>
+      <source>Menu</source>
+      <translation>القائمة</translation>
+    </message>
+    <message>
+      <source>Move %1 down</source>
+      <translation>نقل %1 لأسفل</translation>
+    </message>
+    <message>
+      <source>Move %1 up</source>
+      <translation>نقل %1 لأعلى</translation>
+    </message>
+    <message>
+      <source>Pause timer</source>
+      <translation>إيقاف المؤقت مؤقتًا</translation>
+    </message>
+    <message>
+      <source>Rename %1</source>
+      <translation>إعادة تسمية %1</translation>
+    </message>
+    <message>
+      <source>Resume timer</source>
+      <translation>استئناف المؤقت</translation>
+    </message>
+    <message>
+      <source>Screenshot Preview</source>
+      <translation>معاينة لقطة الشاشة</translation>
+    </message>
+    <message>
+      <source>Search Emoji</source>
+      <translation>بحث في الإيموجي</translation>
+    </message>
+    <message>
+      <source>Search Help</source>
+      <translation>بحث في المساعدة</translation>
+    </message>
+    <message>
+      <source>Search Results</source>
+      <translation>نتائج البحث</translation>
+    </message>
+    <message>
+      <source>Show Emoji</source>
+      <translation>إظهار الإيموجي</translation>
+    </message>
+    <message>
+      <source>Show Password</source>
+      <translation>إظهار كلمة السر</translation>
+    </message>
+    <message>
+      <source>Show Symbols</source>
+      <translation>إظهار الرموز</translation>
+    </message>
+    <message>
+      <source>Sound Volume</source>
+      <translation>مستوى الصوت</translation>
+    </message>
+    <message>
+      <source>System status bar</source>
+      <translation>شريط حالة النظام</translation>
+    </message>
+    <message>
+      <source>Window Tiling Options</source>
+      <translation>خيارات تجانب النوافذ</translation>
+    </message>
+    <message>
+      <source>charging</source>
+      <translation>قيد الشحن</translation>
+    </message>
   </context>
 </TS>

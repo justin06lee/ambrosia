@@ -16,7 +16,7 @@ Item {
 
     property string appName
     Accessible.role: Accessible.AlertMessage
-    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.showPreviews ? NcText.plainNotificationText(card.summary || card.body) : "Notification")
+    Accessible.name: (card.appName ? card.appName + ": " : "") + (card.showPreviews ? NcText.plainNotificationText(card.summary || card.body) : Tr.t("Notification"))
     property string iconSource
     // The icon is an app's with no tile of its own: it gets a plain one.
     property bool iconPlain: false

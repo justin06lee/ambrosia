@@ -440,7 +440,7 @@ Window {
                     selectByMouse: true
                     renderType: Text.NativeRendering
                     Accessible.role: Accessible.EditableText
-                    Accessible.name: "Title"
+                    Accessible.name: qsTr("Title")
                     property string was: ""
                     property string whose: ""
                     function fill() {
@@ -490,7 +490,7 @@ Window {
                     width: 22
                     height: 22
                     Accessible.role: Accessible.Button
-                    Accessible.name: panel.isFavorite ? "Remove from Favorites" : "Add to Favorites"
+                    Accessible.name: panel.isFavorite ? qsTr("Remove from Favorites") : qsTr("Add to Favorites")
                     Glyph {
                         anchors.centerIn: parent
                         name: panel.isFavorite ? "heartFill" : "heart"
@@ -891,7 +891,7 @@ Window {
                 HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: App.reveal(panel.about.path) }
                 Accessible.role: Accessible.Link
-                Accessible.name: "Show in Files"
+                Accessible.name: qsTr("Show in Files")
             }
         }
     }

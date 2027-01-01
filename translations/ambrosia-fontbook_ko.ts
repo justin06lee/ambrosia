@@ -565,5 +565,61 @@ already installed</source><translation>이 서체의 버전이
       <source>Unknown Font</source>
       <translation>알 수 없는 서체</translation>
     </message>
+      <message>
+      <source>Collapse %1</source>
+      <translation>%1 접기</translation>
+    </message>
+    <message>
+      <source>Custom sample text</source>
+      <translation>사용자 설정 샘플 텍스트</translation>
+    </message>
+    <message>
+      <source>Expand %1</source>
+      <translation>%1 펼치기</translation>
+    </message>
+    <message>
+      <source>Filter validation results: %1</source>
+      <translation>유효성 검사 결과 필터: %1</translation>
+    </message>
+    <message>
+      <source>Font Info</source>
+      <translation>서체 정보</translation>
+    </message>
+    <message>
+      <source>Font Size</source>
+      <translation>서체 크기</translation>
+    </message>
+    <message>
+      <source>Font Style</source>
+      <translation>서체 스타일</translation>
+    </message>
+    <message>
+      <source>Font Validation Help</source>
+      <translation>서체 유효성 검사 도움말</translation>
+    </message>
+    <message>
+      <source>Font collections</source>
+      <translation>서체 모음</translation>
+    </message>
+    <message>
+      <source>Font preview</source>
+      <translation>서체 미리보기</translation>
+    </message>
+    <message>
+      <source>Font samples</source>
+      <translation>서체 샘플</translation>
+    </message>
+    <message>
+      <source>Hide Font Info</source>
+      <translation>서체 정보 가리기</translation>
+    </message>
+    <message>
+      <source>Reset sample text</source>
+      <translation>샘플 텍스트 재설정</translation>
+    </message>
+    <message>
+      <source>Show Font Info</source>
+      <translation>서체 정보 보기</translation>
+    </message>
   </context>
 </TS>

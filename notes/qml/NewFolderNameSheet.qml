@@ -222,7 +222,7 @@ Item {
             color: okArea.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             Keys.onSpacePressed: (event) => { sheet.submit(); event.accepted = true; }
             Keys.onReturnPressed: (event) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { event.accepted = false; return; } sheet.submit(); event.accepted = true; }
             Rectangle {

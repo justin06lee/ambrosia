@@ -238,7 +238,7 @@ Item {
             radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
             border.width: activeFocus ? 2 : 0
             border.color: "#93b3f7"

@@ -221,7 +221,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Reserve size unit"
+            accessibleLabel: qsTr("Reserve size unit")
             items: sheet.unitOptions
             current: sheet.reserveUnit
             onChosen: (v) => sheet.reserveUnit = String(v || sheet.reserveUnit)
@@ -322,7 +322,7 @@ Item {
             fillColor: sheet.ctrlFill
             pressedColor: sheet.ctrlPressed
             inkColor: sheet.btnInk
-            accessibleLabel: "Quota size unit"
+            accessibleLabel: qsTr("Quota size unit")
             items: sheet.unitOptions
             current: sheet.quotaUnit
             onChosen: (v) => sheet.quotaUnit = String(v || sheet.quotaUnit)
@@ -338,7 +338,7 @@ Item {
             radius: 6.5
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
-            Accessible.name: "OK"
+            Accessible.name: qsTr("OK")
             color: okArea.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
             border.width: activeFocus ? 2 : 0
             border.color: sheet.focusRing
