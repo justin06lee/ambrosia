@@ -209,9 +209,9 @@ Item {
 
     Flickable {
         id: boardFlick
-        x: 0
+        anchors.left: parent.left
+        anchors.right: parent.right
         y: Look.toolbar + Look.rowsTop
-        width: parent.width
         height: parent.height - y
         contentWidth: boardRow.width + 32
         contentHeight: height
@@ -221,7 +221,8 @@ Item {
 
         Row {
             id: boardRow
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
             y: 0
             height: boardFlick.height - 14
             spacing: 12
@@ -249,9 +250,11 @@ Item {
                     // Column header
                     Item {
                         id: colHeader
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
                         y: 8
-                        width: parent.width - 20
                         height: 28
 
                         TextInput {
@@ -337,9 +340,11 @@ Item {
                     }
 
                     Rectangle {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
                         y: 38
-                        width: parent.width - 20
                         height: 0.5
                         color: Look.hairline
                     }
@@ -347,9 +352,11 @@ Item {
                     // Cards list inside this column
                     Flickable {
                         id: colFlick
-                        x: 8
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
                         y: 44
-                        width: parent.width - 16
                         height: parent.height - y - (colFooter.visible ? 36 : 8)
                         contentWidth: width
                         contentHeight: cardsCol.height + 4
@@ -371,8 +378,9 @@ Item {
                                     readonly property color ringColor: modelData.color ? Look.shown(modelData.color) : Look.shown(columnsPane.window.viewColor)
                                     readonly property string bangs: modelData.priority === 1 ? "!!! " : modelData.priority === 5 ? "!! " : modelData.priority === 9 ? "! " : ""
 
-                                    x: modelData.depth > 0 ? 12 : 0
-                                    width: cardsCol.width - x
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: modelData.depth > 0 ? 12 : 0
+                                    anchors.right: parent.right
                                     height: cardBody.height + 16
                                     radius: 8
                                     color: selected
@@ -447,7 +455,8 @@ Item {
                                     // Completion circle
                                     Rectangle {
                                         id: checkRing
-                                        x: 8
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 8
                                         y: 9
                                         width: 18
                                         height: 18
@@ -474,9 +483,11 @@ Item {
                                     // Card content column
                                     Column {
                                         id: cardBody
-                                        x: 32
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 32
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 26
                                         y: 8
-                                        width: cardItem.width - 58
                                         spacing: 3
 
                                         // Static title or inline editor

@@ -41,7 +41,8 @@ Page {
         opacity: unavailable ? 0.55 : 1.0
         CheckBox {
             objectName: "menuBarCheck_" + control.key
-            x: 13.5
+            anchors.left: parent.left
+            anchors.leftMargin: 13.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             enabled: !control.unavailable
@@ -50,7 +51,8 @@ Page {
         }
         PaneIcon {
             visible: !control.weatherTile
-            x: 38
+            anchors.left: parent.left
+            anchors.leftMargin: 38
             anchors.verticalCenter: parent.verticalCenter
             size: 20
             glyph: control.glyph
@@ -60,7 +62,8 @@ Page {
         // Miniature Weather icon tile (sun + cumulus cloud on blue sky gradient)
         Rectangle {
             visible: control.weatherTile
-            x: 38
+            anchors.left: parent.left
+            anchors.leftMargin: 38
             anchors.verticalCenter: parent.verticalCenter
             width: 20
             height: 20
@@ -69,21 +72,27 @@ Page {
                 GradientStop { position: 0.0; color: "#3c8cf4" }
                 GradientStop { position: 1.0; color: "#1862d6" }
             }
-            Rectangle {
-                x: 9.5; y: 3.5; width: 7; height: 7; radius: 3.5
-                color: "#ffd12e"
-            }
-            Rectangle {
-                x: 5.5; y: 6.5; width: 7.5; height: 7.5; radius: 3.75
-                color: "#ffffff"
-            }
-            Rectangle {
-                x: 3; y: 8.5; width: 12.5; height: 6.5; radius: 3.25
-                color: "#ffffff"
+            Item {
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                Rectangle {
+                    anchors.left: parent.left; anchors.leftMargin: 9.5; y: 3.5; width: 7; height: 7; radius: 3.5
+                    color: "#ffd12e"
+                }
+                Rectangle {
+                    anchors.left: parent.left; anchors.leftMargin: 5.5; y: 6.5; width: 7.5; height: 7.5; radius: 3.75
+                    color: "#ffffff"
+                }
+                Rectangle {
+                    anchors.left: parent.left; anchors.leftMargin: 3; y: 8.5; width: 12.5; height: 6.5; radius: 3.25
+                    color: "#ffffff"
+                }
             }
         }
         Label {
-            x: 63.5
+            anchors.left: parent.left
+            anchors.leftMargin: 63.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             text: control.text
@@ -185,7 +194,8 @@ Page {
             width: parent.width
             height: 43
             PaneIcon {
-                x: 38
+                anchors.left: parent.left
+                anchors.leftMargin: 38
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -1
                 size: 20
@@ -193,7 +203,8 @@ Page {
                 tint: "gray"
             }
             Label {
-                x: 63.5
+                anchors.left: parent.left
+                anchors.leftMargin: 63.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: qsTr("Clock")
@@ -293,7 +304,8 @@ Page {
                 glyphColor: "#ff2d55"
             }
             Label {
-                x: 41.5
+                anchors.left: parent.left
+                anchors.leftMargin: 41.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Now Playing")
@@ -320,7 +332,8 @@ Page {
                 glyphColor: "#2c2c2e"
             }
             Label {
-                x: 41.5
+                anchors.left: parent.left
+                anchors.leftMargin: 41.5
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
                 text: qsTr("Screenshot")

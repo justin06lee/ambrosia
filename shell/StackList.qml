@@ -8,6 +8,8 @@ import Ambrosia
 Item {
     id: listPanel
 
+    LayoutMirroring.enabled: Tr.isRtl
+    LayoutMirroring.childrenInherit: true
     Accessible.role: Accessible.PopupMenu
     Accessible.name: Tr.fmt("%1 Stack", listPanel.folderName)
 
@@ -61,13 +63,16 @@ Item {
     // Subfolder breadcrumb header when drilled into a folder inside the List Stack.
     Item {
         visible: listPanel.canGoBack
-        x: listPanel.pad
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: listPanel.pad
+        anchors.rightMargin: listPanel.pad
         y: listPanel.pad
-        width: listPanel.panelWidth - 2 * listPanel.pad
         height: 28
 
         Rectangle {
             id: backBtn
+            anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
             width: 24
             height: 22
@@ -80,7 +85,7 @@ Item {
             Icon {
                 anchors.centerIn: parent
                 name: "right"
-                rotation: 180
+                rotation: Tr.isRtl ? 0 : 180
                 size: 12
                 color: Theme.color.label.primary
             }
@@ -110,9 +115,11 @@ Item {
 
     ListView {
         id: view
-        x: listPanel.pad
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: listPanel.pad
+        anchors.rightMargin: listPanel.pad
         y: listPanel.pad + listPanel.headerHeight
-        width: listPanel.panelWidth - 2 * listPanel.pad
         height: listPanel.listHeight
         clip: true
         boundsBehavior: Flickable.StopAtBounds
@@ -144,7 +151,8 @@ Item {
             Image {
                 id: art
                 anchors.verticalCenter: parent.verticalCenter
-                x: 8
+                anchors.left: parent.left
+                anchors.leftMargin: 8
                 width: 18
                 height: 18
                 source: row.modelData.icon
@@ -156,8 +164,10 @@ Item {
 
             Label {
                 anchors.verticalCenter: parent.verticalCenter
-                x: 32
-                width: parent.width - 32 - (row.isDir ? 22 : 10)
+                anchors.left: parent.left
+                anchors.leftMargin: 32
+                anchors.right: parent.right
+                anchors.rightMargin: row.isDir ? 22 : 10
                 elide: Text.ElideMiddle
                 text: row.modelData.name
                 style: Theme.text.body
@@ -170,6 +180,7 @@ Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 7
                 name: "right"
+                rotation: Tr.isRtl ? 180 : 0
                 size: 11
                 color: row.active ? "#ffffff" : Theme.color.label.tertiary
             }
@@ -218,9 +229,11 @@ Item {
 
     // Divider + "Open in Files" footer row.
     Rectangle {
-        x: listPanel.pad + 6
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: listPanel.pad + 6
+        anchors.rightMargin: listPanel.pad + 6
         y: view.y + view.height + 3
-        width: listPanel.panelWidth - 2 * listPanel.pad - 12
         height: 0.5
         color: Theme.increaseContrast
             ? (Theme.dark ? Qt.rgba(1, 1, 1, 0.34) : Qt.rgba(0, 0, 0, 0.28))
@@ -228,9 +241,11 @@ Item {
     }
 
     Item {
-        x: listPanel.pad
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.leftMargin: listPanel.pad
+        anchors.rightMargin: listPanel.pad
         y: view.y + view.height + 7
-        width: listPanel.panelWidth - 2 * listPanel.pad
         height: listPanel.rowHeight
         Accessible.role: Accessible.MenuItem
         Accessible.name: Tr.t("Open in Files")
@@ -243,7 +258,8 @@ Item {
 
         Icon {
             anchors.verticalCenter: parent.verticalCenter
-            x: 9
+            anchors.left: parent.left
+            anchors.leftMargin: 9
             name: "folder"
             size: 14
             color: openFooterArea.containsMouse ? "#ffffff" : Theme.color.label.secondary
@@ -251,7 +267,11 @@ Item {
 
         Label {
             anchors.verticalCenter: parent.verticalCenter
-            x: 32
+            anchors.left: parent.left
+            anchors.leftMargin: 32
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            elide: Text.ElideRight
             text: Tr.t("Open in Files")
             style: Theme.text.body
             color: openFooterArea.containsMouse ? "#ffffff" : Theme.color.label.primary

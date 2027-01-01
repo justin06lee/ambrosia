@@ -100,13 +100,18 @@ PreferencesWindow {
                     color: "#e6e6e6"
                     border.width: 0.75
                     border.color: settings.dark ? "#b8b8b8" : "#aeaeae"
-                    Rectangle {
-                        x: 5.9; y: 2.5; width: 1.2; height: 4.4; radius: 0.6
-                        color: "#525252"
-                    }
-                    Rectangle {
-                        x: 3.3; y: 5.9; width: 3.8; height: 1.2; radius: 0.6
-                        color: "#525252"
+                    Item {
+                        anchors.fill: parent
+                        LayoutMirroring.enabled: false
+                        LayoutMirroring.childrenInherit: true
+                        Rectangle {
+                            anchors.left: parent.left; anchors.leftMargin: 5.9; y: 2.5; width: 1.2; height: 4.4; radius: 0.6
+                            color: "#525252"
+                        }
+                        Rectangle {
+                            anchors.left: parent.left; anchors.leftMargin: 3.3; y: 5.9; width: 3.8; height: 1.2; radius: 0.6
+                            color: "#525252"
+                        }
                     }
                 }
                 Glyph {
@@ -499,9 +504,11 @@ PreferencesWindow {
                     // Where a row being dragged would land.
                     Rectangle {
                         visible: page.overList && page.carried.from === "list"
-                        x: 8
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        anchors.leftMargin: 8
+                        anchors.rightMargin: 8
                         y: page.overList ? page.gapAt(page.carriedAt.y) * 20 - 1 : 0
-                        width: flick.width - 16
                         height: 2
                         radius: 1
                         color: Theme.accent.bg
@@ -519,29 +526,36 @@ PreferencesWindow {
                 radius: 6
                 color: page.dark ? "#3a3837" : "#efefef"
 
-                Rectangle { x: 6; y: 11.4; width: 11; height: 1.3; radius: 0.65; color: settings.colors.label.primary }
-                Rectangle { x: 10.85; y: 6.5; width: 1.3; height: 11; radius: 0.65; color: settings.colors.label.primary }
-                Rectangle { x: 23.5; y: 5; width: 1; height: 14; color: page.dark ? "#72706f" : "#bdbdbd" }
-                Rectangle {
-                    x: 30; y: 11.4; width: 11; height: 1.3; radius: 0.65
-                    color: settings.colors.label.primary
-                    opacity: page.has(page.chosen) ? 1 : 0.3
-                }
-                MouseArea {
-                    width: 23.5
-                    height: parent.height
-                    Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Add")
-                    onClicked: page.add()
-                }
-                MouseArea {
-                    x: 24.5
-                    width: 22.5
-                    height: parent.height
-                    enabled: page.has(page.chosen)
-                    Accessible.role: Accessible.Button
-                    Accessible.name: qsTr("Remove")
-                    onClicked: Tags.askRemove(page.chosen)
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    Rectangle { anchors.left: parent.left; anchors.leftMargin: 6; y: 11.4; width: 11; height: 1.3; radius: 0.65; color: settings.colors.label.primary }
+                    Rectangle { anchors.left: parent.left; anchors.leftMargin: 10.85; y: 6.5; width: 1.3; height: 11; radius: 0.65; color: settings.colors.label.primary }
+                    Rectangle { anchors.left: parent.left; anchors.leftMargin: 23.5; y: 5; width: 1; height: 14; color: page.dark ? "#72706f" : "#bdbdbd" }
+                    Rectangle {
+                        anchors.left: parent.left; anchors.leftMargin: 30; y: 11.4; width: 11; height: 1.3; radius: 0.65
+                        color: settings.colors.label.primary
+                        opacity: page.has(page.chosen) ? 1 : 0.3
+                    }
+                    MouseArea {
+                        anchors.left: parent.left
+                        width: 23.5
+                        height: parent.height
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Add")
+                        onClicked: page.add()
+                    }
+                    MouseArea {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 24.5
+                        width: 22.5
+                        height: parent.height
+                        enabled: page.has(page.chosen)
+                        Accessible.role: Accessible.Button
+                        Accessible.name: qsTr("Remove")
+                        onClicked: Tags.askRemove(page.chosen)
+                    }
                 }
             }
 
@@ -657,7 +671,8 @@ PreferencesWindow {
             }
             Rectangle {
                 visible: page.coloring !== ""
-                x: 38
+                anchors.left: parent.left
+                anchors.leftMargin: 38
                 // Under its row.
                 y: Math.max(4, Math.min(page.height - height - 4, page.coloringY + 22))
                 width: 8 * 17 + 7 * 7 + 20
@@ -668,7 +683,8 @@ PreferencesWindow {
                 border.color: page.dark ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(0, 0, 0, 0.18)
 
                 Row {
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     y: 7
                     spacing: 7
 

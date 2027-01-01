@@ -23,6 +23,7 @@ Item {
     readonly property bool front: window.looksActive
     readonly property bool single: days.length === 1
     readonly property real columnsRight: single ? Math.round(width * Look.dayColumn) : width
+    readonly property real dayOffset: (single && Theme.isRtl) ? (width - columnsRight) : 0
     readonly property real gridRight: columnsRight - (scrollTrack.visible && scrollTrack.alwaysVisible ? (11 + scrollTrack.rightPad + 1) : 0)
     readonly property real columnWidth: Math.max(1, (columnsRight - Look.gutter) / Math.max(1, days.length))
     readonly property var allDays: visible ? Logic.weekLayout(days, window.events.filter(each => each.allDay), 1000).items : []
@@ -71,10 +72,13 @@ Item {
         if (block !== undefined) {
             const at = blockRect(block);
             const top = Math.max(hoursTop, Math.min(height - 20, flick.y + at.y - flick.contentY));
-            return Qt.rect(at.x, top, at.width, Math.min(at.height, 60));
+            return Qt.rect(dayOffset + at.x, top, at.width, Math.min(at.height, 60));
         }
         const bar = allDays.find(each => each.shown.key === key);
-        return bar === undefined ? null : barRect(bar);
+        if (bar === undefined)
+            return null;
+        const b = barRect(bar);
+        return Qt.rect(dayOffset + b.x, b.y, b.width, b.height);
     }
     // The hours first shown: from the hour days start at, later when now
     // would be out of sight.
@@ -100,17 +104,18 @@ Item {
     }
     onHeightChanged: Qt.callLater(settle)
 
-    // By day: the panel at the right, running flush from top to bottom of the window.
+    // By day: the panel at the trailing edge (right in LTR, left in RTL), running flush from top to bottom of the window.
     Rectangle {
         visible: week.single
-        x: week.columnsRight
+        anchors.right: parent.right
         y: -Look.viewTop
-        width: parent.width - x
+        width: parent.width - week.columnsRight
         height: parent.height - y
         color: Look.panel
 
         MiniMonth {
-            x: Look.panelMonthX
+            anchors.left: parent.left
+            anchors.leftMargin: Look.panelMonthX
             y: Look.panelMonthY
             window: week.window
             month: week.window.day
@@ -141,9 +146,11 @@ Item {
                 return shown === null ? null : week.window.find(shown.key);
             }
             visible: shown !== null
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 218
-            width: parent.width - 40
             spacing: 4
             Row {
                 spacing: 8
@@ -224,14 +231,28 @@ Item {
 
     // By day: the weekday. By week: each day's name and number over its
     // column, today's number on a disc.
-    Label {
+    Item {
+        id: scheduleArea
+        x: week.dayOffset
+        y: 0
+        width: week.columnsRight
+        height: week.height
+
+    Item {
         visible: week.single
-        x: 15
-        y: Look.dayNameY - Look.viewTop
-        text: week.single && week.days.length > 0 ? Logic.localeWeekday(Logic.weekdayOf(week.days[0]), "long") : ""
-        font.pixelSize: 20
-        font.variableAxes: ({ "opsz": 20 })
-        color: Look.title
+        x: 0
+        y: 0
+        width: week.columnsRight
+        height: Look.weekHead
+        Label {
+            anchors.left: parent.left
+            anchors.leftMargin: 15
+            y: Look.dayNameY - Look.viewTop
+            text: week.single && week.days.length > 0 ? Logic.localeWeekday(Logic.weekdayOf(week.days[0]), "long") : ""
+            font.pixelSize: 20
+            font.variableAxes: ({ "opsz": 20 })
+            color: Look.title
+        }
     }
     Repeater {
         model: week.single ? [] : week.days
@@ -362,8 +383,10 @@ Item {
             Accessible.role: Accessible.ListItem
             Accessible.name: shown.title
             Label {
-                x: bar.reminder ? 19 : 6
-                width: parent.width - x - 4
+                anchors.left: parent.left
+                anchors.leftMargin: bar.reminder ? 19 : 6
+                anchors.right: parent.right
+                anchors.rightMargin: 4
                 anchors.verticalCenter: parent.verticalCenter
                 elide: Text.ElideRight
                 text: bar.shown.title
@@ -438,7 +461,8 @@ Item {
             }
             Tick {
                 visible: bar.reminder
-                x: 3
+                anchors.left: parent.left
+                anchors.leftMargin: 3
                 anchors.verticalCenter: parent.verticalCenter
                 tint: bar.shown.color
                 done: !!bar.shown.done
@@ -615,9 +639,11 @@ Item {
                 border.color: Qt.alpha(modelData.shown.color, 0.45)
                 clip: true
                 Label {
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
                     y: 1
-                    width: parent.width - 10
                     elide: Text.ElideRight
                     text: Logic.travelLabel(parent.modelData.shown.travelMinutes)
                     font.pixelSize: 10
@@ -656,11 +682,13 @@ Item {
                 // (Over the ground, so what is behind doesn't show through
                 // where blocks meet a line.)
                 Rectangle { anchors.fill: parent; z: -1; radius: 4; color: Look.cell; visible: !block.chosen }
-                Rectangle { width: 3; height: parent.height; color: block.shown.color; visible: !block.chosen && !block.reminder }
+                Rectangle { anchors.left: parent.left; width: 3; height: parent.height; color: block.shown.color; visible: !block.chosen && !block.reminder }
                 Column {
-                    x: block.reminder ? 19 : 7
+                    anchors.left: parent.left
+                    anchors.leftMargin: block.reminder ? 19 : 7
+                    anchors.right: parent.right
+                    anchors.rightMargin: 3
                     y: block.reminder ? 1 : 2
-                    width: parent.width - x - 3
                     Label {
                         width: parent.width
                         elide: Text.ElideRight
@@ -756,7 +784,8 @@ Item {
                 }
                 Tick {
                     visible: block.reminder
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
                     y: 2.5
                     tint: block.shown.color
                     done: !!block.shown.done
@@ -831,5 +860,6 @@ Item {
         topPad: 4
         bottomPad: week.single ? 3 : 10.5
         rightPad: week.single ? 4 : 3
+    }
     }
 }
