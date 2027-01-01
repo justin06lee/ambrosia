@@ -5,6 +5,8 @@ import Ambrosia
 // from macOS 27.3 Photos.app IPXSlideshowSettingsAdvancedViewController.nib).
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool hosted: false
@@ -60,7 +62,7 @@ Item {
 
         // Transition checkbox (0, 16)
         Rectangle {
-            x: 0; y: 16; width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; y: 16; width: 16; height: 16; radius: 4.5
             color: root.transitionEnabled ? root.chkOn : root.chkOff
             Canvas {
                 visible: root.transitionEnabled; anchors.fill: parent
@@ -84,13 +86,13 @@ Item {
             }
         }
 
-        Text { x: 17.5; y: 18; width: 61; horizontalAlignment: Text.AlignRight; text: qsTr("Transition:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 17.5; y: 18; width: 61; horizontalAlignment: Text.AlignRight; elide: Text.ElideRight; text: qsTr("Transition:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Transition popup (84, 14.5, 108x24, r=7)
         Rectangle {
             id: transitionPopup
             objectName: "slideshowTransitionPopup"
-            x: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
+            anchors.left: parent.left; anchors.leftMargin: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
             opacity: root.transitionEnabled ? 1.0 : 0.45
             Text { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionLabel(root.transitionName); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             Canvas {
@@ -113,95 +115,107 @@ Item {
             }
         }
 
-        Text { x: 32; y: 49.5; width: 46.5; horizontalAlignment: Text.AlignRight; text: qsTr("Speed:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 2; y: 49.5; width: 76.5; horizontalAlignment: Text.AlignRight; text: qsTr("Speed:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
-        // Tick slider (84, 57, 108x4)
+        // Tick slider + Fast/Slow labels (84, 49, 108x34) — keep slider track & Fast..Slow physically LTR
         Item {
-            x: 84; y: 49; width: 108; height: 20
-            Rectangle {
-                x: 0; y: 8; width: 108; height: 4; radius: 2
-                color: root.dark ? root.trackBg : "transparent"
-                Rectangle {
-                    x: 0; y: 0; width: Math.round(root.speedValue * 98) + 4; height: 4; radius: 2
-                    color: root.trackFill
-                }
-            }
-            Repeater {
-                model: 5
-                delegate: Rectangle {
-                    required property int index
-                    visible: root.dark
-                    x: 4 + index * 24.5; y: 14.5
-                    width: 2; height: 2; radius: 1
-                    color: root.tickBg
-                }
-            }
-            Rectangle {
-                x: Math.round(root.speedValue * 98) - 2; y: 1
-                width: 10; height: 17.5; radius: 5
-                color: "#ffffff"
-                border.width: root.dark ? 0 : 0.5
-                border.color: "#f4f4f4"
-            }
-            MouseArea {
-                objectName: "slideshowSpeedSlider"
+            anchors.left: parent.left; anchors.leftMargin: 84; y: 49; width: 108; height: 34
+            Item {
                 anchors.fill: parent
-                enabled: root.transitionEnabled
-                cursorShape: Qt.PointingHandCursor
-                function updateFromX(mx) {
-                    const v = Math.max(0, Math.min(1, mx / 98));
-                    if (!root.hosted)
-                        root.speedValue = v;
-                    root.speedValueRequested(v);
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                Item {
+                    anchors.left: parent.left; y: 0; width: 108; height: 20
+                    Rectangle {
+                        anchors.left: parent.left; y: 8; width: 108; height: 4; radius: 2
+                        color: root.dark ? root.trackBg : "transparent"
+                        Rectangle {
+                            anchors.left: parent.left; y: 0; width: Math.round(root.speedValue * 98) + 4; height: 4; radius: 2
+                            color: root.trackFill
+                        }
+                    }
+                    Repeater {
+                        model: 5
+                        delegate: Rectangle {
+                            required property int index
+                            visible: root.dark
+                            anchors.left: parent.left; anchors.leftMargin: 4 + index * 24.5; y: 14.5
+                            width: 2; height: 2; radius: 1
+                            color: root.tickBg
+                        }
+                    }
+                    Rectangle {
+                        anchors.left: parent.left; anchors.leftMargin: Math.round(root.speedValue * 98) - 2; y: 1
+                        width: 10; height: 17.5; radius: 5
+                        color: "#ffffff"
+                        border.width: root.dark ? 0 : 0.5
+                        border.color: "#f4f4f4"
+                    }
+                    MouseArea {
+                        objectName: "slideshowSpeedSlider"
+                        anchors.fill: parent
+                        enabled: root.transitionEnabled
+                        cursorShape: Qt.PointingHandCursor
+                        function updateFromX(mx) {
+                            const v = Math.max(0, Math.min(1, mx / 98));
+                            if (!root.hosted)
+                                root.speedValue = v;
+                            root.speedValueRequested(v);
+                        }
+                        onPressed: (mouse) => updateFromX(mouse.x)
+                        onPositionChanged: (mouse) => { if (pressed) updateFromX(mouse.x); }
+                    }
                 }
-                onPressed: (mouse) => updateFromX(mouse.x)
-                onPositionChanged: (mouse) => { if (pressed) updateFromX(mouse.x); }
+                Text { anchors.left: parent.left; y: 19.5; text: qsTr("Fast"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+                Text { anchors.right: parent.right; y: 19.5; text: qsTr("Slow"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
             }
         }
 
-        Text { x: 84; y: 68.5; text: qsTr("Fast"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
-        Text { x: 161; y: 68.5; text: qsTr("Slow"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 10; font.variableAxes: ({ "opsz": 10 }); renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 2; y: 86; width: 76.5; horizontalAlignment: Text.AlignRight; text: qsTr("Direction:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
-        Text { x: 20; y: 86; width: 58.5; horizontalAlignment: Text.AlignRight; text: qsTr("Direction:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
-
-        // U | D | L | R segmented control (102, 85.5, 85x20, r=5)
+        // U | D | L | R segmented control (102, 85.5, 85x20, r=5) — keep directional buttons physically LTR
         Rectangle {
-            x: 102; y: 85.5; width: 85; height: 20; radius: 5
+            anchors.left: parent.left; anchors.leftMargin: 102; y: 85.5; width: 85; height: 20; radius: 5
             color: root.btnBg
             readonly property var dirs: ["U", "D", "L", "R"]
-            Row {
+            Item {
                 anchors.fill: parent
-                Repeater {
-                    model: 4
-                    delegate: Rectangle {
-                        required property int index
-                        width: 21.25; height: 20; radius: 5
-                        color: index === root.directionIndex ? root.segSelBg : "transparent"
-                        Text {
-                            anchors.centerIn: parent
-                            anchors.verticalCenterOffset: 0.5
-                            text: ["U", "D", "L", "R"][index]
-                            color: index === root.directionIndex ? root.segSelInk : root.ink
-                            font.family: Theme.uiFont
-                            font.pixelSize: 11
-                            font.weight: (index === root.directionIndex && root.activeControls) ? Font.Medium : Font.Normal
-                            font.variableAxes: ({ "opsz": 11 })
-                            renderType: Text.NativeRendering
-                        }
-                        Rectangle {
-                            visible: index > 0 && index !== root.directionIndex && (index - 1) !== root.directionIndex
-                            x: 0; y: 4; width: 1; height: 12
-                            color: root.segDiv
-                        }
-                        MouseArea {
-                            objectName: "slideshowDir_" + index
-                            anchors.fill: parent
-                            enabled: root.transitionEnabled
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: {
-                                if (!root.hosted)
-                                    root.directionIndex = index;
-                                root.directionIndexRequested(index);
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                Row {
+                    anchors.fill: parent
+                    Repeater {
+                        model: 4
+                        delegate: Rectangle {
+                            required property int index
+                            width: 21.25; height: 20; radius: 5
+                            color: index === root.directionIndex ? root.segSelBg : "transparent"
+                            Text {
+                                anchors.centerIn: parent
+                                anchors.verticalCenterOffset: 0.5
+                                text: ["U", "D", "L", "R"][index]
+                                color: index === root.directionIndex ? root.segSelInk : root.ink
+                                font.family: Theme.uiFont
+                                font.pixelSize: 11
+                                font.weight: (index === root.directionIndex && root.activeControls) ? Font.Medium : Font.Normal
+                                font.variableAxes: ({ "opsz": 11 })
+                                renderType: Text.NativeRendering
+                            }
+                            Rectangle {
+                                visible: index > 0 && index !== root.directionIndex && (index - 1) !== root.directionIndex
+                                anchors.left: parent.left; y: 4; width: 1; height: 12
+                                color: root.segDiv
+                            }
+                            MouseArea {
+                                objectName: "slideshowDir_" + index
+                                anchors.fill: parent
+                                enabled: root.transitionEnabled
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    if (!root.hosted)
+                                        root.directionIndex = index;
+                                    root.directionIndexRequested(index);
+                                }
                             }
                         }
                     }
@@ -209,12 +223,12 @@ Item {
             }
         }
 
-        Text { x: 26; y: 111; width: 52.5; horizontalAlignment: Text.AlignRight; text: qsTr("Preview:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+        Text { anchors.left: parent.left; anchors.leftMargin: 2; y: 111; width: 76.5; horizontalAlignment: Text.AlignRight; text: qsTr("Preview:"); color: root.labelInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
 
         // Dropdown menu for transitionChoices (above sliders)
         Rectangle {
             visible: root.menuOpen
-            x: 84; y: 40; width: 108
+            anchors.left: parent.left; anchors.leftMargin: 84; y: 40; width: 108
             height: transitionMenuCol.implicitHeight + 8
             radius: 7
             z: 20
@@ -224,7 +238,7 @@ Item {
 
             Column {
                 id: transitionMenuCol
-                x: 4; y: 4; width: parent.width - 8
+                anchors.left: parent.left; anchors.leftMargin: 4; y: 4; width: parent.width - 8
                 Repeater {
                     model: root.transitionChoices
                     delegate: Rectangle {
@@ -236,7 +250,7 @@ Item {
                             ? (Theme.accentName === "blue" ? "#017aff" : Theme.accent.bg)
                             : "transparent"
                         Text {
-                            x: 8; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.leftMargin: 8; anchors.right: parent.right; anchors.rightMargin: 8; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter
                             text: root.transitionLabel(modelData)
                             textFormat: Text.PlainText
                             color: trOptMa.containsMouse ? "#ffffff" : root.ink

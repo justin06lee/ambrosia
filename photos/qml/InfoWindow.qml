@@ -185,7 +185,7 @@ Window {
 
     Rectangle {
         anchors.fill: parent
-        LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft
+        LayoutMirroring.enabled: Theme.isRtl
         LayoutMirroring.childrenInherit: true
         radius: 16
         color: Look.cardFill
@@ -238,9 +238,11 @@ Window {
         Column {
             id: multiColumn
             visible: panel.many
-            x: 16
+            anchors.left: parent.left
+            anchors.leftMargin: 16
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             y: panel.bar + 12
-            width: parent.width - 32
             spacing: 6
 
             Label {
@@ -270,8 +272,10 @@ Window {
                 border.color: batchTitle.activeFocus ? Theme.accent.bg : Look.wellLine
                 TextInput {
                     id: batchTitle
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
@@ -299,7 +303,10 @@ Window {
                     }
                     Text {
                         visible: batchTitle.text === "" && !batchTitle.activeFocus
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
                         text: qsTr("Set Title for All Selected…")
                         font: batchTitle.font
                         color: Look.faint
@@ -316,8 +323,10 @@ Window {
                 border.color: batchCaption.activeFocus ? Theme.accent.bg : Look.wellLine
                 TextInput {
                     id: batchCaption
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
@@ -345,7 +354,10 @@ Window {
                     }
                     Text {
                         visible: batchCaption.text === "" && !batchCaption.activeFocus
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
                         text: qsTr("Set Caption for All Selected…")
                         font: batchCaption.font
                         color: Look.faint
@@ -362,8 +374,10 @@ Window {
                 border.color: batchKw.activeFocus ? Theme.accent.bg : Look.wellLine
                 TextInput {
                     id: batchKw
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
@@ -393,7 +407,10 @@ Window {
                     }
                     Text {
                         visible: batchKw.text === "" && !batchKw.activeFocus
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
                         text: qsTr("Add Keywords to All Selected…")
                         font: batchKw.font
                         color: Look.faint
@@ -413,9 +430,11 @@ Window {
         Column {
             id: column
             visible: panel.one
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: panel.bar + 8
-            width: parent.width - 20
             spacing: 4
 
             // Title + Favorite heart (IPXMetadataEditorTitleViewController)
@@ -425,8 +444,10 @@ Window {
                 TextInput {
                     id: title
                     objectName: "photoInfoTitleInput"
-                    x: 4
-                    width: parent.width - 30
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
+                    anchors.right: favBtn.left
+                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     font.family: Theme.uiFont
@@ -475,6 +496,9 @@ Window {
                     }
                     Text {
                         visible: title.text === "" && !title.activeFocus
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        elide: Text.ElideRight
                         text: qsTr("Add a Title")
                         font: title.font
                         color: Look.faint
@@ -513,9 +537,11 @@ Window {
                 TextEdit {
                     id: captionField
                     objectName: "photoInfoCaptionInput"
-                    x: 4
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
+                    anchors.right: parent.right
+                    anchors.rightMargin: 4
                     y: 4
-                    width: parent.width - 8
                     wrapMode: TextEdit.Wrap
                     font.family: Theme.uiFont
                     font.pixelSize: 12
@@ -560,6 +586,9 @@ Window {
                     }
                     Text {
                         visible: captionField.text === "" && !captionField.activeFocus
+                        anchors.left: parent.left
+                        anchors.right: parent.right
+                        elide: Text.ElideRight
                         text: qsTr("Add a Caption")
                         font: captionField.font
                         color: Look.faint
@@ -574,8 +603,10 @@ Window {
                 width: parent.width
                 height: 18
                 Words {
-                    x: 4
-                    width: parent.width - adjustBtn.width - 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 4
+                    anchors.right: adjustBtn.left
+                    anchors.rightMargin: 4
                     anchors.verticalCenter: parent.verticalCenter
                     elide: Text.ElideRight
                     font.pixelSize: 12
@@ -599,8 +630,10 @@ Window {
 
             // Filename (IPXMetadataEditorFilenameViewController)
             Words {
-                x: 4
-                width: parent.width - 8
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.right: parent.right
+                anchors.rightMargin: 4
                 elide: Text.ElideMiddle
                 font.pixelSize: 12
                 color: Look.second
@@ -624,17 +657,20 @@ Window {
                 }
                 Column {
                     id: well
-                    x: 6
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     y: 6
-                    width: parent.width - 12
                     spacing: 2
 
                     Item {
                         width: parent.width
                         height: 18
                         Text {
-                            x: 0
-                            width: parent.width - kind.width - 6
+                            anchors.left: parent.left
+                            anchors.right: kind.visible ? kind.left : parent.right
+                            anchors.rightMargin: kind.visible ? 6 : 0
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             text: panel.about.camera ?? qsTr("No camera information")
@@ -778,8 +814,10 @@ Window {
                 border.color: kwInput.activeFocus ? Theme.accent.bg : Look.wellLine
                 TextInput {
                     id: kwInput
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
@@ -826,7 +864,10 @@ Window {
                     }
                     Text {
                         visible: kwInput.text === "" && !kwInput.activeFocus
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
+                        elide: Text.ElideRight
                         text: qsTr("Add Keywords (comma-separated)")
                         font: kwInput.font
                         color: Look.faint
@@ -851,14 +892,15 @@ Window {
                         HoverHandler { id: kwChipHover; cursorShape: Qt.PointingHandCursor }
                         Words {
                             id: kwChipLbl
-                            x: 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: 6
                             anchors.verticalCenter: parent.verticalCenter
                             text: kwChip.modelData
                             font.pixelSize: 10
                             color: Look.text
                         }
                         MouseArea {
-                            x: 0; y: 0; width: parent.width - 14; height: parent.height
+                            anchors.left: parent.left; anchors.top: parent.top; anchors.bottom: parent.bottom; width: parent.width - 14
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 panel.window.query = kwChip.modelData;

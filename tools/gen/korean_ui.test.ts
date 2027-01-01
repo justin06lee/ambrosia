@@ -2791,4 +2791,39 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         // Live AR eye-check catch: CalendarSheet “%1” Info heading localized
         expect(readFileSync(join(ROOT, "calendar/qml/CalendarSheet.qml"), "utf8")).toContain('qsTr("“%1” Info")');
     });
+
+    test("Round AIT: Photos (InfoWindow + top 7 sheets/panes) & Music (top 7 sheets) wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const surfaces = [
+            "photos/qml/InfoWindow.qml",
+            "photos/qml/KeywordsManagerSheet.qml",
+            "photos/qml/LibraryChooserSheet.qml",
+            "photos/qml/PrintCaptionOptionsSheet.qml",
+            "photos/qml/ExportResultsSheet.qml",
+            "photos/qml/UnreadableFilesSheet.qml",
+            "photos/qml/SlideshowTransitionPane.qml",
+            "photos/qml/DuplicatePhotoSheet.qml",
+            "music/qml/BurnSettingsSheet.qml",
+            "music/qml/ImportSettingsSheet.qml",
+            "music/qml/Mp3EncoderSheet.qml",
+            "music/qml/ConvertID3Sheet.qml",
+            "music/qml/StoreAuthSheet.qml",
+            "music/qml/AacEncoderSheet.qml",
+            "music/qml/ErrorReportSheet.qml",
+        ];
+        for (const rel of surfaces) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // Physical-LTR inner containers preserved for [ + | - ] and Slideshow speed slider / U|D|L|R directions
+        expect(readFileSync(join(ROOT, "photos/qml/KeywordsManagerSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "photos/qml/SlideshowTransitionPane.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        // ErrorReportSheet disclosure chevron flips horizontally in RTL
+        expect(readFileSync(join(ROOT, "music/qml/ErrorReportSheet.qml"), "utf8")).toContain("xScale: Theme.isRtl ? -1 : 1");
+        // BurnSettingsSheet & ConvertID3Sheet anchor popups to button.left (not raw .x)
+        expect(readFileSync(join(ROOT, "music/qml/BurnSettingsSheet.qml"), "utf8")).toContain("anchors.left: sheet.openMenu === \"speed\" ? speedPop.left : gapPop.left");
+        expect(readFileSync(join(ROOT, "music/qml/ConvertID3Sheet.qml"), "utf8")).toContain("anchors.left: versionPop.left");
+    });
 });

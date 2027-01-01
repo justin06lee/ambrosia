@@ -7,6 +7,8 @@ import Ambrosia
 // IPXExportFailureWindow.nib (680×535 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 680
     implicitHeight: 535
@@ -88,7 +90,8 @@ Item {
 
         // Top 3 message blocks (20, 20 / 20, 62 / 20, 104, 13pt Regular).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 640
             height: 34
@@ -104,7 +107,8 @@ Item {
         }
 
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 62
             width: 628
             height: 34
@@ -120,7 +124,8 @@ Item {
         }
 
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 104
             width: 628
             height: 34
@@ -137,7 +142,8 @@ Item {
 
         // Failure table (20, 146, 640×312 pt).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 146
             width: 640
             height: 312
@@ -147,13 +153,15 @@ Item {
 
             // Column headers (28pt tall).
             Item {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 1
                 width: parent.width - 2
                 height: 27
 
                 Text {
-                    x: 10
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
                     y: 0
                     width: 145
                     height: 27
@@ -169,7 +177,8 @@ Item {
                 }
 
                 Rectangle {
-                    x: 157
+                    anchors.left: parent.left
+                    anchors.leftMargin: 157
                     y: 6
                     width: 1
                     height: 16
@@ -177,7 +186,8 @@ Item {
                 }
 
                 Text {
-                    x: 163
+                    anchors.left: parent.left
+                    anchors.leftMargin: 163
                     y: 0
                     width: parent.width - 170
                     height: 27
@@ -195,14 +205,16 @@ Item {
 
             // Header bottom hairline (y = 28 -> 174pt).
             Rectangle {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 28
                 width: parent.width - 2
                 height: 1
                 color: sheet.headerLineTop
             }
             Rectangle {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 29
                 width: parent.width - 2
                 height: 0.5
@@ -210,7 +222,8 @@ Item {
             }
 
             ListView {
-                x: 1
+                anchors.left: parent.left
+                anchors.leftMargin: 1
                 y: 30
                 width: parent.width - 2
                 height: parent.height - 31
@@ -224,7 +237,8 @@ Item {
                     color: index % 2 === 1 ? sheet.rowAlt : "transparent"
 
                     Text {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
                         y: 0
                         width: 145
                         height: parent.height
@@ -239,7 +253,8 @@ Item {
                         font.variableAxes: ({ "opsz": 11 })
                     }
                     Text {
-                        x: 163
+                        anchors.left: parent.left
+                        anchors.leftMargin: 163
                         y: 0
                         width: parent.width - 170
                         height: parent.height
@@ -291,7 +306,8 @@ Item {
 
         // OK primary button (575, 491, 85×24 pt, radius 7).
         Rectangle {
-            x: 575
+            anchors.left: parent.left
+            anchors.leftMargin: 575
             y: 491
             width: 85
             height: 24

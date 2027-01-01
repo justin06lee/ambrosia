@@ -6,6 +6,8 @@ import Ambrosia
 // ErrorReportDialog.nib (460×348 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -85,7 +87,7 @@ Item {
 
         // Main text (x=92, y=20, w=348, h=16)
         Text {
-            x: 92; y: 20.5; width: 348; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 20.5; width: 348; height: 16
             text: sheet.mainText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
@@ -96,7 +98,7 @@ Item {
 
         // Other text (x=92, y=51, w=348, h=14)
         Text {
-            x: 92; y: 51.0; width: 348; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 51.0; width: 348; height: 14
             text: sheet.otherText
             textFormat: Text.PlainText
             color: sheet.matchNib ? sheet.mutedInk : sheet.labelInk
@@ -107,9 +109,9 @@ Item {
 
         // "Do not warn me again" checkbox (x=92, y=80, 16×16)
         Item {
-            x: 92; y: 80; width: 175; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 80; width: 348; height: 16
             Rectangle {
-                width: 16; height: 16; radius: 4.5
+                anchors.left: parent.left; width: 16; height: 16; radius: 4.5
                 color: sheet.doNotWarnAgain ? (sheet.dark ? "#067eff" : "#0078f9") : sheet.chkOffFill
                 Canvas {
                     anchors.fill: parent; visible: sheet.doNotWarnAgain
@@ -122,7 +124,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: qsTr("Do not warn me again")
+                anchors.left: parent.left; anchors.leftMargin: 22; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16; text: qsTr("Do not warn me again")
                 color: sheet.chkInk; font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -132,9 +134,10 @@ Item {
 
         // Disclosure chevron (x=20, y=105.5, 13×13) + total errors label (x=53, y=104)
         Item {
-            x: 20; y: 104; width: 420; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 104; width: 420; height: 16
             Canvas {
-                x: 0; y: 1.5; width: 13; height: 13
+                anchors.left: parent.left; y: 1.5; width: 13; height: 13
+                transform: Scale { origin.x: 6.5; xScale: Theme.isRtl ? -1 : 1 }
                 property bool open: !sheet.matchNib && sheet.expanded
                 property color ink: sheet.dark ? "#808080" : "#bfbfbf"
                 onOpenChanged: requestPaint(); onInkChanged: requestPaint()
@@ -148,7 +151,7 @@ Item {
                 }
             }
             Text {
-                x: 33; y: 0.5; height: 16; text: sheet.summaryText; textFormat: Text.PlainText
+                anchors.left: parent.left; anchors.leftMargin: 33; anchors.right: parent.right; elide: Text.ElideRight; y: 0.5; height: 16; text: sheet.summaryText; textFormat: Text.PlainText
                 color: sheet.mutedInk; font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering
                 verticalAlignment: Text.AlignVCenter
@@ -159,14 +162,14 @@ Item {
         // Scrollable error table (x=20, y=124, w=420, h=160)
         Rectangle {
             visible: sheet.expanded
-            x: 20; y: 124; width: 420; height: 160
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 124; width: 420; height: 160
             color: sheet.tableFill; border.width: 1; border.color: sheet.tableBorder; clip: true
             ListView {
                 anchors.fill: parent; anchors.margins: 1; clip: true
                 model: sheet.errors
                 delegate: Text {
                     required property string modelData
-                    width: ListView.view.width - 16; x: 8; height: 20
+                    width: ListView.view.width - 16; anchors.left: parent.left; anchors.leftMargin: 8; height: 20
                     text: modelData; textFormat: Text.PlainText; color: sheet.labelInk
                     font.family: Theme.uiFont; font.pixelSize: 11
                     font.variableAxes: ({ "opsz": 11 }); renderType: Text.NativeRendering
@@ -177,7 +180,7 @@ Item {
 
         // Save (x=20, y=height-44, w=53.5, h=24)
         Rectangle {
-            x: 20; y: parent.height - 44; width: 53.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 20; y: parent.height - 44; width: 53.5; height: 24; radius: 7
             color: saveA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Save"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: saveA; anchors.fill: parent; onClicked: { if (sheet.onSave) sheet.onSave(); } }
@@ -185,7 +188,7 @@ Item {
 
         // Cancel (x=288, y=height-44, w=70, h=24)
         Rectangle {
-            x: 288; y: parent.height - 44; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 288; y: parent.height - 44; width: 70; height: 24; radius: 7
             color: cancelA.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("Cancel"); color: sheet.btnInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: cancelA; anchors.fill: parent; onClicked: sheet.dismiss() }
@@ -193,7 +196,7 @@ Item {
 
         // OK (x=370, y=height-44, w=70, h=24)
         Rectangle {
-            x: 370; y: parent.height - 44; width: 70; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 370; y: parent.height - 44; width: 70; height: 24; radius: 7
             color: okA.pressed ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed) : sheet.primaryFill
             Text { anchors.centerIn: parent; anchors.verticalCenterOffset: 0.5; text: qsTr("OK"); color: sheet.primaryInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Medium; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             MouseArea { id: okA; anchors.fill: parent; onClicked: sheet.dismiss() }
