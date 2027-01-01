@@ -1,4 +1,5 @@
 #include "app.h"
+#include "../../kit/clock.h"
 #include "../../kit/highlight.h"
 #include "../../kit/reveal.h"
 #include "../../kit/titlebar.h"
@@ -7,6 +8,7 @@
 #include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -178,12 +180,12 @@ void App::chooseImage()
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Open Disk Image"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Open Disk Image"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFile);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Open"));
-    dialog->setNameFilters({QStringLiteral("Disk Images (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)"), QStringLiteral("All Files (*)")});
+    dialog->setLabelText(QFileDialog::Accept, QCoreApplication::translate("Ambrosia", "Open"));
+    dialog->setNameFilters({QCoreApplication::translate("Ambrosia", "Disk Images (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)"), QCoreApplication::translate("Ambrosia", "All Files (*)")});
     const QStringList downloads = QStandardPaths::standardLocations(QStandardPaths::DownloadLocation);
     if (!downloads.isEmpty())
         dialog->setDirectory(downloads.first());
@@ -220,7 +222,7 @@ QString App::folderName(const QString &path) const
 {
     const QString clean = QDir::cleanPath(path);
     if (clean == QLatin1String("/"))
-        return QStringLiteral("Computer");
+        return QCoreApplication::translate("Ambrosia", "Computer");
     return QFileInfo(clean).fileName();
 }
 
@@ -246,12 +248,12 @@ void App::chooseFolder(const QString &from)
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Choose a Folder"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Choose a Folder"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::Directory);
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Choose"));
+    dialog->setLabelText(QFileDialog::Accept, QCoreApplication::translate("Ambrosia", "Choose"));
     if (!from.isEmpty())
         dialog->setDirectory(from);
     connect(dialog, &QFileDialog::finished, this, [this, dialog](int result) {
@@ -290,7 +292,7 @@ bool App::makePrintPdf(const QString &title, const QString &subtitle, const QVar
         pdf.setResolution(72);
         pdf.setPageSize(QPageSize(QSizeF(pw, ph), QPageSize::Point));
         pdf.setPageMargins(QMarginsF(0, 0, 0, 0), QPageLayout::Point);
-        const QString heading = title.trimmed().isEmpty() ? QStringLiteral("Disk Utility Info") : title.trimmed();
+        const QString heading = title.trimmed().isEmpty() ? QCoreApplication::translate("Ambrosia", "Disk Utility Info") : title.trimmed();
         pdf.setTitle(heading);
 
         QPainter painter(&pdf);
@@ -319,7 +321,7 @@ bool App::makePrintPdf(const QString &title, const QString &subtitle, const QVar
         painter.setFont(makeFont(QStringLiteral("Inter"), 9.0));
         painter.setPen(QColor(QStringLiteral("#6e6e73")));
         painter.drawText(QRectF(area.left(), y, area.width(), 20.0), Qt::AlignRight | Qt::AlignVCenter,
-                         QDateTime::currentDateTime().toString(QStringLiteral("MMM d, yyyy HH:mm")));
+                         kitFormatShortDateTime(QDateTime::currentDateTime()));
         y += 20.0;
         if (!subtitle.trimmed().isEmpty()) {
             painter.setFont(makeFont(QStringLiteral("Inter"), 9.5));
@@ -390,12 +392,12 @@ void App::saveTextFile(const QString &suggestedName, const QString &content)
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Save Disk Info"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Save Disk Info"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setAcceptMode(QFileDialog::AcceptSave);
     dialog->setFileMode(QFileDialog::AnyFile);
     dialog->setDefaultSuffix(QStringLiteral("txt"));
-    dialog->setNameFilters({QStringLiteral("Text Files (*.txt)"), QStringLiteral("All Files (*)")});
+    dialog->setNameFilters({QCoreApplication::translate("Ambrosia", "Text Files (*.txt)"), QCoreApplication::translate("Ambrosia", "All Files (*)")});
     QString dir = QStandardPaths::writableLocation(QStandardPaths::DesktopLocation);
     if (dir.isEmpty() || !QFileInfo(dir).isDir())
         dir = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);

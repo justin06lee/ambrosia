@@ -745,5 +745,61 @@
       <source>View Options</source>
       <translation>خيارات العرض</translation>
     </message>
-  </context>
+      <message>
+        <source>  … %1 additional thread(s) omitted</source>
+        <translation>  … تم حذف %1 من سلاسل العمليات الإضافية</translation>
+    </message>
+    <message>
+        <source>%1 additional open file descriptor(s) omitted</source>
+        <translation>تم حذف %1 من واصفات الملفات المفتوحة الإضافية</translation>
+    </message>
+    <message>
+        <source>Analysis of sampling %1 (pid %2) every 1 millisecond</source>
+        <translation>تحليل عينات %1 (pid %2) كل 1 مللي ثانية</translation>
+    </message>
+    <message>
+        <source>Architecture:     %1</source>
+        <translation>البنية:           %1</translation>
+    </message>
+    <message>
+        <source>Binary Images (%1 shown):</source>
+        <translation>الصور الثنائية (%1 معروضة):</translation>
+    </message>
+    <message>
+        <source>Call graph / threads:</source>
+        <translation>مخطط الاستدعاءات / سلاسل العمليات:</translation>
+    </message>
+    <message>
+        <source>Command:          %1</source>
+        <translation>الأمر:            %1</translation>
+    </message>
+    <message>
+        <source>Date/Time:        %1</source>
+        <translation>التاريخ/الوقت:    %1</translation>
+    </message>
+    <message>
+        <source>Invalid process ID.</source>
+        <translation>معرف عملية غير صالح.</translation>
+    </message>
+    <message>
+        <source>OS Version:       %1 (%2)</source>
+        <translation>إصدار النظام:     %1 (%2)</translation>
+    </message>
+    <message>
+        <source>Path:             %1</source>
+        <translation>المسار:           %1</translation>
+    </message>
+    <message>
+        <source>Process %1 has exited or cannot be read.</source>
+        <translation>انتهت العملية %1 أو تعذرت قراءتها.</translation>
+    </message>
+    <message>
+        <source>Process:          %1 [%2]</source>
+        <translation>العملية:          %1 [%2]</translation>
+    </message>
+    <message>
+        <source>Unknown</source>
+        <translation>غير معروف</translation>
+    </message>
+</context>
 </TS>

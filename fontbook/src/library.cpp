@@ -2,6 +2,7 @@
 
 #include <QChar>
 #include <QCollator>
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -78,8 +79,8 @@ QString named(FcPattern *pattern, const char *object, const char *langObject)
     return first;
 }
 
-// The kind of file, in a Mac's words.
-QString formatName(FcPattern *pattern)
+// The kind of file, in a Mac's words (canonical English key for filtering).
+QString formatRawName(FcPattern *pattern)
 {
     FcChar8 *format = nullptr;
     if (FcPatternGetString(pattern, FC_FONTFORMAT, 0, &format) != FcResultMatch)
@@ -99,6 +100,19 @@ QString formatName(FcPattern *pattern)
     return kind;
 }
 
+QString localizeFormatName(const QString &raw)
+{
+    if (raw == QLatin1String("OpenType PostScript"))
+        return QCoreApplication::translate("Ambrosia", "OpenType PostScript");
+    if (raw == QLatin1String("OpenType TrueType"))
+        return QCoreApplication::translate("Ambrosia", "OpenType TrueType");
+    if (raw == QLatin1String("TrueType"))
+        return QCoreApplication::translate("Ambrosia", "TrueType");
+    if (raw == QLatin1String("PostScript Type 1"))
+        return QCoreApplication::translate("Ambrosia", "PostScript Type 1");
+    return raw;
+}
+
 struct Face {
     QString family;
     QString style;
@@ -106,6 +120,7 @@ struct Face {
     QString postscript;
     QString full;
     QString format;
+    QString formatRaw;
     int index = 0;
     int weight = 80;
     int width = 100;
@@ -130,7 +145,8 @@ Face faceOf(FcPattern *pattern)
         face.postscript = text(value);
     if (FcPatternGetString(pattern, FC_FULLNAME, 0, &value) == FcResultMatch)
         face.full = text(value);
-    face.format = formatName(pattern);
+    face.formatRaw = formatRawName(pattern);
+    face.format = localizeFormatName(face.formatRaw);
     FcPatternGetInteger(pattern, FC_INDEX, 0, &face.index);
     // A variable font's weight is a range, which reads as no integer: the
     // defaults stand then.
@@ -204,9 +220,9 @@ Face faceOf(FcPattern *pattern)
 QString languageName(const QString &code)
 {
     if (code == QLatin1String("zh-cn") || code == QLatin1String("zh-sg"))
-        return QStringLiteral("Chinese, Simplified");
+        return QCoreApplication::translate("Ambrosia", "Chinese, Simplified");
     if (code == QLatin1String("zh-tw") || code == QLatin1String("zh-hk") || code == QLatin1String("zh-mo"))
-        return QStringLiteral("Chinese, Traditional");
+        return QCoreApplication::translate("Ambrosia", "Chinese, Traditional");
     const QLocale locale(QString(code).replace(QLatin1Char('-'), QLatin1Char('_')));
     if (locale.language() == QLocale::C || locale.language() == QLocale::AnyLanguage)
         return {};
@@ -252,12 +268,12 @@ QString embedding(FT_Face face)
         return {};
     const int type = os2->fsType & 0x000F;
     if (type & 0x2)
-        return QStringLiteral("Restricted License embedding. This font must not be modified, embedded or exchanged in any manner without first obtaining permission of the legal owner.");
+        return QCoreApplication::translate("Ambrosia", "Restricted License embedding. This font must not be modified, embedded or exchanged in any manner without first obtaining permission of the legal owner.");
     if (type & 0x4)
-        return QStringLiteral("Preview and print embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font must be opened read-only.");
+        return QCoreApplication::translate("Ambrosia", "Preview and print embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font must be opened read-only.");
     if (type & 0x8)
-        return QStringLiteral("Editable embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font may be edited.");
-    return QStringLiteral("Installable embedding. This font may be embedded in documents and permanently installed on the remote system.");
+        return QCoreApplication::translate("Ambrosia", "Editable embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font may be edited.");
+    return QCoreApplication::translate("Ambrosia", "Installable embedding. This font may be embedded in documents and permanently installed on the remote system.");
 }
 
 // The same bytes in both files (bounded to real font file sizes).
@@ -597,6 +613,7 @@ void Library::refresh()
             {QStringLiteral("mono"), plain->mono},
             {QStringLiteral("color"), plain->color},
             {QStringLiteral("format"), plain->format},
+            {QStringLiteral("formatRaw"), plain->formatRaw},
             {QStringLiteral("scripts"), plain->scripts},
             {QStringLiteral("first"), plain->first},
             {QStringLiteral("langs"), plain->langs},
@@ -878,7 +895,7 @@ QVariantMap Library::inspect(const QUrl &url)
     if (!fi.exists() || !fi.isFile() || fi.size() == 0)
         return result;
     if (fi.size() > kMaxFontBytes) {
-        result.insert(QStringLiteral("error"), QStringLiteral("“%1” is too large for Font Book to read.").arg(fi.fileName()));
+        result.insert(QStringLiteral("error"), QCoreApplication::translate("Ambrosia", "“%1” is too large for Font Book to read.").arg(fi.fileName()));
         return result;
     }
     FcFontSet *set = FcFontSetCreate();
@@ -1104,16 +1121,16 @@ QVariantMap Library::validate(const QStringList &files) const
         };
         constexpr qint64 kMaxFontBytes = 128ll * 1024 * 1024;
         if (!fi.exists() || !fi.isReadable() || fi.size() == 0 || !isRegularPath(path)) {
-            addError(QStringLiteral("Font file is missing, unreadable, or empty."));
+            addError(QCoreApplication::translate("Ambrosia", "Font file is missing, unreadable, or empty."));
         } else if (fi.size() > kMaxFontBytes) {
-            addError(QStringLiteral("Font file is too large to validate."));
+            addError(QCoreApplication::translate("Ambrosia", "Font file is too large to validate."));
         } else if (!freetype()) {
-            addError(QStringLiteral("FreeType library failed to initialize."));
+            addError(QCoreApplication::translate("Ambrosia", "FreeType library failed to initialize."));
         } else {
             FT_Face face0 = nullptr;
             const FT_Error err0 = FT_New_Face(freetype(), QFile::encodeName(path).constData(), 0, &face0);
             if (err0 != 0 || !face0) {
-                addError(QStringLiteral("Font table structure is unreadable or corrupt (FreeType error %1).").arg(err0));
+                addError(QCoreApplication::translate("Ambrosia", "Font table structure is unreadable or corrupt (FreeType error %1).").arg(err0));
             } else {
                 const FT_Long numFaces = std::max<FT_Long>(1, std::min<FT_Long>(face0->num_faces, 64));
                 family = QString::fromUtf8(face0->family_name ? face0->family_name : "");
@@ -1124,30 +1141,30 @@ QVariantMap Library::validate(const QStringList &files) const
                         face = nullptr;
                         const FT_Error subErr = FT_New_Face(freetype(), QFile::encodeName(path).constData(), fiIdx, &face);
                         if (subErr != 0 || !face) {
-                            addError(QStringLiteral("Collection face %1 is unreadable (FreeType error %2).").arg(fiIdx).arg(subErr));
+                            addError(QCoreApplication::translate("Ambrosia", "Collection face %1 is unreadable (FreeType error %2).").arg(fiIdx).arg(subErr));
                             continue;
                         }
                     }
                     if (face->num_glyphs <= 0)
-                        addError(QStringLiteral("Font contains no glyphs."));
+                        addError(QCoreApplication::translate("Ambrosia", "Font contains no glyphs."));
                     if (FT_IS_SCALABLE(face) && face->units_per_EM == 0)
-                        addError(QStringLiteral("Invalid units-per-EM in font header."));
+                        addError(QCoreApplication::translate("Ambrosia", "Invalid units-per-EM in font header."));
                     if (FT_IS_SFNT(face)) {
                         if (!FT_Get_Sfnt_Table(face, FT_SFNT_HEAD))
-                            addError(QStringLiteral("Missing required 'head' SFNT table."));
+                            addError(QCoreApplication::translate("Ambrosia", "Missing required 'head' SFNT table."));
                         if (!FT_Get_Sfnt_Table(face, FT_SFNT_MAXP))
-                            addError(QStringLiteral("Missing required 'maxp' SFNT table."));
+                            addError(QCoreApplication::translate("Ambrosia", "Missing required 'maxp' SFNT table."));
                         if (!FT_Get_Sfnt_Table(face, FT_SFNT_HHEA))
-                            addWarning(QStringLiteral("Missing horizontal header ('hhea') table."));
+                            addWarning(QCoreApplication::translate("Ambrosia", "Missing horizontal header ('hhea') table."));
                         if (!FT_Get_Sfnt_Table(face, FT_SFNT_POST))
-                            addWarning(QStringLiteral("Missing PostScript ('post') table."));
+                            addWarning(QCoreApplication::translate("Ambrosia", "Missing PostScript ('post') table."));
                         if (FT_Get_Sfnt_Name_Count(face) == 0)
-                            addWarning(QStringLiteral("Missing 'name' table entries."));
+                            addWarning(QCoreApplication::translate("Ambrosia", "Missing 'name' table entries."));
                     }
                     if (!face->family_name || face->family_name[0] == '\0')
-                        addWarning(QStringLiteral("Font does not declare a family name."));
+                        addWarning(QCoreApplication::translate("Ambrosia", "Font does not declare a family name."));
                     if (FT_Select_Charmap(face, FT_ENCODING_UNICODE) != 0)
-                        addWarning(QStringLiteral("No Unicode character map (cmap) found."));
+                        addWarning(QCoreApplication::translate("Ambrosia", "No Unicode character map (cmap) found."));
                     if (fiIdx > 0)
                         FT_Done_Face(face);
                 }

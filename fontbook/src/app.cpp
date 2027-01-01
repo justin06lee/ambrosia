@@ -8,6 +8,7 @@
 #include "../../kit/kwin_compat.h"
 
 #include <QClipboard>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -194,14 +195,14 @@ void App::chooseFonts()
     if (m_choosing)
         return;
     m_choosing = true;
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Add Fonts"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Add Fonts"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::ExistingFiles);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Open"));
+    dialog->setLabelText(QFileDialog::Accept, QCoreApplication::translate("Ambrosia", "Open"));
     dialog->setMimeTypeFilters({QStringLiteral("font/ttf"), QStringLiteral("font/otf"), QStringLiteral("font/collection"),
                                 QStringLiteral("application/x-font-type1"), QStringLiteral("application/octet-stream")});
-    dialog->setNameFilters({QStringLiteral("Fonts (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)"), QStringLiteral("All Files (*)")});
+    dialog->setNameFilters({QCoreApplication::translate("Ambrosia", "Fonts (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)"), QCoreApplication::translate("Ambrosia", "All Files (*)")});
     const QStringList downloads = QStandardPaths::standardLocations(QStandardPaths::DownloadLocation);
     if (!downloads.isEmpty() && QFileInfo(downloads.first()).isDir())
         dialog->setDirectory(downloads.first());
@@ -265,12 +266,12 @@ void App::exportFonts(QQuickWindow *window, const QString &name, const QStringLi
     if (folderName.isEmpty() || folderName == QLatin1String(".") || folderName == QLatin1String(".."))
         folderName = QStringLiteral("Fonts");
 
-    auto *dialog = new QFileDialog(nullptr, QStringLiteral("Export Fonts"));
+    auto *dialog = new QFileDialog(nullptr, QCoreApplication::translate("Ambrosia", "Export Fonts"));
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->setFileMode(QFileDialog::Directory);
     dialog->setOption(QFileDialog::ShowDirsOnly, true);
     dialog->setAcceptMode(QFileDialog::AcceptOpen);
-    dialog->setLabelText(QFileDialog::Accept, QStringLiteral("Export"));
+    dialog->setLabelText(QFileDialog::Accept, QCoreApplication::translate("Ambrosia", "Export"));
     const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
     dialog->setDirectory((!docs.isEmpty() && QFileInfo(docs).isDir()) ? docs : QDir::homePath());
     connect(dialog, &QFileDialog::fileSelected, this, [this, folderName, files](const QString &baseDir) {
@@ -300,7 +301,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     {
     QPdfWriter writer(tmpDest);
     writer.setResolution(72);
-    const QString title = model.value(QStringLiteral("title"), QStringLiteral("Font Book")).toString();
+    const QString title = model.value(QStringLiteral("title"), QCoreApplication::translate("Ambrosia", "Font Book")).toString();
     writer.setTitle(title);
     writer.setCreator(QStringLiteral("Ambrosia Font Book"));
     writer.setPageLayout(QPageLayout(QPageSize(pagePts, QPageSize::Point),
@@ -339,7 +340,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QColor(QStringLiteral("#777777")));
         painter.drawText(QRectF(body.right() - 130.0, body.top(), 130.0, 26.0),
                          Qt::AlignRight | Qt::AlignVCenter,
-                         num > 1 ? QStringLiteral("Page %1").arg(num) : subtitle);
+                         num > 1 ? QCoreApplication::translate("Ambrosia", "Page %1").arg(num) : subtitle);
 
         painter.setPen(QPen(QColor(QStringLiteral("#dcdcdc")), 0.6));
         painter.drawLine(QPointF(body.left(), body.top() + 30.0), QPointF(body.right(), body.top() + 30.0));
@@ -348,7 +349,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         painter.setPen(QColor(QStringLiteral("#888888")));
         painter.drawText(QRectF(body.left(), H - margin + 8.0, body.width(), 14.0),
                          Qt::AlignRight | Qt::AlignVCenter,
-                         QStringLiteral("Font Book · Printed %1").arg(printedAt));
+                         QCoreApplication::translate("Ambrosia", "Font Book · Printed %1").arg(printedAt));
     };
 
     const QString mode = model.value(QStringLiteral("mode"), QStringLiteral("waterfall")).toString();
@@ -358,13 +359,13 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         const QString specimen = model.value(QStringLiteral("specimen")).toString();
         const QString sample = model.value(QStringLiteral("sample")).toString();
 
-        drawHeaderFooter(1, styleName.isEmpty() ? QStringLiteral("Specimen") : styleName);
+        drawHeaderFooter(1, styleName.isEmpty() ? QCoreApplication::translate("Ambrosia", "Specimen") : styleName);
         qreal y = body.top() + 42.0;
 
         // Alphabet specimen block
         painter.setFont(makeUiFont(8.5, QFont::DemiBold));
         painter.setPen(QColor(QStringLiteral("#777777")));
-        painter.drawText(QRectF(body.left(), y, body.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("ALPHABET"));
+        painter.drawText(QRectF(body.left(), y, body.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, QCoreApplication::translate("Ambrosia", "ALPHABET"));
         y += 18.0;
 
         QFont specFont(family);
@@ -384,7 +385,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         // Waterfall sizes
         painter.setFont(makeUiFont(8.5, QFont::DemiBold));
         painter.setPen(QColor(QStringLiteral("#777777")));
-        painter.drawText(QRectF(body.left(), y, body.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("WATERFALL"));
+        painter.drawText(QRectF(body.left(), y, body.width(), 14.0), Qt::AlignLeft | Qt::AlignVCenter, QCoreApplication::translate("Ambrosia", "WATERFALL"));
         y += 20.0;
 
         const QList<qreal> sizes = {9.0, 11.0, 14.0, 18.0, 24.0, 32.0, 44.0};
@@ -415,7 +416,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
     } else {
 
     // Catalog mode: list every typeface with a specimen line
-    drawHeaderFooter(1, QStringLiteral("Catalog"));
+    drawHeaderFooter(1, QCoreApplication::translate("Ambrosia", "Catalog"));
     qreal y = body.top() + 42.0;
     const QVariantList items = model.value(QStringLiteral("items")).toList();
     for (const QVariant &var : items) {
@@ -429,7 +430,7 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         if (y + blockH > body.bottom() - 8.0) {
             writer.newPage();
             ++pageNum;
-            drawHeaderFooter(pageNum, QStringLiteral("Catalog"));
+            drawHeaderFooter(pageNum, QCoreApplication::translate("Ambrosia", "Catalog"));
             y = body.top() + 42.0;
         }
 

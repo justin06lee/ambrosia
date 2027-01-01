@@ -2449,4 +2449,63 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
         }
     });
+
+    test("Round AII: Wave 3 utility apps (Disk Utility, Activity Monitor, Font Book) + permanent OS-wide 15-app & kit/ C++ runtime localization guard", () => {
+        // Verify Wave 3 key markers & canonical filter preservation
+        expect(readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8")).toContain('QCoreApplication::translate("Ambrosia", "Operation successful.")');
+        expect(readFileSync(join(ROOT, "disk-utility/src/disks.cpp"), "utf8")).toContain('QCoreApplication::translate("Ambrosia", "The volume appears to be OK.")');
+        expect(readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8")).toContain('QCoreApplication::translate("Ambrosia", "AC Power")');
+        expect(readFileSync(join(ROOT, "activity-monitor/src/sampler.cpp"), "utf8")).toContain('QCoreApplication::translate("Ambrosia", "Invalid process ID.")');
+        const fbLib = readFileSync(join(ROOT, "fontbook/src/library.cpp"), "utf8");
+        expect(fbLib).toContain('QCoreApplication::translate("Ambrosia", "OpenType PostScript")');
+        expect(fbLib).toContain('QCoreApplication::translate("Ambrosia", "Installable embedding.');
+        expect(fbLib).toContain('{QStringLiteral("formatRaw"), plain->formatRaw}');
+        expect(readFileSync(join(ROOT, "fontbook/qml/fontbook.mjs"), "utf8")).toContain("family.formatRaw || family.format");
+
+        // Permanent OS-wide guard across ALL 15 native apps + shared kit/:
+        // 1) Every single domain must have active C++ localization calls (none left at 0).
+        // 2) Every C++ tr()/translate()/QT_TRANSLATE_NOOP() string must exist 1:1 in BOTH _ko.ts and _ar.ts.
+        const cppDomains: Record<string, string> = {
+            kit: "kit",
+            files: "files/src",
+            settings: "settings/src",
+            preview: "preview-app/src",
+            textedit: "textedit/src",
+            notes: "notes/src",
+            calendar: "calendar/src",
+            reminders: "reminders/src",
+            calculator: "calculator/src",
+            mail: "mail/src",
+            messages: "messages/src",
+            photos: "photos/src",
+            music: "music/src",
+            "disk-utility": "disk-utility/src",
+            "activity-monitor": "activity-monitor/src",
+            fontbook: "fontbook/src",
+        };
+        const unesc = (s: string) => s.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+
+        for (const [domain, relDir] of Object.entries(cppDomains)) {
+            const dir = join(ROOT, relDir);
+            const entries = readdirSync(dir).filter(f => f.endsWith(".cpp") || f.endsWith(".h"));
+            const keys = new Set<string>();
+            for (const f of entries) {
+                const src = readFileSync(join(dir, f), "utf8");
+                for (const m of src.matchAll(/\b(?:tr|trInfo|trDoc|trKind)\(\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(unesc(m[1]!));
+                for (const m of src.matchAll(/QCoreApplication::translate\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(unesc(m[1]!));
+                for (const m of src.matchAll(/QT_TRANSLATE_NOOP\(\s*"[^"]+"\s*,\s*"((?:\\.|[^"\\])*)"\s*\)/g))
+                    keys.add(unesc(m[1]!));
+            }
+            expect(keys.size, `${domain} (${relDir}) must have active C++ localization calls`).toBeGreaterThan(0);
+            const ko = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ko.ts`)).map(e => e.source));
+            const ar = new Set(parseTsCatalog(join(ROOT, `translations/ambrosia-${domain}_ar.ts`)).map(e => e.source));
+            // Apps also inherit kit/ catalog at runtime, so check app's own catalog (kit/ checks ambrosia-kit).
+            const missingKo = [...keys].filter(k => !ko.has(k));
+            const missingAr = [...keys].filter(k => !ar.has(k));
+            expect(missingKo, `${domain} KO missing C++ keys: ${missingKo.join(", ")}`).toEqual([]);
+            expect(missingAr, `${domain} AR missing C++ keys: ${missingAr.join(", ")}`).toEqual([]);
+        }
+    });
 });

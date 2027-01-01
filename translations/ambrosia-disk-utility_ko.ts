@@ -1011,5 +1011,621 @@
       <source>Would you like to restore to “%1”?</source>
       <translation>‘%1’에 복원하겠습니까?</translation>
     </message>
-  </context>
+      <message>
+        <source>All Files (*)</source>
+        <translation>모든 파일 (*)</translation>
+    </message>
+    <message>
+        <source>An encrypted volume and new passphrase are required.</source>
+        <translation>암호화된 볼륨과 새로운 암호가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>Apple Disk Image (UDIF DMG)</source>
+        <translation>Apple 디스크 이미지(UDIF DMG)</translation>
+    </message>
+    <message>
+        <source>Authentication cancelled.</source>
+        <translation>인증이 취소되었습니다.</translation>
+    </message>
+    <message>
+        <source>Both source and target must be specified.</source>
+        <translation>소스와 대상을 모두 지정해야 합니다.</translation>
+    </message>
+    <message>
+        <source>Btrfs Filesystem Image</source>
+        <translation>Btrfs 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>Btrfs Snapshot</source>
+        <translation>Btrfs 스냅샷</translation>
+    </message>
+    <message>
+        <source>Cannot restore a disk image onto itself.</source>
+        <translation>디스크 이미지를 자체에 복원할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Cannot verify whether restore image resides on target disk.</source>
+        <translation>복원 이미지가 대상 디스크에 있는지 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Cannot verify whether source device overlaps target.</source>
+        <translation>소스 기기가 대상과 겹치는지 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Checking ext filesystem on %1 with e2fsck…</source>
+        <translation>e2fsck로 %1의 ext 파일 시스템 확인 중…</translation>
+    </message>
+    <message>
+        <source>Checksum verified successfully (%1 bytes read with 0 errors).</source>
+        <translation>체크섬 확인 완료(%1바이트 읽음, 오류 0건).</translation>
+    </message>
+    <message>
+        <source>Choose a Folder</source>
+        <translation>폴더 선택</translation>
+    </message>
+    <message>
+        <source>Completed transfer of %1 bytes.</source>
+        <translation>%1바이트 전송을 완료했습니다.</translation>
+    </message>
+    <message>
+        <source>Compressing %1 → %2 with zstd…</source>
+        <translation>zstd로 %1 → %2 압축 중…</translation>
+    </message>
+    <message>
+        <source>Computer</source>
+        <translation>컴퓨터</translation>
+    </message>
+    <message>
+        <source>Conversion failed (exit code %1).</source>
+        <translation>변환 실패(종료 코드 %1).</translation>
+    </message>
+    <message>
+        <source>Converting %1 → %2 (%3)…</source>
+        <translation>%1 → %2(%3) 변환 중…</translation>
+    </message>
+    <message>
+        <source>Converting Disk Image</source>
+        <translation>디스크 이미지 변환 중</translation>
+    </message>
+    <message>
+        <source>Copied %1 MB of %2 MB…</source>
+        <translation>%2 MB 중 %1 MB 복사됨…</translation>
+    </message>
+    <message>
+        <source>Copied %1 MB…</source>
+        <translation>%1 MB 복사됨…</translation>
+    </message>
+    <message>
+        <source>Could not determine source volume size.</source>
+        <translation>소스 볼륨 크기를 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not determine target volume size.</source>
+        <translation>대상 볼륨 크기를 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not finalize converted disk image at %1.</source>
+        <translation>%1에서 변환된 디스크 이미지를 마무리할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Could not finalize image at %1: %2</source>
+        <translation>%1에서 이미지를 마무리할 수 없음: %2</translation>
+    </message>
+    <message>
+        <source>Could not inspect restore image: %1</source>
+        <translation>복원 이미지를 검사할 수 없음: %1</translation>
+    </message>
+    <message>
+        <source>Could not open restore image: %1</source>
+        <translation>복원 이미지를 열 수 없음: %1</translation>
+    </message>
+    <message>
+        <source>Could not write converted disk image to %1.</source>
+        <translation>%1에 변환된 디스크 이미지를 기록할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Creating Disk Image from “%1”</source>
+        <translation>“%1”에서 디스크 이미지 생성 중</translation>
+    </message>
+    <message>
+        <source>Creating ISO 9660 image at %1…</source>
+        <translation>%1에 ISO 9660 이미지 생성 중…</translation>
+    </message>
+    <message>
+        <source>Creating compressed SquashFS image at %1…</source>
+        <translation>%1에 압축된 SquashFS 이미지 생성 중…</translation>
+    </message>
+    <message>
+        <source>Creating partition %1 of %2: “%3” (%4)…</source>
+        <translation>파티션 %1/%2 생성 중: “%3”(%4)…</translation>
+    </message>
+    <message>
+        <source>Creating the partition map.</source>
+        <translation>파티션 맵 생성 중.</translation>
+    </message>
+    <message>
+        <source>Decompressing %1 → %2…</source>
+        <translation>%1 → %2 압축 해제 중…</translation>
+    </message>
+    <message>
+        <source>Destination image cannot be saved inside the source folder.</source>
+        <translation>대상 이미지를 소스 폴더 내부에 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Destination must be a different file.</source>
+        <translation>대상은 다른 파일이어야 합니다.</translation>
+    </message>
+    <message>
+        <source>Destination must be a regular file path.</source>
+        <translation>대상은 일반 파일 경로여야 합니다.</translation>
+    </message>
+    <message>
+        <source>Destination: %1</source>
+        <translation>대상: %1</translation>
+    </message>
+    <message>
+        <source>Destination: %1 (%2)</source>
+        <translation>대상: %1(%2)</translation>
+    </message>
+    <message>
+        <source>Disk Images (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)</source>
+        <translation>디스크 이미지 (*.iso *.img *.raw *.dmg *.qcow2 *.vmdk *.vdi)</translation>
+    </message>
+    <message>
+        <source>Disk Utility Info</source>
+        <translation>디스크 유틸리티 정보</translation>
+    </message>
+    <message>
+        <source>Disk image converted.</source>
+        <translation>디스크 이미지가 변환되었습니다.</translation>
+    </message>
+    <message>
+        <source>Disk image created.</source>
+        <translation>디스크 이미지가 생성되었습니다.</translation>
+    </message>
+    <message>
+        <source>Disk image must be a regular file.</source>
+        <translation>디스크 이미지는 일반 파일이어야 합니다.</translation>
+    </message>
+    <message>
+        <source>Disk image not found: %1</source>
+        <translation>디스크 이미지를 찾을 수 없음: %1</translation>
+    </message>
+    <message>
+        <source>Disk image size must be between 1 MB and 1 PB.</source>
+        <translation>디스크 이미지 크기는 1 MB에서 1 PB 사이여야 합니다.</translation>
+    </message>
+    <message>
+        <source>Eject the disk image before resizing it.</source>
+        <translation>크기를 조절하기 전에 디스크 이미지를 추출하십시오.</translation>
+    </message>
+    <message>
+        <source>Encryption: LUKS2.</source>
+        <translation>암호화: LUKS2.</translation>
+    </message>
+    <message>
+        <source>Erase process has failed.</source>
+        <translation>지우기 과정에 실패했습니다.</translation>
+    </message>
+    <message>
+        <source>Erase process is complete.</source>
+        <translation>지우기 과정이 완료되었습니다.</translation>
+    </message>
+    <message>
+        <source>Erasing “%1” (%2) and creating “%3”</source>
+        <translation>“%1”(%2) 지우기 및 “%3” 생성 중</translation>
+    </message>
+    <message>
+        <source>Erasing “%1” and creating “%2”</source>
+        <translation>“%1” 지우기 및 “%2” 생성 중</translation>
+    </message>
+    <message>
+        <source>FAT Filesystem Image</source>
+        <translation>FAT 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>FAT32 Filesystem Image</source>
+        <translation>FAT32 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>Failed to duplicate file descriptors for block copy.</source>
+        <translation>블록 복사을 위한 파일 설명자를 복제하지 못했습니다.</translation>
+    </message>
+    <message>
+        <source>Filesystem check failed to start (image was not modified): %1</source>
+        <translation>파일 시스템 확인을 시작하지 못했습니다(이미지가 수정되지 않음): %1</translation>
+    </message>
+    <message>
+        <source>First Aid needs an administrator’s leave to check this volume.</source>
+        <translation>검사/복구가 이 볼륨을 확인하려면 관리자 권한이 필요합니다.</translation>
+    </message>
+    <message>
+        <source>First Aid process has failed.</source>
+        <translation>검사/복구 과정에 실패했습니다.</translation>
+    </message>
+    <message>
+        <source>First Aid process is complete.</source>
+        <translation>검사/복구 과정이 완료되었습니다.</translation>
+    </message>
+    <message>
+        <source>Format: %1 (%2 bytes)</source>
+        <translation>포맷: %1(%2바이트)</translation>
+    </message>
+    <message>
+        <source>Formatting as %1.</source>
+        <translation>%1(으)로 포맷 중.</translation>
+    </message>
+    <message>
+        <source>GUID Partition Table (GPT)</source>
+        <translation>GUID 파티션 테이블(GPT)</translation>
+    </message>
+    <message>
+        <source>Growing %1 from %2 to %3 bytes…</source>
+        <translation>%1의 크기를 %2바이트에서 %3바이트로 확장 중…</translation>
+    </message>
+    <message>
+        <source>Gzip Compressed Image</source>
+        <translation>Gzip 압축 이미지</translation>
+    </message>
+    <message>
+        <source>ISO 9660 Optical Image</source>
+        <translation>ISO 9660 광학 이미지</translation>
+    </message>
+    <message>
+        <source>If possible back up the data on this volume. Click Done to continue.</source>
+        <translation>가능하면 이 볼륨의 데이터를 백업하십시오. 계속하려면 완료를 클릭하십시오.</translation>
+    </message>
+    <message>
+        <source>Image scanned (%1, %2 bytes) and ready for block restore.</source>
+        <translation>이미지 스캔 완료(%1, %2바이트), 블록 복원 준비됨.</translation>
+    </message>
+    <message>
+        <source>Image verified.</source>
+        <translation>이미지 확인 완료.</translation>
+    </message>
+    <message>
+        <source>Image: %1</source>
+        <translation>이미지: %1</translation>
+    </message>
+    <message>
+        <source>Invalid partition offset or size.</source>
+        <translation>유효하지 않은 파티션 오프셋 또는 크기입니다.</translation>
+    </message>
+    <message>
+        <source>LUKS Encrypted Disk Image</source>
+        <translation>LUKS 암호화 디스크 이미지</translation>
+    </message>
+    <message>
+        <source>Linux ext2/ext3/ext4 Filesystem Image</source>
+        <translation>Linux ext2/ext3/ext4 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>Master Boot Record (MBR)</source>
+        <translation>마스터 부트 레코드(MBR)</translation>
+    </message>
+    <message>
+        <source>NTFS Filesystem Image</source>
+        <translation>NTFS 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>No destination path specified.</source>
+        <translation>대상 경로가 지정되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>No disk image creation tool (mke2fs, xorriso, mksquashfs) found.</source>
+        <translation>디스크 이미지 생성 도구(mke2fs, xorriso, mksquashfs)를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>No disk image was selected.</source>
+        <translation>선택된 디스크 이미지가 없습니다.</translation>
+    </message>
+    <message>
+        <source>No partitions specified.</source>
+        <translation>지정된 파티션이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Only unpartitioned ext2/ext3/ext4 disk images can be resized.</source>
+        <translation>파티션되지 않은 ext2/ext3/ext4 디스크 이미지만 크기를 조절할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>열기</translation>
+    </message>
+    <message>
+        <source>Open Disk Image</source>
+        <translation>디스크 이미지 열기</translation>
+    </message>
+    <message>
+        <source>Opening %1 for backup…</source>
+        <translation>백업을 위해 %1 열기 중…</translation>
+    </message>
+    <message>
+        <source>Opening a disk image needs an administrator’s leave.</source>
+        <translation>디스크 이미지를 열려면 관리자 권한이 필요합니다.</translation>
+    </message>
+    <message>
+        <source>Operation failed.</source>
+        <translation>작업에 실패했습니다.</translation>
+    </message>
+    <message>
+        <source>Operation successful.</source>
+        <translation>작업이 성공했습니다.</translation>
+    </message>
+    <message>
+        <source>Partitioned disk images (GPT) cannot be resized automatically.</source>
+        <translation>파티션된 디스크 이미지(GPT)는 자동으로 크기를 조절할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Partitioned disk images (MBR) cannot be resized automatically.</source>
+        <translation>파티션된 디스크 이미지(MBR)는 자동으로 크기를 조절할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Passphrase changed successfully.</source>
+        <translation>암호가 성공적으로 변경되었습니다.</translation>
+    </message>
+    <message>
+        <source>Populating ext4 disk image (%1 bytes) at %2…</source>
+        <translation>%2에 ext4 디스크 이미지(%1바이트) 채우는 중…</translation>
+    </message>
+    <message>
+        <source>Preparing target volume for restore…</source>
+        <translation>복원을 위해 대상 볼륨 준비 중…</translation>
+    </message>
+    <message>
+        <source>Process exited with code %1.</source>
+        <translation>프로세스가 코드 %1(으)로 종료되었습니다.</translation>
+    </message>
+    <message>
+        <source>QEMU Copy-On-Write (QCOW2) Image</source>
+        <translation>QEMU Copy-On-Write(QCOW2) 이미지</translation>
+    </message>
+    <message>
+        <source>Raw Disk Image</source>
+        <translation>원본 디스크 이미지</translation>
+    </message>
+    <message>
+        <source>Read error: %1</source>
+        <translation>읽기 오류: %1</translation>
+    </message>
+    <message>
+        <source>Repairing file system.</source>
+        <translation>파일 시스템 복구 중.</translation>
+    </message>
+    <message>
+        <source>Resizing requires e2fsck and resize2fs (e2fsprogs), which are not installed.</source>
+        <translation>크기를 조절하려면 e2fsck 및 resize2fs(e2fsprogs)가 필요하지만 설치되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Restore image (%1 bytes) is larger than target volume (%2 bytes).</source>
+        <translation>복원 이미지(%1바이트)가 대상 볼륨(%2바이트)보다 큽니다.</translation>
+    </message>
+    <message>
+        <source>Restore image is empty.</source>
+        <translation>복원 이미지가 비어 있습니다.</translation>
+    </message>
+    <message>
+        <source>Restore image is located on the target volume.</source>
+        <translation>복원 이미지가 대상 볼륨에 있습니다.</translation>
+    </message>
+    <message>
+        <source>Restore image must be a regular file.</source>
+        <translation>복원 이미지는 일반 파일이어야 합니다.</translation>
+    </message>
+    <message>
+        <source>Restoring image %1 (%2 bytes)…</source>
+        <translation>이미지 %1(%2바이트) 복원 중…</translation>
+    </message>
+    <message>
+        <source>Restoring the original state found as mounted.</source>
+        <translation>마운트된 원래 상태로 복원 중.</translation>
+    </message>
+    <message>
+        <source>Save Disk Info</source>
+        <translation>디스크 정보 저장</translation>
+    </message>
+    <message>
+        <source>Scan complete.</source>
+        <translation>스캔 완료.</translation>
+    </message>
+    <message>
+        <source>Scanning “%1” for Restore</source>
+        <translation>복원을 위해 “%1” 스캔 중</translation>
+    </message>
+    <message>
+        <source>Security level: zero-overwrite (pass %1).</source>
+        <translation>보안 수준: 0 덮어쓰기(%1회).</translation>
+    </message>
+    <message>
+        <source>Selected item is not backed by a writable disk image file.</source>
+        <translation>선택한 항목이 쓰기 가능한 디스크 이미지 파일에 연결되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Shrinking disk images is not supported because truncating the file would corrupt the filesystem inside it.</source>
+        <translation>파일을 잘라내면 내부 파일 시스템이 손상될 수 있으므로 디스크 이미지 축소는 지원되지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Source and target overlap on the same disk.</source>
+        <translation>소스와 대상이 같은 디스크에서 겹칩니다.</translation>
+    </message>
+    <message>
+        <source>Source and target volumes cannot be the same.</source>
+        <translation>소스와 대상 볼륨은 같을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Source device and destination path must be specified.</source>
+        <translation>소스 기기와 대상 경로를 지정해야 합니다.</translation>
+    </message>
+    <message>
+        <source>Source disk image file does not exist.</source>
+        <translation>소스 디스크 이미지 파일이 존재하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Source folder does not exist.</source>
+        <translation>소스 폴더가 존재하지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Source folder exceeds maximum disk image size.</source>
+        <translation>소스 폴더가 최대 디스크 이미지 크기를 초과합니다.</translation>
+    </message>
+    <message>
+        <source>Source folder has too many files for a single ext4 disk image.</source>
+        <translation>소스 폴더에 단일 ext4 디스크 이미지에 담기에는 파일이 너무 많습니다.</translation>
+    </message>
+    <message>
+        <source>Source volume (%1 bytes) is larger than target volume (%2 bytes).</source>
+        <translation>소스 볼륨(%1바이트)이 대상 볼륨(%2바이트)보다 큽니다.</translation>
+    </message>
+    <message>
+        <source>Source: %1</source>
+        <translation>소스: %1</translation>
+    </message>
+    <message>
+        <source>SquashFS Compressed Image</source>
+        <translation>SquashFS 압축 이미지</translation>
+    </message>
+    <message>
+        <source>Streaming block data from source volume…</source>
+        <translation>소스 볼륨에서 블록 데이터 스트리밍 중…</translation>
+    </message>
+    <message>
+        <source>Sync error: %1</source>
+        <translation>동기화 오류: %1</translation>
+    </message>
+    <message>
+        <source>Text Files (*.txt)</source>
+        <translation>텍스트 파일 (*.txt)</translation>
+    </message>
+    <message>
+        <source>The disk couldn’t be unmounted because it is in use. Quit the apps using it and try again.</source>
+        <translation>디스크가 사용 중이므로 마운트 해제할 수 없습니다. 사용 중인 앱을 종료하고 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>The disk image is already that size.</source>
+        <translation>디스크 이미지가 이미 해당 크기입니다.</translation>
+    </message>
+    <message>
+        <source>The disk image’s file couldn’t be made there.</source>
+        <translation>디스크 이미지 파일을 해당 위치에 생성할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The file system could not be verified.</source>
+        <translation>파일 시스템을 확인할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The image file was grown from %1 to %2 bytes, but resize2fs failed (exit code %3). The file was left at %2 bytes to avoid corrupting the filesystem.</source>
+        <translation>이미지 파일 크기가 %1바이트에서 %2바이트로 커졌지만 resize2fs에 실패했습니다(종료 코드 %3). 파일 시스템 손상을 방지하기 위해 파일 크기를 %2바이트로 유지했습니다.</translation>
+    </message>
+    <message>
+        <source>The volume appears to be OK.</source>
+        <translation>볼륨이 정상인 것 같습니다.</translation>
+    </message>
+    <message>
+        <source>The volume could not be repaired.</source>
+        <translation>볼륨을 복구할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The volume couldn’t be unmounted because it is in use. Quit the apps using it and try again.</source>
+        <translation>볼륨이 사용 중이므로 마운트 해제할 수 없습니다. 사용 중인 앱을 종료하고 다시 시도하십시오.</translation>
+    </message>
+    <message>
+        <source>The volume was found corrupt and needs to be repaired.</source>
+        <translation>볼륨이 손상되어 복구가 필요합니다.</translation>
+    </message>
+    <message>
+        <source>The volume was repaired successfully.</source>
+        <translation>볼륨이 성공적으로 복구되었습니다.</translation>
+    </message>
+    <message>
+        <source>UDisks2 did not return a readable source descriptor.</source>
+        <translation>UDisks2가 읽을 수 있는 소스 설명자를 반환하지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>UDisks2 did not return a writable target descriptor.</source>
+        <translation>UDisks2가 쓰기 가능한 대상 설명자를 반환하지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>Unmounting disk.</source>
+        <translation>디스크 마운트 해제 중.</translation>
+    </message>
+    <message>
+        <source>Unmounting existing volumes and creating %1 partition map…</source>
+        <translation>기존 볼륨을 마운트 해제하고 %1 파티션 맵을 생성하는 중…</translation>
+    </message>
+    <message>
+        <source>VMware Virtual Disk (VMDK)</source>
+        <translation>VMware 가상 디스크(VMDK)</translation>
+    </message>
+    <message>
+        <source>Verified %1 MB of %2 MB…</source>
+        <translation>%2 MB 중 %1 MB 확인됨…</translation>
+    </message>
+    <message>
+        <source>Verifying file system.</source>
+        <translation>파일 시스템 확인 중.</translation>
+    </message>
+    <message>
+        <source>Verifying readability and computing SHA-256 checksum…</source>
+        <translation>읽기 가능 여부 확인 및 SHA-256 체크섬 계산 중…</translation>
+    </message>
+    <message>
+        <source>Verifying “%1”</source>
+        <translation>“%1” 확인 중</translation>
+    </message>
+    <message>
+        <source>VirtualBox Disk Image (VDI)</source>
+        <translation>VirtualBox 디스크 이미지(VDI)</translation>
+    </message>
+    <message>
+        <source>Volume could not be unmounted.</source>
+        <translation>볼륨을 마운트 해제할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Volume was successfully unmounted.</source>
+        <translation>볼륨이 성공적으로 마운트 해제되었습니다.</translation>
+    </message>
+    <message>
+        <source>Write error: %1</source>
+        <translation>쓰기 오류: %1</translation>
+    </message>
+    <message>
+        <source>Writing device image to %1…</source>
+        <translation>%1에 기기 이미지 기록 중…</translation>
+    </message>
+    <message>
+        <source>XFS Filesystem Image</source>
+        <translation>XFS 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>XZ Compressed Image</source>
+        <translation>XZ 압축 이미지</translation>
+    </message>
+    <message>
+        <source>ZFS Snapshot</source>
+        <translation>ZFS 스냅샷</translation>
+    </message>
+    <message>
+        <source>Zstandard Compressed Image</source>
+        <translation>Zstandard 압축 이미지</translation>
+    </message>
+    <message>
+        <source>e2fsck reported errors (exit code %1); image was not resized.</source>
+        <translation>e2fsck에서 오류를 보고했습니다(종료 코드 %1). 이미지 크기가 조절되지 않았습니다.</translation>
+    </message>
+    <message>
+        <source>exFAT Filesystem Image</source>
+        <translation>exFAT 파일 시스템 이미지</translation>
+    </message>
+    <message>
+        <source>gzip decompression failed.</source>
+        <translation>gzip 압축 해제에 실패했습니다.</translation>
+    </message>
+    <message>
+        <source>resize2fs failed to start (%1), and reverting to %2 bytes failed; the image file remains at %3 bytes.</source>
+        <translation>resize2fs를 시작하지 못했고(%1) %2바이트로 되돌리는 데도 실패하여 이미지 파일이 %3바이트로 유지됩니다.</translation>
+    </message>
+    <message>
+        <source>resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.</source>
+        <translation>resize2fs를 시작하지 못했습니다(%1). 이미지가 원래 크기(%2바이트)로 안전하게 되돌려졌습니다.</translation>
+    </message>
+</context>
 </TS>

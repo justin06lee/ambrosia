@@ -1971,5 +1971,221 @@ located in the Utilities folder.</source>
         <source>iCloud operation failed (exit code %1).</source>
         <translation>iCloud 작업에 실패했습니다(종료 코드 %1).</translation>
     </message>
+    <message>
+        <source>%1 of %2 used</source>
+        <translation>%2 중 %1 사용 중</translation>
+    </message>
+    <message>
+        <source>A group with this name already exists.</source>
+        <translation>이 이름의 그룹이 이미 존재합니다.</translation>
+    </message>
+    <message>
+        <source>A printer named “%1” already exists.</source>
+        <translation>“%1” 이름의 프린터가 이미 존재합니다.</translation>
+    </message>
+    <message>
+        <source>A3</source>
+        <translation>A3</translation>
+    </message>
+    <message>
+        <source>A4</source>
+        <translation>A4</translation>
+    </message>
+    <message>
+        <source>A5</source>
+        <translation>A5</translation>
+    </message>
+    <message>
+        <source>Authentication was cancelled or denied.</source>
+        <translation>인증이 취소되었거나 거부되었습니다.</translation>
+    </message>
+    <message>
+        <source>Built-in</source>
+        <translation>내장</translation>
+    </message>
+    <message>
+        <source>Couldn't change the user's picture.</source>
+        <translation>사용자 사진을 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn't start %1.</source>
+        <translation>%1을(를) 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn't start nmcli.</source>
+        <translation>nmcli를 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn't update network service order.</source>
+        <translation>네트워크 서비스 순서를 업데이트할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t %1 “%2”.</source>
+        <translation>“%2”을(를) %1할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t %1 “%2”: %3</source>
+        <translation>“%2”을(를) %1할 수 없음: %3</translation>
+    </message>
+    <message>
+        <source>Couldn’t change firewall state (exit code %1).</source>
+        <translation>방화벽 상태를 변경할 수 없습니다(종료 코드 %1).</translation>
+    </message>
+    <message>
+        <source>Couldn’t connect to “%1”: %2</source>
+        <translation>“%1”에 연결할 수 없음: %2</translation>
+    </message>
+    <message>
+        <source>Couldn’t pair with “%1”: %2</source>
+        <translation>“%1”과(와) 쌍으로 연결할 수 없음: %2</translation>
+    </message>
+    <message>
+        <source>Couldn’t start pkexec to change firewall settings.</source>
+        <translation>방화벽 설정을 변경하기 위해 pkexec를 시작할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>DisplayPort</source>
+        <translation>DisplayPort</translation>
+    </message>
+    <message>
+        <source>Envelope #10</source>
+        <translation>봉투 #10</translation>
+    </message>
+    <message>
+        <source>Envelope DL</source>
+        <translation>봉투 DL</translation>
+    </message>
+    <message>
+        <source>HDMI</source>
+        <translation>HDMI</translation>
+    </message>
+    <message>
+        <source>Headphone port</source>
+        <translation>헤드폰 포트</translation>
+    </message>
+    <message>
+        <source>JIS B5</source>
+        <translation>JIS B5</translation>
+    </message>
+    <message>
+        <source>Line Out</source>
+        <translation>라인 출력</translation>
+    </message>
+    <message>
+        <source>No saved network profiles could be updated.</source>
+        <translation>저장된 네트워크 프로필을 업데이트할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>No supported firewall service is installed.</source>
+        <translation>지원되는 방화벽 서비스가 설치되어 있지 않습니다.</translation>
+    </message>
+    <message>
+        <source>Not running in background</source>
+        <translation>백그라운드에서 실행되지 않음</translation>
+    </message>
+    <message>
+        <source>Optical</source>
+        <translation>광학</translation>
+    </message>
+    <message>
+        <source>PackageKit couldn't finish.</source>
+        <translation>PackageKit이 작업을 완료할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>PackageKit returned an empty transaction path.</source>
+        <translation>PackageKit이 빈 트랜잭션 경로를 반환했습니다.</translation>
+    </message>
+    <message>
+        <source>Running in background</source>
+        <translation>백그라운드에서 실행 중</translation>
+    </message>
+    <message>
+        <source>System Data</source>
+        <translation>시스템 데이터</translation>
+    </message>
+    <message>
+        <source>Tabloid</source>
+        <translation>타블로이드</translation>
+    </message>
+    <message>
+        <source>Test Page</source>
+        <translation>테스트 페이지</translation>
+    </message>
+    <message>
+        <source>That account name can't be used.</source>
+        <translation>해당 계정 이름은 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The password couldn't be changed.</source>
+        <translation>암호를 변경할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The password couldn't be stored.</source>
+        <translation>암호를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The printer couldn't be added.</source>
+        <translation>프린터를 추가할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>The user was added, but their password couldn't be set.</source>
+        <translation>사용자가 추가되었지만 암호를 설정할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>This name is already used by the system.</source>
+        <translation>이 이름은 시스템에서 이미 사용 중입니다.</translation>
+    </message>
+    <message>
+        <source>This name is already used.</source>
+        <translation>이 이름은 이미 사용 중입니다.</translation>
+    </message>
+    <message>
+        <source>Thunderbolt</source>
+        <translation>Thunderbolt</translation>
+    </message>
+    <message>
+        <source>US Legal</source>
+        <translation>US Legal</translation>
+    </message>
+    <message>
+        <source>US Letter</source>
+        <translation>US Letter</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
+        <source>Untitled Document</source>
+        <translation>무제 문서</translation>
+    </message>
+    <message>
+        <source>Use lowercase letters, digits, - and _, starting with a letter.</source>
+        <translation>문자로 시작하는 소문자, 숫자, - 및 _만 사용하십시오.</translation>
+    </message>
+    <message>
+        <source>Virtual</source>
+        <translation>가상</translation>
+    </message>
+    <message>
+        <source>disconnect</source>
+        <translation>연결 해제</translation>
+    </message>
+    <message>
+        <source>forget</source>
+        <translation>지우기</translation>
+    </message>
+    <message>
+        <source>nmcli is not available to update network service order.</source>
+        <translation>네트워크 서비스 순서를 업데이트할 nmcli를 사용할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>rename</source>
+        <translation>이름 변경</translation>
+    </message>
+    <message>
+        <source>unblock</source>
+        <translation>차단 해제</translation>
+    </message>
 </context>
 </TS>

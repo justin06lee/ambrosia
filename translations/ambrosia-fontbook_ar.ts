@@ -621,5 +621,145 @@ already installed</source><translation>يوجد إصدار من هذا الخط
       <source>Show Font Info</source>
       <translation>إظهار معلومات الخط</translation>
     </message>
-  </context>
+      <message>
+        <source>ALPHABET</source>
+        <translation>الأبجدية</translation>
+    </message>
+    <message>
+        <source>Add Fonts</source>
+        <translation>إضافة خطوط</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Catalog</source>
+        <translation>الفهرس</translation>
+    </message>
+    <message>
+        <source>Chinese, Simplified</source>
+        <translation>الصينية المبسطة</translation>
+    </message>
+    <message>
+        <source>Chinese, Traditional</source>
+        <translation>الصينية التقليدية</translation>
+    </message>
+    <message>
+        <source>Collection face %1 is unreadable (FreeType error %2).</source>
+        <translation>تعذرت قراءة وجه المجموعة %1 (خطأ FreeType %2).</translation>
+    </message>
+    <message>
+        <source>Editable embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font may be edited.</source>
+        <translation>تضمين قابل للتحرير. يمكن تضمين هذا الخط في المستندات وتحميله مؤقتاً على النظام البعيد. يمكن تحرير المستندات التي تحتوي على هذا الخط.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>تصدير</translation>
+    </message>
+    <message>
+        <source>Export Fonts</source>
+        <translation>تصدير الخطوط</translation>
+    </message>
+    <message>
+        <source>Font Book · Printed %1</source>
+        <translation>دفتر الخطوط · طُبع في %1</translation>
+    </message>
+    <message>
+        <source>Font contains no glyphs.</source>
+        <translation>لا يحتوي الخط على أي رموز.</translation>
+    </message>
+    <message>
+        <source>Font does not declare a family name.</source>
+        <translation>لا يعلن الخط عن اسم عائلة.</translation>
+    </message>
+    <message>
+        <source>Font file is missing, unreadable, or empty.</source>
+        <translation>ملف الخط مفقود أو غير قابل للقراءة أو فارغ.</translation>
+    </message>
+    <message>
+        <source>Font file is too large to validate.</source>
+        <translation>ملف الخط كبير جداً بحيث لا يمكن التحقق من صحته.</translation>
+    </message>
+    <message>
+        <source>Font table structure is unreadable or corrupt (FreeType error %1).</source>
+        <translation>بنية جدول الخط غير قابلة للقراءة أو تالفة (خطأ FreeType %1).</translation>
+    </message>
+    <message>
+        <source>Fonts (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)</source>
+        <translation>الخطوط (*.ttf *.otf *.ttc *.otc *.pfb *.pfa)</translation>
+    </message>
+    <message>
+        <source>FreeType library failed to initialize.</source>
+        <translation>فشل تهيئة مكتبة FreeType.</translation>
+    </message>
+    <message>
+        <source>Installable embedding. This font may be embedded in documents and permanently installed on the remote system.</source>
+        <translation>تضمين قابل للتثبيت. يمكن تضمين هذا الخط في المستندات وتثبيته بشكل دائم على النظام البعيد.</translation>
+    </message>
+    <message>
+        <source>Invalid units-per-EM in font header.</source>
+        <translation>وحدات لكل EM غير صالحة في ترويسة الخط.</translation>
+    </message>
+    <message>
+        <source>Missing 'name' table entries.</source>
+        <translation>إدخالات جدول 'name' مفقودة.</translation>
+    </message>
+    <message>
+        <source>Missing PostScript ('post') table.</source>
+        <translation>جدول PostScript ‏('post') مفقود.</translation>
+    </message>
+    <message>
+        <source>Missing horizontal header ('hhea') table.</source>
+        <translation>جدول الترويسة الأفقية ('hhea') مفقود.</translation>
+    </message>
+    <message>
+        <source>Missing required 'head' SFNT table.</source>
+        <translation>جدول SFNT المطلوب 'head' مفقود.</translation>
+    </message>
+    <message>
+        <source>Missing required 'maxp' SFNT table.</source>
+        <translation>جدول SFNT المطلوب 'maxp' مفقود.</translation>
+    </message>
+    <message>
+        <source>No Unicode character map (cmap) found.</source>
+        <translation>لم يتم العثور على خريطة أحرف Unicode ‏(cmap).</translation>
+    </message>
+    <message>
+        <source>OpenType PostScript</source>
+        <translation>OpenType PostScript</translation>
+    </message>
+    <message>
+        <source>OpenType TrueType</source>
+        <translation>OpenType TrueType</translation>
+    </message>
+    <message>
+        <source>Page %1</source>
+        <translation>صفحة %1</translation>
+    </message>
+    <message>
+        <source>PostScript Type 1</source>
+        <translation>PostScript Type 1</translation>
+    </message>
+    <message>
+        <source>Preview and print embedding. This font may be embedded in documents and temporarily loaded on the remote system. Documents containing this font must be opened read-only.</source>
+        <translation>تضمين للمعاينة والطباعة. يمكن تضمين هذا الخط في المستندات وتحميله مؤقتاً على النظام البعيد. يجب فتح المستندات التي تحتوي على هذا الخط للقراءة فقط.</translation>
+    </message>
+    <message>
+        <source>Restricted License embedding. This font must not be modified, embedded or exchanged in any manner without first obtaining permission of the legal owner.</source>
+        <translation>تضمين بترخيص مقيد. لا يجوز تعديل هذا الخط أو تضمينه أو تبادله بأي شكل دون الحصول على إذن مسبق من المالك القانوني.</translation>
+    </message>
+    <message>
+        <source>Specimen</source>
+        <translation>نموذج</translation>
+    </message>
+    <message>
+        <source>WATERFALL</source>
+        <translation>التدرج</translation>
+    </message>
+    <message>
+        <source>“%1” is too large for Font Book to read.</source>
+        <translation>«%1» كبير جداً بحيث لا يمكن لدفتر الخطوط قراءته.</translation>
+    </message>
+</context>
 </TS>

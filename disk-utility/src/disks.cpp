@@ -510,7 +510,7 @@ void Disks::unlock(const QString &block, const QString &passphrase)
 void Disks::changePassphrase(const QString &block, const QString &oldPassphrase, const QString &newPassphrase)
 {
     if (block.isEmpty() || newPassphrase.isEmpty()) {
-        Q_EMIT changePasswordDone(false, QStringLiteral("other"), QStringLiteral("An encrypted volume and new passphrase are required."));
+        Q_EMIT changePasswordDone(false, QStringLiteral("other"), QCoreApplication::translate("Ambrosia", "An encrypted volume and new passphrase are required."));
         return;
     }
     call({block, EncryptedI, QStringLiteral("ChangePassphrase"), {oldPassphrase, newPassphrase, none()}}, [this](const QDBusMessage &reply) {
@@ -545,7 +545,7 @@ void Disks::firstAid(const QString &filesystem, bool mounted)
     // before the last word.
     auto finish = [this, filesystem, mounted](bool ok, const QString &code, const QString &detail) {
         auto last = [this, ok, code, detail] {
-            Q_EMIT firstAidLine(ok ? QStringLiteral("Operation successful.") : QStringLiteral("Operation failed."));
+            Q_EMIT firstAidLine(ok ? QCoreApplication::translate("Ambrosia", "Operation successful.") : QCoreApplication::translate("Ambrosia", "Operation failed."));
             Q_EMIT firstAidDone(ok, code, detail);
             m_later.start();
         };
@@ -553,32 +553,32 @@ void Disks::firstAid(const QString &filesystem, bool mounted)
             last();
             return;
         }
-        Q_EMIT firstAidLine(QStringLiteral("Restoring the original state found as mounted."));
+        Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "Restoring the original state found as mounted."));
         call({filesystem, FilesystemI, QStringLiteral("Mount"), {none()}}, [last](const QDBusMessage &) { last(); });
     };
     auto check = [this, filesystem, finish] {
-        Q_EMIT firstAidLine(QStringLiteral("Verifying file system."));
+        Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "Verifying file system."));
         call({filesystem, FilesystemI, QStringLiteral("Check"), {none()}}, [this, filesystem, finish](const QDBusMessage &reply) {
             if (reply.type() == QDBusMessage::ErrorMessage) {
-                Q_EMIT firstAidLine(QStringLiteral("The file system could not be verified."));
+                Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "The file system could not be verified."));
                 finish(false, codeOf(reply), detailOf(reply));
                 return;
             }
             if (!reply.arguments().isEmpty() && reply.arguments().constFirst().toBool()) {
-                Q_EMIT firstAidLine(QStringLiteral("The volume appears to be OK."));
+                Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "The volume appears to be OK."));
                 finish(true, {}, {});
                 return;
             }
-            Q_EMIT firstAidLine(QStringLiteral("The volume was found corrupt and needs to be repaired."));
-            Q_EMIT firstAidLine(QStringLiteral("Repairing file system."));
+            Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "The volume was found corrupt and needs to be repaired."));
+            Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "Repairing file system."));
             call({filesystem, FilesystemI, QStringLiteral("Repair"), {none()}}, [this, finish](const QDBusMessage &repaired) {
                 if (repaired.type() == QDBusMessage::ErrorMessage) {
-                    Q_EMIT firstAidLine(QStringLiteral("The volume could not be repaired."));
+                    Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "The volume could not be repaired."));
                     finish(false, codeOf(repaired), detailOf(repaired));
                     return;
                 }
                 const bool fixed = !repaired.arguments().isEmpty() && repaired.arguments().constFirst().toBool();
-                Q_EMIT firstAidLine(fixed ? QStringLiteral("The volume was repaired successfully.") : QStringLiteral("The volume could not be repaired."));
+                Q_EMIT firstAidLine(fixed ? QCoreApplication::translate("Ambrosia", "The volume was repaired successfully.") : QCoreApplication::translate("Ambrosia", "The volume could not be repaired."));
                 finish(fixed, fixed ? QString() : QStringLiteral("other"), {});
             });
         });
@@ -589,13 +589,13 @@ void Disks::firstAid(const QString &filesystem, bool mounted)
     }
     call({filesystem, FilesystemI, QStringLiteral("Unmount"), {none()}}, [this, check](const QDBusMessage &reply) {
         if (reply.type() == QDBusMessage::ErrorMessage && !reply.errorName().endsWith(QLatin1String("NotMounted"))) {
-            Q_EMIT firstAidLine(QStringLiteral("Volume could not be unmounted."));
-            Q_EMIT firstAidLine(QStringLiteral("Operation failed."));
+            Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "Volume could not be unmounted."));
+            Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "Operation failed."));
             Q_EMIT firstAidDone(false, codeOf(reply), detailOf(reply));
             m_later.start();
             return;
         }
-        Q_EMIT firstAidLine(QStringLiteral("Volume was successfully unmounted."));
+        Q_EMIT firstAidLine(QCoreApplication::translate("Ambrosia", "Volume was successfully unmounted."));
         check();
     });
 }
@@ -690,7 +690,7 @@ void Disks::attach(const QUrl &file)
     }
     const QFileInfo imgInfo(path);
     if (!imgInfo.exists() || !imgInfo.isFile()) {
-        Q_EMIT failed(QStringLiteral("attach"), QStringLiteral("other"), QStringLiteral("Disk image must be a regular file."));
+        Q_EMIT failed(QStringLiteral("attach"), QStringLiteral("other"), QCoreApplication::translate("Ambrosia", "Disk image must be a regular file."));
         return;
     }
     QFile image(path);
@@ -750,16 +750,16 @@ void Disks::newImage(const QString &path, double bytes, const QString &format, c
 {
     const QString localPath = localPathOf(path);
     if (localPath.isEmpty()) {
-        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("No destination path specified."));
+        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QCoreApplication::translate("Ambrosia", "No destination path specified."));
         return;
     }
     const QFileInfo dstInfo(localPath);
     if (dstInfo.exists() && (!dstInfo.isFile() || dstInfo.isSymLink())) {
-        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("Destination must be a regular file path."));
+        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QCoreApplication::translate("Ambrosia", "Destination must be a regular file path."));
         return;
     }
     if (!std::isfinite(bytes) || bytes < 1048576.0 || bytes > double(1LL << 50)) {
-        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QStringLiteral("Disk image size must be between 1 MB and 1 PB."));
+        Q_EMIT imageDone(false, QStringLiteral("file"), QStringLiteral("other"), QCoreApplication::translate("Ambrosia", "Disk image size must be between 1 MB and 1 PB."));
         return;
     }
     const qint64 targetBytes = qint64(bytes);
@@ -813,18 +813,18 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     const QString localTarget = localPathOf(targetPath);
     const QFileInfo srcInfo(localFolder);
     if (localFolder.isEmpty() || !srcInfo.exists() || !srcInfo.isDir()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Source folder does not exist."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Source folder does not exist."));
         return;
     }
     if (localTarget.isEmpty()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("No destination path specified."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "No destination path specified."));
         return;
     }
     const QString canonSrc = srcInfo.canonicalFilePath();
     const QString canonDstDir = QFileInfo(localTarget).dir().canonicalPath();
     if (!canonSrc.isEmpty() && !canonDstDir.isEmpty()
         && (canonDstDir == canonSrc || canonDstDir.startsWith(canonSrc + QLatin1Char('/')))) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Destination image cannot be saved inside the source folder."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Destination image cannot be saved inside the source folder."));
         return;
     }
 
@@ -857,7 +857,7 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
                 Q_EMIT imageOpLine(tail);
             if (onFinish) onFinish(ok);
             proc->deleteLater();
-            Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("Process exited with code %1.").arg(code));
+            Q_EMIT imageOpDone(ok, ok ? QString() : QCoreApplication::translate("Ambrosia", "Process exited with code %1.").arg(code));
         });
         proc->start(program, args);
     };
@@ -866,7 +866,7 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         const QString sq = QStandardPaths::findExecutable(QStringLiteral("mksquashfs"));
         if (!sq.isEmpty()) {
             runTool(sq, {localFolder, localTarget, QStringLiteral("-noappend"), QStringLiteral("-comp"), QStringLiteral("zstd")},
-                    QStringLiteral("Creating compressed SquashFS image at %1…").arg(localTarget));
+                    QCoreApplication::translate("Ambrosia", "Creating compressed SquashFS image at %1…").arg(localTarget));
             return;
         }
     }
@@ -876,7 +876,7 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         if (!xorriso.isEmpty()) {
             runTool(xorriso, {QStringLiteral("-as"), QStringLiteral("mkisofs"), QStringLiteral("-o"), localTarget,
                               QStringLiteral("-R"), QStringLiteral("-J"), QStringLiteral("-V"), volName, localFolder},
-                    QStringLiteral("Creating ISO 9660 image at %1…").arg(localTarget));
+                    QCoreApplication::translate("Ambrosia", "Creating ISO 9660 image at %1…").arg(localTarget));
             return;
         }
         const QString mkisofs = QStandardPaths::findExecutable(QStringLiteral("mkisofs"));
@@ -884,7 +884,7 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         if (!geniso.isEmpty()) {
             runTool(geniso, {QStringLiteral("-o"), localTarget, QStringLiteral("-R"), QStringLiteral("-J"),
                              QStringLiteral("-V"), volName, localFolder},
-                    QStringLiteral("Creating ISO 9660 image at %1…").arg(localTarget));
+                    QCoreApplication::translate("Ambrosia", "Creating ISO 9660 image at %1…").arg(localTarget));
             return;
         }
     }
@@ -897,12 +897,12 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
     while (it.hasNext()) {
         it.next();
         if (++fileCount > 500000) {
-            Q_EMIT imageOpDone(false, QStringLiteral("Source folder has too many files for a single ext4 disk image."));
+            Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Source folder has too many files for a single ext4 disk image."));
             return;
         }
         totalBytes += qMax<qint64>(0, it.fileInfo().size());
         if (totalBytes > (1LL << 50)) {
-            Q_EMIT imageOpDone(false, QStringLiteral("Source folder exceeds maximum disk image size."));
+            Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Source folder exceeds maximum disk image size."));
             return;
         }
     }
@@ -919,12 +919,12 @@ void Disks::imageFromFolder(const QString &folder, const QString &targetPath, co
         {QStringLiteral("/usr/sbin"), QStringLiteral("/sbin"), QStringLiteral("/usr/bin")});
     if (mke2fs.isEmpty()) {
         QFile::remove(localTarget);
-        Q_EMIT imageOpDone(false, QStringLiteral("No disk image creation tool (mke2fs, xorriso, mksquashfs) found."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "No disk image creation tool (mke2fs, xorriso, mksquashfs) found."));
         return;
     }
     runTool(mke2fs, {QStringLiteral("-t"), QStringLiteral("ext4"), QStringLiteral("-q"), QStringLiteral("-F"),
                      QStringLiteral("-L"), truncateUtf8Bytes(volName, 16), QStringLiteral("-d"), localFolder, localTarget},
-            QStringLiteral("Populating ext4 disk image (%1 bytes) at %2…").arg(aligned).arg(localTarget),
+            QCoreApplication::translate("Ambrosia", "Populating ext4 disk image (%1 bytes) at %2…").arg(aligned).arg(localTarget),
             [localTarget, fmt](bool ok) {
                 if (!ok) {
                     QFile::remove(localTarget);
@@ -965,7 +965,7 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
 
     // Step 1: check the unmounted ext2/3/4 filesystem with e2fsck BEFORE growing
     // the file so resize2fs can run without -f (keeping all resize2fs safety checks).
-    Q_EMIT imageOpLine(QStringLiteral("Checking ext filesystem on %1 with e2fsck…").arg(absPath));
+    Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Checking ext filesystem on %1 with e2fsck…").arg(absPath));
     auto *fsck = new QProcess(this);
     fsck->setProcessChannelMode(QProcess::MergedChannels);
     connect(fsck, &QProcess::errorOccurred, this, [this, fsck](QProcess::ProcessError err) {
@@ -973,7 +973,7 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
             return;
         const QString errMsg = fsck->errorString();
         fsck->deleteLater();
-        Q_EMIT imageOpDone(false, QStringLiteral("Filesystem check failed to start (image was not modified): %1").arg(errMsg));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Filesystem check failed to start (image was not modified): %1").arg(errMsg));
     });
     connect(fsck, &QProcess::finished, this, [this, fsck, absPath, plan, resize2fs](int fsckCode, QProcess::ExitStatus fsckStatus) {
         fsck->setReadChannel(QProcess::StandardOutput);
@@ -984,12 +984,12 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
 
         // e2fsck exit codes: 0 = no errors, 1 = safe errors corrected; >= 2 requires manual repair.
         if (fsckStatus != QProcess::NormalExit || (fsckCode != 0 && fsckCode != 1)) {
-            Q_EMIT imageOpDone(false, QStringLiteral("e2fsck reported errors (exit code %1); image was not resized.").arg(fsckCode));
+            Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "e2fsck reported errors (exit code %1); image was not resized.").arg(fsckCode));
             return;
         }
 
         // Step 2: grow the raw image file only after e2fsck succeeds.
-        Q_EMIT imageOpLine(QStringLiteral("Growing %1 from %2 to %3 bytes…").arg(absPath).arg(plan.oldSize).arg(plan.alignedSize));
+        Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Growing %1 from %2 to %3 bytes…").arg(absPath).arg(plan.oldSize).arg(plan.alignedSize));
         QFile file(absPath);
         if (!file.open(QIODevice::ReadWrite) || !file.resize(plan.alignedSize)) {
             Q_EMIT imageOpDone(false, file.errorString());
@@ -1010,8 +1010,8 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
             const bool reverted = revert.open(QIODevice::ReadWrite) && revert.resize(plan.oldSize);
             m_later.start();
             Q_EMIT imageOpDone(false, reverted
-                ? QStringLiteral("resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.").arg(errMsg).arg(plan.oldSize)
-                : QStringLiteral("resize2fs failed to start (%1), and reverting to %2 bytes failed; the image file remains at %3 bytes.").arg(errMsg).arg(plan.oldSize).arg(plan.alignedSize));
+                ? QCoreApplication::translate("Ambrosia", "resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.").arg(errMsg).arg(plan.oldSize)
+                : QCoreApplication::translate("Ambrosia", "resize2fs failed to start (%1), and reverting to %2 bytes failed; the image file remains at %3 bytes.").arg(errMsg).arg(plan.oldSize).arg(plan.alignedSize));
         });
         connect(proc, &QProcess::finished, this, [this, proc, plan](int code, QProcess::ExitStatus status) {
             proc->setReadChannel(QProcess::StandardOutput);
@@ -1022,7 +1022,7 @@ void Disks::resizeImage(const QString &backingPath, double newBytes)
             proc->deleteLater();
             m_later.start();
             // Do not blindly truncate on resize2fs failure: metadata may have been partially updated.
-            Q_EMIT imageOpDone(ok, ok ? QString() : QStringLiteral("The image file was grown from %1 to %2 bytes, but resize2fs failed (exit code %3). The file was left at %2 bytes to avoid corrupting the filesystem.").arg(plan.oldSize).arg(plan.alignedSize).arg(code));
+            Q_EMIT imageOpDone(ok, ok ? QString() : QCoreApplication::translate("Ambrosia", "The image file was grown from %1 to %2 bytes, but resize2fs failed (exit code %3). The file was left at %2 bytes to avoid corrupting the filesystem.").arg(plan.oldSize).arg(plan.alignedSize).arg(code));
         });
         proc->start(resize2fs, {absPath});
     });
@@ -1035,7 +1035,7 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
     const QString absTarget = localPathOf(targetPath);
     const QFileInfo srcInfo(absSrc);
     if (absSrc.isEmpty() || !srcInfo.exists() || !srcInfo.isFile()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Source disk image file does not exist."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Source disk image file does not exist."));
         return;
     }
     const QFileInfo dstInfo(absTarget);
@@ -1043,7 +1043,7 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
     const QString canonDst = dstInfo.canonicalFilePath();
     if (absTarget.isEmpty() || absTarget == srcInfo.absoluteFilePath()
         || (!canonSrc.isEmpty() && !canonDst.isEmpty() && canonSrc == canonDst)) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Destination must be a different file."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Destination must be a different file."));
         return;
     }
     const QString fmt = targetFormat.trimmed().toLower();
@@ -1075,12 +1075,12 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
                     QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
                 if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(absTarget).constData()) != 0) {
                     ok = false;
-                    errMsg = QStringLiteral("Could not finalize converted disk image at %1.").arg(absTarget);
+                    errMsg = QCoreApplication::translate("Ambrosia", "Could not finalize converted disk image at %1.").arg(absTarget);
                     QFile::remove(tmpPath);
                 }
             } else {
                 QFile::remove(tmpPath);
-                errMsg = QStringLiteral("Conversion failed (exit code %1).").arg(code);
+                errMsg = QCoreApplication::translate("Ambrosia", "Conversion failed (exit code %1).").arg(code);
             }
             proc->deleteLater();
             Q_EMIT imageOpDone(ok, ok ? QString() : errMsg);
@@ -1092,7 +1092,7 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
         const QString zstd = QStandardPaths::findExecutable(QStringLiteral("zstd"));
         if (!zstd.isEmpty()) {
             startProc(zstd, {QStringLiteral("-T0"), QStringLiteral("-f"), QStringLiteral("-o"), tmpPath, QStringLiteral("--"), absSrc},
-                      QStringLiteral("Compressing %1 → %2 with zstd…").arg(absSrc, absTarget));
+                      QCoreApplication::translate("Ambrosia", "Compressing %1 → %2 with zstd…").arg(absSrc, absTarget));
             return;
         }
     }
@@ -1100,14 +1100,14 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
         const QString zstd = QStandardPaths::findExecutable(QStringLiteral("zstd"));
         if (!zstd.isEmpty()) {
             startProc(zstd, {QStringLiteral("-d"), QStringLiteral("-f"), QStringLiteral("-o"), tmpPath, QStringLiteral("--"), absSrc},
-                      QStringLiteral("Decompressing %1 → %2…").arg(absSrc, absTarget));
+                      QCoreApplication::translate("Ambrosia", "Decompressing %1 → %2…").arg(absSrc, absTarget));
             return;
         }
     }
     if (srcGz) {
         const QString gzip = QStandardPaths::findExecutable(QStringLiteral("gzip"));
         if (!gzip.isEmpty()) {
-            Q_EMIT imageOpLine(QStringLiteral("Decompressing %1 → %2…").arg(absSrc, absTarget));
+            Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Decompressing %1 → %2…").arg(absSrc, absTarget));
             auto *proc = new QProcess(this);
             proc->setStandardOutputFile(tmpPath);
             connect(proc, &QProcess::errorOccurred, this, [this, proc, tmpPath](QProcess::ProcessError err) {
@@ -1126,12 +1126,12 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
                         QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
                     if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(absTarget).constData()) != 0) {
                         ok = false;
-                        errMsg = QStringLiteral("Could not finalize converted disk image at %1.").arg(absTarget);
+                        errMsg = QCoreApplication::translate("Ambrosia", "Could not finalize converted disk image at %1.").arg(absTarget);
                         QFile::remove(tmpPath);
                     }
                 } else {
                     QFile::remove(tmpPath);
-                    errMsg = QStringLiteral("gzip decompression failed.");
+                    errMsg = QCoreApplication::translate("Ambrosia", "gzip decompression failed.");
                 }
                 proc->deleteLater();
                 Q_EMIT imageOpDone(ok, ok ? QString() : errMsg);
@@ -1141,10 +1141,10 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
         }
     }
 
-    Q_EMIT imageOpLine(QStringLiteral("Converting %1 → %2 (%3)…").arg(absSrc, absTarget, targetFormat));
+    Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Converting %1 → %2 (%3)…").arg(absSrc, absTarget, targetFormat));
     if (!QFile::copy(absSrc, tmpPath)) {
         QFile::remove(tmpPath);
-        Q_EMIT imageOpDone(false, QStringLiteral("Could not write converted disk image to %1.").arg(absTarget));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Could not write converted disk image to %1.").arg(absTarget));
         return;
     }
     if (fmt == QLatin1String("read-only"))
@@ -1153,7 +1153,7 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
         QFile::setPermissions(tmpPath, QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ReadGroup | QFileDevice::ReadOther);
     if (std::rename(QFile::encodeName(tmpPath).constData(), QFile::encodeName(absTarget).constData()) != 0) {
         QFile::remove(tmpPath);
-        Q_EMIT imageOpDone(false, QStringLiteral("Could not finalize converted disk image at %1.").arg(absTarget));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Could not finalize converted disk image at %1.").arg(absTarget));
         return;
     }
     Q_EMIT imageOpDone(true, {});
@@ -1162,17 +1162,17 @@ void Disks::convertImage(const QString &sourcePath, const QString &targetPath, c
 void Disks::partition(const QString &block, const QStringList &filesystems, const QStringList &lock, const QString &scheme, const QVariantList &specs)
 {
     if (block.isEmpty() || specs.isEmpty()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("No partitions specified."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "No partitions specified."));
         return;
     }
     const QString tblScheme = (scheme == QLatin1String("dos")) ? QStringLiteral("dos") : QStringLiteral("gpt");
-    Q_EMIT imageOpLine(QStringLiteral("Unmounting existing volumes and creating %1 partition map…").arg(tblScheme.toUpper()));
+    Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Unmounting existing volumes and creating %1 partition map…").arg(tblScheme.toUpper()));
 
     QList<Step> steps = letGo(filesystems, lock);
     steps << Step{block, BlockI, QStringLiteral("Format"), {tblScheme, none()}};
     run(steps, [this, block, tblScheme, specs](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
         if (!ok) {
-            Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QStringLiteral("Authentication cancelled.") : detail);
+            Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QCoreApplication::translate("Ambrosia", "Authentication cancelled.") : detail);
             m_later.start();
             return;
         }
@@ -1197,7 +1197,7 @@ void Disks::partition(const QString &block, const QStringList &filesystems, cons
             if (!std::isfinite(rawOffset) || rawOffset < 0.0 || !std::isfinite(rawSize) || rawSize < 0.0 || (rawSize == 0.0 && !isLast)) {
                 *nextPart = nullptr;
                 m_later.start();
-                Q_EMIT imageOpDone(false, QStringLiteral("Invalid partition offset or size."));
+                Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Invalid partition offset or size."));
                 return;
             }
             const qulonglong offset = qulonglong(rawOffset);
@@ -1208,8 +1208,8 @@ void Disks::partition(const QString &block, const QStringList &filesystems, cons
             if (Owned.contains(format))
                 fmtOpts[QStringLiteral("take-ownership")] = true;
             if (*tries == 0) {
-                Q_EMIT imageOpLine(QStringLiteral("Creating partition %1 of %2: “%3” (%4)…")
-                                       .arg(*idx + 1).arg(specs.size()).arg(name.isEmpty() ? QStringLiteral("Untitled") : name, format));
+                Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Creating partition %1 of %2: “%3” (%4)…")
+                                       .arg(*idx + 1).arg(specs.size()).arg(name.isEmpty() ? QCoreApplication::translate("Ambrosia", "Untitled") : name, format));
             }
             const QVariantList args = {
                 QVariant::fromValue<qulonglong>(offset),
@@ -1258,7 +1258,7 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
         if (dstDup >= 0) ::close(dstDup);
         if (!cleanupPathOnFail.isEmpty())
             QFile::remove(cleanupPathOnFail);
-        Q_EMIT imageOpDone(false, QStringLiteral("Failed to duplicate file descriptors for block copy."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Failed to duplicate file descriptors for block copy."));
         return;
     }
 
@@ -1281,7 +1281,7 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
                 break;
             if (r < 0) {
                 ok = false;
-                errMsg = QStringLiteral("Read error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
+                errMsg = QCoreApplication::translate("Ambrosia", "Read error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
                 break;
             }
             ssize_t written = 0;
@@ -1292,7 +1292,7 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
                 } while (w < 0 && errno == EINTR);
                 if (w <= 0) {
                     ok = false;
-                    errMsg = QStringLiteral("Write error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
+                    errMsg = QCoreApplication::translate("Ambrosia", "Write error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
                     break;
                 }
                 written += w;
@@ -1303,8 +1303,8 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
             if (copied - lastReported >= 16LL * 1024 * 1024) {
                 lastReported = copied;
                 const QString msg = totalBytes > 0
-                    ? QStringLiteral("Copied %1 MB of %2 MB…").arg(copied / (1024 * 1024)).arg(qMax<qint64>(1, totalBytes / (1024 * 1024)))
-                    : QStringLiteral("Copied %1 MB…").arg(copied / (1024 * 1024));
+                    ? QCoreApplication::translate("Ambrosia", "Copied %1 MB of %2 MB…").arg(copied / (1024 * 1024)).arg(qMax<qint64>(1, totalBytes / (1024 * 1024)))
+                    : QCoreApplication::translate("Ambrosia", "Copied %1 MB…").arg(copied / (1024 * 1024));
                 if (alive->load(std::memory_order_acquire))
                     QMetaObject::invokeMethod(self.data(), [self, msg] { if (self) Q_EMIT self->imageOpLine(msg); }, Qt::QueuedConnection);
             }
@@ -1313,14 +1313,14 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
             ok = false;
         if (ok && ::fsync(dstDup) != 0 && errno != EINVAL) {
             ok = false;
-            errMsg = QStringLiteral("Sync error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
+            errMsg = QCoreApplication::translate("Ambrosia", "Sync error: %1").arg(QString::fromLocal8Bit(std::strerror(errno)));
         }
         ::close(srcDup);
         ::close(dstDup);
         if (ok && !renameToOnSuccess.isEmpty() && !cleanupPathOnFail.isEmpty()) {
             if (std::rename(QFile::encodeName(cleanupPathOnFail).constData(), QFile::encodeName(renameToOnSuccess).constData()) != 0) {
                 ok = false;
-                errMsg = QStringLiteral("Could not finalize image at %1: %2").arg(renameToOnSuccess, QString::fromLocal8Bit(std::strerror(errno)));
+                errMsg = QCoreApplication::translate("Ambrosia", "Could not finalize image at %1: %2").arg(renameToOnSuccess, QString::fromLocal8Bit(std::strerror(errno)));
                 QFile::remove(cleanupPathOnFail);
             }
         } else if (!ok && !cleanupPathOnFail.isEmpty()) {
@@ -1332,7 +1332,7 @@ void Disks::streamFds(int srcFd, int dstFd, qint64 totalBytes, const QString &cl
                 if (!self)
                     return;
                 if (ok)
-                    Q_EMIT self->imageOpLine(QStringLiteral("Completed transfer of %1 bytes.").arg(copied));
+                    Q_EMIT self->imageOpLine(QCoreApplication::translate("Ambrosia", "Completed transfer of %1 bytes.").arg(copied));
                 self->m_later.start();
                 Q_EMIT self->imageOpDone(ok, ok ? QString() : errMsg);
             }, Qt::QueuedConnection);
@@ -1405,11 +1405,11 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
         return;
     }
     const qint64 sourceBlockBytes = sourceInfo.size;
-    Q_EMIT imageOpLine(QStringLiteral("Preparing target volume for restore…"));
+    Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Preparing target volume for restore…"));
     QList<Step> steps = letGo(filesystems, lock);
     run(steps, [this, targetBlock, resolvedSrc, isBlockSource, sourceBlockBytes](bool ok, const QString &code, const QString &detail, const QDBusMessage &) {
         if (!ok) {
-            Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QStringLiteral("Authentication cancelled.") : detail);
+            Q_EMIT imageOpDone(false, code == QLatin1String("dismissed") ? QCoreApplication::translate("Ambrosia", "Authentication cancelled.") : detail);
             return;
         }
         call({targetBlock, BlockI, QStringLiteral("OpenForRestore"), {none()}}, [this, resolvedSrc, isBlockSource, sourceBlockBytes](const QDBusMessage &dstReply) {
@@ -1419,7 +1419,7 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
             }
             const auto dstFd = dstReply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
             if (!dstFd.isValid()) {
-                Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a writable target descriptor."));
+                Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "UDisks2 did not return a writable target descriptor."));
                 return;
             }
             if (isBlockSource) {
@@ -1430,10 +1430,10 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
                     }
                     const auto srcFd = srcReply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
                     if (!srcFd.isValid()) {
-                        Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a readable source descriptor."));
+                        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "UDisks2 did not return a readable source descriptor."));
                         return;
                     }
-                    Q_EMIT imageOpLine(QStringLiteral("Streaming block data from source volume…"));
+                    Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Streaming block data from source volume…"));
                     streamFds(srcFd.fileDescriptor(), dstFd.fileDescriptor(), srcSize, {});
                 });
                 return;
@@ -1441,19 +1441,19 @@ void Disks::restore(const QString &targetBlock, const QStringList &filesystems, 
             const QByteArray rawSrc = QFile::encodeName(resolvedSrc);
             const int srcFd = ::open(rawSrc.constData(), O_RDONLY | O_NONBLOCK | O_CLOEXEC);
             if (srcFd < 0) {
-                Q_EMIT imageOpDone(false, QStringLiteral("Could not open restore image: %1").arg(QString::fromLocal8Bit(std::strerror(errno))));
+                Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Could not open restore image: %1").arg(QString::fromLocal8Bit(std::strerror(errno))));
                 return;
             }
             struct stat st {};
             if (::fstat(srcFd, &st) != 0 || !S_ISREG(st.st_mode)) {
                 ::close(srcFd);
-                Q_EMIT imageOpDone(false, QStringLiteral("Restore image must be a regular file."));
+                Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Restore image must be a regular file."));
                 return;
             }
             const int fl = ::fcntl(srcFd, F_GETFL, 0);
             if (fl >= 0)
                 ::fcntl(srcFd, F_SETFL, fl & ~O_NONBLOCK);
-            Q_EMIT imageOpLine(QStringLiteral("Restoring image %1 (%2 bytes)…").arg(resolvedSrc).arg(qint64(st.st_size)));
+            Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Restoring image %1 (%2 bytes)…").arg(resolvedSrc).arg(qint64(st.st_size)));
             streamFds(srcFd, dstFd.fileDescriptor(), qint64(st.st_size), {});
             ::close(srcFd);
         });
@@ -1464,12 +1464,12 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
 {
     const QString absTarget = localPathOf(targetPath);
     if (sourceBlock.isEmpty() || absTarget.isEmpty()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Source device and destination path must be specified."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Source device and destination path must be specified."));
         return;
     }
     const QFileInfo dstInfo(absTarget);
     if (dstInfo.exists() && (!dstInfo.isFile() || dstInfo.isSymLink())) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Destination must be a regular file path."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Destination must be a regular file path."));
         return;
     }
     qint64 srcSize = 0;
@@ -1482,7 +1482,7 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
             break;
         }
     }
-    Q_EMIT imageOpLine(QStringLiteral("Opening %1 for backup…").arg(sourceBlock));
+    Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Opening %1 for backup…").arg(sourceBlock));
     call({sourceBlock, BlockI, QStringLiteral("OpenForBackup"), {none()}}, [this, absTarget, srcSize](const QDBusMessage &reply) {
         if (reply.type() == QDBusMessage::ErrorMessage || reply.arguments().isEmpty()) {
             Q_EMIT imageOpDone(false, detailOf(reply));
@@ -1490,7 +1490,7 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
         }
         const auto srcFd = reply.arguments().constFirst().value<QDBusUnixFileDescriptor>();
         if (!srcFd.isValid()) {
-            Q_EMIT imageOpDone(false, QStringLiteral("UDisks2 did not return a readable source descriptor."));
+            Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "UDisks2 did not return a readable source descriptor."));
             return;
         }
         const QString tmpPath = absTarget + QStringLiteral(".ambrosia-tmp-") + QUuid::createUuid().toString(QUuid::Id128);
@@ -1499,7 +1499,7 @@ void Disks::imageFromDevice(const QString &sourceBlock, const QString &targetPat
             Q_EMIT imageOpDone(false, dstFile.errorString());
             return;
         }
-        Q_EMIT imageOpLine(QStringLiteral("Writing device image to %1…").arg(absTarget));
+        Q_EMIT imageOpLine(QCoreApplication::translate("Ambrosia", "Writing device image to %1…").arg(absTarget));
         streamFds(srcFd.fileDescriptor(), dstFile.handle(), srcSize, tmpPath, absTarget);
     });
 }
@@ -1508,12 +1508,12 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
 {
     const QString absSrc = localPathOf(sourcePath);
     if (absSrc.isEmpty()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("No disk image was selected."));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "No disk image was selected."));
         return;
     }
     const QFileInfo fi(absSrc);
     if (!fi.exists() || !fi.isFile()) {
-        Q_EMIT imageOpDone(false, QStringLiteral("Disk image not found: %1").arg(absSrc));
+        Q_EMIT imageOpDone(false, QCoreApplication::translate("Ambrosia", "Disk image not found: %1").arg(absSrc));
         return;
     }
     QPointer<Disks> self(this);
@@ -1527,56 +1527,56 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
             return;
         }
         // Inspect image header/trailer signatures (ISO9660, GPT, MBR, SquashFS, DMG, QCOW2, Btrfs, XFS, ext, NTFS/exFAT, zstd, xz, gzip).
-        QString detected = QStringLiteral("Raw Disk Image");
+        QString detected = QCoreApplication::translate("Ambrosia", "Raw Disk Image");
         const QByteArray head = file.read(66048);
         QByteArray tail;
         if (totalBytes >= 512 && file.seek(totalBytes - 512))
             tail = file.read(512);
         file.seek(0);
         if (tail.size() >= 4 && tail.startsWith("koly"))
-            detected = QStringLiteral("Apple Disk Image (UDIF DMG)");
+            detected = QCoreApplication::translate("Ambrosia", "Apple Disk Image (UDIF DMG)");
         else if (head.size() >= 6 && head.startsWith("LUKS\xba\xbe"))
-            detected = QStringLiteral("LUKS Encrypted Disk Image");
+            detected = QCoreApplication::translate("Ambrosia", "LUKS Encrypted Disk Image");
         else if (head.size() >= 32774 && head.mid(32769, 5) == "CD001")
-            detected = QStringLiteral("ISO 9660 Optical Image");
+            detected = QCoreApplication::translate("Ambrosia", "ISO 9660 Optical Image");
         else if (head.size() >= 4 && head.startsWith("QFI\xfb"))
-            detected = QStringLiteral("QEMU Copy-On-Write (QCOW2) Image");
+            detected = QCoreApplication::translate("Ambrosia", "QEMU Copy-On-Write (QCOW2) Image");
         else if (head.size() >= 4 && head.startsWith("KDMV"))
-            detected = QStringLiteral("VMware Virtual Disk (VMDK)");
+            detected = QCoreApplication::translate("Ambrosia", "VMware Virtual Disk (VMDK)");
         else if (head.size() >= 24 && head.startsWith("<<< Oracle VM VirtualBox"))
-            detected = QStringLiteral("VirtualBox Disk Image (VDI)");
+            detected = QCoreApplication::translate("Ambrosia", "VirtualBox Disk Image (VDI)");
         else if (head.size() >= 520 && head.mid(512, 8) == "EFI PART")
-            detected = QStringLiteral("GUID Partition Table (GPT)");
+            detected = QCoreApplication::translate("Ambrosia", "GUID Partition Table (GPT)");
         else if (head.size() >= 4 && head.mid(0, 4) == "hsqs")
-            detected = QStringLiteral("SquashFS Compressed Image");
+            detected = QCoreApplication::translate("Ambrosia", "SquashFS Compressed Image");
         else if (head.size() >= 6 && head.startsWith("\xfd""7zXZ\x00"))
-            detected = QStringLiteral("XZ Compressed Image");
+            detected = QCoreApplication::translate("Ambrosia", "XZ Compressed Image");
         else if (head.size() >= 4 && static_cast<unsigned char>(head[0]) == 0x28 && static_cast<unsigned char>(head[1]) == 0xB5 && static_cast<unsigned char>(head[2]) == 0x2F && static_cast<unsigned char>(head[3]) == 0xFD)
-            detected = QStringLiteral("Zstandard Compressed Image");
+            detected = QCoreApplication::translate("Ambrosia", "Zstandard Compressed Image");
         else if (head.size() >= 2 && static_cast<unsigned char>(head[0]) == 0x1F && static_cast<unsigned char>(head[1]) == 0x8B)
-            detected = QStringLiteral("Gzip Compressed Image");
+            detected = QCoreApplication::translate("Ambrosia", "Gzip Compressed Image");
         else if (head.size() >= 65608 && head.mid(65600, 8) == "_BHRfS_M")
-            detected = QStringLiteral("Btrfs Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "Btrfs Filesystem Image");
         else if (head.size() >= 4 && head.startsWith("XFSB"))
-            detected = QStringLiteral("XFS Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "XFS Filesystem Image");
         else if (head.size() >= 11 && head.mid(3, 8) == "EXFAT   ")
-            detected = QStringLiteral("exFAT Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "exFAT Filesystem Image");
         else if (head.size() >= 11 && head.mid(3, 8) == "NTFS    ")
-            detected = QStringLiteral("NTFS Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "NTFS Filesystem Image");
         else if (head.size() >= 1082 && static_cast<unsigned char>(head[1080]) == 0x53 && static_cast<unsigned char>(head[1081]) == 0xEF)
-            detected = QStringLiteral("Linux ext2/ext3/ext4 Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "Linux ext2/ext3/ext4 Filesystem Image");
         else if (head.size() >= 90 && head.mid(82, 5) == "FAT32")
-            detected = QStringLiteral("FAT32 Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "FAT32 Filesystem Image");
         else if (head.size() >= 62 && head.mid(54, 3) == "FAT")
-            detected = QStringLiteral("FAT Filesystem Image");
+            detected = QCoreApplication::translate("Ambrosia", "FAT Filesystem Image");
         else if (head.size() >= 512 && static_cast<unsigned char>(head[510]) == 0x55 && static_cast<unsigned char>(head[511]) == 0xAA)
-            detected = QStringLiteral("Master Boot Record (MBR)");
+            detected = QCoreApplication::translate("Ambrosia", "Master Boot Record (MBR)");
 
         if (alive->load(std::memory_order_acquire)) {
             QMetaObject::invokeMethod(self.data(), [self, detected, totalBytes] {
                 if (!self) return;
-                Q_EMIT self->imageOpLine(QStringLiteral("Format: %1 (%2 bytes)").arg(detected).arg(totalBytes));
-                Q_EMIT self->imageOpLine(QStringLiteral("Verifying readability and computing SHA-256 checksum…"));
+                Q_EMIT self->imageOpLine(QCoreApplication::translate("Ambrosia", "Format: %1 (%2 bytes)").arg(detected).arg(totalBytes));
+                Q_EMIT self->imageOpLine(QCoreApplication::translate("Ambrosia", "Verifying readability and computing SHA-256 checksum…"));
             }, Qt::QueuedConnection);
         }
 
@@ -1601,7 +1601,7 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
             readTotal += n;
             if (readTotal - lastReported >= 64LL * 1024 * 1024) {
                 lastReported = readTotal;
-                const QString msg = QStringLiteral("Verified %1 MB of %2 MB…")
+                const QString msg = QCoreApplication::translate("Ambrosia", "Verified %1 MB of %2 MB…")
                     .arg(readTotal / (1024 * 1024))
                     .arg(qMax<qint64>(1, totalBytes / (1024 * 1024)));
                 if (alive->load(std::memory_order_acquire))
@@ -1614,9 +1614,9 @@ void Disks::verifyImage(const QString &sourcePath, bool scanForRestore)
                 if (!self) return;
                 Q_EMIT self->imageOpLine(QStringLiteral("SHA-256: %1").arg(hex));
                 if (scanForRestore)
-                    Q_EMIT self->imageOpLine(QStringLiteral("Image scanned (%1, %2 bytes) and ready for block restore.").arg(detected).arg(readTotal));
+                    Q_EMIT self->imageOpLine(QCoreApplication::translate("Ambrosia", "Image scanned (%1, %2 bytes) and ready for block restore.").arg(detected).arg(readTotal));
                 else
-                    Q_EMIT self->imageOpLine(QStringLiteral("Checksum verified successfully (%1 bytes read with 0 errors).").arg(readTotal));
+                    Q_EMIT self->imageOpLine(QCoreApplication::translate("Ambrosia", "Checksum verified successfully (%1 bytes read with 0 errors).").arg(readTotal));
                 Q_EMIT self->imageOpDone(true, {});
             }, Qt::QueuedConnection);
         }
@@ -1681,7 +1681,7 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
                     {QStringLiteral("date"), date},
                     {QStringLiteral("tidemark"), QStringLiteral("—")},
                     {QStringLiteral("size"), QStringLiteral("—")},
-                    {QStringLiteral("kind"), QStringLiteral("Btrfs Snapshot")},
+                    {QStringLiteral("kind"), QCoreApplication::translate("Ambrosia", "Btrfs Snapshot")},
                 });
             }
             if (!out.isEmpty())
@@ -1715,7 +1715,7 @@ QVariantList Disks::listSnapshots(const QString &mountPoint) const
                         {QStringLiteral("date"), cols.at(1)},
                         {QStringLiteral("tidemark"), QStringLiteral("—")},
                         {QStringLiteral("size"), cols.at(2)},
-                        {QStringLiteral("kind"), QStringLiteral("ZFS Snapshot")},
+                        {QStringLiteral("kind"), QCoreApplication::translate("Ambrosia", "ZFS Snapshot")},
                     });
                 }
             }

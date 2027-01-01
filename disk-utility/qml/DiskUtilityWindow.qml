@@ -471,9 +471,9 @@ Window {
     function runImageFromFolderSheet(folderPath) {
         imageFromFolderSheet.open(folderPath, (cfg) => {
             const target = Logic.imageOutputPath(cfg.folder, cfg.imageFormat, false);
-            sheets.progress(iconOf, "Creating Disk Image from “" + App.folderName(cfg.folder) + "”", "Disk image created.", "Click Done to continue.");
-            sheets.say("Source: " + cfg.folder);
-            sheets.say("Destination: " + target + " (" + cfg.imageFormat + ")");
+            sheets.progress(iconOf, qsTr("Creating Disk Image from “%1”").arg(App.folderName(cfg.folder)), qsTr("Disk image created."), qsTr("Click Done to continue."));
+            sheets.say(qsTr("Source: %1").arg(cfg.folder));
+            sheets.say(qsTr("Destination: %1 (%2)").arg(target).arg(cfg.imageFormat));
             Disks.imageFromFolder(cfg.folder, target, cfg.imageFormat);
         });
     }
@@ -508,19 +508,19 @@ Window {
         const name = App.folderName(sourcePath) || sourcePath;
         sheets.progress(
             iconOf,
-            scanForRestore ? ("Scanning “" + name + "” for Restore") : ("Verifying “" + name + "”"),
-            scanForRestore ? "Scan complete." : "Image verified.",
-            "Click Done to continue."
+            scanForRestore ? qsTr("Scanning “%1” for Restore").arg(name) : qsTr("Verifying “%1”").arg(name),
+            scanForRestore ? qsTr("Scan complete.") : qsTr("Image verified."),
+            qsTr("Click Done to continue.")
         );
-        sheets.say("Image: " + sourcePath);
+        sheets.say(qsTr("Image: %1").arg(sourcePath));
         Disks.verifyImage(sourcePath, scanForRestore);
     }
     function runConvertSheet(sourcePath) {
         imageFromFolderSheet.open(sourcePath, (cfg) => {
             const target = Logic.imageOutputPath(sourcePath, cfg.imageFormat, true);
-            sheets.progress(iconOf, "Converting Disk Image", "Disk image converted.", "Click Done to continue.");
-            sheets.say("Source: " + sourcePath);
-            sheets.say("Destination: " + target + " (" + cfg.imageFormat + ")");
+            sheets.progress(iconOf, qsTr("Converting Disk Image"), qsTr("Disk image converted."), qsTr("Click Done to continue."));
+            sheets.say(qsTr("Source: %1").arg(sourcePath));
+            sheets.say(qsTr("Destination: %1 (%2)").arg(target).arg(cfg.imageFormat));
             Disks.convertImage(sourcePath, target, cfg.imageFormat);
         });
     }
@@ -535,17 +535,18 @@ Window {
             const format = norm.format;
             const scheme = whole ? (schemeName === "Master Boot Record" ? "dos" : "gpt") : "";
             const runErase = (passphrase) => {
-                sheets.progress(iconOf, "Erasing “" + thing.name + "” and creating “" + (name !== "" ? name : "Untitled") + "”", "", "");
-                sheets.say("Erasing “" + thing.name + "” (" + deviceOf(thing) + ") and creating “" + (name !== "" ? name : "Untitled") + "”");
+                const effName = name !== "" ? name : qsTr("Untitled");
+                sheets.progress(iconOf, qsTr("Erasing “%1” and creating “%2”").arg(thing.name).arg(effName), "", "");
+                sheets.say(qsTr("Erasing “%1” (%2) and creating “%3”").arg(thing.name).arg(deviceOf(thing)).arg(effName));
                 if (secLevel > 0)
-                    sheets.say("Security level: zero-overwrite (pass " + secLevel + ").");
+                    sheets.say(qsTr("Security level: zero-overwrite (pass %1).").arg(secLevel));
                 if (passphrase !== "")
-                    sheets.say("Encryption: LUKS2.");
+                    sheets.say(qsTr("Encryption: LUKS2."));
                 if (Logic.mountedOn(all, thing).length > 0)
-                    sheets.say("Unmounting disk.");
+                    sheets.say(qsTr("Unmounting disk."));
                 if (scheme !== "")
-                    sheets.say("Creating the partition map.");
-                sheets.say("Formatting as " + (fmtName || format) + ".");
+                    sheets.say(qsTr("Creating the partition map."));
+                sheets.say(qsTr("Formatting as %1.").arg(fmtName || format));
                 Disks.erase(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), format, name, scheme, secLevel, passphrase);
             };
             if (norm.encrypted) {
@@ -564,11 +565,11 @@ Window {
         function onFirstAidDone(ok, code, detail) {
             if (detail !== "")
                 sheets.say(detail);
-            sheets.finish(ok, ok ? "First Aid process is complete." : "First Aid process has failed.",
-                ok ? "Click Done to continue."
-                   : code === "busy" ? "The volume couldn’t be unmounted because it is in use. Quit the apps using it and try again."
-                   : code === "dismissed" || code === "denied" ? "First Aid needs an administrator’s leave to check this volume."
-                   : "If possible back up the data on this volume. Click Done to continue.");
+            sheets.finish(ok, ok ? qsTr("First Aid process is complete.") : qsTr("First Aid process has failed."),
+                ok ? qsTr("Click Done to continue.")
+                   : code === "busy" ? qsTr("The volume couldn’t be unmounted because it is in use. Quit the apps using it and try again.")
+                   : code === "dismissed" || code === "denied" ? qsTr("First Aid needs an administrator’s leave to check this volume.")
+                   : qsTr("If possible back up the data on this volume. Click Done to continue."));
         }
         function onEraseDone(ok, code, detail) {
             if (!ok && code === "dismissed") {
@@ -577,11 +578,11 @@ Window {
             }
             if (detail !== "")
                 sheets.say(detail);
-            sheets.say(ok ? "Operation successful." : "Operation failed.");
-            sheets.finish(ok, ok ? "Erase process is complete." : "Erase process has failed.",
-                ok ? "Click Done to continue."
-                   : code === "busy" ? "The disk couldn’t be unmounted because it is in use. Quit the apps using it and try again."
-                   : "Click Done to continue.");
+            sheets.say(ok ? qsTr("Operation successful.") : qsTr("Operation failed."));
+            sheets.finish(ok, ok ? qsTr("Erase process is complete.") : qsTr("Erase process has failed."),
+                ok ? qsTr("Click Done to continue.")
+                   : code === "busy" ? qsTr("The disk couldn’t be unmounted because it is in use. Quit the apps using it and try again.")
+                   : qsTr("Click Done to continue."));
         }
         function onRenameDone(ok, code, detail) {
             if (ok || code === "dismissed")
@@ -599,12 +600,12 @@ Window {
             }
             if (detail !== "")
                 sheets.say(detail);
-            sheets.say(ok ? "Operation successful." : "Operation failed.");
-            sheets.finish(ok, ok ? "Operation successful." : "Operation failed.",
-                ok ? "Click Done to continue."
-                   : step === "file" ? "The disk image’s file couldn’t be made there."
-                   : code === "denied" ? "Opening a disk image needs an administrator’s leave."
-                   : "Click Done to continue.");
+            sheets.say(ok ? qsTr("Operation successful.") : qsTr("Operation failed."));
+            sheets.finish(ok, ok ? qsTr("Operation successful.") : qsTr("Operation failed."),
+                ok ? qsTr("Click Done to continue.")
+                   : step === "file" ? qsTr("The disk image’s file couldn’t be made there.")
+                   : code === "denied" ? qsTr("Opening a disk image needs an administrator’s leave.")
+                   : qsTr("Click Done to continue."));
         }
         function onUnlockDone(block, ok, code, detail) {
             if (sheets.mode !== "unlock")
@@ -623,7 +624,7 @@ Window {
             }
             if (detail !== "")
                 sheets.say(detail);
-            sheets.say(ok ? "Passphrase changed successfully." : "Operation failed.");
+            sheets.say(ok ? qsTr("Passphrase changed successfully.") : qsTr("Operation failed."));
             sheets.finish(ok, ok ? qsTr("Password changed.") : qsTr("Couldn’t change password."),
                 ok ? qsTr("Click Done to continue.")
                    : code === "denied" ? qsTr("Changing a volume’s passphrase needs an administrator’s leave.")
@@ -646,7 +647,7 @@ Window {
         function onImageOpDone(ok, detail) {
             if (!ok && detail !== "")
                 sheets.say(detail);
-            sheets.finish(ok, ok ? "Operation successful." : "Operation failed.", ok ? "Click Done to continue." : detail);
+            sheets.finish(ok, ok ? qsTr("Operation successful.") : qsTr("Operation failed."), ok ? qsTr("Click Done to continue.") : detail);
         }
         function onAttached(block) {
             win.wanted = block;
@@ -704,9 +705,9 @@ Window {
                 win.pendingFolderOp = "";
                 if (path !== "" && win.item && win.item.block && win.item.block.path) {
                     const target = Logic.deviceImagePath(path, win.item.name);
-                    sheets.progress(win.iconOf, "Creating Disk Image from “" + win.item.name + "”", "Disk image created.", "Click Done to continue.");
-                    sheets.say("Source: " + win.item.block.path);
-                    sheets.say("Destination: " + target);
+                    sheets.progress(win.iconOf, qsTr("Creating Disk Image from “%1”").arg(win.item.name), qsTr("Disk image created."), qsTr("Click Done to continue."));
+                    sheets.say(qsTr("Source: %1").arg(win.item.block.path));
+                    sheets.say(qsTr("Destination: %1").arg(target));
                     Disks.imageFromDevice(win.item.block.path, target);
                 }
                 return;
