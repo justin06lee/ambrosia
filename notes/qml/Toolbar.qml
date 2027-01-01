@@ -238,7 +238,7 @@ Item {
             usable: false
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Writing Tools")
-            Accessible.description: "Not available"
+            Accessible.description: qsTr("Not available")
         }
     }
 

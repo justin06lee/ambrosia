@@ -584,17 +584,25 @@ Item {
             Column {
                 id: fmtCol; x: 4; y: 4; width: parent.width - 8
                 Repeater {
-                    model: ["APFS", "APFS (Encrypted)", "Mac OS Extended", "Btrfs", "ext4", "ExFAT", "MS-DOS (FAT)"]
+                    model: [
+                        { key: "APFS", label: "APFS" },
+                        { key: "APFS (Encrypted)", label: qsTr("APFS (Encrypted)") },
+                        { key: "Mac OS Extended", label: qsTr("HFS+ (Journaled)") },
+                        { key: "Btrfs", label: "Btrfs" },
+                        { key: "ext4", label: "ext4" },
+                        { key: "ExFAT", label: "ExFAT" },
+                        { key: "MS-DOS (FAT)", label: qsTr("MS-DOS (FAT)") },
+                    ]
                     delegate: Rectangle {
-                        required property string modelData
+                        required property var modelData
                         width: parent.width; height: 22; radius: 4
                         color: fMa.containsMouse ? "#017aff" : "transparent"
-                        Text { x: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 12 }); color: fMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
+                        Text { anchors.left: parent.left; anchors.leftMargin: 16; anchors.verticalCenter: parent.verticalCenter; text: modelData.label; font.family: Theme.uiFont; font.pixelSize: 12; font.weight: sheet.dark ? 500 : 400; font.variableAxes: ({ "opsz": 12 }); color: fMa.containsMouse ? "#ffffff" : sheet.bodyInk; renderType: Text.NativeRendering }
                         MouseArea {
                             id: fMa; anchors.fill: parent; hoverEnabled: true
                             onClicked: {
                                 const next = sheet.partitions.slice();
-                                next[sheet.selectedIndex] = Object.assign({}, next[sheet.selectedIndex], { format: modelData });
+                                next[sheet.selectedIndex] = Object.assign({}, next[sheet.selectedIndex], { format: modelData.key });
                                 sheet.partitions = next;
                                 sheet.hasChanges = true;
                                 sheet.openPopup = "";

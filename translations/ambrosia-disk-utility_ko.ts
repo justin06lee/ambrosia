@@ -999,5 +999,17 @@
       <source>Text field</source>
       <translation>텍스트 필드</translation>
     </message>
+    <message>
+      <source>MS-DOS (FAT)</source>
+      <translation>MS-DOS (FAT)</translation>
+    </message>
+    <message>
+      <source>HFS+ (Journaled)</source>
+      <translation>HFS+ (저널링)</translation>
+    </message>
+    <message>
+      <source>Would you like to restore to “%1”?</source>
+      <translation>‘%1’에 복원하겠습니까?</translation>
+    </message>
   </context>
 </TS>

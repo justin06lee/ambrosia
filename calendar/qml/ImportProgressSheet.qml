@@ -18,7 +18,7 @@ Item {
     width: implicitWidth
     height: implicitHeight
 
-    property string headingText: "Importing Entourage Data (-- do not loc)"
+    property string headingText: matchNib ? "Importing Entourage Data (-- do not loc)" : qsTr("Importing Calendar Data…")
     property string detailText: ""
     property real progress: 0.0
 
@@ -28,7 +28,7 @@ Item {
     readonly property color labelInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title) {
-        headingText = title || "Importing Calendar Data…";
+        headingText = title || qsTr("Importing Calendar Data…");
         detailText = "";
         progress = 0.0;
         visible = true;

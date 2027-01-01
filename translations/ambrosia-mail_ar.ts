@@ -756,5 +756,29 @@
       <source>Text Field</source>
       <translation>حقل نص</translation>
     </message>
+    <message>
+      <source>Cannot Send Message</source>
+      <translation>لا يمكن إرسال الرسالة</translation>
+    </message>
+    <message>
+      <source>Edit Settings</source>
+      <translation>تعديل الإعدادات</translation>
+    </message>
+    <message>
+      <source>Mail could not connect to the server. Check your network connection and try again.</source>
+      <translation>تعذّر على البريد الاتصال بالخادم. تحقق من اتصال الشبكة وحاول مرة أخرى.</translation>
+    </message>
+    <message>
+      <source>Select a different outgoing mail server from the list below or click Try Later to leave the message in your Outbox.</source>
+      <translation>اختر خادم بريد صادر مختلفًا من القائمة أدناه أو انقر على المحاولة لاحقًا لترك الرسالة في صندوق الصادر.</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>المحاولة مرة أخرى</translation>
+    </message>
+    <message>
+      <source>Unable to connect to mail server</source>
+      <translation>تعذّر الاتصال بخادم البريد</translation>
+    </message>
   </context>
 </TS>

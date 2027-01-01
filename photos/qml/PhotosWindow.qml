@@ -2226,10 +2226,10 @@ Window {
                                 anchors.fill: parent
                                 dark: Look.dark
                                 hosted: true
-                                libraries: ["Music Library", "Choose Audio File…"]
+                                libraries: [qsTr("Music Library"), qsTr("Choose Audio File…")]
                                 currentLibrary: win.slideshowMusicLibraryIndex
                                 query: win.slideshowMusicQuery
-                                placeholder: "Search Music"
+                                placeholder: qsTr("Search Music")
                                 tracks: win.slideshowLibraryTracks
                                 scanning: win.slideshowMusicScanning
                                 truncated: win.slideshowMusicTruncated

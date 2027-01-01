@@ -17,8 +17,8 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string headingText: "Cannot Send Message"
-    property string detailText: "Select a different outgoing mail server from the list below or click Try Later to leave the message in your Outbox."
+    property string headingText: qsTr("Cannot Send Message")
+    property string detailText: qsTr("Select a different outgoing mail server from the list below or click Try Later to leave the message in your Outbox.")
     property var servers: []
     property int selectedIndex: -1
     property bool helpOpen: false
@@ -41,10 +41,10 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(reason) {
-        headingText = "Cannot Send Message";
+        headingText = qsTr("Cannot Send Message");
         detailText = reason && reason.length > 0
             ? reason
-            : "Select a different outgoing mail server from the list below or click Try Later to leave the message in your Outbox.";
+            : qsTr("Select a different outgoing mail server from the list below or click Try Later to leave the message in your Outbox.");
         const list = [];
         if (typeof MailStore !== "undefined" && MailStore.accounts) {
             const accts = MailStore.accounts || [];

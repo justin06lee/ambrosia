@@ -1835,5 +1835,9 @@ located in the Utilities folder.</source>
       <source>Settings categories</source>
       <translation>설정 카테고리</translation>
     </message>
+    <message>
+      <source>Pairing Request</source>
+      <translation>쌍으로 연결 요청</translation>
+    </message>
   </context>
 </TS>

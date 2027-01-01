@@ -1040,7 +1040,6 @@
     <message><source>Loading Apple Music…</source><translation>جارٍ تحميل Apple Music…</translation></message>
     <message><source>Mosaic</source><translation>فسيفساء</translation></message>
     <message><source>Movies</source><translation>الأفلام</translation></message>
-    <message><source>Multiline Label</source><translation>تسمية متعددة الأسطر</translation></message>
     <message><source>Music</source><translation>الموسيقى</translation></message>
     <message><source>My Library</source><translation>مكتبتي</translation></message>
     <message><source>Page Setup…</source><translation>إعداد الصفحة…</translation></message>

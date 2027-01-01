@@ -978,5 +978,81 @@
       <source>Rotate</source>
       <translation>회전</translation>
     </message>
+    <message>
+      <source>All</source>
+      <translation>모두</translation>
+    </message>
+    <message>
+      <source>Choose Audio File…</source>
+      <translation>오디오 파일 선택…</translation>
+    </message>
+    <message>
+      <source>Dissolve</source>
+      <translation>디졸브</translation>
+    </message>
+    <message>
+      <source>Dramatic</source>
+      <translation>드라마틱</translation>
+    </message>
+    <message>
+      <source>Fade</source>
+      <translation>페이드</translation>
+    </message>
+    <message>
+      <source>Mono</source>
+      <translation>모노</translation>
+    </message>
+    <message>
+      <source>Music</source>
+      <translation>음악</translation>
+    </message>
+    <message>
+      <source>Music Library</source>
+      <translation>음악 보관함</translation>
+    </message>
+    <message>
+      <source>Noir</source>
+      <translation>느와르</translation>
+    </message>
+    <message>
+      <source>Push</source>
+      <translation>밀기</translation>
+    </message>
+    <message>
+      <source>Search Music</source>
+      <translation>음악 검색</translation>
+    </message>
+    <message>
+      <source>Silvertone</source>
+      <translation>실버톤</translation>
+    </message>
+    <message>
+      <source>Slide</source>
+      <translation>슬라이드</translation>
+    </message>
+    <message>
+      <source>Themes</source>
+      <translation>테마</translation>
+    </message>
+    <message>
+      <source>This library needs to be upgraded for this version of Photos.</source>
+      <translation>이 버전의 사진 앱을 사용하려면 이 보관함을 업그레이드해야 합니다.</translation>
+    </message>
+    <message>
+      <source>Upgrade</source>
+      <translation>업그레이드</translation>
+    </message>
+    <message>
+      <source>Upgrade Library</source>
+      <translation>보관함 업그레이드</translation>
+    </message>
+    <message>
+      <source>Vivid</source>
+      <translation>선명하게</translation>
+    </message>
+    <message>
+      <source>Vivid Warm</source>
+      <translation>선명하고 따뜻하게</translation>
+    </message>
   </context>
 </TS>

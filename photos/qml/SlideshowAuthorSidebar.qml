@@ -46,7 +46,7 @@ Rectangle {
         Row {
             anchors.fill: parent
             Repeater {
-                model: ["Themes", "Music"]
+                model: [qsTr("Themes"), qsTr("Music")]
                 delegate: Item {
                     required property string modelData
                     required property int index

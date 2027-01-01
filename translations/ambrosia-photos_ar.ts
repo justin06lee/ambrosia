@@ -978,5 +978,81 @@
       <source>Rotate</source>
       <translation>تدوير</translation>
     </message>
+    <message>
+      <source>All</source>
+      <translation>الكل</translation>
+    </message>
+    <message>
+      <source>Choose Audio File…</source>
+      <translation>اختيار ملف صوتي…</translation>
+    </message>
+    <message>
+      <source>Dissolve</source>
+      <translation>تلاشي</translation>
+    </message>
+    <message>
+      <source>Dramatic</source>
+      <translation>درامي</translation>
+    </message>
+    <message>
+      <source>Fade</source>
+      <translation>تضاؤل</translation>
+    </message>
+    <message>
+      <source>Mono</source>
+      <translation>أحادي</translation>
+    </message>
+    <message>
+      <source>Music</source>
+      <translation>الموسيقى</translation>
+    </message>
+    <message>
+      <source>Music Library</source>
+      <translation>مكتبة الموسيقى</translation>
+    </message>
+    <message>
+      <source>Noir</source>
+      <translation>نوار</translation>
+    </message>
+    <message>
+      <source>Push</source>
+      <translation>دفع</translation>
+    </message>
+    <message>
+      <source>Search Music</source>
+      <translation>بحث في الموسيقى</translation>
+    </message>
+    <message>
+      <source>Silvertone</source>
+      <translation>فضي</translation>
+    </message>
+    <message>
+      <source>Slide</source>
+      <translation>انزلاق</translation>
+    </message>
+    <message>
+      <source>Themes</source>
+      <translation>السمات</translation>
+    </message>
+    <message>
+      <source>This library needs to be upgraded for this version of Photos.</source>
+      <translation>تحتاج هذه المكتبة إلى الترقية لهذا الإصدار من الصور.</translation>
+    </message>
+    <message>
+      <source>Upgrade</source>
+      <translation>ترقية</translation>
+    </message>
+    <message>
+      <source>Upgrade Library</source>
+      <translation>ترقية المكتبة</translation>
+    </message>
+    <message>
+      <source>Vivid</source>
+      <translation>زاهي</translation>
+    </message>
+    <message>
+      <source>Vivid Warm</source>
+      <translation>زاهي دافئ</translation>
+    </message>
   </context>
 </TS>

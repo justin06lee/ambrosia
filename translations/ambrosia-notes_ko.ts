@@ -788,5 +788,9 @@
       <source>Verify Password</source>
       <translation>암호 확인</translation>
     </message>
+    <message>
+      <source>Not available</source>
+      <translation>사용할 수 없음</translation>
+    </message>
   </context>
 </TS>

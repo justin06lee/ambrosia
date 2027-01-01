@@ -520,5 +520,13 @@
       <source>Text Color</source>
       <translation>لون النص</translation>
     </message>
+    <message>
+      <source>Document Styles</source>
+      <translation>أنماط المستند</translation>
+    </message>
+    <message>
+      <source>Favorite Styles</source>
+      <translation>الأنماط المفضلة</translation>
+    </message>
   </context>
 </TS>

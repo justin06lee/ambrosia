@@ -9,8 +9,24 @@ Item {
     property bool dark: Theme.dark
     property bool hosted: false
     property bool transitionEnabled: true
-    property string transitionName: "Item 1"
-    property var transitionChoices: ["Dissolve", "Slide", "Push", "Fade"]
+    property string transitionName: hosted ? "Dissolve" : "Item 1"
+    property var transitionChoices: [
+        { key: "Dissolve", label: qsTr("Dissolve") },
+        { key: "Slide", label: qsTr("Slide") },
+        { key: "Push", label: qsTr("Push") },
+        { key: "Fade", label: qsTr("Fade") },
+    ]
+    function transitionLabel(name) {
+        const s = typeof name === "object" && name ? String(name.label ?? name.key ?? "") : String(name ?? "");
+        if (s === "Dissolve") return qsTr("Dissolve");
+        if (s === "Slide") return qsTr("Slide");
+        if (s === "Push") return qsTr("Push");
+        if (s === "Fade") return qsTr("Fade");
+        return s;
+    }
+    function transitionKey(item) {
+        return (typeof item === "object" && item) ? String(item.key ?? item.label ?? "") : String(item ?? "");
+    }
     property bool menuOpen: false
     property real speedValue: 0.14
     property int directionIndex: 1 // 0=U, 1=D, 2=L, 3=R
@@ -76,7 +92,7 @@ Item {
             objectName: "slideshowTransitionPopup"
             x: 84; y: 14.5; width: 108; height: 24; radius: 7; color: root.btnBg
             opacity: root.transitionEnabled ? 1.0 : 0.45
-            Text { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionName; color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
+            Text { anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 18; elide: Text.ElideRight; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5; text: root.transitionLabel(root.transitionName); color: root.ink; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ "opsz": 13 }); renderType: Text.NativeRendering }
             Canvas {
                 anchors.right: parent.right; anchors.rightMargin: 8; y: 4.5; width: 12; height: 15
                 property color s: root.ink; onSChanged: requestPaint()
@@ -212,7 +228,7 @@ Item {
                 Repeater {
                     model: root.transitionChoices
                     delegate: Rectangle {
-                        required property string modelData
+                        required property var modelData
                         required property int index
                         objectName: "slideshowTransitionOpt_" + index
                         width: parent.width; height: 22; radius: 5
@@ -221,7 +237,7 @@ Item {
                             : "transparent"
                         Text {
                             x: 8; anchors.verticalCenter: parent.verticalCenter
-                            text: modelData
+                            text: root.transitionLabel(modelData)
                             textFormat: Text.PlainText
                             color: trOptMa.containsMouse ? "#ffffff" : root.ink
                             font.family: Theme.uiFont; font.pixelSize: 12
@@ -233,10 +249,11 @@ Item {
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
+                                const key = root.transitionKey(modelData);
                                 root.menuOpen = false;
                                 if (!root.hosted)
-                                    root.transitionName = modelData;
-                                root.transitionNameRequested(modelData);
+                                    root.transitionName = key;
+                                root.transitionNameRequested(key);
                             }
                         }
                     }
