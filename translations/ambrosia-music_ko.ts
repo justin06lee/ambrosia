@@ -1040,7 +1040,6 @@
     <message><source>Loading Apple Music…</source><translation>Apple Music 로드 중…</translation></message>
     <message><source>Mosaic</source><translation>모자이크</translation></message>
     <message><source>Movies</source><translation>영화</translation></message>
-    <message><source>Multiline Label</source><translation>여러 줄 레이블</translation></message>
     <message><source>Music</source><translation>음악</translation></message>
     <message><source>My Library</source><translation>내 보관함</translation></message>
     <message><source>Page Setup…</source><translation>페이지 설정…</translation></message>

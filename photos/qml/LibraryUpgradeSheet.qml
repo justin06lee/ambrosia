@@ -15,10 +15,10 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string titleText: "Upgrade Library"
-    property string detailText: "This library needs to be upgraded for this version of Photos."
-    property string alternateLabel: "Choose Library"
-    property string confirmLabel: "Upgrade"
+    property string titleText: qsTr("Upgrade Library")
+    property string detailText: qsTr("This library needs to be upgraded for this version of Photos.")
+    property string alternateLabel: qsTr("Choose Library")
+    property string confirmLabel: qsTr("Upgrade")
     property var onAlternate: null
     property var onConfirm: null
 
@@ -30,10 +30,10 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, detail, altText, confText, cbAlt, cbConf) {
-        titleText = title || "Upgrade Library";
-        detailText = detail || "This library needs to be upgraded for this version of Photos.";
-        alternateLabel = altText || "Cancel";
-        confirmLabel = confText || "Upgrade";
+        titleText = title || qsTr("Upgrade Library");
+        detailText = detail || qsTr("This library needs to be upgraded for this version of Photos.");
+        alternateLabel = altText || qsTr("Cancel");
+        confirmLabel = confText || qsTr("Upgrade");
         onAlternate = cbAlt || null;
         onConfirm = cbConf || null;
         visible = true;

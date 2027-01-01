@@ -16,9 +16,9 @@ Item {
     property string diskKind: "image"
     property alias cardItem: card
 
-    property string diskName: "Disk"
-    property string headingText: "Erase “" + diskName + "”?"
-    property string bodyText: "Data on “" + diskName + "” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action."
+    property string diskName: qsTr("Disk")
+    property string headingText: qsTr("Erase “%1”?").arg(diskName)
+    property string bodyText: qsTr("Data on “%1” will be deleted, but may still be accessible with recovery tools. Keep the device connected until the erase completes. You can’t undo this action.").arg(diskName)
     property string volumeName: ""
     property string selectedFormat: ""
     property var formatOptions: ["APFS", "APFS (Encrypted)", "ext4", "exFAT", "MS-DOS (FAT32)"]

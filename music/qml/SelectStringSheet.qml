@@ -15,7 +15,7 @@ Item {
     implicitWidth: 354
     implicitHeight: 297
 
-    property string heading: qsTr("Multiline Label")
+    property string heading: matchNib ? "Multiline Label" : qsTr("Select an item:")
     property var items: []
     property int selectedIndex: -1
     property var onSelect: null

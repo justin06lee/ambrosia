@@ -788,5 +788,9 @@
       <source>Verify Password</source>
       <translation>تأكيد كلمة السر</translation>
     </message>
+    <message>
+      <source>Not available</source>
+      <translation>غير متوفر</translation>
+    </message>
   </context>
 </TS>

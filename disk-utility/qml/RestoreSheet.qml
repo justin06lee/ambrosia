@@ -15,9 +15,9 @@ Item {
     property bool showNewVolumeOption: false
     property alias cardItem: card
 
-    property string diskName: "Disk"
-    property string headingText: "Would you like to restore to \"" + diskName + "\"?"
-    property string bodyText: "\"" + diskName + "\" will be erased and replaced with the data from the volume selected below. You can't undo this action. Choose the volume you would like to restore to \"" + diskName + "\"."
+    property string diskName: qsTr("Disk")
+    property string headingText: qsTr("Would you like to restore to “%1”?").arg(diskName)
+    property string bodyText: qsTr("“%1” will be erased and replaced with the data from the volume selected below. You can’t undo this action. Choose the volume you would like to restore to “%1”.").arg(diskName)
     property var sourceOptions: []
     property var selectedSource: ""
     property bool sourceMenuOpen: false

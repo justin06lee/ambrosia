@@ -11,7 +11,7 @@ Rectangle {
     property string heading: qsTr("Add X Photos to Item")
     property string itemLabel: qsTr("Item:")
     property string nameLabel: qsTr("Item Name:")
-    property var items: ["Item 1", "Item 2", "Item 3"]
+    property var items: matchNib ? ["Item 1", "Item 2", "Item 3"] : []
     property int currentIndex: 0
     // Index in `items` that enables the free-text `itemName` field (-1 = always enabled).
     property int newItemIndex: -1

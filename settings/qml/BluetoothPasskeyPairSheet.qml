@@ -7,8 +7,8 @@ Item {
     property bool dark: Theme.dark
     property bool matchNib: false
     property bool hostedInSheet: false
-    property string headingText: "Pairing Request Text"
-    property string explanationText: "Pairing Request Explanation"
+    property string headingText: matchNib ? "Pairing Request Text" : qsTr("Pairing Request")
+    property string explanationText: matchNib ? "Pairing Request Explanation" : ""
     property string passkeyText: "000000"
     property int enteredDigits: -1
 

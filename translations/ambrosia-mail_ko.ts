@@ -756,5 +756,29 @@
       <source>Text Field</source>
       <translation>텍스트 필드</translation>
     </message>
+    <message>
+      <source>Cannot Send Message</source>
+      <translation>메시지를 보낼 수 없음</translation>
+    </message>
+    <message>
+      <source>Edit Settings</source>
+      <translation>설정 편집</translation>
+    </message>
+    <message>
+      <source>Mail could not connect to the server. Check your network connection and try again.</source>
+      <translation>Mail이 서버에 연결할 수 없습니다. 네트워크 연결을 확인한 다음 다시 시도하십시오.</translation>
+    </message>
+    <message>
+      <source>Select a different outgoing mail server from the list below or click Try Later to leave the message in your Outbox.</source>
+      <translation>아래 목록에서 다른 보내는 메일 서버를 선택하거나 ‘나중에 시도’를 클릭하여 보낼 편지함에 메시지를 남겨 두십시오.</translation>
+    </message>
+    <message>
+      <source>Try Again</source>
+      <translation>다시 시도</translation>
+    </message>
+    <message>
+      <source>Unable to connect to mail server</source>
+      <translation>메일 서버에 연결할 수 없음</translation>
+    </message>
   </context>
 </TS>

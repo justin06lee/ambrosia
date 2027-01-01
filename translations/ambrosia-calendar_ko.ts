@@ -737,5 +737,13 @@
       <source>Week %1</source>
       <translation>%1주차</translation>
     </message>
+    <message>
+      <source>Adding new events</source>
+      <translation>새로운 이벤트 추가 중</translation>
+    </message>
+    <message>
+      <source>Importing Calendar Data…</source>
+      <translation>캘린더 데이터 가져오는 중…</translation>
+    </message>
   </context>
 </TS>

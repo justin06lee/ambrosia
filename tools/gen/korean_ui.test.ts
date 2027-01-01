@@ -1838,13 +1838,14 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "Helvetica", "Helvetica Neue", "Georgia", "Menlo", "Monaco", "Courier", "Courier New", "Times New Roman",
             "Arial", "SF Pro", "SF Mono", "Inter", "Noto Sans",
             // Nib-parity placeholders, invisible width probes, sample copy, RFC headers, and roman numeral styles
-            "Do not localize", "No Selection", "<Title>", "<Description>", "<Status>", "<Supply Name>", "<<title>>",
-            "Run Diagnostics...", "Checking URL...", "Long running action description text",
+            "Do not localize", "<Title>", "<Description>", "<Status>", "<Supply Name>", "<<title>>",
             "Sep 28, 2026 at 10:59 PM", "12/28/26, 10:59 PM", " pt · AaBbCc 0123456789",
             "Message-ID: <", "@ambrosia.local>", "hl:", "music\\\\t", "Aa",
             "Here\\u2019s to the crazy ones. The misfits. The rebels. The\\n",
             "rent = 1850\\nutilities = 140\\nrent + utilities =\\n(rent + utilities) * 12 =",
             "i.  ii.  iii.", "I.  II.  III.", "I  II  III…", "i  ii  iii…",
+            // Example/technical placeholders & field values
+            "smtp.example.com", "name@icloud.com", "xxxx-xxxx-xxxx-xxxx", "0.arch.pool.ntp.org", " pt",
             // Calculator math/programmer/RPN keycaps
             "AC", "C", "MC", "MR", "M+", "M-", "m+", "m-", "mc", "mr", "Rad", "Deg",
             "sin", "cos", "tan", "sinh", "cosh", "tanh", "ln", "log", "log10", "log2", "EE", "Rand", "2nd",
@@ -1888,7 +1889,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             return out;
         };
 
-        const uiPropRe = /\b(text|title|label|placeholderText|heading|subheading|subtitle|caption|statusText|emptyText|buttonText|acceptText|cancelText|detail|message|prompt|descriptionText|actionText|headerTitle)\s*:\s*/g;
+        const uiPropRe = /\b(text|title|label|placeholderText|placeholder|heading|headingText|titleText|subheading|subtitle|caption|statusText|emptyText|buttonText|acceptText|cancelText|detail|detailText|message|prompt|descriptionText|actionText|headerTitle|notNowLabel|installLabel|secondaryLabel|primaryLabel|alternateLabel|confirmLabel|Accessible\.description)\s*:\s*/g;
         const violations: string[] = [];
 
         for (const file of [...reachableSet].sort()) {
@@ -2101,5 +2102,43 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
             expect(bad, `Unexpected raw x: in ${rel}:\n${bad.join("\n")}`).toEqual([]);
         }
+    });
+
+    test("Round AIC: missed UI properties, inline UI arrays, Accessible.description & Nib placeholder defaults are localized/guarded across all reachable QML", () => {
+        expect(readFileSync(join(ROOT, "photos/qml/EditPanel.qml"), "utf8")).toContain('qsTr("Vivid Warm")');
+        expect(readFileSync(join(ROOT, "photos/qml/PhotoGrid.qml"), "utf8")).toContain("function gridX(");
+        expect(readFileSync(join(ROOT, "photos/qml/SlideshowAuthorSidebar.qml"), "utf8")).toContain('model: [qsTr("Themes"), qsTr("Music")]');
+        expect(readFileSync(join(ROOT, "photos/qml/SlideshowTransitionPane.qml"), "utf8")).toContain('qsTr("Dissolve")');
+        expect(readFileSync(join(ROOT, "textedit/qml/StylesSheet.qml"), "utf8")).toContain('model: [qsTr("Document Styles"), qsTr("Favorite Styles")]');
+        expect(readFileSync(join(ROOT, "notes/qml/Toolbar.qml"), "utf8")).toContain('Accessible.description: qsTr("Not available")');
+        expect(readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8")).toContain('Accessible.description: root.t("Enter password")');
+        expect(readFileSync(join(ROOT, "translations/ambrosia-music_ko.ts"), "utf8")).not.toContain("<source>Multiline Label</source>");
+        expect(readFileSync(join(ROOT, "translations/ambrosia-music_ar.ts"), "utf8")).not.toContain("<source>Multiline Label</source>");
+
+        // Permanent OS-wide guard against bare English inline UI string arrays across all reachable QML.
+        const { reachableSet } = scanReachability(ROOT);
+        const arrRe = /\b(model|items|choices|tabs|buttons|segments|libraries|transitionChoices)\s*:\s*\[([^\]]+)\]/g;
+        const techAllowed = new Set(["APFS", "Btrfs", "ext4", "ExFAT", "exFAT", "FAT32", "MB", "GB", "TB", "KB", "PB", "PDF", "JPEG", "PNG", "HEIF", "TIFF", "RGB", "CMYK", "HSB", "HEX", "DEC", "OCT", "BIN", "USD", "EUR", "GBP", "JPY", "KRW", "CNY"]);
+        const violations: string[] = [];
+        for (const file of [...reachableSet].sort()) {
+            const lines = readFileSync(join(ROOT, file), "utf8").split("\n");
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i]!;
+                if (/^\s*\/\//.test(line) || /\b(?:matchNib|hosted)\s*\?/.test(line)) continue;
+                arrRe.lastIndex = 0;
+                let m: RegExpExecArray | null;
+                while ((m = arrRe.exec(line)) !== null) {
+                    const body = m[2]!;
+                    if (body.includes("{") || /\b(?:qsTr|Tr\.t|root\.t)\s*\(/.test(body)) continue;
+                    const strs = [...body.matchAll(/"((?:\\.|[^"\\])*)"/g)].map(x => x[1]!);
+                    if (strs.length < 2) continue;
+                    const nonTech = strs.filter(s => /[A-Z][a-z]{2,}/.test(s) && !techAllowed.has(s) && !/^[a-z][A-Za-z0-9]+$/.test(s));
+                    if (nonTech.length > 0) {
+                        violations.push(`${file}:${i + 1} [${m[1]}] [${nonTech.join(", ")}]`);
+                    }
+                }
+            }
+        }
+        expect(violations, `Bare English inline UI arrays found:\n${violations.join("\n")}`).toEqual([]);
     });
 });

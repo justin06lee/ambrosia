@@ -15,7 +15,7 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string heading: "Long running action description text"
+    property string heading: matchNib ? "Long running action description text" : qsTr("Working…")
     property real progress: 0.0
     property var onCancel: null
 

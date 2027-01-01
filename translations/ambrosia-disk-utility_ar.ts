@@ -999,5 +999,17 @@
       <source>Text field</source>
       <translation>حقل نص</translation>
     </message>
+    <message>
+      <source>MS-DOS (FAT)</source>
+      <translation>MS-DOS (FAT)</translation>
+    </message>
+    <message>
+      <source>HFS+ (Journaled)</source>
+      <translation>‏HFS+ (مسجل)</translation>
+    </message>
+    <message>
+      <source>Would you like to restore to “%1”?</source>
+      <translation>هل تريد الاستعادة إلى «%1»؟</translation>
+    </message>
   </context>
 </TS>

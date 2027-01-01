@@ -15,11 +15,11 @@ Item {
     implicitWidth: 347
     implicitHeight: 192
 
-    property string titleText: "Adding new events"
-    property string messageText: "This calendar contains new events. Please select a destination calendar:"
+    property string titleText: qsTr("Adding new events")
+    property string messageText: qsTr("This calendar contains new events. Please select a destination calendar:")
     // Each entry may be a string or an object { id, label } so callers resolve by
     // stable id/index even when two calendars share a name or one is named "New Calendar".
-    property var calendars: ["Item1", "Item2", "Item3"]
+    property var calendars: matchNib ? ["Item1", "Item2", "Item3"] : []
     property int selectedIndex: 0
     property bool menuOpen: false
     property int menuIndex: 0

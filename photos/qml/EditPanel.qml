@@ -86,7 +86,8 @@ Rectangle {
         }
 
         Label {
-            x: 0; y: 0
+            anchors.left: parent.left
+            y: 0
             text: sr.label
             font.pixelSize: 11
             color: panel.dark ? "#d8d7d6" : "#3a3a3a"
@@ -224,10 +225,18 @@ Rectangle {
             width: parent.width
             spacing: 6
             Repeater {
-                model: ["Original", "Vivid", "Vivid Warm", "Dramatic", "Silvertone", "Noir", "Mono"]
+                model: [
+                    { key: "Original", label: qsTr("Original") },
+                    { key: "Vivid", label: qsTr("Vivid") },
+                    { key: "Vivid Warm", label: qsTr("Vivid Warm") },
+                    { key: "Dramatic", label: qsTr("Dramatic") },
+                    { key: "Silvertone", label: qsTr("Silvertone") },
+                    { key: "Noir", label: qsTr("Noir") },
+                    { key: "Mono", label: qsTr("Mono") },
+                ]
                 delegate: Rectangle {
-                    required property string modelData
-                    readonly property bool active: (panel.params.filter || "Original") === modelData
+                    required property var modelData
+                    readonly property bool active: (panel.params.filter || "Original") === modelData.key
                     width: parent.width
                     height: 30
                     radius: 7
@@ -236,19 +245,20 @@ Rectangle {
                     border.color: Theme.accent.bg
                     activeFocusOnTab: true
                     Accessible.role: Accessible.RadioButton
-                    Accessible.name: modelData
+                    Accessible.name: modelData.label
                     Accessible.checked: active
-                    Keys.onSpacePressed: (e) => { panel.commitPatch({ filter: modelData }); e.accepted = true; }
-                    Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ filter: modelData }); e.accepted = true; }
+                    Keys.onSpacePressed: (e) => { panel.commitPatch({ filter: modelData.key }); e.accepted = true; }
+                    Keys.onReturnPressed: (e) => { if ((Window.window && Window.window.activeFocusItem && Window.window.activeFocusItem.inputMethodComposing)) { e.accepted = false; return; } panel.commitPatch({ filter: modelData.key }); e.accepted = true; }
                     Label {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        text: modelData
+                        text: modelData.label
                         font.pixelSize: 12
                         font.weight: active ? 600 : 400
                         color: active ? "#ffffff" : (panel.dark ? "#ececec" : "#1a1a1a")
                     }
-                    MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ filter: modelData }) }
+                    MouseArea { anchors.fill: parent; onClicked: panel.commitPatch({ filter: modelData.key }) }
                 }
             }
         }

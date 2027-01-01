@@ -38,6 +38,7 @@ Item {
                 "Password": "암호",
                 "Show Password Hint": "암호 힌트 보기",
                 "Submit Password": "암호 제출",
+                "Enter password": "암호 입력",
                 "Keyboard Layout: %1": "키보드 레이아웃: %1",
                 "Session: %1": "세션: %1",
             };
@@ -55,6 +56,7 @@ Item {
                 "Password": "كلمة السر",
                 "Show Password Hint": "إظهار تلميح كلمة السر",
                 "Submit Password": "إرسال كلمة السر",
+                "Enter password": "أدخل كلمة السر",
                 "Keyboard Layout: %1": "تخطيط لوحة المفاتيح: %1",
                 "Session: %1": "الجلسة: %1",
             };
@@ -564,7 +566,7 @@ Item {
                     selectByMouse: true
                     Accessible.role: Accessible.EditableText
                     Accessible.name: root.t("Password")
-                    Accessible.description: "Enter password"
+                    Accessible.description: root.t("Enter password")
                     Accessible.passwordEdit: true
                     font.family: Theme.uiFont
                     font.pixelSize: Math.max(1, Math.round(Theme.text.body.size * root.u))

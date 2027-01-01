@@ -245,7 +245,9 @@ Item {
         visible: pane.reordering && pane.reorderTarget >= 0
         x: {
             const col = pane.reorderTarget % pane.columns;
-            return grid.x + col * pane.lay.cell - Math.round(Look.gap / 2) - 1;
+            return Theme.isRtl
+                ? (grid.x + grid.width - col * pane.lay.cell + Math.round(Look.gap / 2) - 2)
+                : (grid.x + col * pane.lay.cell - Math.round(Look.gap / 2) - 1);
         }
         y: Math.floor(Math.max(0, pane.reorderTarget) / pane.columns) * pane.lay.cell - pane.scrolled
         width: 3
@@ -256,7 +258,9 @@ Item {
     }
     Rectangle {
         visible: pane.banding
-        x: grid.x + Math.min(pane.bandFrom.x, pane.bandTo.x)
+        x: Theme.isRtl
+            ? (grid.x + grid.width - Math.max(pane.bandFrom.x, pane.bandTo.x))
+            : (grid.x + Math.min(pane.bandFrom.x, pane.bandTo.x))
         y: Math.min(pane.bandFrom.y, pane.bandTo.y) - pane.scrolled
         width: Math.abs(pane.bandTo.x - pane.bandFrom.x)
         height: Math.abs(pane.bandTo.y - pane.bandFrom.y)
@@ -281,6 +285,7 @@ Item {
     // The clicks and drags, over all of it but the scroll bar's strip.
     MouseArea {
         id: hits
+        anchors.left: parent.left
         width: parent.width - 12
         height: parent.height
         acceptedButtons: Qt.LeftButton | Qt.RightButton
@@ -297,8 +302,12 @@ Item {
         property bool narrow: false
         property var before: ({})
         property point last
+        function gridX(mx) {
+            const px = hits.x + mx;
+            return Theme.isRtl ? (grid.x + grid.width - px) : (px - grid.x);
+        }
         function among(x, y) {
-            return Qt.point(x - grid.x, y + pane.scrolled);
+            return Qt.point(gridX(x), y + pane.scrolled);
         }
         function stretch() {
             pane.bandTo = among(last.x, last.y);
@@ -330,7 +339,7 @@ Item {
             row = -1;
         }
         function rowAt(mouse) {
-            const x = mouse.x - grid.x, y = mouse.y + pane.scrolled;
+            const x = gridX(mouse.x), y = mouse.y + pane.scrolled;
             if (x < 0 || x >= grid.width || y < 0)
                 return -1;
             // (Not in the hair between two.)
@@ -387,13 +396,13 @@ Item {
             }
             if (pane.reordering) {
                 // Dragging out of the grid into the sidebar hands off to normal drag.
-                if (mouse.x < 4) {
+                if (Theme.isRtl ? (mouse.x > hits.width - 4) : (mouse.x < 4)) {
                     pane.reordering = false;
                     pane.reorderTarget = -1;
                     pane.window.startDrag(row);
                     return;
                 }
-                const gx = Math.max(0, mouse.x - grid.x);
+                const gx = Math.max(0, gridX(mouse.x));
                 const gy = Math.max(0, mouse.y + pane.scrolled);
                 const col = Math.min(pane.columns, Math.round(gx / pane.lay.cell));
                 const r = Math.floor(gy / pane.lay.cell);

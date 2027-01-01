@@ -737,5 +737,13 @@
       <source>Week %1</source>
       <translation>الأسبوع %1</translation>
     </message>
+    <message>
+      <source>Adding new events</source>
+      <translation>إضافة أحداث جديدة</translation>
+    </message>
+    <message>
+      <source>Importing Calendar Data…</source>
+      <translation>جاري استيراد بيانات التقويم…</translation>
+    </message>
   </context>
 </TS>

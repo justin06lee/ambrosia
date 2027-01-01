@@ -146,7 +146,7 @@ Sheet {
         color: sheet.dark ? "#474340" : "#efefef"
         Accessible.role: Accessible.PageTabList
         Repeater {
-            model: ["Document Styles", "Favorite Styles"]
+            model: [qsTr("Document Styles"), qsTr("Favorite Styles")]
             Rectangle {
                 id: part
                 required property string modelData

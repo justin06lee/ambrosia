@@ -14,11 +14,11 @@ Item {
     property bool matchNib: false
     property alias cardItem: card
 
-    property string titleText: "Unable to connect to mail server"
-    property string detailText: "Mail could not connect to the server. Check your network connection and try again."
+    property string titleText: qsTr("Unable to connect to mail server")
+    property string detailText: qsTr("Mail could not connect to the server. Check your network connection and try again.")
     property real progress: 0.0
-    property string secondaryLabel: "Edit Settings"
-    property string primaryLabel: "Try Again"
+    property string secondaryLabel: qsTr("Edit Settings")
+    property string primaryLabel: qsTr("Try Again")
     property var onSecondary: null
     property var onPrimary: null
     property var onHelp: null
@@ -37,10 +37,10 @@ Item {
     readonly property color btnInk: dark ? "#e5e5e5" : "#262626"
 
     function open(title, detail, secText, priText, onSec, onPri) {
-        titleText = title || "Unable to connect to mail server";
+        titleText = title || qsTr("Unable to connect to mail server");
         detailText = detail || "";
-        secondaryLabel = secText || "Cancel";
-        primaryLabel = priText || "Try Again";
+        secondaryLabel = secText || qsTr("Cancel");
+        primaryLabel = priText || qsTr("Try Again");
         onSecondary = onSec || null;
         onPrimary = onPri || null;
         progress = 0.0;

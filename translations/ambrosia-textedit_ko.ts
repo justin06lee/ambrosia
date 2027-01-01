@@ -520,5 +520,13 @@
       <source>Text Color</source>
       <translation>텍스트 색상</translation>
     </message>
+    <message>
+      <source>Document Styles</source>
+      <translation>문서 스타일</translation>
+    </message>
+    <message>
+      <source>Favorite Styles</source>
+      <translation>즐겨찾는 스타일</translation>
+    </message>
   </context>
 </TS>

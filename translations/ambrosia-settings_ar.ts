@@ -1831,5 +1831,9 @@ located in the Utilities folder.</source>
       <source>Settings categories</source>
       <translation>فئات الإعدادات</translation>
     </message>
+    <message>
+      <source>Pairing Request</source>
+      <translation>طلب الاقتران</translation>
+    </message>
   </context>
 </TS>

@@ -14,11 +14,12 @@ Item {
     property bool dark: Theme.dark
     property alias dk: root.dark
     property bool hostedInSheet: false
+    property bool matchNib: false
 
-    property string heading: "<<title>>"
-    property string detailText: "Multiline Label"
-    property string notNowLabel: "Not Now"
-    property string installLabel: "Install"
+    property string heading: matchNib ? "<<title>>" : qsTr("Software Update")
+    property string detailText: matchNib ? "Multiline Label" : ""
+    property string notNowLabel: qsTr("Not Now")
+    property string installLabel: qsTr("Install")
 
     signal helpRequested()
     signal deferred()

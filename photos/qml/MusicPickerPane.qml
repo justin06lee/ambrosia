@@ -8,11 +8,11 @@ Rectangle {
 
     property bool dark: Theme.dark
     property bool hosted: false
-    property var libraries: ["Item 1", "Item 2", "Item 3"]
+    property var libraries: hosted ? [] : ["Item 1", "Item 2", "Item 3"]
     property int currentLibrary: 0
     property bool menuOpen: false
     property string query: ""
-    property string placeholder: "All"
+    property string placeholder: qsTr("All")
     property var tracks: []
     property int selectedTrack: -1
     property bool scanning: false
