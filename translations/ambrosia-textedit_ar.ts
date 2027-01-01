@@ -664,5 +664,13 @@
       <source>Position exceeds the text margin.</source>
       <translation>يتجاوز الموضع هامش النص.</translation>
     </message>
+    <message>
+      <source>points</source>
+      <translation>نقطة</translation>
+    </message>
+    <message>
+      <source>times</source>
+      <translation>مرات</translation>
+    </message>
 </context>
 </TS>

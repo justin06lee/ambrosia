@@ -7,6 +7,8 @@ import Ambrosia
 // EncryptionPasswordSheet.nib (552×304 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var finder: null
     property bool dark: Theme.dark
@@ -134,7 +136,8 @@ Item {
 
         // Volume / folder icon (36, 36, 32×32 pt inside 20,20,64×64 slot).
         Image {
-            x: 36
+            anchors.left: parent.left
+            anchors.leftMargin: 36
             y: 36
             width: 32
             height: 32
@@ -149,6 +152,7 @@ Item {
             anchors.leftMargin: 103
             y: 20.5
             width: 429
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("You must create a password. Files will use this password to encrypt “%1”.").arg(sheet.diskName)
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
@@ -168,6 +172,7 @@ Item {
             anchors.leftMargin: 103
             y: 60.5
             width: 390
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Warning: Only data saved after encryption is protected. If you forget this password, you won’t be able to retrieve any data saved after encryption. Data saved before encryption may still be accessible with recovery tools.\n\nFor help creating a good password, click the key.")
             textFormat: Text.PlainText
             wrapMode: Text.WordWrap
@@ -182,7 +187,8 @@ Item {
 
         // Encryption password: row (y = 138).
         Text {
-            x: 70
+            anchors.left: parent.left
+            anchors.leftMargin: 70
             y: 142.5
             width: 134
             height: 16
@@ -198,7 +204,8 @@ Item {
         }
 
         Rectangle {
-            x: 210.5
+            anchors.left: parent.left
+            anchors.leftMargin: 210.5
             y: 137
             width: 241.5
             height: 26
@@ -212,6 +219,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
@@ -239,7 +247,8 @@ Item {
 
         // Password Assistant key button (462..470.5, 141..157 pt)
         Item {
-            x: 458
+            anchors.left: parent.left
+            anchors.leftMargin: 458
             y: 140
             width: 17
             height: 18
@@ -267,10 +276,12 @@ Item {
         // Inline error message (211.5, 165, 11pt).
         Text {
             visible: sheet.errorText !== ""
-            x: 211.5
+            anchors.left: parent.left
+            anchors.leftMargin: 211.5
             y: 165
             width: 266.5
             height: 14
+            horizontalAlignment: Text.AlignLeft
             text: sheet.errorText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
@@ -283,7 +294,8 @@ Item {
 
         // Verify password: row (y = 183).
         Text {
-            x: 70
+            anchors.left: parent.left
+            anchors.leftMargin: 70
             y: 187.5
             width: 134
             height: 16
@@ -299,7 +311,8 @@ Item {
         }
 
         Rectangle {
-            x: 210.5
+            anchors.left: parent.left
+            anchors.leftMargin: 210.5
             y: 182
             width: 268.5
             height: 26
@@ -313,6 +326,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
@@ -340,7 +354,8 @@ Item {
 
         // Password hint: row (y = 228).
         Text {
-            x: 70
+            anchors.left: parent.left
+            anchors.leftMargin: 70
             y: 232.5
             width: 134
             height: 16
@@ -356,7 +371,8 @@ Item {
         }
 
         Rectangle {
-            x: 210.5
+            anchors.left: parent.left
+            anchors.leftMargin: 210.5
             y: 227
             width: 268.5
             height: 26
@@ -366,10 +382,13 @@ Item {
             border.color: hintInput.activeFocus ? Theme.accent.bg : sheet.fieldRim
 
             Text {
-                x: 7
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 7
+                anchors.rightMargin: 7
                 y: 0.5
-                width: parent.width - 14
                 height: parent.height
+                horizontalAlignment: Text.AlignLeft
                 visible: hintInput.text === ""
                 text: qsTr("Required")
                 textFormat: Text.PlainText
@@ -386,6 +405,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 text: sheet.passwordHint
                 onTextEdited: { sheet.passwordHint = text; sheet.errorText = ""; }
@@ -411,7 +431,8 @@ Item {
 
         // Circular Help button (?, 20, 260, 24×24 pt).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 260
             width: 24
             height: 24
@@ -439,7 +460,8 @@ Item {
 
         // Cancel button (353, 260, 66×24 pt, radius 7).
         Rectangle {
-            x: 353
+            anchors.left: parent.left
+            anchors.leftMargin: 353
             y: 260
             width: 66
             height: 24
@@ -467,7 +489,8 @@ Item {
 
         // Encrypt Disk primary button (431, 260, 101×24 pt, radius 7).
         Rectangle {
-            x: 431
+            anchors.left: parent.left
+            anchors.leftMargin: 431
             y: 260
             width: 101
             height: 24

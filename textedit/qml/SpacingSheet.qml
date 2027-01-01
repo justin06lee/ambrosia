@@ -10,6 +10,8 @@ import TextEditor
 // Cancel and OK. Each field has a stepper (the multiple by halves).
 Sheet {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     cardWidth: 293
     cardHeight: 267
@@ -56,16 +58,18 @@ Sheet {
         id: row
         property alias field: number
         property alias value: number.value
-        property string unit: "points"
+        property string unit: qsTr("points")
         property real by: 1
         property bool on: true
-        x: 172
+        anchors.left: parent.left
+        anchors.leftMargin: 172
         width: 105
         height: 24
         SheetField {
             id: number
             dark: sheet.dark
-            x: -1
+            anchors.left: parent.left
+            anchors.leftMargin: -1
             y: 0
             width: 38.5
             number: true
@@ -74,14 +78,17 @@ Sheet {
         }
         SheetStepper {
             dark: sheet.dark
-            x: 40.5
+            anchors.left: parent.left
+            anchors.leftMargin: 40.5
             enabled: row.on
             downEnabled: number.value > number.from
             onStep: (by) => number.nudge(by * row.by)
         }
         Words {
-            x: 68.5
+            anchors.left: parent.left
+            anchors.leftMargin: 68.5
             y: 5
+            horizontalAlignment: Text.AlignLeft
             text: row.unit
             opacity: row.on ? 1 : 0.45
         }
@@ -110,25 +117,27 @@ Sheet {
         }
     }
 
-    Words { x: 20; y: 25; text: qsTr("Line height multiple") }
-    Row { id: multipleRow; y: 20; unit: "times"; by: 0.5; field.from: sheet.matchNib ? -1 : 0.5; field.to: 100; field.next: least }
+    Words { anchors.left: parent.left; anchors.leftMargin: 20; y: 25; horizontalAlignment: Text.AlignLeft; text: qsTr("Line height multiple") }
+    Row { id: multipleRow; y: 20; unit: qsTr("times"); by: 0.5; field.from: sheet.matchNib ? -1 : 0.5; field.to: 100; field.next: least }
     readonly property SheetField multiple: multipleRow.field
 
-    Words { x: 20; y: 78; text: qsTr("Line height") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 20; y: 78; horizontalAlignment: Text.AlignLeft; text: qsTr("Line height") }
     Rectangle {
-        x: 120
+        anchors.left: parent.left
+        anchors.leftMargin: 120
         y: 58
         width: 44
         height: 20
         radius: 5.5
         color: sheet.dark ? "#3d3a3a" : "#efefef"
-        Sign { glyph: "equal"; chosen: sheet.matchNib || sheet.exact; onTapped: sheet.exact = true }
-        Sign { x: 22; glyph: "atLeast"; chosen: !sheet.matchNib && !sheet.exact; onTapped: sheet.exact = false }
+        Sign { anchors.left: parent.left; glyph: "equal"; chosen: sheet.matchNib || sheet.exact; onTapped: sheet.exact = true }
+        Sign { anchors.left: parent.left; anchors.leftMargin: 22; glyph: "atLeast"; chosen: !sheet.matchNib && !sheet.exact; onTapped: sheet.exact = false }
     }
     Row { id: leastRow; y: 56; field.next: sheet.capped && !sheet.exact ? most : leading }
     readonly property SheetField least: leastRow.field
     Rectangle {
-        x: 134
+        anchors.left: parent.left
+        anchors.leftMargin: 134
         y: 92
         width: 30
         height: 20
@@ -155,21 +164,22 @@ Sheet {
     Row { id: mostRow; y: 90; on: sheet.matchNib || (sheet.capped && !sheet.exact); field.next: leading }
     readonly property SheetField most: mostRow.field
 
-    Words { x: 20; y: 129; text: qsTr("Inter-line spacing") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 20; y: 129; horizontalAlignment: Text.AlignLeft; text: qsTr("Inter-line spacing") }
     Row { id: leadingRow; y: 124; field.from: -1000; field.next: before }
     readonly property SheetField leading: leadingRow.field
 
-    Words { x: 20; y: 180; text: qsTr("Paragraph spacing") }
-    Words { x: 124; y: 163; width: 42; horizontalAlignment: Text.AlignHCenter; text: qsTr("before") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 20; y: 180; horizontalAlignment: Text.AlignLeft; text: qsTr("Paragraph spacing") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 124; y: 163; width: 42; horizontalAlignment: Text.AlignHCenter; text: qsTr("before") }
     Row { id: beforeRow; y: 158; field.next: after }
     readonly property SheetField before: beforeRow.field
-    Words { x: 124; y: 197; width: 42; horizontalAlignment: Text.AlignHCenter; text: qsTr("after") }
+    Words { anchors.left: parent.left; anchors.leftMargin: 124; y: 197; width: 42; horizontalAlignment: Text.AlignHCenter; text: qsTr("after") }
     Row { id: afterRow; y: 192; field.next: multiple }
     readonly property SheetField after: afterRow.field
 
     PushButton {
         dark: sheet.dark
-        x: 149
+        anchors.left: parent.left
+        anchors.leftMargin: 149
         y: 231
         width: 58
         small: true
@@ -179,7 +189,8 @@ Sheet {
     }
     PushButton {
         dark: sheet.dark
-        x: 215
+        anchors.left: parent.left
+        anchors.leftMargin: 215
         y: 231
         width: 58
         small: true

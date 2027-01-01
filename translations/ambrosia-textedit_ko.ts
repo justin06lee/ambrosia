@@ -664,5 +664,13 @@
       <source>Position exceeds the text margin.</source>
       <translation>위치가 텍스트 여백을 초과합니다.</translation>
     </message>
+    <message>
+      <source>points</source>
+      <translation>포인트</translation>
+    </message>
+    <message>
+      <source>times</source>
+      <translation>배</translation>
+    </message>
 </context>
 </TS>

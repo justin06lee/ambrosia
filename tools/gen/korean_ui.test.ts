@@ -481,7 +481,11 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "fontbook/qml/FontBookWindow.qml",
         ]) {
             const src = readFileSync(join(ROOT, rel), "utf8");
-            expect(src, rel).toContain("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft");
+            expect(
+                src.includes("LayoutMirroring.enabled: Theme.isRtl") ||
+                    src.includes("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft"),
+                rel,
+            ).toBe(true);
             expect(src, rel).toContain("LayoutMirroring.childrenInherit: true");
         }
         // Calculator keeps mathematical keypad LTR while mirroring chrome & history sidebar
@@ -604,7 +608,11 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "files/qml/ClipboardWindow.qml",
         ]) {
             const src = readFileSync(join(ROOT, rel), "utf8");
-            expect(src, rel).toContain("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft");
+            expect(
+                src.includes("LayoutMirroring.enabled: Theme.isRtl") ||
+                    src.includes("LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft || Qt.locale().textDirection === Qt.RightToLeft"),
+                rel,
+            ).toBe(true);
             expect(src, rel).toContain("LayoutMirroring.childrenInherit: true");
         }
 
@@ -2692,5 +2700,31 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         // SampleContent keeps monospace stack trace text physically LTR
         const sc = readFileSync(join(ROOT, "activity-monitor/qml/SampleContent.qml"), "utf8");
         expect(sc).toContain("LayoutMirroring.enabled: false");
+    });
+
+    test("Round AIQ: Files (InfoWindow, TabOverview, EncryptDiskSheet, BurnDiscSheet, UserGroupSheet) & TextEdit (SpacingSheet, ListSheet) wire RTL mirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const surfaces = [
+            "files/qml/InfoWindow.qml",
+            "files/qml/TabOverview.qml",
+            "files/qml/EncryptDiskSheet.qml",
+            "files/qml/BurnDiscSheet.qml",
+            "files/qml/UserGroupSheet.qml",
+            "textedit/qml/SpacingSheet.qml",
+            "textedit/qml/ListSheet.qml",
+        ];
+        for (const rel of surfaces) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // InfoWindow Permissions table uses anchors.leftMargin instead of raw x: Math.round(parent.width * ...)
+        const info = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
+        expect(info).not.toMatch(/^\s*x:\s*Math\.round\(parent\.width/m);
+        // SpacingSheet localizes unit labels
+        const sp = readFileSync(join(ROOT, "textedit/qml/SpacingSheet.qml"), "utf8");
+        expect(sp).toContain('qsTr("points")');
+        expect(sp).toContain('qsTr("times")');
     });
 });
