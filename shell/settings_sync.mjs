@@ -80,26 +80,27 @@ export function corruptBackupName(now) {
         + pad(d.getSeconds());
 }
 
-export function corruptRecoveryNotification(backupName, restoredLastGood) {
+export function corruptRecoveryNotification(backupName, restoredLastGood, tr = null) {
+    const t = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
+    const fmt = (s, a) => (tr && typeof tr.fmt === "function") ? tr.fmt(s, a) : String(s).replace("%1", String(a));
     const name = String(backupName || "settings.json.corrupt");
     if (restoredLastGood) {
         return {
-            title: "Settings Restored",
-            body: "Your settings file was damaged and moved aside as " + name
-                + ". Your previous settings were restored and changes will continue to save.",
+            title: t("Settings Restored"),
+            body: fmt("Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.", name),
         };
     }
     return {
-        title: "Settings Reset to Defaults",
-        body: "Your settings file was damaged and moved aside as " + name
-            + ". Default settings are now in use and changes will continue to save.",
+        title: t("Settings Reset to Defaults"),
+        body: fmt("Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.", name),
     };
 }
 
-export function unreadableCorruptNotification() {
+export function unreadableCorruptNotification(tr = null) {
+    const t = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
     return {
-        title: "Settings Couldn’t Be Opened",
-        body: "Your settings file couldn’t be read or moved, so changes aren’t being saved right now.",
+        title: t("Settings Couldn’t Be Opened"),
+        body: t("Your settings file couldn’t be read or moved, so changes aren’t being saved right now."),
     };
 }
 

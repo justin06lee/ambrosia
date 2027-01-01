@@ -2079,5 +2079,65 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>Input Sources</source>
       <translation>입력 소스</translation>
     </message>
+    <message>
+      <source>Clipboard · %1</source>
+      <translation>클립보드 · %1</translation>
+    </message>
+    <message>
+      <source>%1 lines · %2 chars</source>
+      <translation>%1줄 · %2자</translation>
+    </message>
+    <message>
+      <source>%1 char</source>
+      <translation>%1자</translation>
+    </message>
+    <message>
+      <source>Image (%1 · %2)</source>
+      <translation>이미지 (%1 · %2)</translation>
+    </message>
+    <message>
+      <source>Image · %1 · %2</source>
+      <translation>이미지 · %1 · %2</translation>
+    </message>
+    <message>
+      <source>Files · %1 item</source>
+      <translation>파일 · %1개 항목</translation>
+    </message>
+    <message>
+      <source>Files · %1 items</source>
+      <translation>파일 · %1개 항목</translation>
+    </message>
+    <message>
+      <source>Sunny</source>
+      <translation>맑음</translation>
+    </message>
+    <message>
+      <source>Partly cloudy</source>
+      <translation>구름 조금</translation>
+    </message>
+    <message>
+      <source>Cloudy</source>
+      <translation>흐림</translation>
+    </message>
+    <message>
+      <source>Overcast</source>
+      <translation>흐림</translation>
+    </message>
+    <message>
+      <source>Mist</source>
+      <translation>안개</translation>
+    </message>
+    <message>
+      <source>Light rain</source>
+      <translation>가벼운 비</translation>
+    </message>
+    <message>
+      <source>Snow</source>
+      <translation>눈</translation>
+    </message>
+    <message>
+      <source>Day %1</source>
+      <translation>%1일차</translation>
+    </message>
 </context>
 </TS>

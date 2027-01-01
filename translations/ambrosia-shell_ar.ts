@@ -2079,5 +2079,65 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>Input Sources</source>
       <translation>مصادر الإدخال</translation>
     </message>
+    <message>
+      <source>Clipboard · %1</source>
+      <translation>الحافظة · %1</translation>
+    </message>
+    <message>
+      <source>%1 lines · %2 chars</source>
+      <translation>%1 أسطر · %2 حرفًا</translation>
+    </message>
+    <message>
+      <source>%1 char</source>
+      <translation>حرف واحد (%1)</translation>
+    </message>
+    <message>
+      <source>Image (%1 · %2)</source>
+      <translation>صورة (%1 · %2)</translation>
+    </message>
+    <message>
+      <source>Image · %1 · %2</source>
+      <translation>صورة · %1 · %2</translation>
+    </message>
+    <message>
+      <source>Files · %1 item</source>
+      <translation>الملفات · عنصر واحد (%1)</translation>
+    </message>
+    <message>
+      <source>Files · %1 items</source>
+      <translation>الملفات · %1 عناصر</translation>
+    </message>
+    <message>
+      <source>Sunny</source>
+      <translation>مشمس</translation>
+    </message>
+    <message>
+      <source>Partly cloudy</source>
+      <translation>غائم جزئيًا</translation>
+    </message>
+    <message>
+      <source>Cloudy</source>
+      <translation>غائم</translation>
+    </message>
+    <message>
+      <source>Overcast</source>
+      <translation>ملبد بالغيوم</translation>
+    </message>
+    <message>
+      <source>Mist</source>
+      <translation>ضباب خفيف</translation>
+    </message>
+    <message>
+      <source>Light rain</source>
+      <translation>مطر خفيف</translation>
+    </message>
+    <message>
+      <source>Snow</source>
+      <translation>ثلج</translation>
+    </message>
+    <message>
+      <source>Day %1</source>
+      <translation>اليوم %1</translation>
+    </message>
 </context>
 </TS>

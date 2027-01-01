@@ -71,7 +71,7 @@ Item {
         return list.find(p => p && p.isPlaying) ?? list[0] ?? null;
     }
     property string weatherRaw: ""
-    readonly property var weather: NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24)
+    readonly property var weather: NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24, Tr)
     property bool editingWidgets: false
     property int focusGroup: -1
     readonly property string widgetStyle: Settings.iconStyle || "default"
@@ -371,7 +371,7 @@ Item {
         command: ["sh", "-c", "command -v upower >/dev/null 2>&1 && upower -d 2>/dev/null || true"]
         stdout: StdioCollector {
             onStreamFinished: {
-                nc.batteries = NcBat.parseUpowerDump(text);
+                nc.batteries = NcBat.parseUpowerDump(text, Tr);
             }
         }
     }
@@ -384,7 +384,7 @@ Item {
         onLoaded: {
             const raw = text();
             nc.hiddenCalendars = (raw && raw.length <= (1 << 20)) ? NcCal.parseHiddenCalendars(raw) : [];
-            nc.todayEvents = NcCal.parseTodayEvents(nc.calChunks, nc.todayIso(), Settings.clock24, nc.hiddenCalendars);
+            nc.todayEvents = NcCal.parseTodayEvents(nc.calChunks, nc.todayIso(), Settings.clock24, nc.hiddenCalendars, Tr);
         }
         onFileChanged: reload()
     }
@@ -395,7 +395,7 @@ Item {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
                 nc.calChunks = chunks;
-                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso(), Settings.clock24, nc.hiddenCalendars);
+                nc.todayEvents = NcCal.parseTodayEvents(chunks, nc.todayIso(), Settings.clock24, nc.hiddenCalendars, Tr);
             }
         }
     }
@@ -1328,7 +1328,7 @@ Item {
         }
         readonly property var shownEvents: isShowingToday
             ? nc.todayEvents
-            : NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24, nc.hiddenCalendars)
+            : NcCal.parseTodayEvents(nc.calChunks, shownIso, Settings.clock24, nc.hiddenCalendars, Tr)
         Connections {
             target: nc
             function onOpenChanged() {

@@ -48,7 +48,8 @@ function formatUpowerTime(raw) {
     return `${mins}m`;
 }
 
-export function parseUpowerDump(rawText) {
+export function parseUpowerDump(rawText, tr = null) {
+    const trFn = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
     const blocks = String(rawText ?? "").split(/\n(?=Device:\s+)/);
     const out = [];
     for (const block of blocks) {
@@ -71,7 +72,7 @@ export function parseUpowerDump(rawText) {
         if (!devType && !header.includes("battery_") && !nativePath.toLowerCase().includes("bat") && !block.includes("rechargeable:         yes") && !/rechargeable:\s*yes/i.test(block))
             continue;
         const kind = kindOf(nativePath, devType, model);
-        const name = model || defaultLabel(kind);
+        const name = model || trFn(defaultLabel(kind));
         const charging = state === "charging" || state === "pending-charge";
         const timeLeft = formatUpowerTime(charging ? get("time to full") : get("time to empty"));
         const entry = {

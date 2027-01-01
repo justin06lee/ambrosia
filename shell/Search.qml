@@ -581,7 +581,7 @@ PanelWindow {
         // Dedicated macOS 27 Spotlight Scope Modes (⌘1 Apps, ⌘2 Files, ⌘3 Actions, ⌘4 Clipboard).
         if (scope === "clipboard") {
             if (ClipboardHistory.enabled) {
-                const clipHits = ClipHist.searchClips(ClipboardHistory.entries, q === "" ? "clip" : ("clip " + query.trim()), Date.now(), ClipboardHistory.maxAgeMs);
+                const clipHits = ClipHist.searchClips(ClipboardHistory.entries, q === "" ? "clip" : ("clip " + query.trim()), Date.now(), ClipboardHistory.maxAgeMs, Tr);
                 for (const c of clipHits.items) {
                     found.push({
                         name: c.preview,
@@ -709,7 +709,7 @@ PanelWindow {
         if (conv !== null)
             found.push({ name: conv.answer, copyValue: conv.answer, detail: conv.detail, icon: "accessories-calculator", category: "Conversion", calc: true, expr: query.trim(), rank: 9.5, open: () => { Session.copyText(conv.answer); } });
         if ((q === "weather" || q === "forecast" || q === "temp" || q === "temperature") && !off.includes("calculator")) {
-            const w = NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24);
+            const w = NcWeather.parseWttrJson(weatherRaw, Settings.regionTemperature === "fahrenheit", Settings.clock24, Tr);
             if (w) {
                 const wCityLbl = Tr.t(w.city);
                 const wCondLbl = Tr.t(w.condition);
@@ -731,7 +731,7 @@ PanelWindow {
         if (wCity !== "" && !off.includes("web")) {
             const wKey = wCity.toLowerCase();
             if (search.hasOwn(weatherCityCache, wKey)) {
-                const w = NcWeather.parseWttrJson(weatherCityCache[wKey], Settings.regionTemperature === "fahrenheit", Settings.clock24);
+                const w = NcWeather.parseWttrJson(weatherCityCache[wKey], Settings.regionTemperature === "fahrenheit", Settings.clock24, Tr);
                 if (w) {
                     const wCityLbl = Tr.t(w.city);
                     const wCondLbl = Tr.t(w.condition);
@@ -993,7 +993,7 @@ PanelWindow {
         }
         // macOS 27 Spotlight Clipboard History (`clip`, `cb`, or matching recent clips).
         if (ClipboardHistory.enabled) {
-            const clipHits = ClipHist.searchClips(ClipboardHistory.entries, query.trim(), Date.now(), ClipboardHistory.maxAgeMs);
+            const clipHits = ClipHist.searchClips(ClipboardHistory.entries, query.trim(), Date.now(), ClipboardHistory.maxAgeMs, Tr);
             for (const c of clipHits.items) {
                 found.push({
                     name: c.preview,

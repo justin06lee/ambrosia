@@ -35,14 +35,26 @@ function formatHour(hhmm, clock24) {
     return `${h - 12}PM`;
 }
 
-function formatWeekday(dateStr, index) {
-    if (index === 0) return "Today";
+function _trW(tr, s) {
+    return (tr && typeof tr.t === "function") ? tr.t(s) : s;
+}
+function _fmtW(tr, s, ...args) {
+    if (tr && typeof tr.fmt === "function")
+        return tr.fmt(s, ...args);
+    let out = String(s);
+    for (let i = 0; i < args.length; ++i)
+        out = out.replace("%" + (i + 1), String(args[i]));
+    return out;
+}
+
+function formatWeekday(dateStr, index, tr = null) {
+    if (index === 0) return _trW(tr, "Today");
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
-    if (!m) return `Day ${index + 1}`;
+    if (!m) return _fmtW(tr, "Day %1", index + 1);
     const d = new Date(Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10)));
-    if (!Number.isFinite(d.getTime())) return `Day ${index + 1}`;
+    if (!Number.isFinite(d.getTime())) return _fmtW(tr, "Day %1", index + 1);
     const names = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    return names[d.getUTCDay()] || `Day ${index + 1}`;
+    return names[d.getUTCDay()] ? _trW(tr, names[d.getUTCDay()]) : _fmtW(tr, "Day %1", index + 1);
 }
 
 function formatAstroTime(raw, clock24) {
@@ -72,7 +84,7 @@ function minutesOfClock(raw) {
     return h * 60 + min;
 }
 
-export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
+export function parseWttrJson(raw, useFahrenheit = false, clock24 = false, tr = null) {
     if (!raw || typeof raw !== "string") return null;
     let data;
     try {
@@ -84,7 +96,7 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     if (!cur) return null;
 
     const area = data?.nearest_area?.[0];
-    const city = area?.areaName?.[0]?.value || area?.region?.[0]?.value || "Local Weather";
+    const city = area?.areaName?.[0]?.value || area?.region?.[0]?.value || _trW(tr, "Local Weather");
     const tempVal = parseInt(useFahrenheit ? cur.temp_F : cur.temp_C, 10);
     if (!Number.isFinite(tempVal)) return null;
 
@@ -93,7 +105,7 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
     const uvVal = parseInt(cur.uvIndex, 10);
     const windVal = parseInt(useFahrenheit ? cur.windspeedMiles : cur.windspeedKmph, 10);
 
-    const cond = cur.weatherDesc?.[0]?.value || "Clear";
+    const cond = _trW(tr, cur.weatherDesc?.[0]?.value || "Clear");
     const kind = weatherKind(cur.weatherCode);
     const daysRaw = Array.isArray(data?.weather) ? data.weather : [];
     const day0 = daysRaw[0];
@@ -150,7 +162,7 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false) {
         const mid = slots[Math.min(4, Math.max(0, slots.length - 1))] || slots[0];
         const dk = weatherKind(mid ? mid.weatherCode : cur.weatherCode);
         return {
-            label: formatWeekday(d.date, idx),
+            label: formatWeekday(d.date, idx, tr),
             low: Number.isFinite(lo) ? `${lo}°` : "--",
             high: Number.isFinite(hi) ? `${hi}°` : "--",
             lowVal: Number.isFinite(lo) ? lo : tempVal,
