@@ -27,7 +27,8 @@ Item {
 
     GridView {
         id: grid
-        x: Look.pad
+        anchors.left: parent.left
+        anchors.leftMargin: Look.pad
         width: pane.perRow * cellWidth + 1
         height: parent.height
         topMargin: Look.pad
@@ -67,7 +68,8 @@ Item {
                 ]
                 Rectangle {
                     required property var modelData
-                    x: -modelData.pad
+                    anchors.left: parent.left
+                    anchors.leftMargin: -modelData.pad
                     y: -modelData.pad + modelData.dy
                     width: pane.card + modelData.pad * 2
                     height: pane.card + modelData.pad * 2
@@ -77,6 +79,7 @@ Item {
             }
             Rectangle {
                 id: face
+                anchors.left: parent.left
                 readonly property bool focusedSelection: cell.chosen && pane.window.looksActive && pane.gridFocused
                 width: pane.card
                 height: pane.card
@@ -107,8 +110,10 @@ Item {
                     clip: true
                     Text {
                         id: sampleGlyph
-                        width: parent.width - 12
-                        x: 6
+                        anchors.left: parent.left
+                        anchors.leftMargin: 6
+                        anchors.right: parent.right
+                        anchors.rightMargin: 6
                         readonly property real tightH: sampleMetrics.tightBoundingRect.height
                         readonly property real tightMid: sampleMetrics.tightBoundingRect.y + tightH / 2
                         y: tightH > 0

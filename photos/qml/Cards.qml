@@ -46,7 +46,8 @@ Item {
 
     GridView {
         id: grid
-        x: Look.cardEdge
+        anchors.left: parent.left
+        anchors.leftMargin: Look.cardEdge
         width: pane.columns * (pane.cardWidth + Look.cardGap)
         height: parent.height
         topMargin: Look.toolbar + 8
@@ -105,7 +106,8 @@ Item {
                     }
                 }
                 Row {
-                    x: 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 14
                     y: 12
                     spacing: 6
                     Label {

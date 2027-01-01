@@ -74,9 +74,11 @@ Item {
             height: shown ? 36 : 0
             visible: shown
             Rectangle {
-                x: Look.pad
+                anchors.left: parent.left
+                anchors.leftMargin: Look.pad
+                anchors.right: parent.right
+                anchors.rightMargin: Look.padRight
                 y: 0
-                width: parent.width - Look.pad - Look.padRight
                 height: 28
                 radius: 7
                 color: Look.dark ? "#262524" : "#f5f5f5"
@@ -84,8 +86,10 @@ Item {
                 border.color: Look.sampleRim
                 TextInput {
                     id: customInput
-                    x: 10
-                    width: parent.width - (pane.window.customSample !== "" ? 58 : 20)
+                    anchors.left: parent.left
+                    anchors.leftMargin: 10
+                    anchors.right: pane.window.customSample !== "" ? resetLbl.left : parent.right
+                    anchors.rightMargin: pane.window.customSample !== "" ? 8 : 10
                     height: parent.height
                     verticalAlignment: TextInput.AlignVCenter
                     clip: true
@@ -126,13 +130,17 @@ Item {
                     }
                     Label {
                         visible: customInput.text === ""
+                        anchors.left: parent.left
+                        anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
+                        horizontalAlignment: Text.AlignLeft
                         text: qsTr("Type custom sample text…")
                         font.pixelSize: 12
                         color: Look.note
                     }
                 }
                 Label {
+                    id: resetLbl
                     visible: pane.window.customSample !== ""
                     anchors.right: parent.right
                     anchors.rightMargin: 10
@@ -163,8 +171,10 @@ Item {
 
             SampleCard {
                 id: card
-                x: Look.pad
-                width: parent.width - Look.pad - Look.padRight
+                anchors.left: parent.left
+                anchors.leftMargin: Look.pad
+                anchors.right: parent.right
+                anchors.rightMargin: Look.padRight
                 window: pane.window
                 title: cell.modelData.family
                 subtitle: pane.window?.formatStyles ? pane.window.formatStyles(cell.modelData.styles.length) : Book.stylesText(cell.modelData.styles.length)
