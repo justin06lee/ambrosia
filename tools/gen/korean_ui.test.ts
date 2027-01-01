@@ -3599,4 +3599,66 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(photosKo[0].title).toBe(ko["Photo"]);
         expect(photosKo[0].date).toBe("2027년 1월 5일");
     });
+
+    test("Round AJP: World Clock (all 50 cities + deltas + AM/PM), Batteries/Energy & Desktop Drive fallbacks localize in KO & AR", async () => {
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        expect(nc).toContain("NcClock.cityDisplayName(city, Tr)");
+        expect(nc).toContain("NcClock.worldClocksFor(clock.date, NcClock.resolveCities(Array.from(Settings.ncWorldClockCities ?? [])), undefined, Tr)");
+        expect(nc).toContain("NcClock.formatDigitalTime(dialCol.modelData.hour, dialCol.modelData.minute, Settings.clock24, Tr)");
+        const sp = readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8");
+        expect(sp).toContain("NcBat.parseSignificantEnergy(text, 12, 3, Tr)");
+        const di = readFileSync(join(ROOT, "shell/DesktopIcons.qml"), "utf8");
+        expect(di).toContain("Stacks.parseExternalDrives(rawLsblk, finderPrefs, Tr)");
+        expect(di).toContain("Stacks.parseNetworkMounts(rawMounts, finderPrefs, Tr)");
+
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        const mkTr = (dict: Record<string, string>) => ({
+            t: (s: string) => dict[s] ?? s,
+            fmt: (s: string, ...args: unknown[]) => {
+                let out = dict[s] ?? s;
+                for (let i = 0; i < args.length; i++) out = out.replace("%" + (i + 1), String(args[i]));
+                return out;
+            },
+        });
+        const trKo = mkTr(ko);
+        const trAr = mkTr(ar);
+
+        const NcClock = await import(join(ROOT, "shell/nc_worldclock.mjs"));
+        expect(NcClock.CITY_PRESETS.length).toBe(50);
+        for (const city of NcClock.CITY_PRESETS) {
+            expect(ko[city.name]).toBeDefined();
+            expect(ar[city.name]).toBeDefined();
+        }
+        expect(NcClock.formatHourDelta(0, trKo)).toBe("+0시간");
+        expect(NcClock.formatHourDelta(60, trKo)).toBe("+1시간");
+        expect(NcClock.formatHourDelta(-540, trKo)).toBe("-9시간");
+        expect(NcClock.formatHourDelta(540, trAr)).toBe("+9 س");
+        expect(NcClock.formatDigitalTime(9, 5, false, trKo)).toBe(`9:05 ${ko["AM"]}`);
+        expect(NcClock.formatDigitalTime(15, 5, false, trAr)).toBe(`3:05 ${ar["PM"]}`);
+        const clocks = NcClock.worldClocksFor(new Date("2027-01-01T12:00:00Z"), NcClock.resolveCities(["CUP", "SEL"]), "UTC", trKo);
+        expect(clocks[0].label).toBe("CUP");
+        expect(clocks[0].name).toBe("Cupertino");
+        expect(clocks[0].displayName).toBe("쿠퍼티노");
+        expect(clocks[1].displayName).toBe("서울");
+        expect(clocks[1].offset).toBe("+9시간");
+
+        const NcBat = await import(join(ROOT, "shell/nc_batteries.mjs"));
+        expect(NcBat.formatRemaining(125, trKo)).toBe("2시간 5분");
+        expect(NcBat.formatRemaining(60, trAr)).toBe("1 س");
+        expect(NcBat.formatRemaining(45, trAr)).toBe("45 د");
+        const energyKo = NcBat.parseSignificantEnergy("ambrosia-settings 25.0\nambrosia-disk-utility 18.0\n", 12, 3, trKo);
+        expect(energyKo[0].name).toBe(ko["System Settings"]);
+        expect(energyKo[1].name).toBe(ko["Disk Utility"]);
+        const energyAr = NcBat.parseSignificantEnergy("ambrosia-fontbook 30.0\n", 12, 3, trAr);
+        expect(energyAr[0].name).toBe(ar["Font Book"]);
+
+        const Stacks = await import(join(ROOT, "shell/desktop_stacks.mjs"));
+        const optJson = JSON.stringify({ blockdevices: [{ name: "sr0", type: "rom", mountpoint: "/", label: "" }, { name: "sr1", type: "rom", mountpoint: "///", label: "" }] });
+        const drivesKo = Stacks.parseExternalDrives(optJson, { hardDisks: false, externalDisks: true, optical: true }, trKo);
+        expect(drivesKo[0].name).toBe(ko["Optical Disc"]);
+        const extJson = JSON.stringify({ blockdevices: [{ name: "", type: "part", rm: true, tran: "usb", mountpoint: "///", label: "" }] });
+        expect(Stacks.parseExternalDrives(extJson, { externalDisks: true }, trAr)[0].name).toBe(ar["External Drive"]);
+        expect(Stacks.parseNetworkMounts(":/// /// nfs4 rw 0 0", { servers: true }, trKo)[0].name).toBe(ko["Network Volume"]);
+    });
 });

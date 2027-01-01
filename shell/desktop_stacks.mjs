@@ -230,7 +230,8 @@ export function parseFilesConf(iniText) {
 
 // Parse `lsblk -J -o NAME,LABEL,MOUNTPOINT,RM,HOTPLUG,TRAN,SIZE,TYPE` JSON output
 // into mounted drives honoring Finder Settings (Hard disks, External disks, Optical).
-export function parseExternalDrives(lsblkJson, opts = {}) {
+export function parseExternalDrives(lsblkJson, opts = {}, tr = null) {
+    const trFn = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
     let parsed;
     try {
         parsed = JSON.parse(lsblkJson || "{}");
@@ -278,7 +279,7 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
                 if (isOptical && showOptical) {
                     const label = (node.label && String(node.label).trim())
                         || mp.split("/").filter(Boolean).pop()
-                        || "Optical Disc";
+                        || trFn("Optical Disc");
                     drives.push({
                         name: label,
                         path: mp,
@@ -294,7 +295,7 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
                 } else if (!isOptical && showExternal && (rm || tran === "usb" || tran === "thunderbolt" || tran === "ieee1394" || tran === "mmc" || mp.startsWith("/run/media/"))) {
                     const label = (node.label && String(node.label).trim())
                         || mp.split("/").filter(Boolean).pop()
-                        || String(node.name || "External Drive");
+                        || String(node.name || trFn("External Drive"));
                     const iconName = tran === "thunderbolt" || tran === "ieee1394"
                         ? "drive-thunderbolt"
                         : tran === "mmc"
@@ -324,9 +325,10 @@ export function parseExternalDrives(lsblkJson, opts = {}) {
 
 // Parse /proc/mounts into connected network server volumes when Finder Settings
 // "Connected servers" (desktopServers) is enabled.
-export function parseNetworkMounts(mountsText, opts = {}) {
+export function parseNetworkMounts(mountsText, opts = {}, tr = null) {
     if (!opts.servers || !mountsText || typeof mountsText !== "string")
         return [];
+    const trFn = (s) => (tr && typeof tr.t === "function") ? tr.t(s) : s;
     const netFs = new Set([
         "cifs", "smb3", "nfs", "nfs4",
         "fuse.sshfs", "fuse.rclone", "fuse.davfs", "fuse.afpfs",
@@ -348,7 +350,7 @@ export function parseNetworkMounts(mountsText, opts = {}) {
         seen.add(mp);
         const parts = mp.split("/").filter(Boolean);
         const srcParts = src.replace(/^\/+/, "").split(/[/:]/).filter(Boolean);
-        const label = parts[parts.length - 1] || srcParts[srcParts.length - 1] || "Network Volume";
+        const label = parts[parts.length - 1] || srcParts[srcParts.length - 1] || trFn("Network Volume");
         out.push({
             name: label,
             path: mp,

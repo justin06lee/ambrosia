@@ -218,29 +218,49 @@ function asUtcMinutes(p) {
     return Math.round(Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) / 60000);
 }
 
-export function formatHourDelta(diffMinutes) {
+function trText(tr, key) {
+    return (tr && typeof tr.t === "function") ? tr.t(key) : key;
+}
+
+function trFmt(tr, key, ...args) {
+    if (tr && typeof tr.fmt === "function")
+        return tr.fmt(key, ...args);
+    let out = key;
+    for (let i = 0; i < args.length; i++)
+        out = out.replace("%" + (i + 1), String(args[i]));
+    return out;
+}
+
+export function cityDisplayName(city, tr = null) {
+    const raw = (city && typeof city === "object") ? String(city.name || "") : String(city || "");
+    return raw ? trText(tr, raw) : "";
+}
+
+export function formatHourDelta(diffMinutes, tr = null) {
     const mins = Math.round(Number(diffMinutes) || 0);
-    if (mins === 0) return "+0HRS";
+    if (mins === 0) return trText(tr, "+0HRS");
     const sign = mins > 0 ? "+" : "-";
     const abs = Math.abs(mins);
     const h = Math.floor(abs / 60);
     const rem = abs % 60;
     if (rem !== 0)
         return `${sign}${h}:${String(rem).padStart(2, "0")}`;
-    return `${sign}${h}${h === 1 ? "HR" : "HRS"}`;
+    if (mins > 0)
+        return h === 1 ? trText(tr, "+1HR") : trFmt(tr, "+%1HRS", h);
+    return h === 1 ? trText(tr, "-1HR") : trFmt(tr, "-%1HRS", h);
 }
 
-export function formatDigitalTime(hour, minute, clock24 = false) {
+export function formatDigitalTime(hour, minute, clock24 = false, tr = null) {
     const h = ((Math.floor(Number(hour) || 0) % 24) + 24) % 24;
     const m = String(Math.max(0, Math.min(59, Math.floor(Number(minute) || 0)))).padStart(2, "0");
     if (clock24)
         return `${String(h).padStart(2, "0")}:${m}`;
-    const suffix = h >= 12 ? "PM" : "AM";
+    const suffix = h >= 12 ? trText(tr, "PM") : trText(tr, "AM");
     const h12 = h % 12 === 0 ? 12 : h % 12;
     return `${h12}:${m} ${suffix}`;
 }
 
-export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined) {
+export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined, tr = null) {
     const parsed = now instanceof Date ? now : new Date(now || Date.now());
     const d = Number.isFinite(parsed.getTime()) ? parsed : new Date();
     const sysLocal = {
@@ -281,6 +301,7 @@ export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined
         return {
             label: city.label,
             name: city.name,
+            displayName: trText(tr, city.name),
             tz: city.tz,
             hour: p.hour,
             minute: p.minute,
@@ -288,7 +309,7 @@ export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined
             hourAngle,
             minuteAngle,
             dayRel,
-            offset: formatHourDelta(diffMin),
+            offset: formatHourDelta(diffMin, tr),
         };
     });
 }

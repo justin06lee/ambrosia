@@ -185,7 +185,7 @@ Item {
         command: ["sh", "-c", "ps -eo comm=,pcpu= --sort=-pcpu 2>/dev/null | head -n 40"]
         stdout: StdioCollector {
             onStreamFinished: {
-                pop.energyApps = NcBat.parseSignificantEnergy(text, 12, 3);
+                pop.energyApps = NcBat.parseSignificantEnergy(text, 12, 3, Tr);
             }
         }
     }
