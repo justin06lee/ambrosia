@@ -76,8 +76,10 @@ Controls.Popup {
         spacing: 0
 
         Label {
-            x: 10
-            width: editor.width - 20
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             height: 18
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
@@ -90,8 +92,10 @@ Controls.Popup {
         Item { width: 1; height: 3 }
         Rectangle {
             id: tagField
-            x: 4
-            width: editor.width - 8
+            anchors.left: parent.left
+            anchors.leftMargin: 4
+            anchors.right: parent.right
+            anchors.rightMargin: 4
             height: Math.max(25, tokens.implicitHeight + 7)
             radius: 6
             color: Theme.dark ? "#1d1d1d" : "#ffffff"
@@ -100,9 +104,11 @@ Controls.Popup {
             TapHandler { onTapped: input.forceActiveFocus() }
             Flow {
                 id: tokens
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
+                anchors.rightMargin: 6
                 y: 3.5
-                width: parent.width - 12
                 spacing: 3
                 Repeater {
                     model: editor.common
@@ -167,8 +173,10 @@ Controls.Popup {
                     width: parent.width
                     height: 19
                     Rectangle {
-                        x: 8
-                        width: parent.width - 16
+                        anchors.left: parent.left
+                        anchors.leftMargin: 8
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
                         height: parent.height
                         radius: 5
                         visible: pick.hovered

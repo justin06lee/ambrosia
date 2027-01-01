@@ -18,6 +18,8 @@ import "calc.mjs" as Calc
 // With none, a clock and "No History".
 Rectangle {
     id: sidebar
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     // The window: `history`, `chosen`, `leadEntry`, `now`, `looksActive`,
     // `chooseEntry`, `copy`, `askDelete`, `historySearchOpen`, `historyQuery`.
@@ -69,9 +71,11 @@ Rectangle {
     Rectangle {
         id: searchBar
         visible: sidebar.searchShown
-        x: 10
+        anchors.left: parent.left
+        anchors.leftMargin: 10
+        anchors.right: parent.right
+        anchors.rightMargin: 10
         y: 50
-        width: parent.width - 20
         height: 24
         radius: 7
         color: "#24201c"
@@ -253,8 +257,10 @@ Rectangle {
 
             Rectangle {
                 visible: row.chosen
-                x: 10
-                width: parent.width - 20
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.right: parent.right
+                anchors.rightMargin: 10
                 height: parent.height
                 radius: 8
                 topLeftRadius: row.joinedAbove ? 0 : 8
@@ -349,7 +355,7 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         y: 195.5
         Shape {
-            x: -15
+            anchors.horizontalCenter: parent.horizontalCenter
             width: 30
             height: 30
             preferredRendererType: Shape.CurveRenderer

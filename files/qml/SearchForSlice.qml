@@ -5,6 +5,8 @@ import Ambrosia
 // SearchForSlice.nib (272×32 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 272
     implicitHeight: 32
@@ -50,7 +52,7 @@ Rectangle {
     readonly property color inputInk: dark ? "#fafafa" : "#060606"
 
     Text {
-        x: 10; y: 8; height: 15
+        anchors.left: parent.left; anchors.leftMargin: 10; y: 8; height: 15
         text: root.label
         color: root.headingInk
         font.family: Theme.uiFont
@@ -63,8 +65,9 @@ Rectangle {
 
     Rectangle {
         id: fieldBox
-        x: 84; y: 4
-        width: Math.max(14, root.width - 93)
+        anchors.left: parent.left; anchors.leftMargin: 84
+        anchors.right: parent.right; anchors.rightMargin: 9
+        y: 4
         height: 24; radius: 7
         color: root.fieldFill
         border.width: input.activeFocus ? 2 : 1
@@ -121,7 +124,7 @@ Rectangle {
         id: suggestionPopup
         objectName: "searchForSuggestionsPopup"
         visible: root.visible && root.showSuggestions && root.filteredSuggestions.length > 0
-        x: fieldBox.x
+        anchors.left: fieldBox.left
         y: fieldBox.y + fieldBox.height + 2
         width: Math.min(260, fieldBox.width)
         height: Math.min(168, sugCol.implicitHeight + 8)

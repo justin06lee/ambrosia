@@ -5,6 +5,8 @@ import Ambrosia
 // live macOS 27.3 Golden Gate Finder's Clipboard window (488×333 pt).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     implicitWidth: 488
     implicitHeight: 333
@@ -24,8 +26,9 @@ Rectangle {
 
     // Clipboard preview area (0..height - 20.5)
     Flickable {
-        x: 0; y: 0
-        width: root.width
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: 0
         height: root.height - 20.5
         contentWidth: width
         contentHeight: Math.max(height, clipBody.implicitHeight + 8)
@@ -33,7 +36,9 @@ Rectangle {
 
         Text {
             id: clipBody
-            x: 5; y: -0.5; width: parent.width - 10
+            anchors.left: parent.left; anchors.leftMargin: 5
+            anchors.right: parent.right; anchors.rightMargin: 5
+            y: -0.5
             visible: root.clipText.length > 0 && root.clipImageUrl.length === 0
             text: root.clipText
             textFormat: Text.PlainText
@@ -58,21 +63,22 @@ Rectangle {
 
     // 20.5 pt footer status bar
     Rectangle {
-        x: 0; y: root.height - 20.5
-        width: root.width
+        anchors.left: parent.left
+        anchors.right: parent.right
+        y: root.height - 20.5
         height: 20.5
         color: root.footerFill
 
         Rectangle {
-            x: 0; y: 0; width: parent.width; height: 1
+            anchors.left: parent.left; anchors.right: parent.right; y: 0; height: 1
             color: root.sepColor
         }
 
         Text {
-            x: 13.5
+            anchors.left: parent.left; anchors.leftMargin: 13.5
+            anchors.right: parent.right; anchors.rightMargin: 13.5
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
-            width: parent.width - 27
             visible: root.statusText.length > 0
             text: root.statusText
             textFormat: Text.PlainText

@@ -430,7 +430,10 @@ FocusScope {
                     height: parent.height
                     color: Finder.listGround
                     Label {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.right: parent.right
+                        anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
                         text: section
                         font.pixelSize: 12

@@ -189,7 +189,7 @@ PreferencesWindow {
             }
 
             Rectangle {
-                x: 20; y: 194.5
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 194.5
                 width: 559.5; height: 1
                 color: settings.sepColor
             }
@@ -478,7 +478,7 @@ PreferencesWindow {
                 onClicked: MessagesClient.refreshChats()
             }
             Rectangle {
-                x: 20; y: 184
+                anchors.left: parent.left; anchors.leftMargin: 20; y: 184
                 width: 559.5; height: 1
                 color: settings.sepColor
             }
@@ -529,7 +529,7 @@ PreferencesWindow {
                 onClicked: {}
             }
             Rectangle {
-                x: 28; y: 100
+                anchors.left: parent.left; anchors.leftMargin: 28; y: 100
                 width: 542; height: 196
                 radius: 8
                 color: settings.dark ? "#282828" : "#f9f9f9"

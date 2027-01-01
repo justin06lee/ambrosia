@@ -500,9 +500,11 @@ Window {
             // them. Empty for a process the kernel won't show us.
             Rectangle {
                 visible: win.tabIndex === 2
-                x: 12
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.right: parent.right
+                anchors.rightMargin: 12
                 y: 22
-                width: parent.width - 24
                 height: parent.height - 34
                 radius: 6
                 color: Look.well
@@ -520,9 +522,11 @@ Window {
                     Controls.ScrollBar.vertical: ScrollThumb {}
                     TextEdit {
                         id: lines
-                        x: 5
+                        anchors.left: parent.left
+                        anchors.leftMargin: 5
+                        anchors.right: parent.right
+                        anchors.rightMargin: 5
                         y: 4
-                        width: listing.width - 10
                         readOnly: true
                         selectByMouse: true
                         wrapMode: TextEdit.WrapAnywhere
@@ -656,8 +660,9 @@ Window {
                 border.width: 1
                 border.color: Look.inspectorBoxRim
                 Label {
-                    x: 16; y: 12
-                    width: Math.max(0, parent.width - 32)
+                    anchors.left: parent.left; anchors.leftMargin: 16
+                    anchors.right: parent.right; anchors.rightMargin: 16
+                    y: 12
                     elide: Text.ElideRight
                     text: qsTr("Sample of %1 (%2)").arg(win.name).arg(win.pid)
                     style: Theme.text.headline
@@ -665,8 +670,9 @@ Window {
                     color: Look.inspectorInk
                 }
                 Rectangle {
-                    x: 16; y: 38
-                    width: parent.width - 32
+                    anchors.left: parent.left; anchors.leftMargin: 16
+                    anchors.right: parent.right; anchors.rightMargin: 16
+                    y: 38
                     height: parent.height - 82
                     radius: 6
                     color: Look.well
@@ -683,8 +689,9 @@ Window {
                         Controls.ScrollBar.vertical: ScrollThumb {}
                         TextEdit {
                             id: sampleEdit
-                            x: 6; y: 4
-                            width: sampleFlick.width - 12
+                            anchors.left: parent.left; anchors.leftMargin: 6
+                            anchors.right: parent.right; anchors.rightMargin: 6
+                            y: 4
                             readOnly: true
                             selectByMouse: true
                             wrapMode: TextEdit.WrapAnywhere

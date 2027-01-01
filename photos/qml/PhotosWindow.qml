@@ -2155,8 +2155,9 @@ Window {
                         contentHeight: themesCol.implicitHeight + 24
                         Column {
                             id: themesCol
-                            x: 22; y: 12
-                            width: 195
+                            anchors.left: parent.left; anchors.leftMargin: 22
+                            anchors.right: parent.right; anchors.rightMargin: 22
+                            y: 12
                             spacing: 12
                             SlideshowDurationPane {
                                 id: slideshowDurationPane

@@ -3133,4 +3133,59 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         // ComposeSheet anchors fromMenu to fromBtn.left
         expect(readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8")).toContain("anchors.left: fromBtn.left");
     });
+
+    test("Round AJB: remaining everyday sidebars, bars, windows & Settings views wire RTL-safe anchors", () => {
+        const ajbZeroRawX = [
+            "mail/qml/FocusFilterBar.qml",
+            "mail/qml/Sidebar.qml",
+            "music/qml/Sidebar.qml",
+            "files/qml/SearchForSlice.qml",
+            "files/qml/ClipboardWindowPane.qml",
+            "files/qml/TagEditor.qml",
+            "settings/qml/VpnPage.qml",
+            "settings/qml/PrinterQueueProgressBar.qml",
+            "disk-utility/qml/ApfsSnapshotsPane.qml",
+            "notes/qml/FindBar.qml",
+            "notes/qml/NotePane.qml",
+            "notes/qml/SettingsWindow.qml",
+            "messages/qml/MessagesWindow.qml",
+            "photos/qml/DuplicatesView.qml",
+            "activity-monitor/qml/InspectorWindow.qml",
+            "calculator/qml/UnitPicker.qml",
+            "calculator/qml/HistorySidebar.qml",
+        ];
+        for (const rel of ajbZeroRawX) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            const rawNumericX = src.split("\n").filter(l => !l.trim().startsWith("//") && !/PathLine|PathMove|PathQuad|PathCubic|startX/.test(l) && /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed standalone numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // Components that also explicitly wire LayoutMirroring
+        for (const rel of [
+            "notes/qml/FindBar.qml",
+            "photos/qml/DuplicatesView.qml",
+            "files/qml/ClipboardWindowPane.qml",
+            "disk-utility/qml/ApfsSnapshotsPane.qml",
+            "settings/qml/PrinterQueueProgressBar.qml",
+            "calculator/qml/UnitPicker.qml",
+            "calculator/qml/HistorySidebar.qml",
+            "activity-monitor/qml/InspectorWindow.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled`).toMatch(/LayoutMirroring\.enabled:\s*(?:Theme\.isRtl|Qt\.application\.layoutDirection === Qt\.RightToLeft)/);
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+        }
+        // Special physical-LTR/resize-handle/offscreen-canvas files
+        const viewer = readFileSync(join(ROOT, "photos/qml/Viewer.qml"), "utf8");
+        expect(viewer).toContain("LayoutMirroring.enabled: false");
+        expect(viewer).not.toMatch(/^\s*x:\s*(?:14|18)\b/m);
+        const listPane = readFileSync(join(ROOT, "files/qml/ListPane.qml"), "utf8");
+        expect(listPane).toContain("anchors.left: parent.left");
+        expect(listPane).not.toMatch(/^\s*x:\s*(?:12|14|16|18|20|22|24)\b/m);
+        const photosWin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        expect(photosWin).toContain("anchors.left: parent.left; anchors.leftMargin: 22");
+        expect(photosWin).not.toMatch(/^\s*x:\s*22;\s*y:\s*12/m);
+        const msgSettings = readFileSync(join(ROOT, "messages/qml/SettingsWindow.qml"), "utf8");
+        expect(msgSettings).toContain("LayoutMirroring.enabled: false");
+        expect(msgSettings).not.toMatch(/^\s*x:\s*(?:14|20|22|156|164|176)\b/m);
+    });
 });
