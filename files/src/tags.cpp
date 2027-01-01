@@ -117,8 +117,8 @@ void Tags::save() const
 {
     if (m_corrupt) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Tag changes couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("“%1” is unreadable or corrupt and was left unchanged. Fix or move that file aside to recover.").arg(storePath())},
+            {QStringLiteral("heading"), tr("Tag changes couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("“%1” is unreadable or corrupt and was left unchanged. Fix or move that file aside to recover.").arg(storePath())},
         });
         return;
     }
@@ -189,7 +189,7 @@ QVariantList Tags::favorites() const
 
 QString Tags::create()
 {
-    const QString base = QStringLiteral("Untitled Tag");
+    const QString base = tr("Untitled Tag");
     QString name = base;
     auto exists = [&](const QString &candidate) {
         return std::any_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name.compare(candidate, Qt::CaseInsensitive) == 0; });
@@ -233,10 +233,10 @@ void Tags::askRemove(const QString &name)
 {
     if (std::none_of(m_tags.begin(), m_tags.end(), [&](const Tag &tag) { return tag.name == name; }))
         return;
-    const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), QStringLiteral("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
-                                  QVariantMap{{QStringLiteral("text"), QStringLiteral("Delete Tag")}, {QStringLiteral("role"), QStringLiteral("delete")}, {QStringLiteral("primary"), true}}};
-    App::tell({{QStringLiteral("heading"), QStringLiteral("Are you sure you want to delete the tag “%1”?").arg(name)},
-               {QStringLiteral("detail"), QStringLiteral("Deleting a tag removes it from every item it is attached to.")},
+    const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), tr("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
+                                  QVariantMap{{QStringLiteral("text"), tr("Delete Tag")}, {QStringLiteral("role"), QStringLiteral("delete")}, {QStringLiteral("primary"), true}}};
+    App::tell({{QStringLiteral("heading"), tr("Are you sure you want to delete the tag “%1”?").arg(name)},
+               {QStringLiteral("detail"), tr("Deleting a tag removes it from every item it is attached to.")},
                {QStringLiteral("buttons"), buttons}},
               [this, name](const QString &role, const QString &) {
                   if (role == QLatin1String("delete"))

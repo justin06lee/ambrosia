@@ -4,6 +4,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -141,12 +142,12 @@ void notifySettingsRecovery(const QString &bakName, bool fromLastGood)
     if (qEnvironmentVariableIntValue("AMBROSIA_NO_NOTIFY") == 1)
         return;
     const QString title = fromLastGood
-        ? QStringLiteral("Settings Restored")
-        : QStringLiteral("Settings Reset to Defaults");
+        ? QCoreApplication::translate("Ambrosia", "Settings Restored")
+        : QCoreApplication::translate("Ambrosia", "Settings Reset to Defaults");
     const QString body = fromLastGood
-        ? QStringLiteral("Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.").arg(bakName)
-        : QStringLiteral("Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.").arg(bakName);
-    QProcess::startDetached(QStringLiteral("notify-send"), {QStringLiteral("-a"), QStringLiteral("System Settings"), title, body});
+        ? QCoreApplication::translate("Ambrosia", "Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.").arg(bakName)
+        : QCoreApplication::translate("Ambrosia", "Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.").arg(bakName);
+    QProcess::startDetached(QStringLiteral("notify-send"), {QStringLiteral("-a"), QCoreApplication::translate("Ambrosia", "System Settings"), title, body});
 }
 }
 
@@ -243,7 +244,7 @@ bool Preferences::write()
 {
     if (m_corrupt) {
         m_settings = m_committedSettings;
-        Q_EMIT saveError(QStringLiteral("Couldn’t save settings: your settings file couldn’t be read or moved and was left unchanged."));
+        Q_EMIT saveError(tr("Couldn’t save settings: your settings file couldn’t be read or moved and was left unchanged."));
         Q_EMIT changed();
         return false;
     }
@@ -274,7 +275,7 @@ bool Preferences::write()
         writeLastGoodCopy(m_path, payload);
     } else {
         m_settings = m_committedSettings;
-        Q_EMIT saveError(QStringLiteral("Couldn’t save settings (%1). Check disk space and permissions.").arg(err));
+        Q_EMIT saveError(tr("Couldn’t save settings (%1). Check disk space and permissions.").arg(err));
     }
     Q_EMIT changed();
     return ok;

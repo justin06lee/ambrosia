@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QPair>
 #include <QSet>
 #include <QString>
@@ -116,14 +117,15 @@ inline ServiceOrderOutcome formatServiceOrderOutcome(
         if (succeededBeforeError <= 0)
             return {false, firstError};
         if (failedRollbacks <= 0)
-            return {false, firstError + QStringLiteral(" Previous order was restored.")};
+            return {false, firstError + QLatin1Char(' ') + QCoreApplication::translate("Ambrosia", "Previous order was restored.")};
         return {false,
-                firstError + QStringLiteral(" %1 of %2 updated profiles could not be restored.")
-                                 .arg(failedRollbacks)
-                                 .arg(succeededBeforeError)};
+                firstError + QLatin1Char(' ')
+                    + QCoreApplication::translate("Ambrosia", "%1 of %2 updated profiles could not be restored.")
+                          .arg(failedRollbacks)
+                          .arg(succeededBeforeError)};
     }
     if (failedReapplies > 0)
-        return {true, QStringLiteral("Order saved; changes will take effect on reconnect.")};
+        return {true, QCoreApplication::translate("Ambrosia", "Order saved; changes will take effect on reconnect.")};
     return {true, {}};
 }
 }

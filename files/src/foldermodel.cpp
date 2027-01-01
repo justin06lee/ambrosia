@@ -102,16 +102,21 @@ quint32 addString(Listing &l, const char *s, size_t len)
     return offset;
 }
 
+QString trFolder(const char *s)
+{
+    return QCoreApplication::translate("Ambrosia", s);
+}
+
 QString errorText(int error)
 {
     switch (error) {
     case EACCES:
     case EPERM:
-        return QStringLiteral("You don't have permission to see its contents.");
+        return trFolder("You don't have permission to see its contents.");
     case ENOENT:
-        return QStringLiteral("The folder can't be found.");
+        return trFolder("The folder can't be found.");
     case ENOTDIR:
-        return QStringLiteral("It isn't a folder.");
+        return trFolder("It isn't a folder.");
     default:
         return QString::fromLocal8Bit(strerror(error));
     }
@@ -332,57 +337,57 @@ std::pair<int, QString> groupInfoOf(const Entry &e, const QString &displayName, 
         return {0, QStringLiteral("#")};
     }
     case GroupMode::Kind: {
-        if (e.flags & FolderModel::App) return {1, QStringLiteral("Applications")};
-        if (e.flags & FolderModel::Dir) return {0, QStringLiteral("Folders")};
-        if (e.flags & FolderModel::Symlink) return {9, QStringLiteral("Aliases")};
+        if (e.flags & FolderModel::App) return {1, trFolder("Applications")};
+        if (e.flags & FolderModel::Dir) return {0, trFolder("Folders")};
+        if (e.flags & FolderModel::Symlink) return {9, trFolder("Aliases")};
         const QString k = kindText.toLower();
         if (k.contains(QLatin1String("image")) || k.contains(QLatin1String("picture")) || k.contains(QLatin1String("jpeg"))
             || k.contains(QLatin1String("png")) || k.contains(QLatin1String("gif")) || k.contains(QLatin1String("webp"))
             || k.contains(QLatin1String("svg")) || k.contains(QLatin1String("tiff")) || k.contains(QLatin1String("heic"))
             || k.contains(QLatin1String("bitmap")) || k.contains(QLatin1String("icon")))
-            return {2, QStringLiteral("Images")};
+            return {2, trFolder("Images")};
         if (k.contains(QLatin1String("pdf")))
-            return {3, QStringLiteral("PDF Documents")};
+            return {3, trFolder("PDF Documents")};
         if (k.contains(QLatin1String("audio")) || k.contains(QLatin1String("music")) || k.contains(QLatin1String("mp3"))
             || k.contains(QLatin1String("flac")) || k.contains(QLatin1String("wav")) || k.contains(QLatin1String("aac"))
             || k.contains(QLatin1String("playlist")))
-            return {4, QStringLiteral("Music")};
+            return {4, trFolder("Music")};
         if (k.contains(QLatin1String("video")) || k.contains(QLatin1String("movie")) || k.contains(QLatin1String("quicktime"))
             || k.contains(QLatin1String("mpeg-4")) || k.contains(QLatin1String("matroska")))
-            return {5, QStringLiteral("Movies")};
+            return {5, trFolder("Movies")};
         if (k.contains(QLatin1String("archive")) || k.contains(QLatin1String("zip")) || k.contains(QLatin1String("tar"))
             || k.contains(QLatin1String("compressed")) || k.contains(QLatin1String("disk image")))
-            return {6, QStringLiteral("Archives")};
+            return {6, trFolder("Archives")};
         if (k.contains(QLatin1String("source")) || k.contains(QLatin1String("script")) || k.contains(QLatin1String("json"))
             || k.contains(QLatin1String("xml")) || k.contains(QLatin1String("yaml")) || k.contains(QLatin1String("html"))
             || k.contains(QLatin1String("css")) || k.contains(QLatin1String("qml")) || k.contains(QLatin1String("code"))
             || k.contains(QLatin1String("python")) || k.contains(QLatin1String("javascript")) || k.contains(QLatin1String("c++")))
-            return {7, QStringLiteral("Developer")};
+            return {7, trFolder("Developer")};
         if (k.contains(QLatin1String("document")) || k.contains(QLatin1String("text")) || k.contains(QLatin1String("spreadsheet"))
             || k.contains(QLatin1String("presentation")) || k.contains(QLatin1String("markdown")) || k.contains(QLatin1String("word")))
-            return {8, QStringLiteral("Documents")};
-        return {10, QStringLiteral("Other")};
+            return {8, trFolder("Documents")};
+        return {10, trFolder("Other")};
     }
     case GroupMode::Date: {
         if (e.mtime <= 0)
-            return {99999, QStringLiteral("Earlier")};
+            return {99999, trFolder("Earlier")};
         const QDate d = QDateTime::fromSecsSinceEpoch(e.mtime).date();
         const qint64 days = d.daysTo(today);
-        if (days <= 0) return {0, QStringLiteral("Today")};
-        if (days == 1) return {1, QStringLiteral("Yesterday")};
-        if (days <= 7) return {2, QStringLiteral("Previous 7 Days")};
-        if (days <= 30) return {3, QStringLiteral("Previous 30 Days")};
-        if (d.year() == today.year()) return {4, QStringLiteral("Earlier This Year")};
+        if (days <= 0) return {0, trFolder("Today")};
+        if (days == 1) return {1, trFolder("Yesterday")};
+        if (days <= 7) return {2, trFolder("Previous 7 Days")};
+        if (days <= 30) return {3, trFolder("Previous 30 Days")};
+        if (d.year() == today.year()) return {4, trFolder("Earlier This Year")};
         return {10000 - d.year(), QString::number(d.year())};
     }
     case GroupMode::Size: {
-        if (e.flags & FolderModel::Dir) return {0, QStringLiteral("Folders")};
-        if (e.size <= 0) return {6, QStringLiteral("Zero Bytes")};
-        if (e.size < 100LL * 1024) return {5, QStringLiteral("Under 100 KB")};
-        if (e.size < 1024LL * 1024) return {4, QStringLiteral("100 KB to 1 MB")};
-        if (e.size < 100LL * 1024 * 1024) return {3, QStringLiteral("1 MB to 100 MB")};
-        if (e.size < 1024LL * 1024 * 1024) return {2, QStringLiteral("100 MB to 1 GB")};
-        return {1, QStringLiteral("1 GB and Larger")};
+        if (e.flags & FolderModel::Dir) return {0, trFolder("Folders")};
+        if (e.size <= 0) return {6, trFolder("Zero Bytes")};
+        if (e.size < 100LL * 1024) return {5, trFolder("Under 100 KB")};
+        if (e.size < 1024LL * 1024) return {4, trFolder("100 KB to 1 MB")};
+        if (e.size < 100LL * 1024 * 1024) return {3, trFolder("1 MB to 100 MB")};
+        if (e.size < 1024LL * 1024 * 1024) return {2, trFolder("100 MB to 1 GB")};
+        return {1, trFolder("1 GB and Larger")};
     }
     }
     return {0, QString()};
@@ -397,7 +402,7 @@ std::vector<quint32> sortedOrder(const Listing &l, const Keys &keys, Column colu
         kinds.reserve(n);
         for (size_t i = 0; i < n; ++i) {
             if (l.entries[i].flags & FolderModel::Symlink) {
-                kinds.push_back(QStringLiteral("Alias"));
+                kinds.push_back(trFolder("Alias"));
                 continue;
             }
             const QString name = QString::fromUtf8(l.strings.data() + l.entries[i].display);
@@ -918,16 +923,16 @@ QString FolderModel::name() const
             return s.title;
         if (!s.query.tag.isEmpty())
             return s.query.tag;
-        return QStringLiteral("Searching “%1”").arg(s.query.scope.isEmpty() ? QStringLiteral("This Computer") : QFileInfo(s.query.scope).fileName());
+        return tr("Searching “%1”").arg(s.query.scope.isEmpty() ? tr("This Computer") : QFileInfo(s.query.scope).fileName());
     }
     if (m_url.isLocalFile() && m_url.path() == QLatin1String("/"))
         return QSysInfo::machineHostName();
     if (m_url.scheme() == QLatin1String("trash"))
-        return QStringLiteral("Trash");
+        return tr("Trash");
     if (m_url.scheme() == QLatin1String("recentlyused"))
-        return QStringLiteral("Recents");
+        return tr("Recents");
     if (applications())
-        return QStringLiteral("Applications");
+        return tr("Applications");
     const QString file = m_url.fileName();
     return file.isEmpty() ? m_url.toDisplayString() : file;
 }

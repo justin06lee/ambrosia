@@ -26,6 +26,7 @@
 #include <QBuffer>
 #include <QClipboard>
 #include <QColorSpace>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -133,12 +134,17 @@ QString copyName(const QUrl &url)
     return base + QStringLiteral(" copy ") + QUuid::createUuid().toString(QUuid::Id128).left(8) + ext;
 }
 
+QString trFiles(const char *text)
+{
+    return QCoreApplication::translate("Ambrosia", text);
+}
+
 // "“notes.md”" for one item, "3 Items" for more, as Finder's menus say.
 QString itemsText(const QList<QUrl> &urls)
 {
     if (urls.size() == 1)
         return QStringLiteral("“%1”").arg(urls.first().fileName());
-    return QStringLiteral("%1 Items").arg(urls.size());
+    return trFiles("%1 Items").arg(urls.size());
 }
 
 // The progress window's words for them: "“notes.md”", "3 items".
@@ -146,7 +152,7 @@ QString itemsWords(const QList<QUrl> &urls)
 {
     if (urls.size() == 1)
         return QStringLiteral("“%1”").arg(urls.first().fileName());
-    return QStringLiteral("%1 items").arg(urls.size());
+    return trFiles("%1 items").arg(urls.size());
 }
 
 // A folder by the name Finder gives it: the computer's for its top.
@@ -160,18 +166,18 @@ QString folderWords(const QUrl &dir)
 QString about(double seconds)
 {
     if (!std::isfinite(seconds) || seconds < 0.0 || seconds > 365.0 * 86400.0)
-        return QStringLiteral("Estimating time remaining…");
+        return trFiles("Estimating time remaining…");
     if (seconds < 57.5) {
         const int s = std::max(5, int(std::ceil(seconds / 5.0)) * 5);
-        return QStringLiteral("About %1 seconds").arg(s);
+        return trFiles("About %1 seconds").arg(s);
     }
     const qint64 minutes = std::llround(seconds / 60.0);
     if (minutes < 2)
-        return QStringLiteral("About a minute");
+        return trFiles("About a minute");
     if (minutes < 60)
-        return QStringLiteral("About %1 minutes").arg(minutes);
+        return trFiles("About %1 minutes").arg(minutes);
     const qint64 hours = std::llround(seconds / 3600.0);
-    return hours < 2 ? QStringLiteral("About an hour") : QStringLiteral("About %1 hours").arg(hours);
+    return hours < 2 ? trFiles("About an hour") : trFiles("About %1 hours").arg(hours);
 }
 
 // What KIO calls a command, in Finder's words, when it isn't one of ours.
@@ -179,17 +185,18 @@ QString finderWords(QString kioText)
 {
     kioText.remove(QLatin1Char('&'));
     const QString what = kioText.section(QStringLiteral(": "), 1);
-    static const QHash<QString, QString> words{
-        {QStringLiteral("Copy"), QStringLiteral("Copy")},
-        {QStringLiteral("Link"), QStringLiteral("Make Alias")},
-        {QStringLiteral("Move"), QStringLiteral("Move")},
-        {QStringLiteral("Rename"), QStringLiteral("Rename")},
-        {QStringLiteral("Trash"), QStringLiteral("Move to Trash")},
-        {QStringLiteral("Create Folder"), QStringLiteral("New Folder")},
-        {QStringLiteral("Create File"), QStringLiteral("Paste")},
-        {QStringLiteral("Batch Rename"), QStringLiteral("Rename")},
+    static const QHash<QString, const char *> words{
+        {QStringLiteral("Copy"), "Copy"},
+        {QStringLiteral("Link"), "Make Alias"},
+        {QStringLiteral("Move"), "Move"},
+        {QStringLiteral("Rename"), "Rename"},
+        {QStringLiteral("Trash"), "Move to Trash"},
+        {QStringLiteral("Create Folder"), "New Folder"},
+        {QStringLiteral("Create File"), "Paste"},
+        {QStringLiteral("Batch Rename"), "Rename"},
     };
-    return words.value(what, what);
+    const auto it = words.find(what);
+    return it != words.end() ? trFiles(it.value()) : what;
 }
 
 }
@@ -300,17 +307,17 @@ QVariant FileJobs::data(const QModelIndex &index, int role) const
 
 QString FileJobs::title() const
 {
-    return m_shown.isEmpty() ? QStringLiteral("Copy") : m_shown.first().kind;
+    return m_shown.isEmpty() ? tr("Copy") : m_shown.first().kind;
 }
 
 QString FileJobs::detail(const Run &run) const
 {
     const qint64 total = run.job ? qint64(run.job->totalAmount(KJob::Bytes)) : 0;
     if (total <= 0)
-        return QStringLiteral("Preparing…");
+        return tr("Preparing…");
     const qint64 done = std::min(total, qint64(run.job->processedAmount(KJob::Bytes)));
-    const QString amount = QStringLiteral("%1 of %2 — ").arg(Format::size(done), Format::size(total));
-    return amount + (run.rate > 0 ? about(double(total - done) / run.rate) : QStringLiteral("Estimating time remaining…"));
+    const QString amount = tr("%1 of %2 — ").arg(Format::size(done), Format::size(total));
+    return amount + (run.rate > 0 ? about(double(total - done) / run.rate) : tr("Estimating time remaining…"));
 }
 
 void FileJobs::add(KJob *job, const QString &kind, const QString &title, const QString &iconKind)
@@ -319,7 +326,7 @@ void FileJobs::add(KJob *job, const QString &kind, const QString &title, const Q
         m_clock.start();
     const qint64 now = m_clock.elapsed();
     const QString resolvedIcon = !iconKind.isEmpty() ? iconKind
-        : (kind == QLatin1String("Archive Utility") ? QStringLiteral("archive") : QStringLiteral("document"));
+        : ((kind == QLatin1String("Archive Utility") || kind == tr("Archive Utility")) ? QStringLiteral("archive") : QStringLiteral("document"));
     m_waiting.append(Run{job, kind, title, resolvedIcon, now, 0, now, 0});
     connect(job, &KJob::finished, this, [this, job] { remove(job); });
     if (!m_tick.isActive())
@@ -498,10 +505,10 @@ QString FileOps::undoText() const
 {
     FileUndoManager *undo = FileUndoManager::self();
     if (tagsNext() || (!undo->isUndoAvailable() && !m_tagUndo.isEmpty()))
-        return QStringLiteral("Undo ") + tagLabel();
+        return tr("Undo %1").arg(tagLabel());
     if (!undo->isUndoAvailable())
-        return QStringLiteral("Undo");
-    return QStringLiteral("Undo ") + m_labels.value(undo->currentCommandSerialNumber(), finderWords(undo->undoText()));
+        return tr("Undo");
+    return tr("Undo %1").arg(m_labels.value(undo->currentCommandSerialNumber(), finderWords(undo->undoText())));
 }
 
 bool FileOps::canRedo() const
@@ -513,13 +520,13 @@ QString FileOps::redoText() const
 {
     FileUndoManager *undo = FileUndoManager::self();
     if (!m_redo.isEmpty() && m_redo.last().tags)
-        return QStringLiteral("Redo ") + tagLabel();
+        return tr("Redo %1").arg(tagLabel());
     if (!undo->isRedoAvailable())
-        return QStringLiteral("Redo");
+        return tr("Redo");
     const QString kio = finderWords(undo->redoText());
     if (!m_redoLabels.isEmpty() && m_redoLabels.last().kio == kio)
-        return QStringLiteral("Redo ") + m_redoLabels.last().label;
-    return QStringLiteral("Redo ") + kio;
+        return tr("Redo %1").arg(m_redoLabels.last().label);
+    return tr("Redo %1").arg(kio);
 }
 
 int FileOps::clipboardCount() const
@@ -559,23 +566,23 @@ QString FileOps::clipboardStatus() const
     const QClipboard *cb = QGuiApplication::clipboard();
     const QMimeData *mime = cb ? cb->mimeData() : nullptr;
     if (!mime || mime->formats().isEmpty())
-        return QStringLiteral("Clipboard is empty");
+        return tr("Clipboard is empty");
     if (mime->hasUrls() && !mime->urls().isEmpty()) {
         const int n = int(mime->urls().size());
-        return n == 1 ? QStringLiteral("Clipboard contents: 1 file")
-                      : QStringLiteral("Clipboard contents: %1 files").arg(n);
+        return n == 1 ? tr("Clipboard contents: 1 file")
+                      : tr("Clipboard contents: %1 files").arg(n);
     }
     if (mime->hasImage()) {
         const QImage img = qvariant_cast<QImage>(mime->imageData());
         if (!img.isNull())
-            return QStringLiteral("Clipboard contents: image (%1 × %2)").arg(img.width()).arg(img.height());
-        return QStringLiteral("Clipboard contents: image");
+            return tr("Clipboard contents: image (%1 × %2)").arg(img.width()).arg(img.height());
+        return tr("Clipboard contents: image");
     }
     if (mime->hasHtml())
-        return QStringLiteral("Clipboard contents: rich text");
+        return tr("Clipboard contents: rich text");
     if (mime->hasText() && !mime->text().isEmpty())
-        return QStringLiteral("Clipboard contents: text");
-    return QStringLiteral("Clipboard contents: unknown");
+        return tr("Clipboard contents: text");
+    return tr("Clipboard contents: unknown");
 }
 
 QString FileOps::clipboardImageData() const
@@ -633,7 +640,7 @@ int FileOps::newFolder(const QUrl &dir)
     const QUrl url = childUrl(dir, name);
     KIO::MkdirJob *job = KIO::mkdir(url);
     FileUndoManager::self()->recordJob(FileUndoManager::Mkdir, {}, url, job);
-    return start(job, {url}, QStringLiteral("New Folder"));
+    return start(job, {url}, tr("New Folder"));
 }
 
 int FileOps::newFolderNamed(const QUrl &dir, const QString &name)
@@ -648,7 +655,7 @@ int FileOps::newFolderNamed(const QUrl &dir, const QString &name)
         return -1;
     KIO::MkdirJob *job = KIO::mkdir(url);
     FileUndoManager::self()->recordJob(FileUndoManager::Mkdir, {}, url, job);
-    return start(job, {url}, QStringLiteral("New Folder"));
+    return start(job, {url}, tr("New Folder"));
 }
 
 int FileOps::newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls)
@@ -662,13 +669,13 @@ int FileOps::newFolderWithSelection(const QUrl &dir, const QList<QUrl> &urls)
         return -1;
     const QUrl dest = childUrl(dir, name);
     if (!QDir().mkpath(dest.toLocalFile())) {
-        alert(QStringLiteral("The folder “%1” couldn’t be created.").arg(name),
-              QStringLiteral("Check that this folder is writable and has free space."));
+        alert(tr("The folder “%1” couldn’t be created.").arg(name),
+              tr("Check that this folder is writable and has free space."));
         return -1;
     }
     KIO::CopyJob *job = KIO::move(urls, dest, KIO::HideProgressInfo);
     FileUndoManager::self()->recordJob(FileUndoManager::Move, urls, dest, job);
-    return start(job, {dest}, QStringLiteral("New Folder with Selection"));
+    return start(job, {dest}, tr("New Folder with Selection"));
 }
 
 int FileOps::rename(const QUrl &url, const QString &name)
@@ -676,19 +683,19 @@ int FileOps::rename(const QUrl &url, const QString &name)
     if (name.trimmed().isEmpty() || name == url.fileName())
         return -1;
     if (name.contains(QLatin1Char('/')) || name.contains(QChar(0)) || name == QLatin1String(".") || name == QLatin1String("..")) {
-        alert(QStringLiteral("The name “%1” can’t be used.").arg(name),
-              QStringLiteral("Try using a name with fewer characters, or with no punctuation marks."));
+        alert(tr("The name “%1” can’t be used.").arg(name),
+              tr("Try using a name with fewer characters, or with no punctuation marks."));
         return -1;
     }
     const QUrl to = childUrl(parentUrl(url), name);
     // A case-only change ("notes" to "Notes") is the same file on some disks.
     if (exists(to) && QFileInfo(to.toLocalFile()) != QFileInfo(url.toLocalFile())) {
-        alert(QStringLiteral("The name “%1” is already taken. Please choose a different name.").arg(name));
+        alert(tr("The name “%1” is already taken. Please choose a different name.").arg(name));
         return -1;
     }
     KIO::CopyJob *job = KIO::moveAs(url, to, KIO::HideProgressInfo);
     FileUndoManager::self()->recordJob(FileUndoManager::Rename, {url}, to, job);
-    return start(job, {to}, QStringLiteral("Rename"));
+    return start(job, {to}, tr("Rename"));
 }
 
 int FileOps::duplicate(const QList<QUrl> &urls)
@@ -702,12 +709,12 @@ int FileOps::duplicate(const QList<QUrl> &urls)
         made << to;
         KIO::CopyJob *job = KIO::copyAs(urls[i], to, KIO::HideProgressInfo);
         FileUndoManager::self()->recordCopyJob(job);
-        m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords({urls[i]}), folderWords(parentUrl(urls[i]))), iconKindForUrls({urls[i]}));
+        m_jobs->add(job, tr("Copy"), tr("Copying %1 to %2").arg(itemsWords({urls[i]}), folderWords(parentUrl(urls[i]))), iconKindForUrls({urls[i]}));
         if (i + 1 < urls.size()) {
             job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
             job->start();
         } else {
-            return start(job, made, QStringLiteral("Duplicate"));
+            return start(job, made, tr("Duplicate"));
         }
     }
     return -1;
@@ -735,7 +742,7 @@ int FileOps::makeAlias(const QList<QUrl> &urls)
             job->setUiDelegate(KIO::createDefaultJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled, nullptr));
             job->start();
         } else {
-            return start(job, made, QStringLiteral("Make Alias"));
+            return start(job, made, tr("Make Alias"));
         }
     }
     return -1;
@@ -790,13 +797,13 @@ int FileOps::compressWithOptions(const QList<QUrl> &urls, const QString &format,
     const QString to = dir.filePath(name);
     const int id = ++m_next;
     auto *job = new CompressJob(paths, to, this, kind, kind == QLatin1String("zip") ? password : QString());
-    m_jobs->add(job, QStringLiteral("Archive Utility"),
-                paths.size() == 1 ? QStringLiteral("Compressing “%1”").arg(stem) : QStringLiteral("Compressing %1 items").arg(paths.size()),
+    m_jobs->add(job, tr("Archive Utility"),
+                paths.size() == 1 ? tr("Compressing “%1”").arg(stem) : tr("Compressing %1 items").arg(paths.size()),
                 QStringLiteral("archive"));
     connect(job, &KJob::result, this, [this, id, to, urls](KJob *done) {
         const bool ok = !done->error();
         if (!ok && done->error() != KJob::KilledJobError)
-            alert(QStringLiteral("%1 couldn’t be compressed.").arg(urls.size() == 1 ? itemsText(urls) : QStringLiteral("The items")), done->errorText());
+            alert(tr("%1 couldn’t be compressed.").arg(urls.size() == 1 ? itemsText(urls) : tr("The items")), done->errorText());
         Q_EMIT finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(to)} : QList<QUrl>(), ok);
     });
     job->start();
@@ -879,7 +886,7 @@ int FileOps::rotateLeft(const QList<QUrl> &urls)
                 if (!self)
                     return;
                 if (!failed.isEmpty())
-                    self->alert(QStringLiteral("“%1” couldn’t be rotated.").arg(failed), why);
+                    self->alert(tr("“%1” couldn’t be rotated.").arg(failed), why);
                 Q_EMIT self->finished(id, done, failed.isEmpty());
             }, Qt::QueuedConnection);
         }
@@ -907,7 +914,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
         for (const QUrl &url : urls) {
             const QFileInfo from(url.toLocalFile());
             if (!from.isFile()) {
-                why = QStringLiteral("“%1” is not a regular file.").arg(from.fileName());
+                why = trFiles("“%1” is not a regular file.").arg(from.fileName());
                 break;
             }
             QImageReader reader(from.filePath());
@@ -915,7 +922,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
             const QSize imgSize = reader.size();
             if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
                                       || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
-                why = QStringLiteral("“%1” is too large to convert.").arg(from.fileName());
+                why = trFiles("“%1” is too large to convert.").arg(from.fileName());
                 break;
             }
             QImage picture = reader.read();
@@ -952,7 +959,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
             for (int n = 2; dir.exists(name) && n < 10000; ++n)
                 name = QStringLiteral("%1 %2.%3").arg(stem).arg(n).arg(ext);
             if (dir.exists(name)) {
-                why = QStringLiteral("“%1”: couldn’t pick a free filename").arg(from.fileName());
+                why = trFiles("“%1”: couldn’t pick a free filename").arg(from.fileName());
                 break;
             }
             const QString to = dir.filePath(name);
@@ -983,13 +990,13 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
                             args << QStringLiteral("-o") << making << tmpPng;
                             wrote = (runBoundedProcess(heifEnc, args, 60000) && QFileInfo(making).size() > 0);
                             if (!wrote)
-                                writeErr = QStringLiteral("heif-enc failed to encode HEIF image.");
+                                writeErr = trFiles("heif-enc failed to encode HEIF image.");
                         } else {
                             writeErr = pngWriter.errorString();
                         }
                         QFile::remove(tmpPng);
                     } else {
-                        writeErr = QStringLiteral("HEIF encoding requires libheif (kimageformats HEIF plugin or heif-enc).");
+                        writeErr = trFiles("HEIF encoding requires libheif (kimageformats HEIF plugin or heif-enc).");
                     }
                 }
             } else {
@@ -1005,7 +1012,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
                     spliceJpegMetadata(from.filePath(), making);
             }
             if (!wrote || std::rename(QFile::encodeName(making).constData(), QFile::encodeName(to).constData()) != 0) {
-                why = QStringLiteral("“%1”: %2").arg(name, writeErr.isEmpty() ? QStringLiteral("couldn’t save file") : writeErr);
+                why = QStringLiteral("“%1”: %2").arg(name, writeErr.isEmpty() ? trFiles("couldn’t save file") : writeErr);
                 QFile::remove(making);
                 break;
             }
@@ -1017,7 +1024,7 @@ int FileOps::convertImages(const QList<QUrl> &urls, const QString &format, int l
                 if (!self)
                     return;
                 if (!ok)
-                    self->alert(made.isEmpty() ? QStringLiteral("The picture couldn’t be converted.") : QStringLiteral("Some pictures couldn’t be converted."), why);
+                    self->alert(made.isEmpty() ? trFiles("The picture couldn’t be converted.") : trFiles("Some pictures couldn’t be converted."), why);
                 Q_EMIT self->finished(id, made, ok);
             }, Qt::QueuedConnection);
         }
@@ -1235,7 +1242,7 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
         for (const QUrl &url : urls) {
             const QFileInfo from(url.toLocalFile());
             if (!from.isFile()) {
-                why = QStringLiteral("“%1” is not a regular file.").arg(from.fileName());
+                why = trFiles("“%1” is not a regular file.").arg(from.fileName());
                 break;
             }
             QImageReader reader(from.filePath());
@@ -1243,7 +1250,7 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
             const QSize imgSize = reader.size();
             if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
                                       || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
-                why = QStringLiteral("“%1” is too large to process.").arg(from.fileName());
+                why = trFiles("“%1” is too large to process.").arg(from.fileName());
                 break;
             }
             const QImage picture = reader.read();
@@ -1258,7 +1265,7 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
             for (int n = 2; dir.exists(name) && n < 10000; ++n)
                 name = QStringLiteral("%1 %2.png").arg(stem).arg(n);
             if (dir.exists(name)) {
-                why = QStringLiteral("“%1”: couldn’t pick a free filename").arg(from.fileName());
+                why = trFiles("“%1”: couldn’t pick a free filename").arg(from.fileName());
                 break;
             }
             const QString to = dir.filePath(name);
@@ -1277,7 +1284,7 @@ int FileOps::removeBackground(const QList<QUrl> &urls)
                 if (!self)
                     return;
                 if (!ok)
-                    self->alert(made.isEmpty() ? QStringLiteral("The background couldn’t be removed.") : QStringLiteral("Some backgrounds couldn’t be removed."), why);
+                    self->alert(made.isEmpty() ? trFiles("The background couldn’t be removed.") : trFiles("Some backgrounds couldn’t be removed."), why);
                 Q_EMIT self->finished(id, made, ok);
             }, Qt::QueuedConnection);
         }
@@ -1315,7 +1322,7 @@ int FileOps::createPdf(const QList<QUrl> &urls)
             for (const QUrl &url : urls) {
                 const QFileInfo imgInfo(url.toLocalFile());
                 if (!imgInfo.isFile()) {
-                    why = QStringLiteral("“%1” is not a regular file.").arg(imgInfo.fileName());
+                    why = trFiles("“%1” is not a regular file.").arg(imgInfo.fileName());
                     break;
                 }
                 QImageReader reader(imgInfo.filePath());
@@ -1323,7 +1330,7 @@ int FileOps::createPdf(const QList<QUrl> &urls)
                 const QSize imgSize = reader.size();
                 if (imgSize.isValid() && (imgSize.width() > 32768 || imgSize.height() > 32768
                                           || qint64(imgSize.width()) * imgSize.height() > 200'000'000LL)) {
-                    why = QStringLiteral("“%1” is too large to include.").arg(imgInfo.fileName());
+                    why = trFiles("“%1” is too large to include.").arg(imgInfo.fileName());
                     break;
                 }
                 const QImage picture = reader.read();
@@ -1339,7 +1346,7 @@ int FileOps::createPdf(const QList<QUrl> &urls)
                 writer.setPageMargins(QMarginsF(0, 0, 0, 0));
                 if (!begun) {
                     if (!painter.begin(&writer)) {
-                        why = QStringLiteral("The PDF couldn’t be written.");
+                        why = trFiles("The PDF couldn’t be written.");
                         break;
                     }
                     begun = true;
@@ -1351,7 +1358,7 @@ int FileOps::createPdf(const QList<QUrl> &urls)
             if (begun)
                 painter.end();
             else if (why.isEmpty())
-                why = QStringLiteral("The PDF couldn’t be written.");
+                why = trFiles("The PDF couldn’t be written.");
         }
         const bool ok = why.isEmpty() && std::rename(QFile::encodeName(made).constData(), QFile::encodeName(to).constData()) == 0;
         if (!ok)
@@ -1361,7 +1368,7 @@ int FileOps::createPdf(const QList<QUrl> &urls)
                 if (!self)
                     return;
                 if (!ok)
-                    self->alert(QStringLiteral("The PDF couldn’t be created."), why);
+                    self->alert(trFiles("The PDF couldn’t be created."), why);
                 Q_EMIT self->finished(id, ok ? QList<QUrl>{QUrl::fromLocalFile(to)} : QList<QUrl>(), ok);
             }, Qt::QueuedConnection);
         }
@@ -1388,16 +1395,16 @@ void FileOps::expandOne(int id, const QUrl &url, const QString &password)
 {
     const QString destDir = Prefs::instance()->archiveDestinationDir(url.toLocalFile());
     auto *job = new ExpandJob(url.toLocalFile(), password, destDir, this);
-    m_jobs->add(job, QStringLiteral("Archive Utility"), QStringLiteral("Expanding “%1”").arg(url.fileName()), QStringLiteral("archive"));
+    m_jobs->add(job, tr("Archive Utility"), tr("Expanding “%1”").arg(url.fileName()), QStringLiteral("archive"));
     connect(job, &KJob::result, this, [this, id, url, password](KJob *done) {
         const bool ok = !done->error();
         auto *expanded = static_cast<ExpandJob *>(done);
         if (!ok && expanded->locked()) {
-            const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), QStringLiteral("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
-                                          QVariantMap{{QStringLiteral("text"), QStringLiteral("OK")}, {QStringLiteral("role"), QStringLiteral("ok")}, {QStringLiteral("primary"), true}}};
+            const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), tr("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
+                                          QVariantMap{{QStringLiteral("text"), tr("OK")}, {QStringLiteral("role"), QStringLiteral("ok")}, {QStringLiteral("primary"), true}}};
             App::tell({{QStringLiteral("icon"), QStringLiteral("org.ambrosia.archive")},
-                       {QStringLiteral("heading"), password.isEmpty() ? QStringLiteral("Enter the password for “%1”.").arg(url.fileName())
-                                                                      : QStringLiteral("That password didn’t open “%1”. Try again.").arg(url.fileName())},
+                       {QStringLiteral("heading"), password.isEmpty() ? tr("Enter the password for “%1”.").arg(url.fileName())
+                                                                      : tr("That password didn’t open “%1”. Try again.").arg(url.fileName())},
                        {QStringLiteral("secret"), true},
                        {QStringLiteral("buttons"), buttons}},
                       [this, id, url](const QString &role, const QString &typed) {
@@ -1416,7 +1423,7 @@ void FileOps::expandOne(int id, const QUrl &url, const QString &password)
                 QFile::remove(url.toLocalFile());
             }
         } else if (done->error() != KJob::KilledJobError) {
-            alert(QStringLiteral("“%1” couldn’t be expanded.").arg(url.fileName()), done->errorText());
+            alert(tr("“%1” couldn’t be expanded.").arg(url.fileName()), done->errorText());
         }
         const QList<QUrl> select = (ok && Prefs::instance()->archiveRevealExpanded())
             ? QList<QUrl>{QUrl::fromLocalFile(expanded->made())}
@@ -1442,8 +1449,8 @@ int FileOps::copy(const QList<QUrl> &urls, const QUrl &dir)
         if (!done->error())
             QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("complete")});
     });
-    m_jobs->add(job, QStringLiteral("Copy"), QStringLiteral("Copying %1 to %2").arg(itemsWords(urls), folderWords(dir)), iconKindForUrls(urls));
-    return start(job, made, QStringLiteral("Copy of ") + itemsText(urls));
+    m_jobs->add(job, tr("Copy"), tr("Copying %1 to %2").arg(itemsWords(urls), folderWords(dir)), iconKindForUrls(urls));
+    return start(job, made, tr("Copy of %1").arg(itemsText(urls)));
 }
 
 int FileOps::move(const QList<QUrl> &urls, const QUrl &dir)
@@ -1460,8 +1467,8 @@ int FileOps::move(const QList<QUrl> &urls, const QUrl &dir)
         made << childUrl(dir, url.fileName());
     KIO::CopyJob *job = KIO::move(moving, dir, KIO::HideProgressInfo);
     FileUndoManager::self()->recordCopyJob(job);
-    m_jobs->add(job, QStringLiteral("Move"), QStringLiteral("Moving %1 to %2").arg(itemsWords(moving), folderWords(dir)), iconKindForUrls(moving));
-    return start(job, made, QStringLiteral("Move of ") + itemsText(moving));
+    m_jobs->add(job, tr("Move"), tr("Moving %1 to %2").arg(itemsWords(moving), folderWords(dir)), iconKindForUrls(moving));
+    return start(job, made, tr("Move of %1").arg(itemsText(moving)));
 }
 
 void FileOps::readTrash()
@@ -1492,10 +1499,10 @@ void FileOps::emptyTrash()
         emptyTrashNow();
         return;
     }
-    const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), QStringLiteral("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
-                                  QVariantMap{{QStringLiteral("text"), QStringLiteral("Empty Trash")}, {QStringLiteral("role"), QStringLiteral("empty")}, {QStringLiteral("primary"), true}}};
-    App::tell({{QStringLiteral("heading"), QStringLiteral("Are you sure you want to permanently erase the items in the Trash?")},
-               {QStringLiteral("detail"), QStringLiteral("You can’t undo this action.")},
+    const QVariantList buttons = {QVariantMap{{QStringLiteral("text"), tr("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
+                                  QVariantMap{{QStringLiteral("text"), tr("Empty Trash")}, {QStringLiteral("role"), QStringLiteral("empty")}, {QStringLiteral("primary"), true}}};
+    App::tell({{QStringLiteral("heading"), tr("Are you sure you want to permanently erase the items in the Trash?")},
+               {QStringLiteral("detail"), tr("You can’t undo this action.")},
                {QStringLiteral("buttons"), buttons}},
               [](const QString &role, const QString &) {
                   if (role == QLatin1String("empty"))
@@ -1538,7 +1545,7 @@ int FileOps::trash(const QList<QUrl> &urls)
         return -1;
     KIO::CopyJob *job = KIO::trash(urls, KIO::HideProgressInfo);
     FileUndoManager::self()->recordJob(FileUndoManager::Trash, urls, QUrl(QStringLiteral("trash:/")), job);
-    m_jobs->add(job, QStringLiteral("Move"), QStringLiteral("Moving %1 to the Trash").arg(itemsWords(urls)), iconKindForUrls(urls));
+    m_jobs->add(job, tr("Move"), tr("Moving %1 to the Trash").arg(itemsWords(urls)), iconKindForUrls(urls));
     // The thump of something landing in the Trash, once it has (the sound
     // theme's trash-fill, played by the theme package's helper).
     connect(job, &KJob::result, this, [](KJob *job) {
@@ -1546,7 +1553,7 @@ int FileOps::trash(const QList<QUrl> &urls)
             QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("trash-fill")});
     });
     // Finder calls it a move, since that is what it is.
-    return start(job, {}, QStringLiteral("Move of ") + itemsText(urls));
+    return start(job, {}, tr("Move of %1").arg(itemsText(urls)));
 }
 
 void FileOps::deleteImmediately(const QList<QUrl> &urls)
@@ -1554,14 +1561,14 @@ void FileOps::deleteImmediately(const QList<QUrl> &urls)
     if (urls.isEmpty())
         return;
     const QString heading = urls.size() == 1
-        ? QStringLiteral("Are you sure you want to delete %1?").arg(itemsText(urls))
-        : QStringLiteral("Are you sure you want to delete %1 items?").arg(urls.size());
+        ? tr("Are you sure you want to delete %1?").arg(itemsText(urls))
+        : tr("Are you sure you want to delete %1 items?").arg(urls.size());
     const QString detail = urls.size() == 1
-        ? QStringLiteral("This item will be deleted immediately. You can’t undo this action.")
-        : QStringLiteral("These items will be deleted immediately. You can’t undo this action.");
+        ? tr("This item will be deleted immediately. You can’t undo this action.")
+        : tr("These items will be deleted immediately. You can’t undo this action.");
     const QVariantList buttons = {
-        QVariantMap{{QStringLiteral("text"), QStringLiteral("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
-        QVariantMap{{QStringLiteral("text"), QStringLiteral("Delete")}, {QStringLiteral("role"), QStringLiteral("delete")}, {QStringLiteral("primary"), true}},
+        QVariantMap{{QStringLiteral("text"), tr("Cancel")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("cancel"), true}},
+        QVariantMap{{QStringLiteral("text"), tr("Delete")}, {QStringLiteral("role"), QStringLiteral("delete")}, {QStringLiteral("primary"), true}},
     };
     App::tell({{QStringLiteral("heading"), heading},
                {QStringLiteral("detail"), detail},
@@ -1570,7 +1577,7 @@ void FileOps::deleteImmediately(const QList<QUrl> &urls)
                   if (role != QLatin1String("delete"))
                       return;
                   KIO::DeleteJob *job = KIO::del(urls, KIO::HideProgressInfo);
-                  m_jobs->add(job, QStringLiteral("Delete"), QStringLiteral("Deleting %1").arg(itemsWords(urls)), iconKindForUrls(urls));
+                  m_jobs->add(job, tr("Delete"), tr("Deleting %1").arg(itemsWords(urls)), iconKindForUrls(urls));
                   connect(job, &KJob::result, this, [](KJob *done) {
                       if (!done->error())
                           QProcess::startDetached(QStringLiteral("/usr/lib/ambrosia/sound"), {QStringLiteral("trash-empty")});

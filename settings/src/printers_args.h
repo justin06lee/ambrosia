@@ -1,5 +1,6 @@
 #pragma once
 
+#include <QCoreApplication>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
@@ -77,7 +78,7 @@ inline LpadminPlan buildLpadminAddArgs(const QString &address, const QString &ti
     LpadminPlan plan;
     QString uri = address.trimmed();
     if (uri.isEmpty()) {
-        plan.error = QStringLiteral("Enter a printer address.");
+        plan.error = QCoreApplication::translate("Ambrosia", "Enter a printer address.");
         return plan;
     }
     if (!uri.contains(QLatin1String("://")))
@@ -88,14 +89,14 @@ inline LpadminPlan buildLpadminAddArgs(const QString &address, const QString &ti
         QStringLiteral("https"), QStringLiteral("dnssd"),
     };
     if (!parsedUri.isValid() || !ippSchemes.contains(parsedUri.scheme().toLower())) {
-        plan.error = QStringLiteral("Only AirPrint and IPP Everywhere (ipp://, ipps://, dnssd://) printers are supported without a PPD driver.");
+        plan.error = QCoreApplication::translate("Ambrosia", "Only AirPrint and IPP Everywhere (ipp://, ipps://, dnssd://) printers are supported without a PPD driver.");
         return plan;
     }
     QString name = sanitizeQueueName(title);
     if (name.isEmpty())
         name = sanitizeQueueName(parsedUri.host());
     if (name.isEmpty()) {
-        plan.error = QStringLiteral("That isn't a printer's address.");
+        plan.error = QCoreApplication::translate("Ambrosia", "That isn't a printer's address.");
         return plan;
     }
     plan.ok = true;
@@ -164,7 +165,7 @@ inline QString formatPrinterCommandError(
     if (!msg.isEmpty())
         return msg;
     if (!what.trimmed().isEmpty())
-        return QStringLiteral("Couldn't %1.").arg(what.trimmed());
-    return QStringLiteral("The printer command failed.");
+        return QCoreApplication::translate("Ambrosia", "Couldn't %1.").arg(what.trimmed());
+    return QCoreApplication::translate("Ambrosia", "The printer command failed.");
 }
 }

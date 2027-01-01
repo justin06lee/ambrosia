@@ -141,8 +141,8 @@ bool Prefs::set(const QString &key, const QVariant &value)
                 hs);
         }, /*emitsChanged=*/false, false, false, false, &ext)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Files setting couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
@@ -185,8 +185,8 @@ void Prefs::setSidebarShows(const QString &id, bool shows)
             return FolderViewPrefs::setSidebarItem(m_settings, defaultSidebar, id, shows, &changedLocal, hs);
         }, false, false, false, false, &ext)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Sidebar setting couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Sidebar setting couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
@@ -331,8 +331,8 @@ void Prefs::setFoldersFirst(bool on)
                 hs);
         })) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Files setting couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
@@ -418,8 +418,8 @@ void Prefs::setQuickActionEnabled(const QString &id, bool on)
             return FolderViewPrefs::setQuickActionEnabled(m_settings, id, on, &changedLocal, hs);
         }, false, false, false, false, &ext)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Files setting couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Files setting couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
@@ -446,8 +446,8 @@ void Prefs::clearRecentFolders()
             return m_recents.clear(m_settings, hs, 5000);
         }, /*emitsChanged=*/false, /*emitsFolderViews=*/false, /*emitsRecents=*/true)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Recent folders couldn’t be cleared.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Recent folders couldn’t be cleared.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
@@ -508,8 +508,8 @@ void Prefs::saveViewDefaults(const QVariantMap &defaults)
             return FolderViewPrefs::commitKey(m_settings, u"viewDefaultsJson"_s, json, false, 5000, hs);
         }, /*emitsChanged=*/true)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Default view options couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Default view options couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return;
     }
@@ -557,20 +557,20 @@ void Prefs::warnCorruptKey(const QString &settingsKey, const QString &heading, c
 {
     const QString confPath = m_settings.fileName();
     const QVariantList buttons{
-        QVariantMap{{QStringLiteral("text"), QStringLiteral("Reset Key")}, {QStringLiteral("role"), QStringLiteral("reset")}},
-        QVariantMap{{QStringLiteral("text"), QStringLiteral("Leave As Is")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("primary"), true}, {QStringLiteral("cancel"), true}},
+        QVariantMap{{QStringLiteral("text"), tr("Reset Key")}, {QStringLiteral("role"), QStringLiteral("reset")}},
+        QVariantMap{{QStringLiteral("text"), tr("Leave As Is")}, {QStringLiteral("role"), QStringLiteral("cancel")}, {QStringLiteral("primary"), true}, {QStringLiteral("cancel"), true}},
     };
     App::tell({
         {QStringLiteral("heading"), heading},
-        {QStringLiteral("detail"), QStringLiteral("Stored %1 (key “%2”) in “%3” is corrupt and was left unchanged. You can back up that value beside the file and reset only that key without affecting your other Files settings.").arg(what, settingsKey, confPath)},
+        {QStringLiteral("detail"), tr("Stored %1 (key “%2”) in “%3” is corrupt and was left unchanged. You can back up that value beside the file and reset only that key without affecting your other Files settings.").arg(what, settingsKey, confPath)},
         {QStringLiteral("buttons"), buttons},
     }, [this, settingsKey](const QString &role, const QString &) {
         if (role != QLatin1String("reset"))
             return;
         if (!resetCorruptKey(settingsKey)) {
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Couldn’t reset corrupt setting.")},
-                {QStringLiteral("detail"), QStringLiteral("The backup file couldn’t be written beside “%1”, so key “%2” was left unchanged.").arg(m_settings.fileName(), settingsKey)},
+                {QStringLiteral("heading"), tr("Couldn’t reset corrupt setting.")},
+                {QStringLiteral("detail"), tr("The backup file couldn’t be written beside “%1”, so key “%2” was left unchanged.").arg(m_settings.fileName(), settingsKey)},
             });
         }
     });
@@ -585,13 +585,13 @@ void Prefs::setFolderView(const QUrl &url, const QString &view, bool browseIn)
         if (corrupt && !m_folderViewsCorruptWarned) {
             m_folderViewsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderViewsJson"),
-                           QStringLiteral("Folder view settings couldn’t be saved."),
-                           QStringLiteral("folder view data"));
+                           tr("Folder view settings couldn’t be saved."),
+                           tr("folder view data"));
         } else if (!corrupt && !m_folderViewsCorruptWarned) {
             m_folderViewsCorruptWarned = true;
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view settings couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Folder view settings couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return;
@@ -610,13 +610,13 @@ void Prefs::clearFolderView(const QUrl &url)
         if (corrupt && !m_folderViewsCorruptWarned) {
             m_folderViewsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderViewsJson"),
-                           QStringLiteral("Folder view settings couldn’t be saved."),
-                           QStringLiteral("folder view data"));
+                           tr("Folder view settings couldn’t be saved."),
+                           tr("folder view data"));
         } else if (!corrupt && !m_folderViewsCorruptWarned) {
             m_folderViewsCorruptWarned = true;
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view settings couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Folder view settings couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return;
@@ -640,13 +640,13 @@ void Prefs::setFolderOption(const QUrl &url, const QString &key, const QVariant 
         if (corrupt && !m_folderOptionsCorruptWarned) {
             m_folderOptionsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderOptionsJson"),
-                           QStringLiteral("Folder view options couldn’t be saved."),
-                           QStringLiteral("folder view options"));
+                           tr("Folder view options couldn’t be saved."),
+                           tr("folder view options"));
         } else if (!corrupt && !m_folderOptionsCorruptWarned) {
             m_folderOptionsCorruptWarned = true;
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view options couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Folder view options couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return;
@@ -665,13 +665,13 @@ void Prefs::clearFolderOptions(const QUrl &url)
         if (corrupt && !m_folderOptionsCorruptWarned) {
             m_folderOptionsCorruptWarned = true;
             warnCorruptKey(QStringLiteral("folderOptionsJson"),
-                           QStringLiteral("Folder view options couldn’t be saved."),
-                           QStringLiteral("folder view options"));
+                           tr("Folder view options couldn’t be saved."),
+                           tr("folder view options"));
         } else if (!corrupt && !m_folderOptionsCorruptWarned) {
             m_folderOptionsCorruptWarned = true;
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Folder view options couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Folder view options couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return;
@@ -712,8 +712,8 @@ bool Prefs::addCustomFavorite(const QUrl &url)
             return FolderViewPrefs::addCustomFavorite(m_settings, path, &changedLocal, hs);
         }, false, false, false, false, &ext)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Sidebar favorites couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
@@ -732,8 +732,8 @@ bool Prefs::removeCustomFavorite(const QUrl &url)
             return FolderViewPrefs::removeCustomFavorite(m_settings, raw, canonical, &changedLocal, hs);
         }, false, false, false, false, &ext)) {
         App::tell({
-            {QStringLiteral("heading"), QStringLiteral("Sidebar favorites couldn’t be saved.")},
-            {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+            {QStringLiteral("heading"), tr("Sidebar favorites couldn’t be saved.")},
+            {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
         });
         return false;
     }
@@ -755,12 +755,12 @@ bool Prefs::addSmartFolder(const QString &name, const QUrl &url)
         })) {
         if (corrupt) {
             warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
-                           QStringLiteral("Smart folders couldn’t be saved."),
-                           QStringLiteral("smart folders"));
+                           tr("Smart folders couldn’t be saved."),
+                           tr("smart folders"));
         } else if (!name.trimmed().isEmpty() && url.toString().trimmed().startsWith(u"search:"_s)) {
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Smart folders couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return false;
@@ -777,12 +777,12 @@ bool Prefs::renameSmartFolder(const QUrl &oldUrl, const QString &name, const QUr
         })) {
         if (corrupt) {
             warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
-                           QStringLiteral("Smart folders couldn’t be saved."),
-                           QStringLiteral("smart folders"));
+                           tr("Smart folders couldn’t be saved."),
+                           tr("smart folders"));
         } else if (!name.trimmed().isEmpty() && newUrl.toString().trimmed().startsWith(u"search:"_s)) {
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Smart folders couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return false;
@@ -799,12 +799,12 @@ bool Prefs::removeSmartFolder(const QUrl &url)
         })) {
         if (corrupt) {
             warnCorruptKey(QStringLiteral("sidebar/smartFolders"),
-                           QStringLiteral("Smart folders couldn’t be saved."),
-                           QStringLiteral("smart folders"));
+                           tr("Smart folders couldn’t be saved."),
+                           tr("smart folders"));
         } else {
             App::tell({
-                {QStringLiteral("heading"), QStringLiteral("Smart folders couldn’t be saved.")},
-                {QStringLiteral("detail"), QStringLiteral("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
+                {QStringLiteral("heading"), tr("Smart folders couldn’t be saved.")},
+                {QStringLiteral("detail"), tr("Check that “%1” is writable and has free disk space.").arg(m_settings.fileName())},
             });
         }
         return false;

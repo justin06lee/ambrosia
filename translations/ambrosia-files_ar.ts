@@ -962,5 +962,949 @@ For help creating a good password, click the key.</source>
       <source>Tab bar, 1 tab</source>
       <translation>شريط علامات التبويب، علامة تبويب واحدة</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 (%2 on disk)</source>
+        <translation>%1 (%2 على القرص)</translation>
+    </message>
+    <message>
+        <source>%1 (Me)</source>
+        <translation>%1 (أنا)</translation>
+    </message>
+    <message>
+        <source>%1 Items</source>
+        <translation>%1 عناصر</translation>
+    </message>
+    <message>
+        <source>%1 couldn’t be compressed.</source>
+        <translation>تعذر ضغط %1.</translation>
+    </message>
+    <message>
+        <source>%1 for %2</source>
+        <translation>%1 لـ %2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 — </source>
+        <translation>%1 من %2 — </translation>
+    </message>
+    <message>
+        <source>1 GB and Larger</source>
+        <translation>1 غيغابايت وأكبر</translation>
+    </message>
+    <message>
+        <source>1 MB to 100 MB</source>
+        <translation>من 1 ميغابايت إلى 100 ميغابايت</translation>
+    </message>
+    <message>
+        <source>100 KB to 1 MB</source>
+        <translation>من 100 كيلوبايت إلى 1 ميغابايت</translation>
+    </message>
+    <message>
+        <source>100 MB to 1 GB</source>
+        <translation>من 100 ميغابايت إلى 1 غيغابايت</translation>
+    </message>
+    <message>
+        <source>7-Zip archive</source>
+        <translation>أرشيف 7-Zip</translation>
+    </message>
+    <message>
+        <source>AAC audio</source>
+        <translation>صوت AAC</translation>
+    </message>
+    <message>
+        <source>AIFF audio</source>
+        <translation>صوت AIFF</translation>
+    </message>
+    <message>
+        <source>AVIF image</source>
+        <translation>صورة AVIF</translation>
+    </message>
+    <message>
+        <source>About %1 hours</source>
+        <translation>حوالي %1 ساعات</translation>
+    </message>
+    <message>
+        <source>About %1 minutes</source>
+        <translation>حوالي %1 دقائق</translation>
+    </message>
+    <message>
+        <source>About %1 seconds</source>
+        <translation>حوالي %1 ثوانٍ</translation>
+    </message>
+    <message>
+        <source>About a minute</source>
+        <translation>حوالي دقيقة</translation>
+    </message>
+    <message>
+        <source>About an hour</source>
+        <translation>حوالي ساعة</translation>
+    </message>
+    <message>
+        <source>Adobe Photoshop document</source>
+        <translation>مستند Adobe Photoshop</translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation>اسم مستعار</translation>
+    </message>
+    <message>
+        <source>Aliases</source>
+        <translation>الأسماء المستعارة</translation>
+    </message>
+    <message>
+        <source>Alpha channel</source>
+        <translation>قناة ألفا</translation>
+    </message>
+    <message>
+        <source>Aperture value</source>
+        <translation>قيمة فتحة العدسة</translation>
+    </message>
+    <message>
+        <source>Archive Utility</source>
+        <translation>أداة الأرشيف</translation>
+    </message>
+    <message>
+        <source>Archives</source>
+        <translation>الأرشيفات</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete %1 items?</source>
+        <translation>هل أنت متأكد من أنك تريد حذف %1 عناصر؟</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to delete %1?</source>
+        <translation>هل أنت متأكد من أنك تريد حذف %1؟</translation>
+    </message>
+    <message>
+        <source>Are you sure you want to permanently erase the items in the Trash?</source>
+        <translation>هل أنت متأكد من أنك تريد مسح العناصر الموجودة في سلة المهملات نهائيًا؟</translation>
+    </message>
+    <message>
+        <source>Audio bit rate</source>
+        <translation>معدل بت الصوت</translation>
+    </message>
+    <message>
+        <source>Audio channels</source>
+        <translation>قنوات الصوت</translation>
+    </message>
+    <message>
+        <source>BitTorrent Document</source>
+        <translation>مستند BitTorrent</translation>
+    </message>
+    <message>
+        <source>Bits per sample</source>
+        <translation>البت لكل عينة</translation>
+    </message>
+    <message>
+        <source>C Header Source</source>
+        <translation>مصدر ترويسة C</translation>
+    </message>
+    <message>
+        <source>C Source</source>
+        <translation>مصدر C</translation>
+    </message>
+    <message>
+        <source>C++ Header Source</source>
+        <translation>مصدر ترويسة C++</translation>
+    </message>
+    <message>
+        <source>C++ Source</source>
+        <translation>مصدر C++</translation>
+    </message>
+    <message>
+        <source>CSS style sheet</source>
+        <translation>ورقة أنماط CSS</translation>
+    </message>
+    <message>
+        <source>Calendar Archive</source>
+        <translation>أرشيف التقويم</translation>
+    </message>
+    <message>
+        <source>Check that this folder is writable and has free space.</source>
+        <translation>تحقق من أن هذا المجلد قابل للكتابة وأن به مساحة فارغة.</translation>
+    </message>
+    <message>
+        <source>Check that “%1” is writable and has free disk space.</source>
+        <translation>تحقق من أن “%1” قابل للكتابة وأن به مساحة فارغة على القرص.</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: %1 files</source>
+        <translation>محتويات الحافظة: %1 ملفات</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: 1 file</source>
+        <translation>محتويات الحافظة: ملف واحد</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: image</source>
+        <translation>محتويات الحافظة: صورة</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: image (%1 × %2)</source>
+        <translation>محتويات الحافظة: صورة (%1 × %2)</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: rich text</source>
+        <translation>محتويات الحافظة: نص منسق</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: text</source>
+        <translation>محتويات الحافظة: نص</translation>
+    </message>
+    <message>
+        <source>Clipboard contents: unknown</source>
+        <translation>محتويات الحافظة: غير معروف</translation>
+    </message>
+    <message>
+        <source>Clipboard is empty</source>
+        <translation>الحافظة فارغة</translation>
+    </message>
+    <message>
+        <source>Codecs</source>
+        <translation>برامج الترميز</translation>
+    </message>
+    <message>
+        <source>Color profile</source>
+        <translation>ملف تعريف الألوان</translation>
+    </message>
+    <message>
+        <source>Color space</source>
+        <translation>مساحة الألوان</translation>
+    </message>
+    <message>
+        <source>Compressing %1 items</source>
+        <translation>جارٍ ضغط %1 عناصر</translation>
+    </message>
+    <message>
+        <source>Compressing “%1”</source>
+        <translation>جارٍ ضغط “%1”</translation>
+    </message>
+    <message>
+        <source>Content created</source>
+        <translation>تاريخ إنشاء المحتوى</translation>
+    </message>
+    <message>
+        <source>Copy of %1</source>
+        <translation>نسخ %1</translation>
+    </message>
+    <message>
+        <source>Copying %1 to %2</source>
+        <translation>جارٍ نسخ %1 إلى %2</translation>
+    </message>
+    <message>
+        <source>Couldn’t reset corrupt setting.</source>
+        <translation>تعذر إعادة تعيين الإعداد التالف.</translation>
+    </message>
+    <message>
+        <source>Debian Package</source>
+        <translation>حزمة Debian</translation>
+    </message>
+    <message>
+        <source>Default view options couldn’t be saved.</source>
+        <translation>تعذر حفظ خيارات العرض الافتراضية.</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>حذف</translation>
+    </message>
+    <message>
+        <source>Deleting %1</source>
+        <translation>جارٍ حذف %1</translation>
+    </message>
+    <message>
+        <source>Developer</source>
+        <translation>المطور</translation>
+    </message>
+    <message>
+        <source>Device make</source>
+        <translation>الشركة المصنّعة للجهاز</translation>
+    </message>
+    <message>
+        <source>Device model</source>
+        <translation>طراز الجهاز</translation>
+    </message>
+    <message>
+        <source>Digital Negative image</source>
+        <translation>صورة Digital Negative</translation>
+    </message>
+    <message>
+        <source>Dimensions</source>
+        <translation>الأبعاد</translation>
+    </message>
+    <message>
+        <source>Disk Image</source>
+        <translation>صورة قرص</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>المدة</translation>
+    </message>
+    <message>
+        <source>EPUB Publication</source>
+        <translation>منشور EPUB</translation>
+    </message>
+    <message>
+        <source>Earlier</source>
+        <translation>سابقًا</translation>
+    </message>
+    <message>
+        <source>Earlier This Year</source>
+        <translation>في وقت سابق من هذا العام</translation>
+    </message>
+    <message>
+        <source>Email Message</source>
+        <translation>رسالة بريد إلكتروني</translation>
+    </message>
+    <message>
+        <source>Empty Trash</source>
+        <translation>إفراغ سلة المهملات</translation>
+    </message>
+    <message>
+        <source>Encoding software</source>
+        <translation>برنامج الترميز</translation>
+    </message>
+    <message>
+        <source>Enter the password for “%1”.</source>
+        <translation>أدخل كلمة السر لـ “%1”.</translation>
+    </message>
+    <message>
+        <source>Estimating time remaining…</source>
+        <translation>جارٍ تقدير الوقت المتبقي…</translation>
+    </message>
+    <message>
+        <source>Excel (.xls) Spreadsheet</source>
+        <translation>جدول بيانات Excel (.xls)</translation>
+    </message>
+    <message>
+        <source>Excel (.xlsx) Spreadsheet</source>
+        <translation>جدول بيانات Excel (.xlsx)</translation>
+    </message>
+    <message>
+        <source>Expanding “%1”</source>
+        <translation>جارٍ فك ضغط “%1”</translation>
+    </message>
+    <message>
+        <source>Exposure time</source>
+        <translation>زمن التعرض</translation>
+    </message>
+    <message>
+        <source>F number</source>
+        <translation>قيمة F</translation>
+    </message>
+    <message>
+        <source>FLAC audio</source>
+        <translation>صوت FLAC</translation>
+    </message>
+    <message>
+        <source>Files setting couldn’t be saved.</source>
+        <translation>تعذر حفظ إعدادات الملفات.</translation>
+    </message>
+    <message>
+        <source>Flatpak Reference</source>
+        <translation>مرجع Flatpak</translation>
+    </message>
+    <message>
+        <source>Focal length</source>
+        <translation>البعد البؤري</translation>
+    </message>
+    <message>
+        <source>Folder view options couldn’t be saved.</source>
+        <translation>تعذر حفظ خيارات عرض المجلد.</translation>
+    </message>
+    <message>
+        <source>Folder view settings couldn’t be saved.</source>
+        <translation>تعذر حفظ إعدادات عرض المجلد.</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>المجلدات</translation>
+    </message>
+    <message>
+        <source>GIF image</source>
+        <translation>صورة GIF</translation>
+    </message>
+    <message>
+        <source>Go Source</source>
+        <translation>مصدر Go</translation>
+    </message>
+    <message>
+        <source>HEIF encoding requires libheif (kimageformats HEIF plugin or heif-enc).</source>
+        <translation>يتطلب ترميز HEIF مكتبة libheif (ملحق kimageformats HEIF أو heif-enc).</translation>
+    </message>
+    <message>
+        <source>HEIF image</source>
+        <translation>صورة HEIF</translation>
+    </message>
+    <message>
+        <source>HTML text</source>
+        <translation>نص HTML</translation>
+    </message>
+    <message>
+        <source>ISO speed</source>
+        <translation>سرعة ISO</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>الصور</translation>
+    </message>
+    <message>
+        <source>It is protected by a password in a way Files can’t open.</source>
+        <translation>وهو محمي بكلمة سر بطريقة لا يستطيع تطبيق الملفات فتحها.</translation>
+    </message>
+    <message>
+        <source>It is protected by a password.</source>
+        <translation>محمي بكلمة سر.</translation>
+    </message>
+    <message>
+        <source>It isn't a folder.</source>
+        <translation>ليس مجلدًا.</translation>
+    </message>
+    <message>
+        <source>It isn’t an archive this computer can read.</source>
+        <translation>ليس أرشيفًا يمكن لهذا الكمبيوتر قراءته.</translation>
+    </message>
+    <message>
+        <source>JPEG XL image</source>
+        <translation>صورة JPEG XL</translation>
+    </message>
+    <message>
+        <source>JSON File</source>
+        <translation>ملف JSON</translation>
+    </message>
+    <message>
+        <source>JavaScript script</source>
+        <translation>برنامج نصي JavaScript</translation>
+    </message>
+    <message>
+        <source>Jupyter Notebook</source>
+        <translation>دفتر Jupyter</translation>
+    </message>
+    <message>
+        <source>Keynote Presentation</source>
+        <translation>عرض تقديمي Keynote</translation>
+    </message>
+    <message>
+        <source>Leave As Is</source>
+        <translation>تركه كما هو</translation>
+    </message>
+    <message>
+        <source>Lens model</source>
+        <translation>طراز العدسة</translation>
+    </message>
+    <message>
+        <source>MP3 audio</source>
+        <translation>صوت MP3</translation>
+    </message>
+    <message>
+        <source>MPEG-4 audio</source>
+        <translation>صوت MPEG-4</translation>
+    </message>
+    <message>
+        <source>MPEG-4 movie</source>
+        <translation>فيلم MPEG-4</translation>
+    </message>
+    <message>
+        <source>Makefile</source>
+        <translation>ملف Makefile</translation>
+    </message>
+    <message>
+        <source>Matroska video</source>
+        <translation>فيديو Matroska</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>نقل</translation>
+    </message>
+    <message>
+        <source>Move of %1</source>
+        <translation>نقل %1</translation>
+    </message>
+    <message>
+        <source>Moving %1 to %2</source>
+        <translation>جارٍ نقل %1 إلى %2</translation>
+    </message>
+    <message>
+        <source>Moving %1 to the Trash</source>
+        <translation>جارٍ نقل %1 إلى سلة المهملات</translation>
+    </message>
+    <message>
+        <source>No</source>
+        <translation>لا</translation>
+    </message>
+    <message>
+        <source>Numbers Spreadsheet</source>
+        <translation>جدول بيانات Numbers</translation>
+    </message>
+    <message>
+        <source>Ogg Vorbis audio</source>
+        <translation>صوت Ogg Vorbis</translation>
+    </message>
+    <message>
+        <source>OpenDocument Presentation</source>
+        <translation>عرض تقديمي OpenDocument</translation>
+    </message>
+    <message>
+        <source>OpenDocument Spreadsheet</source>
+        <translation>جدول بيانات OpenDocument</translation>
+    </message>
+    <message>
+        <source>OpenDocument Text (.odt) Document</source>
+        <translation>مستند نصي OpenDocument (.odt)</translation>
+    </message>
+    <message>
+        <source>OpenType font</source>
+        <translation>خط OpenType</translation>
+    </message>
+    <message>
+        <source>Opus audio</source>
+        <translation>صوت Opus</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>أخرى</translation>
+    </message>
+    <message>
+        <source>Out of memory.</source>
+        <translation>نفدت الذاكرة.</translation>
+    </message>
+    <message>
+        <source>PDF Documents</source>
+        <translation>مستندات PDF</translation>
+    </message>
+    <message>
+        <source>Packet Capture</source>
+        <translation>التقاط الحزم</translation>
+    </message>
+    <message>
+        <source>Pages Document</source>
+        <translation>مستند Pages</translation>
+    </message>
+    <message>
+        <source>PowerPoint (.ppt) Presentation</source>
+        <translation>عرض تقديمي PowerPoint (.ppt)</translation>
+    </message>
+    <message>
+        <source>PowerPoint (.pptx) Presentation</source>
+        <translation>عرض تقديمي PowerPoint (.pptx)</translation>
+    </message>
+    <message>
+        <source>Preparing…</source>
+        <translation>جارٍ التحضير…</translation>
+    </message>
+    <message>
+        <source>Previous 30 Days</source>
+        <translation>آخر 30 يومًا</translation>
+    </message>
+    <message>
+        <source>Previous 7 Days</source>
+        <translation>آخر 7 أيام</translation>
+    </message>
+    <message>
+        <source>Python Script</source>
+        <translation>برنامج نصي Python</translation>
+    </message>
+    <message>
+        <source>QML Source</source>
+        <translation>مصدر QML</translation>
+    </message>
+    <message>
+        <source>QuickTime movie</source>
+        <translation>فيلم QuickTime</translation>
+    </message>
+    <message>
+        <source>RPM Package</source>
+        <translation>حزمة RPM</translation>
+    </message>
+    <message>
+        <source>Read &amp; Write</source>
+        <translation>قراءة وكتابة</translation>
+    </message>
+    <message>
+        <source>Recent folders couldn’t be cleared.</source>
+        <translation>تعذر مسح المجلدات الحديثة.</translation>
+    </message>
+    <message>
+        <source>Redo %1</source>
+        <translation>إعادة %1</translation>
+    </message>
+    <message>
+        <source>Reset Key</source>
+        <translation>إعادة تعيين المفتاح</translation>
+    </message>
+    <message>
+        <source>Resolution</source>
+        <translation>الدقة</translation>
+    </message>
+    <message>
+        <source>Rich Text Document with Attachments</source>
+        <translation>مستند نص منسق مع مرفقات</translation>
+    </message>
+    <message>
+        <source>Rust Source</source>
+        <translation>مصدر Rust</translation>
+    </message>
+    <message>
+        <source>SQL Script</source>
+        <translation>برنامج نصي SQL</translation>
+    </message>
+    <message>
+        <source>SQLite Database</source>
+        <translation>قاعدة بيانات SQLite</translation>
+    </message>
+    <message>
+        <source>SVG image</source>
+        <translation>صورة SVG</translation>
+    </message>
+    <message>
+        <source>Sample rate</source>
+        <translation>معدل العينات</translation>
+    </message>
+    <message>
+        <source>Sidebar favorites couldn’t be saved.</source>
+        <translation>تعذر حفظ مفضلة الشريط الجانبي.</translation>
+    </message>
+    <message>
+        <source>Sidebar setting couldn’t be saved.</source>
+        <translation>تعذر حفظ إعداد الشريط الجانبي.</translation>
+    </message>
+    <message>
+        <source>Smart folders couldn’t be saved.</source>
+        <translation>تعذر حفظ المجلدات الذكية.</translation>
+    </message>
+    <message>
+        <source>Some backgrounds couldn’t be removed.</source>
+        <translation>تعذر إزالة بعض الخلفيات.</translation>
+    </message>
+    <message>
+        <source>Some pictures couldn’t be converted.</source>
+        <translation>تعذر تحويل بعض الصور.</translation>
+    </message>
+    <message>
+        <source>Stored %1 (key “%2”) in “%3” is corrupt and was left unchanged. You can back up that value beside the file and reset only that key without affecting your other Files settings.</source>
+        <translation>البيانات المخزنة %1 (المفتاح “%2”) في “%3” تالفة وتُركت دون تغيير. يمكنك نسخ هذه القيمة احتياطيًا بجانب الملف وإعادة تعيين هذا المفتاح فقط دون التأثير على إعدادات الملفات الأخرى.</translation>
+    </message>
+    <message>
+        <source>TIFF image</source>
+        <translation>صورة TIFF</translation>
+    </message>
+    <message>
+        <source>TOML Document</source>
+        <translation>مستند TOML</translation>
+    </message>
+    <message>
+        <source>Tag changes couldn’t be saved.</source>
+        <translation>تعذر حفظ تغييرات العلامات.</translation>
+    </message>
+    <message>
+        <source>That folder name is too long.</source>
+        <translation>اسم هذا المجلد طويل جدًا.</translation>
+    </message>
+    <message>
+        <source>That name can’t be used.</source>
+        <translation>لا يمكن استخدام هذا الاسم.</translation>
+    </message>
+    <message>
+        <source>That password didn’t open “%1”. Try again.</source>
+        <translation>لم تفتح كلمة السر هذه “%1”. حاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be created.</source>
+        <translation>تعذر إنشاء ملف PDF.</translation>
+    </message>
+    <message>
+        <source>The PDF couldn’t be written.</source>
+        <translation>تعذرت كتابة ملف PDF.</translation>
+    </message>
+    <message>
+        <source>The archive can’t be read.</source>
+        <translation>لا يمكن قراءة الأرشيف.</translation>
+    </message>
+    <message>
+        <source>The archive is damaged.</source>
+        <translation>الأرشيف تالف.</translation>
+    </message>
+    <message>
+        <source>The background couldn’t be removed.</source>
+        <translation>تعذرت إزالة الخلفية.</translation>
+    </message>
+    <message>
+        <source>The backup file couldn’t be written beside “%1”, so key “%2” was left unchanged.</source>
+        <translation>تعذرت كتابة ملف النسخة الاحتياطية بجانب “%1”، لذلك تُرك المفتاح “%2” دون تغيير.</translation>
+    </message>
+    <message>
+        <source>The disk can’t be written to.</source>
+        <translation>لا يمكن الكتابة على القرص.</translation>
+    </message>
+    <message>
+        <source>The disk may be full.</source>
+        <translation>قد يكون القرص ممتلئًا.</translation>
+    </message>
+    <message>
+        <source>The disk “%1” couldn’t be ejected.</source>
+        <translation>تعذر إخراج القرص “%1”.</translation>
+    </message>
+    <message>
+        <source>The disk “%1” couldn’t be opened.</source>
+        <translation>تعذر فتح القرص “%1”.</translation>
+    </message>
+    <message>
+        <source>The disk “%1” wasn’t ejected because one or more programs may be using it.</source>
+        <translation>لم يتم إخراج القرص “%1” لأن برنامجًا واحدًا أو أكثر قد يستخدمه.</translation>
+    </message>
+    <message>
+        <source>The folder can't be found.</source>
+        <translation>تعذر العثور على المجلد.</translation>
+    </message>
+    <message>
+        <source>The folder it is in can’t be written to.</source>
+        <translation>لا يمكن الكتابة في المجلد الموجود به.</translation>
+    </message>
+    <message>
+        <source>The folder may not be one you can write to, or the disk may be full.</source>
+        <translation>قد لا يكون المجلد قابلًا للكتابة، أو قد يكون القرص ممتلئًا.</translation>
+    </message>
+    <message>
+        <source>The folder “%1” couldn’t be created.</source>
+        <translation>تعذر إنشاء المجلد “%1”.</translation>
+    </message>
+    <message>
+        <source>The items</source>
+        <translation>العناصر</translation>
+    </message>
+    <message>
+        <source>The items couldn’t be shared.</source>
+        <translation>تعذرت مشاركة العناصر.</translation>
+    </message>
+    <message>
+        <source>The name “%1” can’t be used.</source>
+        <translation>لا يمكن استخدام الاسم “%1”.</translation>
+    </message>
+    <message>
+        <source>The name “%1” is already taken. Please choose a different name.</source>
+        <translation>الاسم “%1” مستخدم بالفعل. يرجى اختيار اسم مختلف.</translation>
+    </message>
+    <message>
+        <source>The picture couldn’t be converted.</source>
+        <translation>تعذر تحويل الصورة.</translation>
+    </message>
+    <message>
+        <source>There is nothing in it.</source>
+        <translation>لا يوجد شيء بداخله.</translation>
+    </message>
+    <message>
+        <source>These items will be deleted immediately. You can’t undo this action.</source>
+        <translation>سيتم حذف هذه العناصر فورًا. لا يمكنك التراجع عن هذا الإجراء.</translation>
+    </message>
+    <message>
+        <source>This item will be deleted immediately. You can’t undo this action.</source>
+        <translation>سيتم حذف هذا العنصر فورًا. لا يمكنك التراجع عن هذا الإجراء.</translation>
+    </message>
+    <message>
+        <source>TrueType font</source>
+        <translation>خط TrueType</translation>
+    </message>
+    <message>
+        <source>Try using a name with fewer characters, or with no punctuation marks.</source>
+        <translation>جرّب استخدام اسم بعدد أحرف أقل، أو بدون علامات ترقيم.</translation>
+    </message>
+    <message>
+        <source>TypeScript Source</source>
+        <translation>مصدر TypeScript</translation>
+    </message>
+    <message>
+        <source>Under 100 KB</source>
+        <translation>أقل من 100 كيلوبايت</translation>
+    </message>
+    <message>
+        <source>Undo %1</source>
+        <translation>تراجع عن %1</translation>
+    </message>
+    <message>
+        <source>Unix executable</source>
+        <translation>ملف تنفيذي Unix</translation>
+    </message>
+    <message>
+        <source>Untitled Tag</source>
+        <translation>علامة بدون عنوان</translation>
+    </message>
+    <message>
+        <source>WOFF2 Web Font</source>
+        <translation>خط ويب WOFF2</translation>
+    </message>
+    <message>
+        <source>Waveform audio</source>
+        <translation>صوت Waveform</translation>
+    </message>
+    <message>
+        <source>WebAssembly Module</source>
+        <translation>وحدة WebAssembly</translation>
+    </message>
+    <message>
+        <source>WebM video</source>
+        <translation>فيديو WebM</translation>
+    </message>
+    <message>
+        <source>WebP image</source>
+        <translation>صورة WebP</translation>
+    </message>
+    <message>
+        <source>Windows BMP image</source>
+        <translation>صورة Windows BMP</translation>
+    </message>
+    <message>
+        <source>Word 2007 (.docx) Document</source>
+        <translation>مستند Word 2007 (.docx)</translation>
+    </message>
+    <message>
+        <source>Word 97 (.doc) Document</source>
+        <translation>مستند Word 97 (.doc)</translation>
+    </message>
+    <message>
+        <source>X.509 Certificate</source>
+        <translation>شهادة X.509</translation>
+    </message>
+    <message>
+        <source>XML text</source>
+        <translation>نص XML</translation>
+    </message>
+    <message>
+        <source>XZ archive</source>
+        <translation>أرشيف XZ</translation>
+    </message>
+    <message>
+        <source>XZ tar archive</source>
+        <translation>أرشيف XZ tar</translation>
+    </message>
+    <message>
+        <source>YAML Document</source>
+        <translation>مستند YAML</translation>
+    </message>
+    <message>
+        <source>Yes</source>
+        <translation>نعم</translation>
+    </message>
+    <message>
+        <source>You can only read</source>
+        <translation>يمكنك القراءة فقط</translation>
+    </message>
+    <message>
+        <source>You can only write</source>
+        <translation>يمكنك الكتابة فقط</translation>
+    </message>
+    <message>
+        <source>You can read and write</source>
+        <translation>يمكنك القراءة والكتابة</translation>
+    </message>
+    <message>
+        <source>You can’t undo this action.</source>
+        <translation>لا يمكنك التراجع عن هذا الإجراء.</translation>
+    </message>
+    <message>
+        <source>You don't have permission to see its contents.</source>
+        <translation>ليس لديك إذن لعرض محتوياته.</translation>
+    </message>
+    <message>
+        <source>You have no access</source>
+        <translation>ليس لديك صلاحية وصول</translation>
+    </message>
+    <message>
+        <source>Zero Bytes</source>
+        <translation>صفر بايت</translation>
+    </message>
+    <message>
+        <source>Zstandard archive</source>
+        <translation>أرشيف Zstandard</translation>
+    </message>
+    <message>
+        <source>Zstandard tar archive</source>
+        <translation>أرشيف Zstandard tar</translation>
+    </message>
+    <message>
+        <source>bzip2 archive</source>
+        <translation>أرشيف bzip2</translation>
+    </message>
+    <message>
+        <source>comma-separated values</source>
+        <translation>قيم مفصولة بفواصل</translation>
+    </message>
+    <message>
+        <source>couldn’t save file</source>
+        <translation>تعذر حفظ الملف</translation>
+    </message>
+    <message>
+        <source>everyone</source>
+        <translation>الجميع</translation>
+    </message>
+    <message>
+        <source>folder view data</source>
+        <translation>بيانات عرض المجلد</translation>
+    </message>
+    <message>
+        <source>folder view options</source>
+        <translation>خيارات عرض المجلد</translation>
+    </message>
+    <message>
+        <source>gzip compressed archive</source>
+        <translation>أرشيف مضغوط gzip</translation>
+    </message>
+    <message>
+        <source>gzip tar archive</source>
+        <translation>أرشيف gzip tar</translation>
+    </message>
+    <message>
+        <source>heif-enc failed to encode HEIF image.</source>
+        <translation>فشل heif-enc في ترميز صورة HEIF.</translation>
+    </message>
+    <message>
+        <source>iCalendar Event</source>
+        <translation>حدث iCalendar</translation>
+    </message>
+    <message>
+        <source>smart folders</source>
+        <translation>المجلدات الذكية</translation>
+    </message>
+    <message>
+        <source>tab-separated values</source>
+        <translation>قيم مفصولة بعلامات جدولة</translation>
+    </message>
+    <message>
+        <source>tar archive</source>
+        <translation>أرشيف tar</translation>
+    </message>
+    <message>
+        <source>vCard Contact</source>
+        <translation>جهة اتصال vCard</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be expanded.</source>
+        <translation>تعذر فك ضغط “%1”.</translation>
+    </message>
+    <message>
+        <source>“%1” couldn’t be rotated.</source>
+        <translation>تعذر تدوير “%1”.</translation>
+    </message>
+    <message>
+        <source>“%1” is not a regular file.</source>
+        <translation>“%1” ليس ملفًا عاديًا.</translation>
+    </message>
+    <message>
+        <source>“%1” is too large to convert.</source>
+        <translation>“%1” كبير جدًا بحيث لا يمكن تحويله.</translation>
+    </message>
+    <message>
+        <source>“%1” is too large to include.</source>
+        <translation>“%1” كبير جدًا بحيث لا يمكن تضمينه.</translation>
+    </message>
+    <message>
+        <source>“%1” is too large to process.</source>
+        <translation>“%1” كبير جدًا بحيث لا يمكن معالجته.</translation>
+    </message>
+    <message>
+        <source>“%1” is unreadable or corrupt and was left unchanged. Fix or move that file aside to recover.</source>
+        <translation>“%1” غير قابل للقراءة أو تالف وتُرك دون تغيير. أصلح هذا الملف أو انقله جانبًا للاستعادة.</translation>
+    </message>
+    <message>
+        <source>“%1”: couldn’t pick a free filename</source>
+        <translation>“%1”: تعذر اختيار اسم ملف متاح</translation>
+    </message>
+</context>
 </TS>

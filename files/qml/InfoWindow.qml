@@ -864,7 +864,7 @@ Window {
                                         anchors.verticalCenter: parent.verticalCenter
                                         elide: Text.ElideRight
                                         font.pixelSize: 11
-                                        text: parent.modelData.privilege
+                                        text: parent.modelData.privilegeLabel || parent.modelData.privilege
                                         color: parent.modelData.head ? Theme.color.label.secondary : Theme.color.label.primary
                                     }
                                     Glyph {

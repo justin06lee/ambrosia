@@ -125,7 +125,7 @@ void AppleAccount::loadFromDisk()
     if (!QFileInfo(path).isFile() || QFileInfo(path).size() > kMaxStateBytes || !f.open(QIODevice::ReadOnly)) {
         clearSignedIn();
         m_stateCorrupt = true;
-        m_lastError = QStringLiteral("Couldn’t read Apple Account state (%1). Use Sign Out & Reset to recover without deleting local files.").arg(path);
+        m_lastError = tr("Couldn’t read Apple Account state (%1). Use Sign Out & Reset to recover without deleting local files.").arg(path);
         Q_EMIT changed();
         return;
     }
@@ -133,7 +133,7 @@ void AppleAccount::loadFromDisk()
     if (raw.size() > kMaxStateBytes) {
         clearSignedIn();
         m_stateCorrupt = true;
-        m_lastError = QStringLiteral("Apple Account state file (%1) is too large. Use Sign Out & Reset to recover without deleting local files.").arg(path);
+        m_lastError = tr("Apple Account state file (%1) is too large. Use Sign Out & Reset to recover without deleting local files.").arg(path);
         Q_EMIT changed();
         return;
     }
@@ -142,7 +142,7 @@ void AppleAccount::loadFromDisk()
     if (err.error != QJsonParseError::NoError || !doc.isObject()) {
         clearSignedIn();
         m_stateCorrupt = true;
-        m_lastError = QStringLiteral("Apple Account state file (%1) is corrupt. Use Sign Out & Reset to recover without deleting local files.").arg(path);
+        m_lastError = tr("Apple Account state file (%1) is corrupt. Use Sign Out & Reset to recover without deleting local files.").arg(path);
         Q_EMIT changed();
         return;
     }
@@ -182,7 +182,7 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
         if (err != QProcess::FailedToStart)
             return;
         const QString msg = proc->errorString();
-        const QString human = msg.isEmpty() ? QStringLiteral("iCloud helper could not be started.") : msg;
+        const QString human = msg.isEmpty() ? tr("iCloud helper could not be started.") : msg;
         proc->deleteLater();
         m_busy = false;
         Q_EMIT busyChanged();
@@ -224,7 +224,7 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
                 warningList.append(s);
         }
         if (tag == QLatin1String("login-app") || tag == QLatin1String("login-web") || tag == QLatin1String("verify-2fa")) {
-            Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? QStringLiteral("Sign-in failed") : msg));
+            Q_EMIT authFinished(ok, ok ? QString() : (msg.isEmpty() ? tr("Sign-in failed") : msg));
             if (ok)
                 syncNow();
         } else if (!ok) {
@@ -232,14 +232,14 @@ void AppleAccount::runHelper(const QStringList &args, const QByteArray &stdinDat
                 m_lastError = msg;
                 Q_EMIT changed();
             } else if (m_lastError.isEmpty()) {
-                m_lastError = QStringLiteral("iCloud operation failed (exit code %1).").arg(code);
+                m_lastError = tr("iCloud operation failed (exit code %1).").arg(code);
                 Q_EMIT changed();
             }
         } else if (!cleanSignOut || !warningList.isEmpty()) {
             const QString joined = warningList.join(QStringLiteral("; "));
             m_lastError = joined.isEmpty()
-                ? QStringLiteral("Sign out could not clear all saved credentials.")
-                : QStringLiteral("Sign out could not clear all saved credentials: %1").arg(joined);
+                ? tr("Sign out could not clear all saved credentials.")
+                : tr("Sign out could not clear all saved credentials: %1").arg(joined);
             Q_EMIT changed();
         }
     });

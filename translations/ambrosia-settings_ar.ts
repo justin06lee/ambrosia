@@ -1835,5 +1835,137 @@ located in the Utilities folder.</source>
       <source>Pairing Request</source>
       <translation>طلب الاقتران</translation>
     </message>
-  </context>
+      <message>
+        <source>%1 and %2</source>
+        <translation>%1 و%2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 updated profiles could not be restored.</source>
+        <translation>تعذرت استعادة %1 من أصل %2 من ملفات التعريف المحدّثة.</translation>
+    </message>
+    <message>
+        <source>Add Photo</source>
+        <translation>إضافة صورة</translation>
+    </message>
+    <message>
+        <source>Apple Account state file (%1) is corrupt. Use Sign Out &amp; Reset to recover without deleting local files.</source>
+        <translation>ملف حالة حساب Apple (%1) تالف. استخدم تسجيل الخروج وإعادة التعيين للاستعادة دون حذف الملفات المحلية.</translation>
+    </message>
+    <message>
+        <source>Apple Account state file (%1) is too large. Use Sign Out &amp; Reset to recover without deleting local files.</source>
+        <translation>ملف حالة حساب Apple (%1) كبير جدًا. استخدم تسجيل الخروج وإعادة التعيين للاستعادة دون حذف الملفات المحلية.</translation>
+    </message>
+    <message>
+        <source>Choose Folder to Exclude</source>
+        <translation>اختيار مجلد للاستبعاد</translation>
+    </message>
+    <message>
+        <source>Choose or enter a folder path.</source>
+        <translation>اختر مسار مجلد أو أدخله.</translation>
+    </message>
+    <message>
+        <source>Couldn't %1.</source>
+        <translation>تعذر %1.</translation>
+    </message>
+    <message>
+        <source>Couldn't determine your home folder.</source>
+        <translation>تعذر تحديد مجلد المنزل الخاص بك.</translation>
+    </message>
+    <message>
+        <source>Couldn’t read Apple Account state (%1). Use Sign Out &amp; Reset to recover without deleting local files.</source>
+        <translation>تعذرت قراءة حالة حساب Apple (%1). استخدم تسجيل الخروج وإعادة التعيين للاستعادة دون حذف الملفات المحلية.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save settings (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ الإعدادات (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save settings: your settings file couldn’t be read or moved and was left unchanged.</source>
+        <translation>تعذر حفظ الإعدادات: تعذرت قراءة ملف الإعدادات أو نقله وتُرك دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save text replacements (%1). Check disk space and permissions.</source>
+        <translation>تعذر حفظ استبدالات النص (%1). تحقق من مساحة القرص والأذونات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t save text replacements: file is unreadable or corrupt and was left unchanged.</source>
+        <translation>تعذر حفظ استبدالات النص: الملف غير قابل للقراءة أو تالف وتُرك دون تغيير.</translation>
+    </message>
+    <message>
+        <source>Enter a full folder path starting with / or ~/.</source>
+        <translation>أدخل مسار مجلد كامل يبدأ بـ / أو ~/.</translation>
+    </message>
+    <message>
+        <source>Enter a printer address.</source>
+        <translation>أدخل عنوان الطابعة.</translation>
+    </message>
+    <message>
+        <source>Only AirPrint and IPP Everywhere (ipp://, ipps://, dnssd://) printers are supported without a PPD driver.</source>
+        <translation>تُدعم فقط طابعات AirPrint وIPP Everywhere (ipp:// وipps:// وdnssd://) بدون برنامج تشغيل PPD.</translation>
+    </message>
+    <message>
+        <source>Only folders can be excluded from Spotlight.</source>
+        <translation>يمكن استبعاد المجلدات فقط من Spotlight.</translation>
+    </message>
+    <message>
+        <source>Order saved; changes will take effect on reconnect.</source>
+        <translation>تم حفظ الترتيب؛ ستدخل التغييرات حيز التنفيذ عند إعادة الاتصال.</translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.avif *.heic *.bmp *.tif *.tiff)</source>
+        <translation>الصور (*.png *.jpg *.jpeg *.webp *.avif *.heic *.bmp *.tif *.tiff)</translation>
+    </message>
+    <message>
+        <source>Previous order was restored.</source>
+        <translation>تمت استعادة الترتيب السابق.</translation>
+    </message>
+    <message>
+        <source>Settings Reset to Defaults</source>
+        <translation>تمت إعادة تعيين الإعدادات إلى الافتراضي</translation>
+    </message>
+    <message>
+        <source>Settings Restored</source>
+        <translation>تمت استعادة الإعدادات</translation>
+    </message>
+    <message>
+        <source>Sign out could not clear all saved credentials.</source>
+        <translation>تعذر على تسجيل الخروج مسح جميع بيانات الاعتماد المحفوظة.</translation>
+    </message>
+    <message>
+        <source>Sign out could not clear all saved credentials: %1</source>
+        <translation>تعذر على تسجيل الخروج مسح جميع بيانات الاعتماد المحفوظة: %1</translation>
+    </message>
+    <message>
+        <source>Sign-in failed</source>
+        <translation>فشل تسجيل الدخول</translation>
+    </message>
+    <message>
+        <source>That folder doesn't exist.</source>
+        <translation>هذا المجلد غير موجود.</translation>
+    </message>
+    <message>
+        <source>That isn't a printer's address.</source>
+        <translation>هذا ليس عنوان طابعة.</translation>
+    </message>
+    <message>
+        <source>The printer command failed.</source>
+        <translation>فشل أمر الطابعة.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Default settings are now in use and changes will continue to save.</source>
+        <translation>تلف ملف الإعدادات وتم نقله جانبًا باسم %1. تُستخدم الإعدادات الافتراضية الآن وسيستمر حفظ التغييرات.</translation>
+    </message>
+    <message>
+        <source>Your settings file was damaged and moved aside as %1. Your previous settings were restored and changes will continue to save.</source>
+        <translation>تلف ملف الإعدادات وتم نقله جانبًا باسم %1. تمت استعادة إعداداتك السابقة وسيستمر حفظ التغييرات.</translation>
+    </message>
+    <message>
+        <source>iCloud helper could not be started.</source>
+        <translation>تعذر بدء أداة مساعدة iCloud.</translation>
+    </message>
+    <message>
+        <source>iCloud operation failed (exit code %1).</source>
+        <translation>فشلت عملية iCloud (رمز الخروج %1).</translation>
+    </message>
+</context>
 </TS>

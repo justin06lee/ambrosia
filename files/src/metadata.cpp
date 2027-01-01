@@ -1,6 +1,7 @@
 #include "metadata.h"
 #include "format.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFileInfo>
 #include <QIODevice>
@@ -16,6 +17,11 @@
 namespace {
 
 using Metadata::Row;
+
+QString trMeta(const char *s)
+{
+    return QCoreApplication::translate("Ambrosia", s);
+}
 
 quint32 be32(const uchar *p)
 {
@@ -497,7 +503,7 @@ QList<Row> readPdf(QIODevice &file)
         if (const auto m = xmp.match(text); m.hasMatch())
             producer = m.captured(1).trimmed();
     if (!producer.isEmpty())
-        rows.append({QStringLiteral("Encoding software"), producer, true});
+        rows.append({trMeta("Encoding software"), producer, true});
     return rows;
 }
 
@@ -540,20 +546,20 @@ QList<Row> readWav(QIODevice &file)
     QList<Row> rows;
     if (dataBytes > 0 && byteRate > 0) {
         if (const QString dur = formatDuration(double(dataBytes) / double(byteRate)); !dur.isEmpty())
-            rows.append({QStringLiteral("Duration"), dur, false});
+            rows.append({trMeta("Duration"), dur, false});
     }
     if (sampleRate > 0)
-        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
+        rows.append({trMeta("Sample rate"), formatRateHz(sampleRate), true});
     if (channels > 0)
-        rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
+        rows.append({trMeta("Audio channels"), QString::number(channels), true});
     if (bitsPerSample > 0)
-        rows.append({QStringLiteral("Bits per sample"), QString::number(bitsPerSample), true});
+        rows.append({trMeta("Bits per sample"), QString::number(bitsPerSample), true});
     if (byteRate > 0)
-        rows.append({QStringLiteral("Audio bit rate"), formatBitrateKbps(quint32((quint64(byteRate) * 8) / 1000)), true});
+        rows.append({trMeta("Audio bit rate"), formatBitrateKbps(quint32((quint64(byteRate) * 8) / 1000)), true});
     if (formatTag == 1)
-        rows.append({QStringLiteral("Codecs"), QStringLiteral("Linear PCM"), true});
+        rows.append({trMeta("Codecs"), QStringLiteral("Linear PCM"), true});
     else if (formatTag == 3)
-        rows.append({QStringLiteral("Codecs"), QStringLiteral("IEEE Float PCM"), true});
+        rows.append({trMeta("Codecs"), QStringLiteral("IEEE Float PCM"), true});
     return rows;
 }
 
@@ -576,13 +582,13 @@ QList<Row> readFlac(QIODevice &file)
     QList<Row> rows;
     if (sampleRate > 0 && totalSamples > 0) {
         if (const QString dur = formatDuration(double(totalSamples) / double(sampleRate)); !dur.isEmpty())
-            rows.append({QStringLiteral("Duration"), dur, false});
+            rows.append({trMeta("Duration"), dur, false});
     }
     if (sampleRate > 0)
-        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
-    rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
-    rows.append({QStringLiteral("Bits per sample"), QString::number(bps), true});
-    rows.append({QStringLiteral("Codecs"), QStringLiteral("FLAC"), true});
+        rows.append({trMeta("Sample rate"), formatRateHz(sampleRate), true});
+    rows.append({trMeta("Audio channels"), QString::number(channels), true});
+    rows.append({trMeta("Bits per sample"), QString::number(bps), true});
+    rows.append({trMeta("Codecs"), QStringLiteral("FLAC"), true});
     return rows;
 }
 
@@ -642,11 +648,11 @@ QList<Row> readMp3(QIODevice &file)
 
         QList<Row> rows;
         if (const QString dur = formatDuration(duration); !dur.isEmpty())
-            rows.append({QStringLiteral("Duration"), dur, false});
-        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
-        rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
-        rows.append({QStringLiteral("Audio bit rate"), formatBitrateKbps(bitrate), true});
-        rows.append({QStringLiteral("Codecs"), QStringLiteral("MP3"), true});
+            rows.append({trMeta("Duration"), dur, false});
+        rows.append({trMeta("Sample rate"), formatRateHz(sampleRate), true});
+        rows.append({trMeta("Audio channels"), QString::number(channels), true});
+        rows.append({trMeta("Audio bit rate"), formatBitrateKbps(bitrate), true});
+        rows.append({trMeta("Codecs"), QStringLiteral("MP3"), true});
         return rows;
     }
     return {};
@@ -696,14 +702,14 @@ QList<Row> readOgg(QIODevice &file)
     }
     QList<Row> rows;
     if (const QString dur = formatDuration(duration); !dur.isEmpty())
-        rows.append({QStringLiteral("Duration"), dur, false});
+        rows.append({trMeta("Duration"), dur, false});
     if (sampleRate > 0)
-        rows.append({QStringLiteral("Sample rate"), formatRateHz(sampleRate), true});
+        rows.append({trMeta("Sample rate"), formatRateHz(sampleRate), true});
     if (channels > 0)
-        rows.append({QStringLiteral("Audio channels"), QString::number(channels), true});
+        rows.append({trMeta("Audio channels"), QString::number(channels), true});
     if (bitrateKbps > 0)
-        rows.append({QStringLiteral("Audio bit rate"), formatBitrateKbps(bitrateKbps), true});
-    rows.append({QStringLiteral("Codecs"), codec, true});
+        rows.append({trMeta("Audio bit rate"), formatBitrateKbps(bitrateKbps), true});
+    rows.append({trMeta("Codecs"), codec, true});
     return rows;
 }
 
@@ -857,15 +863,15 @@ QList<Row> readMp4(QIODevice &file)
 
     QList<Row> rows;
     if (videoW > 0 && videoH > 0)
-        rows.append({QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(videoW).arg(videoH), false});
+        rows.append({trMeta("Dimensions"), QStringLiteral("%1×%2").arg(videoW).arg(videoH), false});
     if (const QString dur = formatDuration(duration); !dur.isEmpty())
-        rows.append({QStringLiteral("Duration"), dur, false});
+        rows.append({trMeta("Duration"), dur, false});
     if (!codecs.isEmpty())
-        rows.append({QStringLiteral("Codecs"), codecs.join(QStringLiteral(", ")), true});
+        rows.append({trMeta("Codecs"), codecs.join(QStringLiteral(", ")), true});
     if (audioRate > 0)
-        rows.append({QStringLiteral("Sample rate"), formatRateHz(audioRate), true});
+        rows.append({trMeta("Sample rate"), formatRateHz(audioRate), true});
     if (audioChannels > 0)
-        rows.append({QStringLiteral("Audio channels"), QString::number(audioChannels), true});
+        rows.append({trMeta("Audio channels"), QString::number(audioChannels), true});
     return rows;
 }
 
@@ -892,7 +898,7 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         if (!shown.isValid())
             return {};
         QList<Row> rows;
-        rows.append({QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height()), false});
+        rows.append({trMeta("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height()), false});
         return rows;
     }
 
@@ -912,9 +918,9 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
     if (!pic.taken.isEmpty()) {
         const QDateTime taken = QDateTime::fromString(pic.taken, QStringLiteral("yyyy:MM:dd HH:mm:ss"));
         if (taken.isValid())
-            rows.append({QStringLiteral("Content created"), Format::date(taken.toSecsSinceEpoch(), 1), true});
+            rows.append({trMeta("Content created"), Format::date(taken.toSecsSinceEpoch(), 1), true});
     }
-    rows.append({QStringLiteral("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height())});
+    rows.append({trMeta("Dimensions"), QStringLiteral("%1×%2").arg(shown.width()).arg(shown.height())});
     // Its resolution: EXIF's, else JFIF's or PNG's, else the 72 dpi
     // Finder takes for a picture that gives none.
     double x = 72, y = 72;
@@ -926,34 +932,34 @@ QList<Row> read(QIODevice &file, const QString &name, QSize shown)
         x = pic.dpiX;
         y = pic.dpiY;
     }
-    rows.append({QStringLiteral("Resolution"), QStringLiteral("%1×%2").arg(qRound(x)).arg(qRound(y))});
+    rows.append({trMeta("Resolution"), QStringLiteral("%1×%2").arg(qRound(x)).arg(qRound(y))});
     if (!pic.space.isEmpty())
-        rows.append({QStringLiteral("Color space"), pic.space, true});
+        rows.append({trMeta("Color space"), pic.space, true});
     // A camera's picture without a profile of its own is sRGB when its EXIF
     // says so, as ImageIO takes it.
     if (pic.profile.isEmpty() && pic.exifSpace == 1)
         pic.profile = QStringLiteral("sRGB IEC61966-2.1");
     if (!pic.profile.isEmpty())
-        rows.append({QStringLiteral("Color profile"), pic.profile, true});
+        rows.append({trMeta("Color profile"), pic.profile, true});
     if (pic.alpha >= 0)
-        rows.append({QStringLiteral("Alpha channel"), pic.alpha ? QStringLiteral("Yes") : QStringLiteral("No"), true});
+        rows.append({trMeta("Alpha channel"), pic.alpha ? trMeta("Yes") : trMeta("No"), true});
     if (!pic.make.isEmpty())
-        rows.append({QStringLiteral("Device make"), pic.make, true});
+        rows.append({trMeta("Device make"), pic.make, true});
     if (!pic.model.isEmpty())
-        rows.append({QStringLiteral("Device model"), pic.model, true});
+        rows.append({trMeta("Device model"), pic.model, true});
     if (!pic.lens.isEmpty())
-        rows.append({QStringLiteral("Lens model"), pic.lens, true});
+        rows.append({trMeta("Lens model"), pic.lens, true});
     if (std::isfinite(pic.fNumber) && pic.fNumber > 0)
-        rows.append({QStringLiteral("F number"), QStringLiteral("f/") + number(pic.fNumber, 2), true});
+        rows.append({trMeta("F number"), QStringLiteral("f/") + number(pic.fNumber, 2), true});
     if (std::isfinite(pic.aperture) && pic.aperture >= 0)
-        rows.append({QStringLiteral("Aperture value"), number(pic.aperture, 4), true});
+        rows.append({trMeta("Aperture value"), number(pic.aperture, 4), true});
     if (std::isfinite(pic.exposure) && pic.exposure >= 1e-6)
-        rows.append({QStringLiteral("Exposure time"),
+        rows.append({trMeta("Exposure time"),
                      pic.exposure < 1 ? QStringLiteral("1/") + QLocale(QLocale::English).toString(qRound64(1.0 / pic.exposure)) : number(pic.exposure, 1), true});
     if (pic.iso > 0)
-        rows.append({QStringLiteral("ISO speed"), QLocale(QLocale::English).toString(pic.iso), true});
+        rows.append({trMeta("ISO speed"), QLocale(QLocale::English).toString(pic.iso), true});
     if (std::isfinite(pic.focal) && pic.focal > 0)
-        rows.append({QStringLiteral("Focal length"), number(pic.focal, 2) + QStringLiteral(" mm"), true});
+        rows.append({trMeta("Focal length"), number(pic.focal, 2) + QStringLiteral(" mm"), true});
     return rows;
 }
 
