@@ -7,6 +7,8 @@ import Ambrosia
 // LocalCalendarInspector.nib (526×224 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -136,7 +138,8 @@ Item {
 
         // 64×64 icon slot (20, 20)
         Canvas {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -163,10 +166,12 @@ Item {
 
         // Bold 14pt heading (99, 20, 360×17)
         Text {
-            x: 99
+            anchors.left: parent.left
+            anchors.leftMargin: 99
             y: 20
             width: 360
             height: 17
+            horizontalAlignment: Text.AlignLeft
             text: sheet.headingText
             color: sheet.headingInk
             font.family: Theme.uiFont
@@ -180,7 +185,8 @@ Item {
 
         // "Name:" label (96.5, 51.5, 75.5×16)
         Text {
-            x: 96.5
+            anchors.left: parent.left
+            anchors.leftMargin: 96.5
             y: 51.5
             width: 75.5
             height: 16
@@ -196,7 +202,8 @@ Item {
 
         // Name outer-rim field (178.5, 46, 277.5×26, r=7)
         Rectangle {
-            x: 178.5
+            anchors.left: parent.left
+            anchors.leftMargin: 178.5
             y: 46
             width: 277.5
             height: 26
@@ -207,10 +214,13 @@ Item {
 
             TextInput {
                 id: nameInput
-                x: 6
+                anchors.left: parent.left
+                anchors.leftMargin: 6
+                anchors.right: parent.right
+                anchors.rightMargin: 6
                 y: 0
-                width: parent.width - 12
                 height: parent.height
+                horizontalAlignment: TextInput.AlignLeft
                 text: sheet.calendarName
                 onTextEdited: sheet.calendarName = text
                 color: sheet.labelInk
@@ -238,7 +248,8 @@ Item {
         PopupButton {
             id: colPop
             objectName: "calLocalColorPopup"
-            x: 465
+            anchors.left: parent.left
+            anchors.leftMargin: 465
             y: 46
             width: 41
             height: 24
@@ -264,7 +275,8 @@ Item {
 
         // "Description:" label (96.5, 83.5, 75.5×16)
         Text {
-            x: 96.5
+            anchors.left: parent.left
+            anchors.leftMargin: 96.5
             y: 83.5
             width: 75.5
             height: 16
@@ -280,7 +292,8 @@ Item {
 
         // Multiline Description outer-rim field (178.5, 80, 328.5×58, r=7)
         Rectangle {
-            x: 178.5
+            anchors.left: parent.left
+            anchors.leftMargin: 178.5
             y: 80
             width: 328.5
             height: 58
@@ -294,6 +307,7 @@ Item {
                 id: descEdit
                 anchors.fill: parent
                 anchors.margins: 5
+                horizontalAlignment: TextEdit.AlignLeft
                 text: sheet.calendarDescription
                 onTextChanged: sheet.calendarDescription = text
                 color: sheet.labelInk
@@ -316,12 +330,14 @@ Item {
 
         // "Ignore alerts" checkbox (179.5, 145, 16×16)
         Item {
-            x: 179.5
+            anchors.left: parent.left
+            anchors.leftMargin: 179.5
             y: 145
             width: 140
             height: 16
 
             Rectangle {
+                anchors.left: parent.left
                 width: 16
                 height: 16
                 radius: 4.5
@@ -353,9 +369,11 @@ Item {
             }
 
             Text {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
                 y: 0.5
                 height: 16
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Ignore alerts")
                 color: sheet.btnInk
                 font.family: Theme.uiFont
@@ -373,7 +391,8 @@ Item {
 
         // Publish… button (20, 180, 79×24, r=7)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 180
             width: 79
             height: 24
@@ -405,7 +424,8 @@ Item {
 
         // Cancel button (350, 180, 72×24, r=7)
         Rectangle {
-            x: 350
+            anchors.left: parent.left
+            anchors.leftMargin: 350
             y: 180
             width: 72
             height: 24
@@ -432,7 +452,8 @@ Item {
 
         // OK button (434, 180, 72×24, r=7)
         Rectangle {
-            x: 434
+            anchors.left: parent.left
+            anchors.leftMargin: 434
             y: 180
             width: 72
             height: 24

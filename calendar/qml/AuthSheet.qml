@@ -8,6 +8,8 @@ import Ambrosia
 // server message, Login & Password fields, Cancel / OK buttons).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -132,13 +134,13 @@ Item {
         Image {
             id: appIconImg
             visible: sheet.useAppIcon && !sheet.matchNib && status === Image.Ready
-            x: 20; y: 20; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 64; height: 64
             sourceSize: Qt.size(128, 128)
             source: App.calendarIcon
         }
         Canvas {
             visible: sheet.useAppIcon && (sheet.matchNib || appIconImg.status !== Image.Ready)
-            x: 20; y: 20; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20; width: 64; height: 64
             onPaint: {
                 const c = getContext("2d");
                 if (!c) return;
@@ -155,7 +157,8 @@ Item {
 
         // Bold heading (x=104.5, y=16.5, 13 pt Bold)
         Text {
-            x: 104.5; y: 16.5; width: 326
+            anchors.left: parent.left; anchors.leftMargin: 104.5; y: 16.5; width: 326
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheet.heading
             font.family: Theme.uiFont
@@ -168,7 +171,8 @@ Item {
 
         // Subtitle message (x=104.5, y=40.5, 11 pt Regular)
         Text {
-            x: 104.5; y: 40.5; width: 326
+            anchors.left: parent.left; anchors.leftMargin: 104.5; y: 40.5; width: 326
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheet.subtitle
             textFormat: Text.PlainText
@@ -182,7 +186,7 @@ Item {
 
         // "Login:" label right-aligned to x=166 (y=70.5)
         Text {
-            x: 99; y: 70.5; width: 67
+            anchors.left: parent.left; anchors.leftMargin: 99; y: 70.5; width: 67
             horizontalAlignment: Text.AlignRight
             text: qsTr("Login:")
             font.family: Theme.uiFont
@@ -195,7 +199,7 @@ Item {
 
         // Login field (x=173, y=65, w=177, h=26, r=7)
         Rectangle {
-            x: 173; y: 65; width: 177; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 173; y: 65; width: 177; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -205,6 +209,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 renderType: Text.NativeRendering
                 font.family: Theme.uiFont
@@ -229,7 +234,7 @@ Item {
 
         // "Password:" label right-aligned to x=166 (y=102.5)
         Text {
-            x: 99; y: 102.5; width: 67
+            anchors.left: parent.left; anchors.leftMargin: 99; y: 102.5; width: 67
             horizontalAlignment: Text.AlignRight
             text: qsTr("Password:")
             font.family: Theme.uiFont
@@ -242,7 +247,7 @@ Item {
 
         // Password field (x=173, y=97, w=177, h=26, r=7)
         Rectangle {
-            x: 173; y: 97; width: 177; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 173; y: 97; width: 177; height: 26; radius: 7
             color: sheet.fieldFill
             border.width: 1
             border.color: passInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -252,6 +257,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
@@ -278,7 +284,7 @@ Item {
 
         // Cancel button (x=272, y=132, w=72, h=24, r=7)
         Rectangle {
-            x: 272; y: 132; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 272; y: 132; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -296,7 +302,7 @@ Item {
 
         // OK button (x=356, y=132, w=72, h=24, r=7)
         Rectangle {
-            x: 356; y: 132; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 356; y: 132; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : (!sheet.matchNib && !sheet.canConfirm) ? sheet.btnDisabled
                 : okMa.pressed ? "#0066d6" : "#017aff"

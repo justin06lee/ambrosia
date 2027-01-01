@@ -9,6 +9,8 @@ import Ambrosia
 // combo box with searchable city dropdown, progress spinner, Cancel / OK).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -167,7 +169,8 @@ Item {
 
         // Bold heading (x=20, y=17.5, 13 pt Bold)
         Text {
-            x: 20; y: 17.5; width: 652
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 17.5; width: 652
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Select a new time zone.")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -177,7 +180,8 @@ Item {
 
         // Instruction subtitle (x=20, y=41.5, 11 pt Regular)
         Text {
-            x: 20; y: 41.5; width: 652
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 41.5; width: 652
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Click your part of the world, and then choose a city from the pop-up menu.")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: 400
             font.variableAxes: ({ opsz: 11 })
@@ -188,7 +192,7 @@ Item {
         // Interactive world time-zone band map (x=20, y=67, w=652, h=242)
         Rectangle {
             visible: sheet.showMap
-            x: 20; y: 67; width: 652; height: 242; radius: 8
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 67; width: 652; height: 242; radius: 8
             color: sheet.dark ? "#16202a" : "#dfeaf4"
             border.width: 1
             border.color: sheet.dark ? "#333333" : "#d0d8e0"
@@ -255,7 +259,7 @@ Item {
 
         // "Time zone:" label + readout
         Text {
-            x: 132.5; y: 316.5; width: 79.5
+            anchors.left: parent.left; anchors.leftMargin: 132.5; y: 316.5; width: 79.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Time zone:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -264,7 +268,8 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 221; y: 316.5; width: 340
+            anchors.left: parent.left; anchors.leftMargin: 221; y: 316.5; width: 340
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: sheet.zoneLabel
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -275,7 +280,7 @@ Item {
 
         // "Closest city:" label + combo box (x=219.5, y=335, w=240, h=26, r=7.5)
         Text {
-            x: 132.5; y: 340.5; width: 79.5
+            anchors.left: parent.left; anchors.leftMargin: 132.5; y: 340.5; width: 79.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Closest city:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -285,7 +290,7 @@ Item {
         }
         Rectangle {
             id: comboBox
-            x: 219.5; y: 335; width: 240; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 219.5; y: 335; width: 240; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: cityInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -299,6 +304,7 @@ Item {
                 anchors.topMargin: 1
                 anchors.leftMargin: 7
                 anchors.rightMargin: 4
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.cityText
                 font.family: Theme.uiFont; font.pixelSize: 13
@@ -334,7 +340,7 @@ Item {
             // Inner right dropdown button (x=431..454.5 -> local x=211.5, y=4, w=23.5, h=18, r=4.5)
             Rectangle {
                 id: comboDropBtn
-                x: 211.5; y: 4; width: 23.5; height: 18; radius: 4.5
+                anchors.right: parent.right; anchors.rightMargin: 5; y: 4; width: 23.5; height: 18; radius: 4.5
                 color: dropMa.pressed ? sheet.btnPressed : sheet.innerBtnFill
 
                 Canvas {
@@ -369,7 +375,7 @@ Item {
         // 8-spoke progress spinner (x=467, y=340, 16×16)
         Canvas {
             visible: sheet.showSpinner
-            x: 467; y: 340; width: 16; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 467; y: 340; width: 16; height: 16
             property bool darkMode: sheet.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
@@ -398,7 +404,7 @@ Item {
         Rectangle {
             visible: sheet.cityMenuOpen
             z: 35
-            x: 219.5; y: 173; width: 240; height: 162; radius: 7
+            anchors.left: comboBox.left; y: 173; width: 240; height: 162; radius: 7
             color: sheet.dark ? "#2b2b2b" : "#f8f8f8"
             border.width: 1; border.color: sheet.dark ? "#464646" : "#d8d8d8"
             clip: true
@@ -411,7 +417,10 @@ Item {
                     width: parent ? parent.width : 232; height: 22; radius: 4
                     color: cMa.containsMouse ? "#017aff" : "transparent"
                     Text {
-                        x: 10; width: parent.width - 16; elide: Text.ElideRight
+                        anchors.left: parent.left; anchors.leftMargin: 10
+                        anchors.right: parent.right; anchors.rightMargin: 6
+                        horizontalAlignment: Text.AlignLeft
+                        elide: Text.ElideRight
                         anchors.verticalCenter: parent.verticalCenter
                         text: modelData.city
                         font.family: Theme.uiFont; font.pixelSize: 12
@@ -428,7 +437,7 @@ Item {
 
         // Cancel button (x=444, y=380, w=72, h=24, r=7)
         Rectangle {
-            x: 444; y: 380; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 444; y: 380; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.btnPressed : sheet.btnFace
             Text {
                 anchors.centerIn: parent
@@ -444,7 +453,7 @@ Item {
 
         // OK button (x=528, y=380, w=72, h=24, r=7)
         Rectangle {
-            x: 528; y: 380; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 528; y: 380; width: 72; height: 24; radius: 7
             color: !sheet.activeControls ? sheet.btnFace
                 : okMa.pressed ? "#0066d6" : sheet.primaryFill
             Text {

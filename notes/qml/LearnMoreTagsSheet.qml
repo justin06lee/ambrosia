@@ -6,6 +6,8 @@ import Ambrosia
 // LearnMoreTagsWindow.nib (652×750 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -65,15 +67,16 @@ Item {
             height: 90
             readonly property color gold: sheet.dark ? "#f9b800" : "#e5a300"
             Text { anchors.centerIn: parent; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 82; font.weight: Font.Black }
-            Text { x: 8; y: 4; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 38; font.weight: Font.Bold }
-            Text { x: 106; y: 2; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold }
-            Text { x: 14; y: 54; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold }
-            Text { x: 96; y: 42; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 38; font.weight: Font.Bold }
+            Text { anchors.left: parent.left; anchors.leftMargin: 8; y: 4; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 38; font.weight: Font.Bold }
+            Text { anchors.left: parent.left; anchors.leftMargin: 106; y: 2; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold }
+            Text { anchors.left: parent.left; anchors.leftMargin: 14; y: 54; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 22; font.weight: Font.Bold }
+            Text { anchors.left: parent.left; anchors.leftMargin: 96; y: 42; text: "#"; color: parent.gold; font.family: Theme.uiFont; font.pixelSize: 38; font.weight: Font.Bold }
         }
 
         // "Why Tags?" (x=32, y=129, w=588, h=19)
         Text {
-            x: 32; y: 129; width: 588; height: 19
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 129; width: 588; height: 19
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Why Tags?")
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -82,7 +85,8 @@ Item {
         }
 
         Text {
-            x: 32; y: 150.5; width: 588
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 150.5; width: 588
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Tags let you quickly and automatically organize notes.") + "\n\n" + qsTr("Just type your tag anywhere in the body of a note. You can add multiple tags to a note to categorize it with multiple topics - for example #Activities, #Cooking, and #Kids.") + "\n\n" + qsTr("You can use the tag browser or search bar to filter or find notes based on tags.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -92,7 +96,8 @@ Item {
 
         // "Using Tags and Folders Together" (x=32, y=270)
         Text {
-            x: 32; y: 270; width: 588; height: 19
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 270; width: 588; height: 19
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Using Tags and Folders Together")
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -101,7 +106,8 @@ Item {
         }
 
         Text {
-            x: 32; y: 291.5; width: 588
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 291.5; width: 588
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Folders are a great way to organize your notes into broad areas like work or personal projects. Tags work well for more specific categories like #Hiring or #Taxes.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -111,7 +117,8 @@ Item {
 
         // "Adding Tags" (x=32, y=347)
         Text {
-            x: 32; y: 347; width: 588; height: 19
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 347; width: 588; height: 19
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Adding Tags")
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -120,7 +127,8 @@ Item {
         }
 
         Text {
-            x: 32; y: 368.5; width: 588
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 368.5; width: 588
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("• Type #, then a keyword to create or use a tag in your note.") + "\n" + qsTr("• Look out for tag suggestions as you type.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -130,7 +138,8 @@ Item {
 
         // "The Tag Browser" (x=32, y=424)
         Text {
-            x: 32; y: 424; width: 588; height: 19
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 424; width: 588; height: 19
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("The Tag Browser")
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -139,7 +148,8 @@ Item {
         }
 
         Text {
-            x: 32; y: 445.5; width: 588; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 445.5; width: 588; height: 16
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Any tag you create is automatically added as a button in the tag browser.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -150,54 +160,55 @@ Item {
         // Tag Browser preview card (x=32, y=477, 251.5×84, r=12, live only)
         Rectangle {
             visible: !sheet.matchNib
-            x: 32; y: 477; width: 251.5; height: 84; radius: 12
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 477; width: 251.5; height: 84; radius: 12
             color: sheet.dark ? "#1c1c1f" : "#ffffff"
             border.width: 1
             border.color: sheet.dark ? "#424246" : "#dbdbdc"
 
             // Row 1: grey pill, golden active # pill, compact # pill
             Rectangle {
-                x: 12; y: 12; width: 72; height: 26; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 12; y: 12; width: 72; height: 26; radius: 6
                 color: sheet.dark ? "#35353a" : "#e8e8ea"
-                Rectangle { x: 8; y: 9; width: 56; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 8; y: 9; width: 56; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
             }
             Rectangle {
-                x: 90; y: 12; width: 91; height: 26; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 90; y: 12; width: 91; height: 26; radius: 6
                 color: sheet.dark ? "#e0af10" : "#e5b516"
-                Text { x: 7; y: 0; height: 26; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-                Rectangle { x: 20; y: 9; width: 62; height: 8; radius: 4; color: "#f3d879" }
+                Text { anchors.left: parent.left; anchors.leftMargin: 7; y: 0; height: 26; text: "#"; color: "#ffffff"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 9; width: 62; height: 8; radius: 4; color: "#f3d879" }
             }
             Rectangle {
-                x: 187; y: 12; width: 52; height: 26; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 187; y: 12; width: 52; height: 26; radius: 6
                 color: sheet.dark ? "#35353a" : "#e8e8ea"
-                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-                Rectangle { x: 20; y: 9; width: 24; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+                Text { anchors.left: parent.left; anchors.leftMargin: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 9; width: 24; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
             }
 
             // Row 2: 3 # pills
             Rectangle {
-                x: 12; y: 45; width: 52; height: 26; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 12; y: 45; width: 52; height: 26; radius: 6
                 color: sheet.dark ? "#35353a" : "#e8e8ea"
-                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-                Rectangle { x: 20; y: 9; width: 24; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+                Text { anchors.left: parent.left; anchors.leftMargin: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 9; width: 24; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
             }
             Rectangle {
-                x: 70; y: 45; width: 72; height: 26; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 70; y: 45; width: 72; height: 26; radius: 6
                 color: sheet.dark ? "#35353a" : "#e8e8ea"
-                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-                Rectangle { x: 20; y: 9; width: 44; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+                Text { anchors.left: parent.left; anchors.leftMargin: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 9; width: 44; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
             }
             Rectangle {
-                x: 148; y: 45; width: 91; height: 26; radius: 6
+                anchors.left: parent.left; anchors.leftMargin: 148; y: 45; width: 91; height: 26; radius: 6
                 color: sheet.dark ? "#35353a" : "#e8e8ea"
-                Text { x: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
-                Rectangle { x: 20; y: 9; width: 62; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
+                Text { anchors.left: parent.left; anchors.leftMargin: 7; y: 0; height: 26; text: "#"; color: sheet.dark ? "#9898a0" : "#808088"; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; verticalAlignment: Text.AlignVCenter }
+                Rectangle { anchors.left: parent.left; anchors.leftMargin: 20; y: 9; width: 62; height: 8; radius: 4; color: sheet.dark ? "#54545c" : "#c7c7cb" }
             }
         }
 
         // Drag/drop instructions (x=32, y=577.5)
         Text {
-            x: 32; y: 577.5; width: 588
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 577.5; width: 588
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Just click one or more tag buttons to view tagged notes across all of your folders.") + "\n\n" + qsTr("You can also use the browser to add tags to a note. Just drag and drop a note onto a tag button.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -207,7 +218,8 @@ Item {
 
         // "Smart Folders" (x=32, y=649)
         Text {
-            x: 32; y: 649; width: 588; height: 19
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 649; width: 588; height: 19
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Smart Folders")
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -216,7 +228,8 @@ Item {
         }
 
         Text {
-            x: 32; y: 670.5; width: 588; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 670.5; width: 588; height: 16
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Create custom Smart Folders to gather and view notes you have tagged.")
             color: sheet.bodyInk
             renderType: Text.NativeRendering
@@ -226,7 +239,8 @@ Item {
 
         // "Learn More…" link (x=32, y=702.5, h=16)
         Text {
-            x: 32; y: 702.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 32; y: 702.5; height: 16
+            horizontalAlignment: Text.AlignLeft
             text: sheet.matchNib ? "Learn More..." : qsTr("Learn More…")
             color: sheet.linkBlue
             renderType: Text.NativeRendering

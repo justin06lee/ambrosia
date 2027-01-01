@@ -6,6 +6,8 @@ import Ambrosia
 // TTRMLearnMoreCSLWindow.nib (530×626 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -58,38 +60,44 @@ Item {
 
         // Hand-drawn Smart Lists hero emblem (5 stacked rounded icon badges, centered y=14..102)
         Item {
-            x: 140; y: 14; width: 250; height: 88
-            Repeater {
-                model: [
-                    { x: 16, y: 24, w: 34, h: 34, r: 9, bg: "#fff5d6", glyph: "•••", ink: "#c89618", rot: -12 },
-                    { x: 46, y: 16, w: 48, h: 48, r: 12, bg: "#b5e6b5", glyph: "$", ink: "#2d7a36", rot: -7 },
-                    { x: 158, y: 16, w: 48, h: 48, r: 12, bg: "#e0b8e8", glyph: "▤", ink: "#7c3b8a", rot: 7 },
-                    { x: 198, y: 26, w: 32, h: 32, r: 9, bg: "#ffe4c4", glyph: "★", ink: "#c97a2b", rot: 12 },
-                    { x: 93, y: 8, w: 66, h: 66, r: 16, bg: "#a8d8f8", glyph: "⌂", ink: "#1b5f9e", rot: 0 }
-                ]
-                Rectangle {
-                    required property var modelData
-                    x: modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: modelData.r
-                    color: modelData.bg; rotation: modelData.rot
-                    Text { anchors.centerIn: parent; text: modelData.glyph; color: modelData.ink; font.family: Theme.uiFont; font.pixelSize: Math.round(parent.width * 0.44); font.weight: Font.Bold }
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 14; width: 250; height: 88
+            Item {
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                Repeater {
+                    model: [
+                        { x: 16, y: 24, w: 34, h: 34, r: 9, bg: "#fff5d6", glyph: "•••", ink: "#c89618", rot: -12 },
+                        { x: 46, y: 16, w: 48, h: 48, r: 12, bg: "#b5e6b5", glyph: "$", ink: "#2d7a36", rot: -7 },
+                        { x: 158, y: 16, w: 48, h: 48, r: 12, bg: "#e0b8e8", glyph: "▤", ink: "#7c3b8a", rot: 7 },
+                        { x: 198, y: 26, w: 32, h: 32, r: 9, bg: "#ffe4c4", glyph: "★", ink: "#c97a2b", rot: 12 },
+                        { x: 93, y: 8, w: 66, h: 66, r: 16, bg: "#a8d8f8", glyph: "⌂", ink: "#1b5f9e", rot: 0 }
+                    ]
+                    Rectangle {
+                        required property var modelData
+                        anchors.left: parent.left; anchors.leftMargin: modelData.x; y: modelData.y; width: modelData.w; height: modelData.h; radius: modelData.r
+                        color: modelData.bg; rotation: modelData.rot
+                        Text { anchors.centerIn: parent; text: modelData.glyph; color: modelData.ink; font.family: Theme.uiFont; font.pixelSize: Math.round(parent.width * 0.44); font.weight: Font.Bold }
+                    }
                 }
-            }
-            Rectangle {
-                x: 138; y: 48; width: 32; height: 32; radius: 16; color: "#0a84ff"
-                Text { anchors.centerIn: parent; text: "⚙"; color: "#ffffff"; font.pixelSize: 18 }
-            }
-            Rectangle {
-                x: 174; y: 55; width: 24; height: 24; radius: 12; color: "#bf5af2"
-                Text { anchors.centerIn: parent; text: "⚙"; color: "#ffffff"; font.pixelSize: 13 }
+                Rectangle {
+                    anchors.left: parent.left; anchors.leftMargin: 138; y: 48; width: 32; height: 32; radius: 16; color: "#0a84ff"
+                    Text { anchors.centerIn: parent; text: "⚙"; color: "#ffffff"; font.pixelSize: 18 }
+                }
+                Rectangle {
+                    anchors.left: parent.left; anchors.leftMargin: 174; y: 55; width: 24; height: 24; radius: 12; color: "#bf5af2"
+                    Text { anchors.centerIn: parent; text: "⚙"; color: "#ffffff"; font.pixelSize: 13 }
+                }
             }
         }
 
-        Text { x: 20; y: 123; width: 490; height: 19; text: qsTr("Why Smart Lists?"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 158.5; width: 490; text: qsTr("Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:"); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 123; width: 490; height: 19; horizontalAlignment: Text.AlignLeft; text: qsTr("Why Smart Lists?"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 158.5; width: 490; horizontalAlignment: Text.AlignLeft; text: qsTr("Smart Lists let you automatically collect reminders based on filters. You can choose to include reminders based on:"); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
         // Filter category badges (y=206, 6 pills 36×26 r=6, 6pt gap)
         Row {
-            x: 20; y: 206; spacing: 6
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 206; spacing: 6
             Repeater {
                 model: [
                     { bg: sheet.dark ? "#313541" : "#dce5ef", fg: sheet.dark ? "#8e9bb0" : "#5e6a78", kind: "hash" },
@@ -156,23 +164,25 @@ Item {
             }
         }
 
-        Text { x: 20; y: 248.5; width: 490; height: 16; text: qsTr("Example"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 280; width: 490; text: qsTr("Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today."); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 248.5; width: 490; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Example"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 280; width: 490; horizontalAlignment: Text.AlignLeft; text: qsTr("Combine #Errands + Afternoon + In the Next 1 Day for a personal task list to complete later today."); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
-        Text { x: 20; y: 328; width: 490; height: 19; text: qsTr("Creating Smart Lists"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 328; width: 490; height: 19; horizontalAlignment: Text.AlignLeft; text: qsTr("Creating Smart Lists"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
         Text {
-            x: 20; y: 363; width: 468
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 363; width: 468
+            horizontalAlignment: Text.AlignLeft
             text: sheet.matchNib
                 ? "To make a Smart List, click _SYMBOL_PLUS_CIRCLE_DO_NOT_LOCALIZE Add List then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List."
                 : qsTr("To make a Smart List, click Add List (+) then choose Smart List as the List Type.\nSmart Lists can also be created directly from the tag browser. Select one or more tags and choose File > Create Smart List.\nYou can make regular lists into Smart Lists. Select the list, then choose File > Convert to Smart List.")
             color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap
         }
 
-        Text { x: 20; y: 475; width: 490; height: 19; text: qsTr("Add Reminders to Smart Lists"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
-        Text { x: 20; y: 510; width: 472; text: qsTr("When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder."); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 475; width: 490; height: 19; horizontalAlignment: Text.AlignLeft; text: qsTr("Add Reminders to Smart Lists"); color: sheet.headingInk; font.family: Theme.uiFont; font.pixelSize: 15; font.variableAxes: ({ opsz: 15 }); renderType: Text.NativeRendering; verticalAlignment: Text.AlignVCenter }
+        Text { anchors.left: parent.left; anchors.leftMargin: 20; y: 510; width: 472; horizontalAlignment: Text.AlignLeft; text: qsTr("When you add a reminder to a Smart List, tags and other properties of the list are automatically applied to the reminder. For example, adding a reminder to a flag-based Smart List will add a flag to the reminder."); color: sheet.bodyInk; font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering; lineHeight: 16; lineHeightMode: Text.FixedHeight; wrapMode: Text.WordWrap }
 
         Text {
-            x: 20; y: 574; width: 490
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 574; width: 490
+            horizontalAlignment: Text.AlignLeft
             text: sheet.matchNib
                 ? "Check out our _HOW_TO_DO_NOT_LOCALIZE for even more ideas on how to use Smart Lists."
                 : qsTr("Check out the Reminders User Guide for even more ideas on how to use Smart Lists.")
