@@ -2059,4 +2059,47 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(cc).toContain("id: sliderRow\n                    LayoutMirroring.enabled: false");
         expect(cc).not.toContain('id: pillToggle\n            x: 14');
     });
+
+    test("Round AIB: OS-wide kit PrintPanel, SavePanel, FontPanel, and ColorPanel use RTL-safe anchors with zero unmirrored form/chrome numeric x:", () => {
+        const expectedPhysicalX: Record<string, RegExp[]> = {
+            "kit/PrintPanel.qml": [
+                /origin\.x:/,
+                /x:\s*panel\.(?:colored|printHeaderFooter)\s*\?/,
+            ],
+            "kit/SavePanel.qml": [
+                /^\s*x:\s*(?:0|2)\s*$/,
+                /x:\s*Math\.round\(slide\.at\b/,
+            ],
+            "kit/FontPanel.qml": [
+                /origin\.x:/,
+            ],
+            "kit/ColorPanel.qml": [
+                /x:\s*Math\.round\(bar\.width/,
+                /x:\s*pad\s*\+\s*bar\.value/,
+                /x:\s*sliderRow\.modelData/,
+                /Rectangle\s*\{\s*x:\s*(?:6|0\.75);/,
+                /^\s*x:\s*(?:1|0\.5)\s*$/,
+                /x:\s*wheel\.r\s*\+/,
+                /x:\s*Math\.round\(spectrum\.pickPt\.x\)/,
+                /x:\s*column\s*\*\s*pencils\.each/,
+                /x:\s*1\.5\s*\+\s*panel\.colorAlpha/,
+                /x:\s*bottom\.dragWellPos\.x/,
+                /x:\s*\(index\s*%\s*10\)\s*\*\s*19/,
+            ],
+        };
+        for (const [rel, allow] of Object.entries(expectedPhysicalX)) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must mirror in RTL`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            const lines = src.split("\n");
+            const bad: string[] = [];
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i]!;
+                if (/^\s*\/\//.test(line)) continue;
+                if (!/(?:^|[\s{;])x\s*:/.test(line)) continue;
+                if (allow.some(re => re.test(line))) continue;
+                bad.push(`${rel}:${i + 1}: ${line.trim()}`);
+            }
+            expect(bad, `Unexpected raw x: in ${rel}:\n${bad.join("\n")}`).toEqual([]);
+        }
+    });
 });

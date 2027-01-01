@@ -390,16 +390,19 @@ Window {
 
         // 32 pt macOS 27.3 seamless compact Save header (no divider rule).
         Rectangle {
-            x: 1
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 1
+            anchors.rightMargin: 1
             y: 1
-            width: parent.width - 2
             height: 31
             topLeftRadius: 15
             topRightRadius: 15
             color: panel.titleBar
             Words {
                 visible: panel.taken === ""
-                x: 19
+                anchors.left: parent.left
+                anchors.leftMargin: 19
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 text: panel.title
@@ -425,9 +428,10 @@ Window {
             Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
             Keys.onPressed: (event) => panel.typed(event)
 
-            Words { x: 90 - implicitWidth; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? qsTr("Save As:"); color: panel.quiet }
+            Words { anchors.left: parent.left; width: 90; horizontalAlignment: Text.AlignRight; y: 48.5 + (24 - height) / 2; text: panel.job?.prompt ?? qsTr("Save As:"); color: panel.quiet }
             Item {
-                x: 100
+                anchors.left: parent.left
+                anchors.leftMargin: 100
                 y: 48
                 width: 230
                 height: 24
@@ -449,8 +453,10 @@ Window {
                 }
                 TextInput {
                     id: input
-                    x: 6
-                    width: parent.width - 12
+                    anchors.left: parent.left
+                    anchors.leftMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 6
                     anchors.verticalCenter: parent.verticalCenter
                     anchors.verticalCenterOffset: 0.5
                     clip: true
@@ -476,9 +482,10 @@ Window {
                     }
                 }
             }
-            Words { x: 90 - implicitWidth; y: 84 + (24 - height) / 2; text: qsTr("Tags:"); color: panel.quiet }
+            Words { anchors.left: parent.left; width: 90; horizontalAlignment: Text.AlignRight; y: 84 + (24 - height) / 2; text: qsTr("Tags:"); color: panel.quiet }
             Item {
-                x: 100
+                anchors.left: parent.left
+                anchors.leftMargin: 100
                 y: 84
                 width: 230
                 height: 24
@@ -500,8 +507,10 @@ Window {
                 }
                 TextInput {
                     id: tagsInput
-                    x: 7
-                    width: parent.width - 14
+                    anchors.left: parent.left
+                    anchors.leftMargin: 7
+                    anchors.right: parent.right
+                    anchors.rightMargin: 7
                     anchors.verticalCenter: parent.verticalCenter
                     clip: true
                     font.family: Theme.uiFont
@@ -566,9 +575,9 @@ Window {
                     }
                     visible: matches.length > 0 && tagsInput.activeFocus
                     z: 20
-                    x: 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     y: parent.height + 4
-                    width: parent.width
                     height: matches.length * 24 + 8
                     radius: 8
                     color: panel.dark ? "#333130" : "#ffffff"
@@ -576,9 +585,11 @@ Window {
                     border.color: panel.panelRim
 
                     Column {
-                        x: 4
+                        anchors.left: parent.left
+                        anchors.leftMargin: 4
+                        anchors.right: parent.right
+                        anchors.rightMargin: 4
                         y: 4
-                        width: parent.width - 8
                         Repeater {
                             model: tagSuggestions.matches
                             Item {
@@ -594,7 +605,8 @@ Window {
                                     color: sugRow.selected ? Theme.accent.bg : "transparent"
                                 }
                                 Rectangle {
-                                    x: 8
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 8
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: 10
                                     height: 10
@@ -604,7 +616,8 @@ Window {
                                     border.color: panel.quiet
                                 }
                                 Words {
-                                    x: 24
+                                    anchors.left: parent.left
+                                    anchors.leftMargin: 24
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: sugRow.modelData.name
                                     color: sugRow.selected ? Theme.accent.fg : panel.ink
@@ -624,10 +637,11 @@ Window {
                     }
                 }
             }
-            Words { x: 90 - implicitWidth; y: 120 + (24 - height) / 2; text: qsTr("Where:"); color: panel.quiet }
+            Words { anchors.left: parent.left; width: 90; horizontalAlignment: Text.AlignRight; y: 120 + (24 - height) / 2; text: qsTr("Where:"); color: panel.quiet }
             PrefPopup {
                 id: where
-                x: 100
+                anchors.left: parent.left
+                anchors.leftMargin: 100
                 y: 121
                 width: 198
                 height: 24
@@ -645,7 +659,8 @@ Window {
                 onChosen: (value) => value === "other:" ? panel.browse() : panel.folder = value
                 // Crisp macOS 27.3 blue folder icon inside Where pop-up (x=13..27 pt).
                 Shape {
-                    x: 13
+                    anchors.left: parent.left
+                    anchors.leftMargin: 13
                     y: 6
                     width: 14
                     height: 12
@@ -665,7 +680,8 @@ Window {
             }
             // The whole browser.
             Rectangle {
-                x: 306
+                anchors.left: parent.left
+                anchors.leftMargin: 306
                 y: 121
                 width: 24
                 height: 24
@@ -723,7 +739,7 @@ Window {
                     }
                     return Math.ceil(widest > 0 ? widest : words);
                 }
-                x: Math.round((form.width - (names + 6 + things)) / 2)
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: panel.formTop + 1
                 width: names + 6 + things
                 height: panel.rowsHeight
@@ -748,14 +764,17 @@ Window {
                         // words under it.
                         Words {
                             id: name
-                            x: own.names - implicitWidth
+                            anchors.left: parent.left
+                            width: own.names
+                            horizontalAlignment: Text.AlignRight
                             y: line.kind === "slider" ? 0 : Math.round((line.height - height) / 2)
                             text: line.row.label ?? ""
                         }
                         PrefPopup {
                             id: choice
                             visible: line.kind === "popup"
-                            x: own.names + 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: own.names + 6
                             height: 26
                             dark: panel.dark
                             color: panel.push
@@ -771,7 +790,8 @@ Window {
                         Item {
                             id: slide
                             visible: line.kind === "slider"
-                            x: own.names + 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: own.names + 6
                             width: 184
                             height: 31
                             readonly property real at: {
@@ -780,52 +800,58 @@ Window {
                             }
                             Accessible.role: Accessible.Slider
                             Accessible.name: (line.row.label ?? "").replace(/:$/, "")
-                            Rectangle {
-                                id: track
-                                x: 2
-                                y: 5
-                                width: 180
-                                height: 6
-                                radius: 3
-                                color: panel.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.1)
+                            Item {
+                                anchors.fill: parent
+                                LayoutMirroring.enabled: false
+                                LayoutMirroring.childrenInherit: true
                                 Rectangle {
-                                    width: Math.max(height, knob.x + knob.width / 2)
-                                    height: parent.height
+                                    id: track
+                                    x: 2
+                                    y: 5
+                                    width: 180
+                                    height: 6
                                     radius: 3
-                                    color: panel.active ? Theme.accent.bg : panel.dark ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(0, 0, 0, 0.25)
+                                    color: panel.dark ? Qt.rgba(1, 1, 1, 0.13) : Qt.rgba(0, 0, 0, 0.1)
+                                    Rectangle {
+                                        width: Math.max(height, knob.x + knob.width / 2)
+                                        height: parent.height
+                                        radius: 3
+                                        color: panel.active ? Theme.accent.bg : panel.dark ? Qt.rgba(1, 1, 1, 0.3) : Qt.rgba(0, 0, 0, 0.25)
+                                    }
+                                    Rectangle {
+                                        id: knob
+                                        x: Math.round(slide.at * (track.width - width))
+                                        y: Math.round((track.height - height) / 2)
+                                        width: 20
+                                        height: 15
+                                        radius: 7.5
+                                        color: "#ffffff"
+                                        border.width: panel.dark ? 0 : 0.5
+                                        border.color: Qt.rgba(0, 0, 0, 0.2)
+                                    }
                                 }
-                                Rectangle {
-                                    id: knob
-                                    x: Math.round(slide.at * (track.width - width))
-                                    y: Math.round((track.height - height) / 2)
-                                    width: 20
-                                    height: 15
-                                    radius: 7.5
-                                    color: "#ffffff"
-                                    border.width: panel.dark ? 0 : 0.5
-                                    border.color: Qt.rgba(0, 0, 0, 0.2)
+                                MouseArea {
+                                    x: 0
+                                    y: -3
+                                    width: parent.width
+                                    height: 22
+                                    preventStealing: true
+                                    function put(mouse) {
+                                        const at = (mouse.x - 2 - knob.width / 2) / (track.width - knob.width);
+                                        panel.choose(line.row.key, Math.round(Math.max(0, Math.min(1, at)) * 100) / 100);
+                                    }
+                                    onPressed: (mouse) => put(mouse)
+                                    onPositionChanged: (mouse) => put(mouse)
                                 }
+                                Words { anchors.left: parent.left; y: 17; px: 11; text: line.row.least ?? "" }
+                                Words { anchors.right: parent.right; y: 17; px: 11; text: line.row.most ?? "" }
                             }
-                            MouseArea {
-                                x: 0
-                                y: -3
-                                width: parent.width
-                                height: 22
-                                preventStealing: true
-                                function put(mouse) {
-                                    const at = (mouse.x - 2 - knob.width / 2) / (track.width - knob.width);
-                                    panel.choose(line.row.key, Math.round(Math.max(0, Math.min(1, at)) * 100) / 100);
-                                }
-                                onPressed: (mouse) => put(mouse)
-                                onPositionChanged: (mouse) => put(mouse)
-                            }
-                            Words { anchors.left: parent.left; y: 17; px: 11; text: line.row.least ?? "" }
-                            Words { anchors.right: parent.right; y: 17; px: 11; text: line.row.most ?? "" }
                         }
                         PrefCheck {
                             id: check
                             visible: line.kind === "check"
-                            x: own.names + 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: own.names + 6
                             y: 1
                             activeFocusOnTab: false
                             text: line.row.text ?? ""
@@ -835,14 +861,16 @@ Window {
                         Words {
                             id: words
                             visible: line.kind === "words"
-                            x: own.names + 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: own.names + 6
                             y: Math.round((line.height - height) / 2)
                             text: panel.values[line.row.key] ?? ""
                         }
                         // A number, and what it counts.
                         Rectangle {
                             visible: line.kind === "field"
-                            x: own.names + 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: own.names + 6
                             width: 50
                             height: 26
                             radius: 6
@@ -860,8 +888,10 @@ Window {
                             }
                             TextInput {
                                 id: number
-                                x: 7
-                                width: parent.width - 14
+                                anchors.left: parent.left
+                                anchors.leftMargin: 7
+                                anchors.right: parent.right
+                                anchors.rightMargin: 7
                                 anchors.verticalCenter: parent.verticalCenter
                                 clip: true
                                 font.family: Theme.uiFont
@@ -890,12 +920,13 @@ Window {
                                 Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                                 Keys.onPressed: (event) => panel.typed(event)
                             }
-                            Words { id: unit; x: 56; anchors.verticalCenter: parent.verticalCenter; text: line.row.unit ?? "" }
+                            Words { id: unit; anchors.left: parent.right; anchors.leftMargin: 6; anchors.verticalCenter: parent.verticalCenter; text: line.row.unit ?? "" }
                         }
                         // A masked password field (e.g., Preview PDF Export encryption).
                         Rectangle {
                             visible: line.kind === "password"
-                            x: own.names + 6
+                            anchors.left: parent.left
+                            anchors.leftMargin: own.names + 6
                             width: 184
                             height: 26
                             radius: 6
@@ -913,8 +944,10 @@ Window {
                             }
                             TextInput {
                                 id: secret
-                                x: 7
-                                width: parent.width - 14
+                                anchors.left: parent.left
+                                anchors.leftMargin: 7
+                                anchors.right: parent.right
+                                anchors.rightMargin: 7
                                 anchors.verticalCenter: parent.verticalCenter
                                 clip: true
                                 echoMode: TextInput.Password
@@ -952,13 +985,15 @@ Window {
             Rectangle { visible: panel.rows.length > 0; y: panel.formTop + 1 + panel.rowsHeight; width: parent.width; height: 1; color: panel.rule }
 
             Push {
-                x: 184
+                anchors.left: parent.left
+                anchors.leftMargin: 184
                 y: panel.tall - 20 - 24
                 text: qsTr("Cancel")
                 onPressed: panel.cancel()
             }
             Push {
-                x: 271
+                anchors.left: parent.left
+                anchors.leftMargin: 271
                 y: panel.tall - 20 - 24
                 text: panel.job?.acceptText ?? qsTr("Save")
                 primary: true
@@ -978,12 +1013,15 @@ Window {
             Keys.onPressed: (event) => panel.typed(event)
             Column {
                 id: alert
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 19
-                width: 370 - 40
                 spacing: 6
                 Words {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.Wrap
                     font.weight: 700
                     text: panel.takenFolder ? qsTr("“%1” is a folder and can’t be replaced.").arg(panel.taken.replace(/^.*\//, ""))
@@ -991,6 +1029,7 @@ Window {
                 }
                 Words {
                     width: parent.width
+                    horizontalAlignment: Text.AlignLeft
                     wrapMode: Text.Wrap
                     px: 11
                     text: panel.takenFolder ? qsTr("Choose another name.")
@@ -999,13 +1038,15 @@ Window {
             }
             Push {
                 visible: !panel.takenFolder
-                x: 184
+                anchors.left: parent.left
+                anchors.leftMargin: 184
                 y: panel.tall - 20 - 24
                 text: qsTr("Cancel")
                 onPressed: panel.cancel()
             }
             Push {
-                x: 271
+                anchors.left: parent.left
+                anchors.leftMargin: 271
                 y: panel.tall - 20 - 24
                 text: panel.takenFolder ? qsTr("OK") : qsTr("Replace")
                 primary: true

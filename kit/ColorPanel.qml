@@ -300,80 +300,85 @@ Window {
             border.width: 2
             border.color: Theme.accent.bg
         }
-        Canvas {
-            id: paint
-            anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
-            height: bar.verticalThumb ? 12 : parent.height
-            property var stops: bar.stops
-            onStopsChanged: requestPaint()
-            onPaint: {
-                const ctx = getContext("2d");
-                if (!ctx || width <= 0 || height <= 0 || !stops || stops.length === 0)
-                    return;
-                ctx.reset();
-                const r = Math.min(bar.verticalThumb ? 4 : height / 2, width / 2);
-                ctx.beginPath();
-                ctx.moveTo(r, 0);
-                ctx.lineTo(width - r, 0);
-                ctx.arcTo(width, 0, width, r, r);
-                ctx.lineTo(width, height - r);
-                ctx.arcTo(width, height, width - r, height, r);
-                ctx.lineTo(r, height);
-                ctx.arcTo(0, height, 0, height - r, r);
-                ctx.lineTo(0, r);
-                ctx.arcTo(0, 0, r, 0, r);
-                ctx.closePath();
-                const fill = ctx.createLinearGradient(r, 0, width - r, 0);
-                for (let at = 0; at < stops.length; ++at)
-                    fill.addColorStop(at / Math.max(1, stops.length - 1), stops[at]);
-                ctx.fillStyle = fill;
-                ctx.fill();
-            }
-        }
-        Rectangle {
-            anchors.fill: paint
-            radius: bar.verticalThumb ? 4 : height / 2
-            color: "transparent"
-            border.width: 0.5
-            border.color: panel.dark ? "#26ffffff" : "#26000000"
-        }
-        // Center 50% tick mark matching macOS 26 Brightness bar.
-        Rectangle {
-            visible: bar.centerTick
-            x: Math.round(bar.width / 2) - 1
-            y: paint.y
-            width: 2
-            height: 4
-            color: panel.dark ? "#d0ffffff" : "#b0000000"
-        }
-        Rectangle {
-            readonly property real pad: bar.verticalThumb ? 0 : 1.5
-            x: pad + bar.value * (bar.width - width - 2 * pad)
-            anchors.verticalCenter: parent.verticalCenter
-            width: bar.verticalThumb ? 10 : Math.max(12, bar.height - 3.5)
-            height: bar.verticalThumb ? 20 : Math.max(12, bar.height - 3.5)
-            radius: bar.verticalThumb ? 5 : height / 2
-            color: "white"
-            border.width: bar.verticalThumb ? 0.5 : 0
-            border.color: "#38000000"
-            Rectangle {
-                visible: !bar.verticalThumb
-                anchors.fill: parent
-                anchors.margins: 2.25
-                radius: height / 2
-                color: bar.knob
-            }
-        }
-        MouseArea {
+        Item {
             anchors.fill: parent
-            preventStealing: true
-            function at(mouse) {
-                const pad = bar.verticalThumb ? 0 : 2;
-                const thumbW = bar.verticalThumb ? 10 : Math.max(12, bar.height - 4);
-                bar.moved(Math.max(0, Math.min(1, (mouse.x - pad - thumbW / 2) / Math.max(1, bar.width - thumbW - 2 * pad))));
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
+            Canvas {
+                id: paint
+                anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter }
+                height: bar.verticalThumb ? 12 : parent.height
+                property var stops: bar.stops
+                onStopsChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    if (!ctx || width <= 0 || height <= 0 || !stops || stops.length === 0)
+                        return;
+                    ctx.reset();
+                    const r = Math.min(bar.verticalThumb ? 4 : height / 2, width / 2);
+                    ctx.beginPath();
+                    ctx.moveTo(r, 0);
+                    ctx.lineTo(width - r, 0);
+                    ctx.arcTo(width, 0, width, r, r);
+                    ctx.lineTo(width, height - r);
+                    ctx.arcTo(width, height, width - r, height, r);
+                    ctx.lineTo(r, height);
+                    ctx.arcTo(0, height, 0, height - r, r);
+                    ctx.lineTo(0, r);
+                    ctx.arcTo(0, 0, r, 0, r);
+                    ctx.closePath();
+                    const fill = ctx.createLinearGradient(r, 0, width - r, 0);
+                    for (let at = 0; at < stops.length; ++at)
+                        fill.addColorStop(at / Math.max(1, stops.length - 1), stops[at]);
+                    ctx.fillStyle = fill;
+                    ctx.fill();
+                }
             }
-            onPressed: (mouse) => at(mouse)
-            onPositionChanged: (mouse) => { if (pressed) at(mouse); }
+            Rectangle {
+                anchors.fill: paint
+                radius: bar.verticalThumb ? 4 : height / 2
+                color: "transparent"
+                border.width: 0.5
+                border.color: panel.dark ? "#26ffffff" : "#26000000"
+            }
+            // Center 50% tick mark matching macOS 26 Brightness bar.
+            Rectangle {
+                visible: bar.centerTick
+                x: Math.round(bar.width / 2) - 1
+                y: paint.y
+                width: 2
+                height: 4
+                color: panel.dark ? "#d0ffffff" : "#b0000000"
+            }
+            Rectangle {
+                readonly property real pad: bar.verticalThumb ? 0 : 1.5
+                x: pad + bar.value * (bar.width - width - 2 * pad)
+                anchors.verticalCenter: parent.verticalCenter
+                width: bar.verticalThumb ? 10 : Math.max(12, bar.height - 3.5)
+                height: bar.verticalThumb ? 20 : Math.max(12, bar.height - 3.5)
+                radius: bar.verticalThumb ? 5 : height / 2
+                color: "white"
+                border.width: bar.verticalThumb ? 0.5 : 0
+                border.color: "#38000000"
+                Rectangle {
+                    visible: !bar.verticalThumb
+                    anchors.fill: parent
+                    anchors.margins: 2.25
+                    radius: height / 2
+                    color: bar.knob
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                preventStealing: true
+                function at(mouse) {
+                    const pad = bar.verticalThumb ? 0 : 2;
+                    const thumbW = bar.verticalThumb ? 10 : Math.max(12, bar.height - 4);
+                    bar.moved(Math.max(0, Math.min(1, (mouse.x - pad - thumbW / 2) / Math.max(1, bar.width - thumbW - 2 * pad))));
+                }
+                onPressed: (mouse) => at(mouse)
+                onPositionChanged: (mouse) => { if (pressed) at(mouse); }
+            }
         }
     }
 
@@ -609,7 +614,8 @@ Window {
                     onActiveChanged: if (active) panel.startSystemMove()
                 }
                 Row {
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
                     y: 8
                     spacing: 7
                     HoverHandler { id: colorLightsHover }
@@ -806,6 +812,8 @@ Window {
                     // Three slim slider bars with round knobs (matching macOS 27.3 Color Sliders tab).
                     Column {
                         visible: way.modelData === "sliders"
+                        LayoutMirroring.enabled: false
+                        LayoutMirroring.childrenInherit: true
                         anchors.centerIn: parent
                         spacing: 3
                         Repeater {
@@ -898,6 +906,8 @@ Window {
                     // Pencils in a row, standing in their tray.
                     Item {
                         visible: way.modelData === "pencils"
+                        LayoutMirroring.enabled: false
+                        LayoutMirroring.childrenInherit: true
                         anchors.centerIn: parent
                         width: 20
                         height: 20
@@ -942,6 +952,8 @@ Window {
             Item {
                 id: wheel
                 visible: panel.mode === "wheel"
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 28
                 width: 178
@@ -1081,9 +1093,11 @@ Window {
             }
             Bar {
                 visible: panel.mode === "wheel"
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 y: 226.5
-                width: panel.width - 40
                 height: 23
                 verticalThumb: false
                 centerTick: false
@@ -1097,7 +1111,8 @@ Window {
             // The sliders.
             Choice {
                 visible: panel.mode === "sliders"
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 19
                 width: 226
                 items: [{ text: qsTr("Grayscale Slider"), value: "gray" }, { text: qsTr("RGB Sliders"), value: "rgb" }, { text: qsTr("CMYK Sliders"), value: "cmyk" }, { text: qsTr("HSB Sliders"), value: "hsb" }]
@@ -1118,7 +1133,8 @@ Window {
                     readonly property var info: panel.part(modelData)
                     // (Four rows stand closer than three.)
                     readonly property real pitch: panel.sliders === "cmyk" ? 40 : 46
-                    x: 20
+                    anchors.left: parent.left
+                    anchors.leftMargin: 20
                     y: 52 + index * pitch
                     width: 226
                     height: 38
@@ -1141,11 +1157,13 @@ Window {
                         }
                     }
                     Words {
-                        y: -1
+                        anchors.left: parent.left
+                        y: Theme.hasArabicScript(text) ? -5 : -1
                         text: part.info.name
                         color: panel.faint
                     }
                     Bar {
+                        anchors.left: parent.left
                         y: 17
                         width: 168.5
                         name: part.info.name
@@ -1155,7 +1173,7 @@ Window {
                         onMoved: (value) => part.move(value)
                     }
                     Figure {
-                        x: 177
+                        anchors.right: parent.right
                         y: 16.5
                         name: part.info.name
                         value: String(Math.round(part.info.at * part.info.top))
@@ -1170,15 +1188,18 @@ Window {
             }
             Words {
                 visible: panel.mode === "sliders"
-                x: 182.5 - width
+                anchors.right: hexFigure.left
+                anchors.rightMargin: 8.5
                 y: 208 - height / 2
                 text: qsTr("Hex Color #")
                 color: panel.faint
             }
             Figure {
+                id: hexFigure
                 visible: panel.mode === "sliders"
                 // (Wider than a Mac's 48: Inter's capitals are.)
-                x: 191
+                anchors.right: parent.right
+                anchors.rightMargin: 21
                 y: 197
                 width: 54
                 letters: true
@@ -1196,7 +1217,8 @@ Window {
             // The lists.
             Choice {
                 visible: panel.mode === "palettes"
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 19
                 width: 226
                 items: [
@@ -1211,7 +1233,8 @@ Window {
             Rectangle {
                 id: search
                 visible: panel.mode === "palettes"
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 53
                 width: 226
                 height: 24
@@ -1220,7 +1243,8 @@ Window {
                 border.width: 1
                 border.color: panel.fieldRim
                 Shape {
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.leftMargin: 8
                     y: 5
                     width: 14
                     height: 14
@@ -1236,8 +1260,10 @@ Window {
                 TextInput {
                     Keys.onShortcutOverride: (event) => event.accepted = panel.claims(event)
                     id: wanted
-                    x: 26
-                    width: parent.width - 36
+                    anchors.left: parent.left
+                    anchors.leftMargin: 26
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: Theme.uiFont
                     font.pixelSize: 13
@@ -1251,7 +1277,11 @@ Window {
                     Keys.onEscapePressed: (event) => { if (inputMethodComposing) { event.accepted = false; return; } text = ""; }
                 }
                 Words {
-                    x: 26
+                    anchors.left: parent.left
+                    anchors.leftMargin: 26
+                    anchors.right: parent.right
+                    anchors.rightMargin: 10
+                    horizontalAlignment: Text.AlignLeft
                     anchors.verticalCenter: parent.verticalCenter
                     visible: wanted.text === ""
                     text: qsTr("Search")
@@ -1260,7 +1290,8 @@ Window {
             }
             Rectangle {
                 visible: panel.mode === "palettes"
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 88
                 width: 226
                 height: 148
@@ -1321,14 +1352,17 @@ Window {
                         Accessible.name: modelData[0]
                         Rectangle {
                             visible: named.chosen
-                            x: 4
-                            width: parent.width - 8
+                            anchors.left: parent.left
+                            anchors.leftMargin: 4
+                            anchors.right: parent.right
+                            anchors.rightMargin: 4
                             height: parent.height
                             radius: 5
                             color: panel.chosenFill
                         }
                         Rectangle {
-                            x: 26
+                            anchors.left: parent.left
+                            anchors.leftMargin: 26
                             y: 1
                             width: 18
                             height: 18
@@ -1338,7 +1372,8 @@ Window {
                             border.color: Qt.lighter(named.modelData[1], 1.25)
                         }
                         Words {
-                            x: 53
+                            anchors.left: parent.left
+                            anchors.leftMargin: 53
                             anchors.verticalCenter: parent.verticalCenter
                             text: named.modelData[0]
                         }
@@ -1356,7 +1391,8 @@ Window {
             Item {
                 id: spectrum
                 visible: panel.mode === "spectrum"
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 8
                 width: 228
                 height: 222
@@ -1374,9 +1410,9 @@ Window {
 
                 Choice {
                     id: paletteChoice
-                    x: 0
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     y: 0
-                    width: parent.width
                     current: spectrum.sourceMode
                     items: {
                         const arr = [{ text: qsTr("Spectrum"), value: "spectrum" }];
@@ -1414,9 +1450,11 @@ Window {
 
                 Item {
                     id: specBox
-                    x: 0
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    anchors.left: parent.left
+                    anchors.right: parent.right
                     y: 32
-                    width: parent.width
                     height: 188
 
                     Canvas {
@@ -1542,7 +1580,9 @@ Window {
             Item {
                 id: pencils
                 visible: panel.mode === "pencils"
-                x: 20
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: 36
                 width: 226
                 height: 191
@@ -1638,13 +1678,15 @@ Window {
         Item {
             id: opacityRow
             visible: panel.showsAlpha
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 38 + panel.pageHeight - 1
-            width: panel.width - 40
             height: 46
 
             Words {
-                x: 0
+                anchors.left: parent.left
                 y: Theme.hasArabicScript(text) ? -2 : 3
                 text: qsTr("Opacity")
                 px: 11
@@ -1655,85 +1697,90 @@ Window {
             // macOS 27.3 full-pill 22.5pt checkerboard + alpha gradient bar with inset 18pt white-ring thumb.
             Item {
                 id: opTrackArea
-                x: 0
+                anchors.left: parent.left
                 y: 18
                 width: parent.width - 56
                 height: 22.5
 
-                Canvas {
-                    id: opCanvas
+                Item {
                     anchors.fill: parent
-                    property color fg: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
-                    property bool dark: panel.dark
-                    onFgChanged: requestPaint()
-                    onDarkChanged: requestPaint()
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        if (!ctx || width <= 0 || height <= 0)
-                            return;
-                        ctx.reset();
-                        const r = Math.min(height / 2, width / 2);
-                        ctx.beginPath();
-                        ctx.moveTo(r, 0);
-                        ctx.lineTo(width - r, 0);
-                        ctx.arcTo(width, 0, width, r, r);
-                        ctx.lineTo(width, height - r);
-                        ctx.arcTo(width, height, width - r, height, r);
-                        ctx.lineTo(r, height);
-                        ctx.arcTo(0, height, 0, height - r, r);
-                        ctx.lineTo(0, r);
-                        ctx.arcTo(0, 0, r, 0, r);
-                        ctx.closePath();
-                        ctx.save();
-                        ctx.clip();
-                        const sq = height / 3;
-                        const c1 = dark ? "#ffffff" : "#e5e5e5";
-                        const c2 = dark ? "#333333" : "#ffffff";
-                        for (let row = 0; row < 3; ++row) {
-                            for (let col = 0; col * sq < width; ++col) {
-                                ctx.fillStyle = ((col + row) % 2 === 0) ? c1 : c2;
-                                ctx.fillRect(col * sq, row * sq, sq + 0.5, sq + 0.5);
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    Canvas {
+                        id: opCanvas
+                        anchors.fill: parent
+                        property color fg: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
+                        property bool dark: panel.dark
+                        onFgChanged: requestPaint()
+                        onDarkChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            if (!ctx || width <= 0 || height <= 0)
+                                return;
+                            ctx.reset();
+                            const r = Math.min(height / 2, width / 2);
+                            ctx.beginPath();
+                            ctx.moveTo(r, 0);
+                            ctx.lineTo(width - r, 0);
+                            ctx.arcTo(width, 0, width, r, r);
+                            ctx.lineTo(width, height - r);
+                            ctx.arcTo(width, height, width - r, height, r);
+                            ctx.lineTo(r, height);
+                            ctx.arcTo(0, height, 0, height - r, r);
+                            ctx.lineTo(0, r);
+                            ctx.arcTo(0, 0, r, 0, r);
+                            ctx.closePath();
+                            ctx.save();
+                            ctx.clip();
+                            const sq = height / 3;
+                            const c1 = dark ? "#ffffff" : "#e5e5e5";
+                            const c2 = dark ? "#333333" : "#ffffff";
+                            for (let row = 0; row < 3; ++row) {
+                                for (let col = 0; col * sq < width; ++col) {
+                                    ctx.fillStyle = ((col + row) % 2 === 0) ? c1 : c2;
+                                    ctx.fillRect(col * sq, row * sq, sq + 0.5, sq + 0.5);
+                                }
                             }
+                            const grad = ctx.createLinearGradient(r, 0, width - r, 0);
+                            grad.addColorStop(0, Qt.rgba(fg.r, fg.g, fg.b, 0));
+                            grad.addColorStop(1, Qt.rgba(fg.r, fg.g, fg.b, 1));
+                            ctx.fillStyle = grad;
+                            ctx.fillRect(0, 0, width, height);
+                            ctx.restore();
                         }
-                        const grad = ctx.createLinearGradient(r, 0, width - r, 0);
-                        grad.addColorStop(0, Qt.rgba(fg.r, fg.g, fg.b, 0));
-                        grad.addColorStop(1, Qt.rgba(fg.r, fg.g, fg.b, 1));
-                        ctx.fillStyle = grad;
-                        ctx.fillRect(0, 0, width, height);
-                        ctx.restore();
                     }
-                }
-                Rectangle {
-                    anchors.fill: parent
-                    radius: height / 2
-                    color: "transparent"
-                    border.width: 0.5
-                    border.color: panel.dark ? "#26ffffff" : "#24000000"
-                }
-                Rectangle {
-                    x: 1.5 + panel.colorAlpha * (opTrackArea.width - width - 3)
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 19.5
-                    height: 19.5
-                    radius: 9.75
-                    color: "white"
-                    border.width: 0.5
-                    border.color: "#38000000"
                     Rectangle {
                         anchors.fill: parent
-                        anchors.margins: 2.25
-                        radius: width / 2
-                        color: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
+                        radius: height / 2
+                        color: "transparent"
+                        border.width: 0.5
+                        border.color: panel.dark ? "#26ffffff" : "#24000000"
                     }
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    preventStealing: true
-                    function update(mouse) {
-                        panel.setAlpha((mouse.x - 10) / Math.max(1, opTrackArea.width - 20));
+                    Rectangle {
+                        x: 1.5 + panel.colorAlpha * (opTrackArea.width - width - 3)
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 19.5
+                        height: 19.5
+                        radius: 9.75
+                        color: "white"
+                        border.width: 0.5
+                        border.color: "#38000000"
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 2.25
+                            radius: width / 2
+                            color: Qt.hsva(panel.hue, panel.saturation, panel.brightness, 1)
+                        }
                     }
-                    onPressed: (mouse) => update(mouse)
-                    onPositionChanged: (mouse) => update(mouse)
+                    MouseArea {
+                        anchors.fill: parent
+                        preventStealing: true
+                        function update(mouse) {
+                            panel.setAlpha((mouse.x - 10) / Math.max(1, opTrackArea.width - 20));
+                        }
+                        onPressed: (mouse) => update(mouse)
+                        onPositionChanged: (mouse) => update(mouse)
+                    }
                 }
             }
 
@@ -1756,9 +1803,11 @@ Window {
         }
 
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 38 + panel.pageHeight + panel.opacityHeight + 0.5
-            width: panel.width - 40
             height: 0.5
             color: panel.rule
         }
@@ -1775,7 +1824,7 @@ Window {
             property point dragWellPos: Qt.point(0, 0)
 
             function swatchAt(px, py) {
-                const col = Math.floor((px - 57) / 19);
+                const col = Math.floor(px / 19);
                 const row = Math.floor(py / 19);
                 if (col < 0 || col >= 10 || row < 0 || row >= panel.swatchRows)
                     return -1;
@@ -1784,7 +1833,8 @@ Window {
 
             Rectangle {
                 id: wellRect
-                x: 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20
                 y: 0
                 width: 32
                 height: 28
@@ -1817,8 +1867,9 @@ Window {
                         if (!bottom.draggingWell)
                             return;
                         const pt = mapToItem(bottom, mouse.x, mouse.y);
+                        const spt = mapToItem(swatchGrid, mouse.x, mouse.y);
                         bottom.dragWellPos = pt;
-                        bottom.dropSwatchIndex = bottom.swatchAt(pt.x, pt.y);
+                        bottom.dropSwatchIndex = bottom.swatchAt(spt.x, spt.y);
                     }
                     onReleased: {
                         if (bottom.draggingWell && bottom.dropSwatchIndex >= 0)
@@ -1862,7 +1913,8 @@ Window {
             Item {
                 id: dropperItem
                 visible: true
-                x: 25
+                anchors.left: parent.left
+                anchors.leftMargin: 25
                 y: 35
                 width: 22
                 height: 22
@@ -1893,34 +1945,47 @@ Window {
                     onClicked: panel.dropper()
                 }
             }
-            Repeater {
-                model: panel.swatches.slice(0, panel.swatchRows * 10)
-                Rectangle {
-                    id: cell
-                    required property string modelData
-                    required property int index
-                    x: 57 + (index % 10) * 19
-                    y: Math.floor(index / 10) * 19
-                    width: 17
-                    height: 17
-                    radius: 3.5
-                    color: modelData === "" ? "transparent" : modelData
-                    border.width: bottom.dropSwatchIndex === index ? 2 : 1
-                    border.color: bottom.dropSwatchIndex === index ? Theme.accent.bg : (modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000"))
-                    Accessible.role: Accessible.Button
-                    Accessible.name: modelData === "" ? qsTr("Empty swatch") : qsTr("Swatch %1").arg(modelData)
-                    MouseArea {
-                        anchors.fill: parent
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton
-                        onClicked: (mouse) => {
-                            if (mouse.button === Qt.RightButton) {
-                                swatchMenu.index = cell.index;
-                                swatchMenu.swatchColor = cell.modelData;
-                                swatchMenu.open();
-                            } else if (cell.modelData === "") {
-                                panel.keep(cell.index, "#" + panel.hex(panel.value).toLowerCase());
-                            } else {
-                                panel.take(cell.modelData, true);
+            Item {
+                id: swatchGrid
+                anchors.left: parent.left
+                anchors.leftMargin: 57
+                y: 0
+                width: 10 * 19
+                height: panel.swatchHeight
+                Item {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    Repeater {
+                        model: panel.swatches.slice(0, panel.swatchRows * 10)
+                        Rectangle {
+                            id: cell
+                            required property string modelData
+                            required property int index
+                            x: (index % 10) * 19
+                            y: Math.floor(index / 10) * 19
+                            width: 17
+                            height: 17
+                            radius: 3.5
+                            color: modelData === "" ? "transparent" : modelData
+                            border.width: bottom.dropSwatchIndex === index ? 2 : 1
+                            border.color: bottom.dropSwatchIndex === index ? Theme.accent.bg : (modelData === "" ? panel.cellRim : (panel.dark ? "#40ffffff" : "#22000000"))
+                            Accessible.role: Accessible.Button
+                            Accessible.name: modelData === "" ? qsTr("Empty swatch") : qsTr("Swatch %1").arg(modelData)
+                            MouseArea {
+                                anchors.fill: parent
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: (mouse) => {
+                                    if (mouse.button === Qt.RightButton) {
+                                        swatchMenu.index = cell.index;
+                                        swatchMenu.swatchColor = cell.modelData;
+                                        swatchMenu.open();
+                                    } else if (cell.modelData === "") {
+                                        panel.keep(cell.index, "#" + panel.hex(panel.value).toLowerCase());
+                                    } else {
+                                        panel.take(cell.modelData, true);
+                                    }
+                                }
                             }
                         }
                     }
