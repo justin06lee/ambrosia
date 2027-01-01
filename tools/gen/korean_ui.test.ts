@@ -2763,4 +2763,32 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(iq).toContain('qsTr("Quota information is up to date.")');
         expect(iq).toContain('qsTr("Overall")');
     });
+
+    test("Round AIS: top 11 Calendar, Reminders & Notes modal sheets wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const sheets = [
+            "notes/qml/LearnMoreTagsSheet.qml",
+            "reminders/qml/LearnMoreTagsSheet.qml",
+            "reminders/qml/LearnMoreSmartListsSheet.qml",
+            "reminders/qml/TimeZonePickerSheet.qml",
+            "calendar/qml/SubscriptionInfoSheet.qml",
+            "calendar/qml/PublishSheet.qml",
+            "calendar/qml/CalendarSheet.qml",
+            "calendar/qml/LocalCalendarInfoSheet.qml",
+            "calendar/qml/TimeZoneSheet.qml",
+            "calendar/qml/ResendInvitationsSheet.qml",
+            "calendar/qml/AuthSheet.qml",
+        ];
+        for (const rel of sheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // Physical-LTR inner containers preserved for geographic world map pins and tilted icon collage
+        expect(readFileSync(join(ROOT, "reminders/qml/TimeZonePickerSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        expect(readFileSync(join(ROOT, "reminders/qml/LearnMoreSmartListsSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        // Live AR eye-check catch: CalendarSheet “%1” Info heading localized
+        expect(readFileSync(join(ROOT, "calendar/qml/CalendarSheet.qml"), "utf8")).toContain('qsTr("“%1” Info")');
+    });
 });

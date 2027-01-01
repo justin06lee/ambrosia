@@ -7,6 +7,8 @@ import Ambrosia
 // Publish.nib (531×297 pt modal sheet).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -119,7 +121,7 @@ Item {
         height: 16
 
         Rectangle {
-            x: 0; y: 0; width: 16; height: 16; radius: 4.5
+            anchors.left: parent.left; y: 0; width: 16; height: 16; radius: 4.5
             color: cb.checked ? sheet.checkChecked : sheet.checkUnchecked
             Canvas {
                 visible: cb.checked
@@ -143,7 +145,8 @@ Item {
             }
         }
         Text {
-            x: 22; y: 0.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16
+            horizontalAlignment: Text.AlignLeft
             verticalAlignment: Text.AlignVCenter
             text: cb.label
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
@@ -184,7 +187,8 @@ Item {
 
         // Bold heading: Publish calendar (x=20, y=20.5)
         Text {
-            x: 20; y: 20.5; width: 491
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5; width: 491
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Publish calendar")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 700
             font.variableAxes: ({ opsz: 13 })
@@ -194,7 +198,7 @@ Item {
 
         // Row 1: Publish calendar as:
         Text {
-            x: 16; y: 43.5; width: 208.5; height: 26
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 43.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Publish calendar as:")
@@ -204,13 +208,16 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 232; y: 43; width: 280; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 232; y: 43; width: 280; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: nameInput.activeFocus ? "#017aff" : sheet.fieldRim
             Text {
                 visible: nameInput.text.length === 0
-                x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                anchors.left: parent.left; anchors.leftMargin: 7; anchors.right: parent.right; anchors.rightMargin: 7
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
                 text: qsTr("Calendar name")
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -220,6 +227,7 @@ Item {
             TextInput {
                 id: nameInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
@@ -242,7 +250,7 @@ Item {
 
         // Row 2: Base URL:
         Text {
-            x: 16; y: 74.5; width: 208.5; height: 26
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 74.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Base URL:")
@@ -252,13 +260,16 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 232; y: 74; width: 280; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 232; y: 74; width: 280; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: urlInput.activeFocus ? "#017aff" : sheet.fieldRim
             Text {
                 visible: urlInput.text.length === 0
-                x: 7; anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                anchors.left: parent.left; anchors.leftMargin: 7; anchors.right: parent.right; anchors.rightMargin: 7
+                anchors.verticalCenter: parent.verticalCenter; anchors.verticalCenterOffset: 0.5
+                horizontalAlignment: Text.AlignLeft
+                elide: Text.ElideRight
                 text: "https://www.example.com/folder/"
                 font.family: Theme.uiFont; font.pixelSize: 13; font.weight: 400
                 font.variableAxes: ({ opsz: 13 })
@@ -268,6 +279,7 @@ Item {
             TextInput {
                 id: urlInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
@@ -290,7 +302,7 @@ Item {
 
         // Row 3: Login:
         Text {
-            x: 16; y: 105.5; width: 208.5; height: 26
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 105.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Login:")
@@ -300,13 +312,14 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 232; y: 105; width: 280; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 232; y: 105; width: 280; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: loginInput.activeFocus ? "#017aff" : sheet.fieldRim
             TextInput {
                 id: loginInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 font.family: Theme.uiFont; font.pixelSize: 13
                 font.variableAxes: ({ opsz: 13 })
@@ -329,7 +342,7 @@ Item {
 
         // Row 4: Password:
         Text {
-            x: 16; y: 136.5; width: 208.5; height: 26
+            anchors.left: parent.left; anchors.leftMargin: 16; y: 136.5; width: 208.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Password:")
@@ -339,13 +352,14 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 232; y: 136; width: 280; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 232; y: 136; width: 280; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
             TextInput {
                 id: pwInput
                 anchors.fill: parent; anchors.leftMargin: 7; anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 echoMode: TextInput.Password
                 Accessible.passwordEdit: true
@@ -369,25 +383,25 @@ Item {
 
         // 2×2 Checkboxes
         CheckBoxRow {
-            x: 20; y: 173; width: 210
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 173; width: 210
             label: qsTr("Publish changes automatically")
             checked: sheet.autoPublish
             onToggled: sheet.autoPublish = !sheet.autoPublish
         }
         CheckBoxRow {
-            x: 245.5; y: 173; width: 145
+            anchors.left: parent.left; anchors.leftMargin: 245.5; y: 173; width: 145
             label: qsTr("Publish alerts")
             checked: sheet.publishAlerts
             onToggled: sheet.publishAlerts = !sheet.publishAlerts
         }
         CheckBoxRow {
-            x: 20; y: 199; width: 210
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 199; width: 210
             label: qsTr("Publish titles and notes")
             checked: sheet.publishTitlesNotes
             onToggled: sheet.publishTitlesNotes = !sheet.publishTitlesNotes
         }
         CheckBoxRow {
-            x: 245.5; y: 199; width: 160
+            anchors.left: parent.left; anchors.leftMargin: 245.5; y: 199; width: 160
             label: qsTr("Publish attachments")
             checked: sheet.publishAttachments
             onToggled: sheet.publishAttachments = !sheet.publishAttachments
@@ -395,7 +409,7 @@ Item {
 
         // Bottom buttons: Cancel & Publish
         Rectangle {
-            x: 355; y: 253; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 355; y: 253; width: 72; height: 24; radius: 7
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -410,7 +424,7 @@ Item {
         }
 
         Rectangle {
-            x: 439; y: 253; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 439; y: 253; width: 72; height: 24; radius: 7
             color: pubMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

@@ -40,7 +40,7 @@ Item {
     readonly property color checkLabelInk: dark ? "#e3e3e3" : "#343434"
 
     function open(titleText, ignore) {
-        heading = titleText || "“Birthdays” Info";
+        heading = titleText || qsTr("“Birthdays” Info");
         ignoreAlerts = ignore === undefined ? true : !!ignore;
         visible = true;
     }

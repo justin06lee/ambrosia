@@ -829,5 +829,9 @@
       <source>The file couldn’t be written there.</source>
       <translation>تعذّرت كتابة الملف في هذا الموقع.</translation>
     </message>
+    <message>
+      <source>“%1” Info</source>
+      <translation>معلومات «%1»</translation>
+    </message>
 </context>
 </TS>

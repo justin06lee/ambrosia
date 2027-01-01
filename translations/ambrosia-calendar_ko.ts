@@ -829,5 +829,9 @@
       <source>The file couldn’t be written there.</source>
       <translation>해당 위치에 파일을 쓸 수 없습니다.</translation>
     </message>
+    <message>
+      <source>“%1” Info</source>
+      <translation>‘%1’ 정보</translation>
+    </message>
 </context>
 </TS>

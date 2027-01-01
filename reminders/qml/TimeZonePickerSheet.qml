@@ -7,6 +7,8 @@ import Ambrosia
 // TTRMTimeZonePickerSheet.nib (692×421 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -112,7 +114,7 @@ Item {
 
         // 64×64 icon slot (20, 15)
         Canvas {
-            x: 20; y: 15; width: 64; height: 64
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 15; width: 64; height: 64
             onPaint: {
                 const c = getContext("2d"); if (!c) return; c.clearRect(0, 0, width, height);
                 c.fillStyle = "#3ba9ea";
@@ -127,7 +129,8 @@ Item {
 
         // Bold 13pt heading (NSTextField x=89 + 2pt = 91, y=15.5, w=581, h=16)
         Text {
-            x: 91; y: 15.5; width: 581; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 91; y: 15.5; width: 581; height: 16
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Select a new time zone.")
             color: sheet.headingInk
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
@@ -137,7 +140,8 @@ Item {
 
         // 11pt instruction (x=91, y=39, w=581, h=14)
         Text {
-            x: 91; y: 39; width: 581; height: 14
+            anchors.left: parent.left; anchors.leftMargin: 91; y: 39; width: 581; height: 14
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Click on your part of the world, and then choose a city from the pop-up menu.")
             color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 11
@@ -148,25 +152,31 @@ Item {
         // Live world time-zone band selector (x=92, y=61, w=580, h=245)
         Rectangle {
             visible: !sheet.matchNib
-            x: 92; y: 61; width: 580; height: 245; radius: 6
+            anchors.left: parent.left; anchors.leftMargin: 92; y: 61; width: 580; height: 245; radius: 6
             color: sheet.dark ? "#172536" : "#d8e9fa"
             border.width: 1; border.color: sheet.dark ? "#2c3d52" : "#b4cfe8"
             clip: true
 
-            Repeater {
-                model: sheet.cities
-                Rectangle {
-                    required property var modelData
-                    x: Math.round(modelData.x * parent.width) - 5
-                    y: Math.round(modelData.y * parent.height) - 5
-                    width: 10; height: 10; radius: 5
-                    color: sheet.selectedCity === modelData.city ? "#ff3b30" : (sheet.dark ? "#5ac8fa" : "#017aff")
-                    border.width: 1.5; border.color: "#ffffff"
-                    MouseArea {
-                        anchors.fill: parent; anchors.margins: -6
-                        onClicked: {
-                            sheet.selectedCity = modelData.city;
-                            sheet.selectedTimeZone = modelData.tz;
+            Item {
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                Repeater {
+                    model: sheet.cities
+                    Rectangle {
+                        required property var modelData
+                        anchors.left: parent.left
+                        anchors.leftMargin: Math.round(modelData.x * parent.width) - 5
+                        y: Math.round(modelData.y * parent.height) - 5
+                        width: 10; height: 10; radius: 5
+                        color: sheet.selectedCity === modelData.city ? "#ff3b30" : (sheet.dark ? "#5ac8fa" : "#017aff")
+                        border.width: 1.5; border.color: "#ffffff"
+                        MouseArea {
+                            anchors.fill: parent; anchors.margins: -6
+                            onClicked: {
+                                sheet.selectedCity = modelData.city;
+                                sheet.selectedTimeZone = modelData.tz;
+                            }
                         }
                     }
                 }
@@ -175,14 +185,15 @@ Item {
 
         // Time zone: (x=208, y=314.5, w=76.5, AlignRight) + value (x=293, y=314.5)
         Text {
-            x: 208; y: 314.5; width: 76.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 208; y: 314.5; width: 76.5; height: 16
             text: qsTr("Time zone:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Text {
-            x: 293; y: 314.5; width: 238; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 293; y: 314.5; width: 238; height: 16
+            horizontalAlignment: Text.AlignLeft
             text: sheet.selectedTimeZone; color: sheet.btnInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
@@ -191,19 +202,20 @@ Item {
 
         // Closest city: (x=208, y=338.5, w=76.5, AlignRight) + ComboBox (292, 333, 240, 26)
         Text {
-            x: 208; y: 338.5; width: 76.5; height: 16
+            anchors.left: parent.left; anchors.leftMargin: 208; y: 338.5; width: 76.5; height: 16
             text: qsTr("Closest city:"); color: sheet.labelInk
             font.family: Theme.uiFont; font.pixelSize: 13
             font.variableAxes: ({ opsz: 13 }); renderType: Text.NativeRendering
             horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter
         }
         Rectangle {
-            x: 292; y: 333; width: 240; height: 26; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 292; y: 333; width: 240; height: 26; radius: 7
             color: sheet.fieldFill; border.width: 1; border.color: sheet.fieldRim
 
             TextInput {
                 id: remCityInput
-                x: 7; y: 1.5; width: parent.width - 35; height: parent.height - 2
+                anchors.left: parent.left; anchors.leftMargin: 7; y: 1.5; width: parent.width - 35; height: parent.height - 2
+                horizontalAlignment: TextInput.AlignLeft
                 text: sheet.selectedCity; onTextChanged: sheet.selectedCity = text
                 color: sheet.labelInk; selectionColor: Theme.textHighlight; selectedTextColor: sheet.labelInk
                 selectByMouse: true; font.family: Theme.uiFont; font.pixelSize: 13
@@ -234,10 +246,10 @@ Item {
 
             // Inner dropdown pill (212.5, 4, 23.5×17.5, radius=4)
             Rectangle {
-                x: 212.5; y: 4; width: 23.5; height: 17.5; radius: 4
+                anchors.left: parent.left; anchors.leftMargin: 212.5; y: 4; width: 23.5; height: 17.5; radius: 4
                 color: comboA.pressed ? sheet.ctrlPressed : sheet.comboPillFill
                 Canvas {
-                    x: 7; y: 5.5; width: 10; height: 6
+                    anchors.left: parent.left; anchors.leftMargin: 7; y: 5.5; width: 10; height: 6
                     property color ink: sheet.btnInk
                     onInkChanged: requestPaint()
                     onPaint: {
@@ -253,7 +265,7 @@ Item {
         // City lookup spinner beside combo box (x=539, y=338.5, 15×15)
         Canvas {
             visible: sheet.searching
-            x: 539; y: 338.5; width: 15; height: 15
+            anchors.left: parent.left; anchors.leftMargin: 539; y: 338.5; width: 15; height: 15
             property bool darkMode: sheet.dark
             onDarkModeChanged: requestPaint()
             onPaint: {
@@ -277,7 +289,7 @@ Item {
         // City dropdown popup
         Rectangle {
             visible: sheet.dropdownOpen
-            x: 293; y: 361; width: 238; height: Math.min(sheet.cities.length * 24 + 8, 148)
+            anchors.left: parent.left; anchors.leftMargin: 293; y: 361; width: 238; height: Math.min(sheet.cities.length * 24 + 8, 148)
             radius: 7; color: sheet.dark ? "#2a2a2a" : "#ffffff"; border.width: 1; border.color: sheet.fieldRim; z: 20
             ListView {
                 anchors.fill: parent; anchors.margins: 4; clip: true
@@ -288,6 +300,7 @@ Item {
                     color: hov.hovered ? "#017aff" : "transparent"
                     Text {
                         anchors.fill: parent; anchors.leftMargin: 8; anchors.rightMargin: 8
+                        horizontalAlignment: Text.AlignLeft
                         text: modelData.city; color: hov.hovered ? "#ffffff" : sheet.labelInk
                         font.family: Theme.uiFont; font.pixelSize: 13; verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                     }
@@ -307,7 +320,7 @@ Item {
         // Cancel (515, 378, 72×24)
         Rectangle {
             objectName: "cancelBtn"
-            x: 515; y: 378; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 515; y: 378; width: 72; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("Cancel")
@@ -324,7 +337,7 @@ Item {
         // OK (599, 378, 72×24)
         Rectangle {
             objectName: "okBtn"
-            x: 599; y: 378; width: 72; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 599; y: 378; width: 72; height: 24; radius: 7
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
             Accessible.name: qsTr("OK")

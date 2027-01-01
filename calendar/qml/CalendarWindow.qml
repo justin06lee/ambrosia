@@ -1192,7 +1192,7 @@ Window {
         const cal = calendarOf(id);
         if (cal && cal.name.toLowerCase() === "birthdays") {
             birthdayInfoCalId = id;
-            birthdaySheet.open("“" + cal.name + "” Info", !!cal.ignoreAlerts);
+            birthdaySheet.open(qsTr("“%1” Info").arg(cal.name), !!cal.ignoreAlerts);
         } else {
             calendarSheet.edit(id);
         }
@@ -1200,7 +1200,7 @@ Window {
     function openBirthdaysInfo() {
         card = "";
         birthdayInfoCalId = "";
-        birthdaySheet.open("“Birthdays” Info", Prefs.birthdaysIgnoreAlerts);
+        birthdaySheet.open(qsTr("“Birthdays” Info"), Prefs.birthdaysIgnoreAlerts);
     }
     function openRemindersInfo() {
         card = "";

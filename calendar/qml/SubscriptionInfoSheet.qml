@@ -7,6 +7,8 @@ import Ambrosia
 // SubscriptionCalendarInspector.nib (525×328 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -157,7 +159,8 @@ Item {
 
         // Folder / calendar icon (20, 7, 64×64 pt).
         Canvas {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 7
             width: 64
             height: 64
@@ -191,10 +194,12 @@ Item {
 
         // Heading (92, 7.5, 413×17 pt, 14pt Bold).
         Text {
-            x: 92
+            anchors.left: parent.left
+            anchors.leftMargin: 92
             y: 7.5
             width: 413
             height: 17
+            horizontalAlignment: Text.AlignLeft
             text: sheet.headingText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
@@ -209,7 +214,8 @@ Item {
 
         // Name: row (y = 33).
         Text {
-            x: 90
+            anchors.left: parent.left
+            anchors.leftMargin: 90
             y: 38.5
             width: 122
             height: 16
@@ -225,7 +231,8 @@ Item {
         }
 
         Rectangle {
-            x: 219
+            anchors.left: parent.left
+            anchors.leftMargin: 219
             y: 33
             width: 232
             height: 26
@@ -239,6 +246,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 text: sheet.calendarName
                 onTextEdited: sheet.calendarName = text
@@ -266,7 +274,8 @@ Item {
         PopupButton {
             id: subColPop
             objectName: "calSubColorPopup"
-            x: 464
+            anchors.left: parent.left
+            anchors.leftMargin: 464
             y: 34
             width: 41
             height: 24
@@ -278,14 +287,22 @@ Item {
             textInset: 8
             showSwatch: sheet.swatchColor.a > 0
             accessibleLabel: qsTr("Subscription color")
-            items: sheet.colorSwatches.map(c => ({ text: c.name, value: c.hex.toLowerCase(), swatch: c.hex }))
+            items: [
+                { text: qsTr("Blue"), value: "#1b89f5", swatch: "#1b89f5" },
+                { text: qsTr("Green"), value: "#50b848", swatch: "#50b848" },
+                { text: qsTr("Red"), value: "#ea4335", swatch: "#ea4335" },
+                { text: qsTr("Orange"), value: "#f59300", swatch: "#f59300" },
+                { text: qsTr("Pink"), value: "#e64a8b", swatch: "#e64a8b" },
+                { text: qsTr("Purple"), value: "#9b51e0", swatch: "#9b51e0" }
+            ]
             current: sheet.swatchColor.toString().toLowerCase()
             onChosen: (v) => sheet.swatchColor = String(v || "#1b89f5")
         }
 
         // Subscribed to: row (y = 66).
         Text {
-            x: 90
+            anchors.left: parent.left
+            anchors.leftMargin: 90
             y: 71.5
             width: 122
             height: 16
@@ -301,7 +318,8 @@ Item {
         }
 
         Rectangle {
-            x: 219
+            anchors.left: parent.left
+            anchors.leftMargin: 219
             y: 66
             width: 287
             height: 26
@@ -315,6 +333,7 @@ Item {
                 anchors.fill: parent
                 anchors.leftMargin: 7
                 anchors.rightMargin: 7
+                horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: TextInput.AlignVCenter
                 text: sheet.subscriptionUrl
                 onTextEdited: sheet.subscriptionUrl = text
@@ -339,7 +358,8 @@ Item {
 
         // Location: row (y = 104).
         Text {
-            x: 90
+            anchors.left: parent.left
+            anchors.leftMargin: 90
             y: 108.5
             width: 122
             height: 16
@@ -357,7 +377,8 @@ Item {
         PopupButton {
             id: subLocPop
             objectName: "calSubLocationPopup"
-            x: 220
+            anchors.left: parent.left
+            anchors.leftMargin: 220
             y: 104
             width: 250
             height: 24
@@ -377,7 +398,8 @@ Item {
 
         // Remove: Alerts & Attachments checkboxes (y = 140, y = 164).
         Text {
-            x: 90
+            anchors.left: parent.left
+            anchors.leftMargin: 90
             y: 140.5
             width: 122
             height: 16
@@ -393,12 +415,14 @@ Item {
         }
 
         Item {
-            x: 220
+            anchors.left: parent.left
+            anchors.leftMargin: 220
             y: 140
             width: 110
             height: 16
 
             Rectangle {
+                anchors.left: parent.left
                 width: 16; height: 16; radius: 4.5
                 color: sheet.removeAlerts ? sheet.checkChecked : sheet.checkUnchecked
                 Canvas {
@@ -416,7 +440,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: qsTr("Alerts"); textFormat: Text.PlainText
+                anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Alerts"); textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -424,12 +448,14 @@ Item {
         }
 
         Item {
-            x: 220
+            anchors.left: parent.left
+            anchors.leftMargin: 220
             y: 164
             width: 130
             height: 16
 
             Rectangle {
+                anchors.left: parent.left
                 width: 16; height: 16; radius: 4.5
                 color: sheet.removeAttachments ? sheet.checkChecked : sheet.checkUnchecked
                 Canvas {
@@ -447,7 +473,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: qsTr("Attachments"); textFormat: Text.PlainText
+                anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Attachments"); textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -456,7 +482,8 @@ Item {
 
         // Last updated: row (y = 192.5).
         Text {
-            x: 90
+            anchors.left: parent.left
+            anchors.leftMargin: 90
             y: 192.5
             width: 122
             height: 16
@@ -471,10 +498,12 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 220
+            anchors.left: parent.left
+            anchors.leftMargin: 220
             y: 192.5
             width: 285
             height: 16
+            horizontalAlignment: Text.AlignLeft
             text: sheet.lastUpdatedText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
@@ -488,7 +517,8 @@ Item {
 
         // Auto-refresh: row (y = 222).
         Text {
-            x: 90
+            anchors.left: parent.left
+            anchors.leftMargin: 90
             y: 226.5
             width: 122
             height: 16
@@ -506,7 +536,8 @@ Item {
         PopupButton {
             id: subRefPop
             objectName: "calSubRefreshPopup"
-            x: 220
+            anchors.left: parent.left
+            anchors.leftMargin: 220
             y: 222
             width: 250
             height: 24
@@ -530,12 +561,14 @@ Item {
 
         // Ignore alerts checkbox (220, 260).
         Item {
-            x: 220
+            anchors.left: parent.left
+            anchors.leftMargin: 220
             y: 260
             width: 140
             height: 16
 
             Rectangle {
+                anchors.left: parent.left
                 width: 16; height: 16; radius: 4.5
                 color: sheet.ignoreAlerts ? sheet.checkChecked : sheet.checkUnchecked
                 Canvas {
@@ -553,7 +586,7 @@ Item {
                 }
             }
             Text {
-                x: 22; y: 0.5; height: 16; text: qsTr("Ignore alerts"); textFormat: Text.PlainText
+                anchors.left: parent.left; anchors.leftMargin: 22; y: 0.5; height: 16; horizontalAlignment: Text.AlignLeft; text: qsTr("Ignore alerts"); textFormat: Text.PlainText
                 font.family: Theme.uiFont; font.pixelSize: 13; font.variableAxes: ({ opsz: 13 })
                 color: sheet.checkLabelInk; verticalAlignment: Text.AlignVCenter; renderType: Text.NativeRendering
             }
@@ -562,7 +595,8 @@ Item {
 
         // Cancel button (349, 284, 72×24 pt, radius 7).
         Rectangle {
-            x: 349
+            anchors.left: parent.left
+            anchors.leftMargin: 349
             y: 284
             width: 72
             height: 24
@@ -585,7 +619,8 @@ Item {
 
         // OK primary button (433, 284, 72×24 pt, radius 7).
         Rectangle {
-            x: 433
+            anchors.left: parent.left
+            anchors.leftMargin: 433
             y: 284
             width: 72
             height: 24

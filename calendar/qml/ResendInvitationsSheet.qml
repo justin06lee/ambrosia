@@ -6,6 +6,8 @@ import Ambrosia
 // ResendInvitations.nib (480×226 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -91,9 +93,11 @@ Item {
 
         // Bold 18pt heading (NSTextField x=17 + 2pt = 19, y=13, h=21)
         Text {
-            x: 19
+            anchors.left: parent.left
+            anchors.leftMargin: 19
             y: 13
             height: 21
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Resend Invitations")
             color: sheet.headingInk
             renderType: Text.NativeRendering
@@ -106,9 +110,11 @@ Item {
 
         // Subtitle (NSTextField x=17 + 1.5pt = 18.5, y=42, h=15)
         Text {
-            x: 18.5
+            anchors.left: parent.left
+            anchors.leftMargin: 18.5
             y: 42
             height: 15
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Send new calendar invitations to:")
             color: sheet.labelInk
             renderType: Text.NativeRendering
@@ -121,7 +127,8 @@ Item {
 
         // Table well (x=20, y=65, w=440, h=98)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 65
             width: 440
             height: 98
@@ -130,14 +137,16 @@ Item {
 
             // Header column divider ticks (57 - 20 = 37 and 449 - 20 = 429, y=6, w=1, h=16)
             Rectangle {
-                x: 37
+                anchors.left: parent.left
+                anchors.leftMargin: 37
                 y: 6
                 width: 1
                 height: 16
                 color: sheet.headerTick
             }
             Rectangle {
-                x: 429
+                anchors.left: parent.left
+                anchors.leftMargin: 429
                 y: 6
                 width: 1
                 height: 16
@@ -146,17 +155,17 @@ Item {
 
             // Header bottom hairline (92 - 65 = 27)
             Rectangle {
-                x: 0
+                anchors.left: parent.left
+                anchors.right: parent.right
                 y: 27
-                width: parent.width
                 height: 1
                 color: sheet.headerLine
             }
 
             ListView {
-                x: 0
+                anchors.left: parent.left
+                anchors.right: parent.right
                 y: 28
-                width: parent.width
                 height: parent.height - 28
                 clip: true
                 model: sheet.invitees
@@ -168,7 +177,8 @@ Item {
                     height: 24
 
                     Rectangle {
-                        x: 10
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
                         y: 4
                         width: 16
                         height: 16
@@ -177,9 +187,12 @@ Item {
                     }
 
                     Text {
-                        x: 44
-                        width: parent.width - 52
+                        anchors.left: parent.left
+                        anchors.leftMargin: 44
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
                         height: parent.height
+                        horizontalAlignment: Text.AlignLeft
                         text: modelData.name
                         textFormat: Text.PlainText
                         color: sheet.labelInk
@@ -205,7 +218,8 @@ Item {
 
         // Sharing Settings… button (x=20, y=183, w=134.5, h=24, r=7)
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 183
             width: 134.5
             height: 24
@@ -239,7 +253,8 @@ Item {
 
         // Cancel button (x=280, y=183, w=84, h=24, r=7)
         Rectangle {
-            x: 280
+            anchors.left: parent.left
+            anchors.leftMargin: 280
             y: 183
             width: 84
             height: 24
@@ -267,7 +282,8 @@ Item {
 
         // OK button (x=376, y=183, w=84, h=24, r=7)
         Rectangle {
-            x: 376
+            anchors.left: parent.left
+            anchors.leftMargin: 376
             y: 183
             width: 84
             height: 24

@@ -10,6 +10,8 @@ import "calendar.mjs" as Logic
 // multi-line Description box, Ignore alerts checkbox, and Publish… / Cancel / OK buttons.
 Rectangle {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var window: null
     property bool dark: Theme.dark
@@ -100,7 +102,8 @@ Rectangle {
         Image {
             id: calSheetIcon
             visible: !sheet.matchNib && status === Image.Ready
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -109,7 +112,8 @@ Rectangle {
         }
         Canvas {
             visible: sheet.matchNib || calSheetIcon.status !== Image.Ready
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20
             width: 64
             height: 64
@@ -128,11 +132,13 @@ Rectangle {
         }
 
         Label {
-            x: 99
+            anchors.left: parent.left
+            anchors.leftMargin: 99
             y: 20.5
             width: 407
+            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
-            text: sheet.headingOverride !== "" ? sheet.headingOverride : (sheet.matchNib ? "<<do not localize>>" : ("“" + ((sheet.window ? sheet.window.calendarOf(sheet.about)?.name : null) ?? name.text) + "” Info"))
+            text: sheet.headingOverride !== "" ? sheet.headingOverride : (sheet.matchNib ? "<<do not localize>>" : qsTr("“%1” Info").arg((sheet.window ? sheet.window.calendarOf(sheet.about)?.name : null) ?? name.text))
             font.pixelSize: 14
             font.weight: Font.Bold
             font.variableAxes: ({ "opsz": 14 })
@@ -140,7 +146,10 @@ Rectangle {
         }
 
         Label {
-            x: 171.5 - width
+            anchors.left: parent.left
+            anchors.leftMargin: 96
+            width: 75.5
+            horizontalAlignment: Text.AlignRight
             y: 51.5
             text: qsTr("Name:")
             font.pixelSize: 13
@@ -150,7 +159,8 @@ Rectangle {
 
         Rectangle {
             id: nameBox
-            x: 178.5
+            anchors.left: parent.left
+            anchors.leftMargin: 178.5
             y: 46
             width: 277.5
             height: 26
@@ -169,9 +179,12 @@ Rectangle {
             }
             TextInput {
                 id: name
-                x: 7
-                width: parent.width - 14
+                anchors.left: parent.left
+                anchors.leftMargin: 7
+                anchors.right: parent.right
+                anchors.rightMargin: 7
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: TextInput.AlignLeft
                 clip: true
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -213,7 +226,8 @@ Rectangle {
         // Color swatch pop-up button (x=465, y=46, 41×24, r=7)
         Rectangle {
             id: colorPop
-            x: 465
+            anchors.left: parent.left
+            anchors.leftMargin: 465
             y: 46
             width: 41
             height: 24
@@ -224,7 +238,8 @@ Rectangle {
 
             Rectangle {
                 visible: !sheet.matchNib && sheet.tint !== ""
-                x: 9
+                anchors.left: parent.left
+                anchors.leftMargin: 9
                 anchors.verticalCenter: parent.verticalCenter
                 width: 10
                 height: 10
@@ -261,7 +276,10 @@ Rectangle {
         }
 
         Label {
-            x: 171.5 - width
+            anchors.left: parent.left
+            anchors.leftMargin: 96
+            width: 75.5
+            horizontalAlignment: Text.AlignRight
             y: 83.5
             text: qsTr("Description:")
             font.pixelSize: 13
@@ -271,7 +289,8 @@ Rectangle {
 
         Rectangle {
             id: descBox
-            x: 178.5
+            anchors.left: parent.left
+            anchors.leftMargin: 178.5
             y: 80
             width: 328.5
             height: 58
@@ -291,6 +310,7 @@ Rectangle {
             TextEdit {
                 id: descEdit
                 anchors { fill: parent; margins: 6 }
+                horizontalAlignment: TextEdit.AlignLeft
                 wrapMode: TextEdit.Wrap
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -331,7 +351,8 @@ Rectangle {
         // Ignore alerts checkbox (x=179.5, y=145.5)
         Item {
             id: ignoreRow
-            x: 179.5
+            anchors.left: parent.left
+            anchors.leftMargin: 179.5
             y: 145.5
             width: 160
             height: 18
@@ -343,7 +364,7 @@ Rectangle {
 
             Rectangle {
                 id: chkBox
-                x: 0
+                anchors.left: parent.left
                 y: 0
                 width: 16
                 height: 16
@@ -373,8 +394,10 @@ Rectangle {
                 }
             }
             Label {
-                x: 22
+                anchors.left: parent.left
+                anchors.leftMargin: 22
                 y: 0
+                horizontalAlignment: Text.AlignLeft
                 text: qsTr("Ignore alerts")
                 font.pixelSize: 13
                 font.variableAxes: ({ "opsz": 13 })
@@ -387,7 +410,8 @@ Rectangle {
         }
 
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 180
             width: 79
             height: 24
@@ -416,7 +440,8 @@ Rectangle {
         }
 
         Row {
-            x: 350
+            anchors.left: parent.left
+            anchors.leftMargin: 350
             y: 180
             spacing: 12
             Rectangle {
