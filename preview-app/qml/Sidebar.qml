@@ -11,6 +11,8 @@ import "view.mjs" as View
 // of contents. A click goes there.
 Item {
     id: sidebar
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property Window window
     readonly property var view: window.view
@@ -54,7 +56,7 @@ Item {
             height: Look.thumbPad + thumbHeight + Look.thumbLabel + Look.thumbGap
 
             Rectangle {
-                x: (parent.width - width) / 2
+                anchors.horizontalCenter: parent.horizontalCenter
                 width: Look.thumbWidth + 2 * Look.thumbPad
                 height: parent.height - Look.thumbGap
                 radius: Look.thumbHighlightRadius
@@ -64,7 +66,8 @@ Item {
             // Subtle elevation halo behind unselected Light thumbnails.
             Rectangle {
                 visible: !Look.dark && !cell.current
-                x: frame.x - 1
+                anchors.left: frame.left
+                anchors.leftMargin: -1
                 y: frame.y
                 width: frame.width + 2
                 height: frame.height + 2
@@ -73,7 +76,7 @@ Item {
             }
             Item {
                 id: frame
-                x: (parent.width - width) / 2
+                anchors.horizontalCenter: parent.horizontalCenter
                 y: Look.thumbPad
                 width: Look.thumbWidth
                 height: cell.thumbHeight
@@ -106,7 +109,8 @@ Item {
             // Red macOS bookmark ribbon badge on bookmarked PDF page thumbnails
             Rectangle {
                 visible: sidebar.pdf && (Prefs.bookmarks, Prefs.isBookmarked(sidebar.window.activeFile, cell.index))
-                x: frame.x + frame.width - 15
+                anchors.right: frame.right
+                anchors.rightMargin: 6
                 y: frame.y
                 width: 9
                 height: 14
@@ -115,7 +119,7 @@ Item {
                 color: "#ff3b30"
             }
             Label {
-                x: frame.x
+                anchors.left: frame.left
                 y: frame.y + frame.height
                 width: frame.width
                 height: Look.thumbLabel
@@ -173,17 +177,22 @@ Item {
             height: 28
 
             Rectangle {
-                x: 10
-                width: parent.width - 20
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 10
+                anchors.rightMargin: 10
                 height: parent.height
                 radius: 8
                 color: Look.highlight(sidebar.window.looksActive)
                 visible: entry.current
             }
             Label {
-                x: 20 + entry.modelData.level * 14
-                width: parent.width - x - 20
+                anchors.left: parent.left
+                anchors.leftMargin: 20 + entry.modelData.level * 14
+                anchors.right: parent.right
+                anchors.rightMargin: 20
                 anchors.verticalCenter: parent.verticalCenter
+                horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
                 text: entry.modelData.title
                 color: entry.current && sidebar.window.looksActive ? Theme.accent.fg : Theme.color.label.primary
@@ -256,8 +265,10 @@ Item {
                 height: 54
 
                 Rectangle {
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
                     height: parent.height - 4
                     radius: 8
                     color: hlRow.current ? Look.highlight(sidebar.window.looksActive)
@@ -265,7 +276,8 @@ Item {
                 }
 
                 Rectangle {
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
                     y: 10
                     width: 4
                     height: 30
@@ -274,12 +286,15 @@ Item {
                 }
 
                 Column {
-                    x: 28
+                    anchors.left: parent.left
+                    anchors.leftMargin: 28
+                    anchors.right: parent.right
+                    anchors.rightMargin: 26
                     y: 7
-                    width: parent.width - 54
                     spacing: 2
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: qsTr("Page %1").arg(sidebar.window.pageLabelFor(hlRow.modelData.page)) + (hlRow.modelData.style === "underline" ? (" · " + qsTr("Underline")) : hlRow.modelData.style === "strike" ? (" · " + qsTr("Strikethrough")) : "")
                         font.pixelSize: 11
@@ -288,6 +303,7 @@ Item {
                     }
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         elide: Text.ElideRight
                         text: hlRow.modelData.text || qsTr("Highlighted Text")
                         font.pixelSize: 12
@@ -388,8 +404,10 @@ Item {
                 height: 36
 
                 Rectangle {
-                    x: 8
-                    width: parent.width - 16
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
                     height: parent.height - 2
                     radius: 8
                     color: bmRow.current ? Look.highlight(sidebar.window.looksActive)
@@ -397,7 +415,8 @@ Item {
                 }
 
                 Rectangle {
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     width: 6
                     height: 11
@@ -406,9 +425,12 @@ Item {
                 }
 
                 Label {
-                    x: 28
-                    width: parent.width - 54
+                    anchors.left: parent.left
+                    anchors.leftMargin: 28
+                    anchors.right: parent.right
+                    anchors.rightMargin: 26
                     anchors.verticalCenter: parent.verticalCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     text: bmRow.modelData.label
                     style: Theme.text.callout
@@ -618,9 +640,11 @@ Item {
                 height: hitCol.implicitHeight + 14
 
                 Rectangle {
-                    x: 8
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 8
+                    anchors.rightMargin: 8
                     y: 2
-                    width: parent.width - 16
                     height: parent.height - 4
                     radius: 8
                     color: Look.highlight(sidebar.window.looksActive)
@@ -628,13 +652,16 @@ Item {
                 }
                 Column {
                     id: hitCol
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 16
                     y: 7
-                    width: parent.width - 32
                     spacing: 2
 
                     Label {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         text: qsTr("Page %1").arg(sidebar.window.pageLabelFor(hit.modelData.page))
                         font.pixelSize: 11
                         font.weight: 600
@@ -642,6 +669,7 @@ Item {
                     }
                     Text {
                         width: parent.width
+                        horizontalAlignment: Text.AlignLeft
                         textFormat: Text.RichText
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
@@ -658,9 +686,11 @@ Item {
                 }
                 Rectangle {
                     visible: !hit.current && hit.index < searchList.count - 1
-                    x: 16
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.leftMargin: 16
+                    anchors.rightMargin: 16
                     anchors.bottom: parent.bottom
-                    width: parent.width - 32
                     height: 0.5
                     color: Look.sidebarRule
                 }

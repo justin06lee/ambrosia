@@ -6,6 +6,8 @@ import Ambrosia
 // Monitor's Sample.nib (750×425 pt content area).
 Rectangle {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -49,10 +51,12 @@ Rectangle {
 
     // Top control bar (y = 9..29, small 20pt controls).
     Text {
-        x: 20
+        id: displayLbl
+        anchors.left: parent.left
+        anchors.leftMargin: 20
         y: 12
-        width: 44
         height: 14
+        horizontalAlignment: Text.AlignLeft
         text: qsTr("Display:")
         textFormat: Text.PlainText
         font.family: Theme.uiFont
@@ -67,7 +71,8 @@ Rectangle {
     // Display mode popup ("Sample Text" / "Call Tree", 69, 9, 144×20 pt).
     Rectangle {
         id: displayPopup
-        x: 69
+        anchors.left: parent.left
+        anchors.leftMargin: Math.max(69, 20 + displayLbl.implicitWidth + 6)
         y: 9
         width: 144
         height: 20
@@ -75,10 +80,13 @@ Rectangle {
         color: displayArea.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             y: 0
-            width: parent.width - 26
             height: parent.height
+            horizontalAlignment: Text.AlignLeft
             text: root.displayMode === "Call Tree" ? qsTr("Call Tree") : qsTr("Sample Text")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
@@ -128,14 +136,17 @@ Rectangle {
 
     // Hide Selected Frame button (227, 9, 129.5×20 pt).
     Rectangle {
-        x: 227
+        id: hideBtn
+        anchors.left: displayPopup.right
+        anchors.leftMargin: 14
         y: 9
-        width: 129.5
+        width: Math.max(129.5, hideBtnLbl.implicitWidth + 14)
         height: 20
         radius: 5
         color: hideArea.pressed ? root.ctrlPressed : root.ctrlFill
 
         Text {
+            id: hideBtnLbl
             anchors.centerIn: parent
             text: qsTr("Hide Selected Frame")
             textFormat: Text.PlainText
@@ -156,13 +167,14 @@ Rectangle {
 
     // Show hidden frames checkbox (370.5, 12, 14×14 box + 11pt label).
     Item {
-        x: 370.5
+        anchors.left: hideBtn.right
+        anchors.leftMargin: 14
         y: 12
-        width: 125
+        width: 18 + showHiddenLbl.implicitWidth
         height: 14
 
         Rectangle {
-            x: 0
+            anchors.left: parent.left
             y: 0
             width: 14
             height: 14
@@ -192,9 +204,12 @@ Rectangle {
         }
 
         Text {
-            x: 18
+            id: showHiddenLbl
+            anchors.left: parent.left
+            anchors.leftMargin: 18
             y: 0
             height: 14
+            horizontalAlignment: Text.AlignLeft
             text: qsTr("Show hidden frames")
             textFormat: Text.PlainText
             font.family: Theme.uiFont
@@ -316,9 +331,9 @@ Rectangle {
     // Bordered scrollable trace / call-tree outline view (y = 56..height, 1 pt border + 19 pt alternating stripes).
     Rectangle {
         id: traceWell
-        x: 0
+        anchors.left: parent.left
+        anchors.right: parent.right
         y: 56
-        width: parent.width
         height: parent.height - 56
         color: root.wellEven
         border.width: 0.5
@@ -335,9 +350,11 @@ Rectangle {
         }
 
         Column {
-            x: 1
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 1
+            anchors.rightMargin: 1
             y: 1
-            width: parent.width - 2
             visible: root.displayMode === "Call Tree"
             Repeater {
                 model: Math.ceil((traceWell.height - 2) / 19)
@@ -351,10 +368,8 @@ Rectangle {
 
         Flickable {
             id: traceFlick
-            x: 1
-            y: 1
-            width: parent.width - 2
-            height: parent.height - 2
+            anchors.fill: parent
+            anchors.margins: 1
             contentWidth: width
             contentHeight: Math.max(height, traceEdit.implicitHeight + 16)
             clip: true
@@ -365,9 +380,12 @@ Rectangle {
 
             TextEdit {
                 id: traceEdit
-                x: 11
+                LayoutMirroring.enabled: false
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.leftMargin: 11
+                anchors.rightMargin: 11
                 y: 5
-                width: traceFlick.width - 22
                 readOnly: true
                 selectByMouse: true
                 wrapMode: TextEdit.WrapAnywhere
