@@ -3527,4 +3527,76 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(musicSettings).not.toMatch(/Rectangle\s*\{\s*x:\s*20\b/);
         expect(musicSettings).not.toMatch(/width:\s*842\b/);
     });
+
+    test("Round AJO: Notification Center Mail, Notes & Photos .mjs widgets localize Yesterday/AM/PM/fallbacks/dates while keeping default EN behavior", async () => {
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        expect(nc).toContain("NcNotes.parseRecentNotes(text, 3, clock.date, Settings.clock24, Tr)");
+        expect(nc).toContain("NcMail.parseInboxSummary(text, 3, clock.date, Settings.clock24, Tr)");
+        expect(nc).toContain("NcPhotos.parseFeaturedPhotos(text, 12, Tr)");
+
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        const mkTr = (dict: Record<string, string>) => ({
+            t: (s: string) => dict[s] ?? s,
+            fmt: (s: string, ...args: unknown[]) => {
+                let out = dict[s] ?? s;
+                for (let i = 0; i < args.length; i++) out = out.replace("%" + (i + 1), String(args[i]));
+                return out;
+            },
+        });
+        const trKo = mkTr(ko);
+        const trAr = mkTr(ar);
+
+        const now = new Date(2027, 0, 10, 14, 0, 0);
+        const todayMorningSec = Math.floor(new Date(2027, 0, 10, 9, 15, 0).getTime() / 1000);
+        const yestSec = Math.floor(new Date(2027, 0, 9, 12, 0, 0).getTime() / 1000);
+        const oldSec = Math.floor(new Date(2027, 0, 5, 12, 0, 0).getTime() / 1000);
+
+        const NcMail = await import(join(ROOT, "shell/nc_mail.mjs"));
+        const mailRaw = JSON.stringify([
+            { id: "1", mailbox: "inbox", read: false, sender: "", subject: "", timestamp: todayMorningSec },
+            { id: "2", mailbox: "inbox", read: true, sender: "A", subject: "B", timestamp: yestSec },
+            { id: "3", mailbox: "inbox", read: true, sender: "A", subject: "C", timestamp: oldSec },
+        ]);
+        const mailEn = NcMail.parseInboxSummary(mailRaw, 3, now, false);
+        expect(mailEn.items[0].sender).toBe("Unknown");
+        expect(mailEn.items[0].subject).toBe("(No Subject)");
+        expect(mailEn.items[0].when).toBe("9:15 AM");
+        expect(mailEn.items[1].when).toBe("Yesterday");
+        expect(mailEn.items[2].when).toBe("Jan 5");
+        const mailKo = NcMail.parseInboxSummary(mailRaw, 3, now, false, trKo);
+        expect(mailKo.items[0].sender).toBe(ko["Unknown"]);
+        expect(mailKo.items[0].subject).toBe(ko["(No Subject)"]);
+        expect(mailKo.items[0].when).toBe(`9:15 ${ko["AM"]}`);
+        expect(mailKo.items[1].when).toBe(ko["Yesterday"]);
+        expect(mailKo.items[2].when).toBe("1월 5일");
+        const mailAr = NcMail.parseInboxSummary(mailRaw, 3, now, false, trAr);
+        expect(mailAr.items[0].sender).toBe(ar["Unknown"]);
+        expect(mailAr.items[0].subject).toBe(ar["(No Subject)"]);
+        expect(mailAr.items[1].when).toBe(ar["Yesterday"]);
+        expect(mailAr.items[2].when).toBe("5 يناير");
+
+        const NcNotes = await import(join(ROOT, "shell/nc_notes.mjs"));
+        const notesRaw = `${todayMorningSec}\tNotes\tT1\tLocked\t/a.md\n${yestSec}\t\tT2\tS2\t/b.md\n${oldSec}\tNotes\tT3\tS3\t/c.md\n`;
+        const notesKo = NcNotes.parseRecentNotes(notesRaw, 3, now, false, trKo);
+        expect(notesKo[0].folder).toBe(ko["Notes"]);
+        expect(notesKo[0].snippet).toBe(ko["Locked"]);
+        expect(notesKo[0].when).toBe(`9:15 ${ko["AM"]}`);
+        expect(notesKo[1].when).toBe(ko["Yesterday"]);
+        expect(notesKo[2].when).toBe("1월 5일");
+        const notesAr = NcNotes.parseRecentNotes(notesRaw, 3, now, false, trAr);
+        expect(notesAr[0].folder).toBe(ar["Notes"]);
+        expect(notesAr[1].when).toBe(ar["Yesterday"]);
+        expect(notesAr[2].when).toBe("5 يناير");
+
+        const NcPhotos = await import(join(ROOT, "shell/nc_photos.mjs"));
+        expect(NcPhotos.cleanPhotoTitle("___", trKo)).toBe(ko["Photo"]);
+        expect(NcPhotos.cleanPhotoTitle("___", trAr)).toBe(ar["Photo"]);
+        expect(NcPhotos.formatPhotoDate(oldSec, trKo)).toBe("2027년 1월 5일");
+        expect(NcPhotos.formatPhotoDate(oldSec, trAr)).toBe("5 يناير 2027");
+        const photosKo = NcPhotos.parseFeaturedPhotos(`${oldSec}\tPictures\t___.jpg\t/tmp/a.jpg`, 12, trKo);
+        expect(photosKo[0].folder).toBe(ko["Pictures"]);
+        expect(photosKo[0].title).toBe(ko["Photo"]);
+        expect(photosKo[0].date).toBe("2027년 1월 5일");
+    });
 });
