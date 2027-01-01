@@ -962,11 +962,11 @@ Window {
         const cur = Library.root || "";
         const paths = recentLibraryList();
         libraryChooserSheet.libraries = paths.map((p) => {
-            const base = p.replace(/\/+$/, "").split("/").pop() || "Pictures";
+            const base = p.replace(/\/+$/, "").split("/").pop() || qsTr("Pictures");
             return {
-                name: p === cur ? (base + " (Current)") : base,
+                name: p === cur ? qsTr("%1 (Current)").arg(base) : base,
                 path: p,
-                modified: p === cur ? "Active" : "Saved"
+                modified: p === cur ? qsTr("Active") : qsTr("Saved")
             };
         });
         libraryChooserSheet.open();

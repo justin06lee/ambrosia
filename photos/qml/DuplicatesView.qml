@@ -52,21 +52,21 @@ Item {
     function formatBytes(bytes) {
         const b = Number(bytes ?? 0);
         if (b >= 1024 * 1024 * 1024)
-            return (b / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+            return qsTr("%1 GB").arg((b / (1024 * 1024 * 1024)).toFixed(2));
         if (b >= 1024 * 1024)
-            return (b / (1024 * 1024)).toFixed(1) + " MB";
+            return qsTr("%1 MB").arg((b / (1024 * 1024)).toFixed(1));
         if (b >= 1024)
-            return Math.round(b / 1024) + " KB";
-        return b + " B";
+            return qsTr("%1 KB").arg(Math.round(b / 1024));
+        return qsTr("%1 B").arg(b);
     }
 
     function formatDate(ms) {
         const t = Number(ms ?? 0);
         if (t <= 0)
-            return "Duplicate Group";
+            return qsTr("Duplicate Group");
         const d = new Date(t);
-        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        return months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+        const months = [qsTr("Jan"), qsTr("Feb"), qsTr("Mar"), qsTr("Apr"), qsTr("May"), qsTr("Jun"), qsTr("Jul"), qsTr("Aug"), qsTr("Sep"), qsTr("Oct"), qsTr("Nov"), qsTr("Dec")];
+        return qsTr("%1 %2, %3").arg(months[d.getMonth()]).arg(d.getDate()).arg(d.getFullYear());
     }
 
     Flickable {

@@ -24,7 +24,8 @@ Item {
     property bool helpOpen: false
 
     function localizeMailbox(name) {
-        switch (String(name || "")) {
+        const s = String(name || "");
+        switch (s) {
         case "All Inboxes": return qsTr("All Inboxes");
         case "All Sent": return qsTr("All Sent");
         case "All Drafts": return qsTr("All Drafts");
@@ -35,7 +36,12 @@ Item {
         case "Trash": return qsTr("Trash");
         case "Archive": return qsTr("Archive");
         case "Junk": return qsTr("Junk");
-        default: return String(name || "");
+        case "On My Computer":
+            return qsTr("On My Computer");
+        default:
+            return (typeof MailStore !== "undefined" && MailStore.displayAccountName)
+                ? MailStore.displayAccountName(s)
+                : s;
         }
     }
 

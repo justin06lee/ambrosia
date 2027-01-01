@@ -1322,5 +1322,101 @@
     <source>The original photos will be adjusted to the new date and time.</source>
     <translation>원본 사진이 새로운 날짜 및 시간으로 조정됩니다.</translation>
   </message>
+  <message>
+    <source>Jan</source>
+    <translation>1월</translation>
+  </message>
+  <message>
+    <source>Feb</source>
+    <translation>2월</translation>
+  </message>
+  <message>
+    <source>Mar</source>
+    <translation>3월</translation>
+  </message>
+  <message>
+    <source>Apr</source>
+    <translation>4월</translation>
+  </message>
+  <message>
+    <source>May</source>
+    <translation>5월</translation>
+  </message>
+  <message>
+    <source>Jun</source>
+    <translation>6월</translation>
+  </message>
+  <message>
+    <source>Jul</source>
+    <translation>7월</translation>
+  </message>
+  <message>
+    <source>Aug</source>
+    <translation>8월</translation>
+  </message>
+  <message>
+    <source>Sep</source>
+    <translation>9월</translation>
+  </message>
+  <message>
+    <source>Oct</source>
+    <translation>10월</translation>
+  </message>
+  <message>
+    <source>Nov</source>
+    <translation>11월</translation>
+  </message>
+  <message>
+    <source>Dec</source>
+    <translation>12월</translation>
+  </message>
+  <message>
+    <source>Duplicate Group</source>
+    <translation>중복 항목 그룹</translation>
+  </message>
+  <message>
+    <source>%1 %2, %3</source>
+    <translation>%3년 %1 %2일</translation>
+  </message>
+  <message>
+    <source>%1 (Current)</source>
+    <translation>%1(현재)</translation>
+  </message>
+  <message>
+    <source>Active</source>
+    <translation>활성</translation>
+  </message>
+  <message>
+    <source>Saved</source>
+    <translation>저장됨</translation>
+  </message>
+  <message>
+    <source>Photos Library</source>
+    <translation>사진 보관함</translation>
+  </message>
+  <message>
+    <source>Today</source>
+    <translation>오늘</translation>
+  </message>
+  <message>
+    <source>Pictures</source>
+    <translation>사진</translation>
+  </message>
+  <message>
+    <source>%1 GB</source>
+    <translation>%1 GB</translation>
+  </message>
+  <message>
+    <source>%1 MB</source>
+    <translation>%1 MB</translation>
+  </message>
+  <message>
+    <source>%1 KB</source>
+    <translation>%1 KB</translation>
+  </message>
+  <message>
+    <source>%1 B</source>
+    <translation>%1바이트</translation>
+  </message>
 </context>
 </TS>

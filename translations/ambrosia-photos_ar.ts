@@ -1322,5 +1322,101 @@
     <source>The original photos will be adjusted to the new date and time.</source>
     <translation>سيتم تعديل الصور الأصلية إلى التاريخ والوقت الجديدين.</translation>
   </message>
+  <message>
+    <source>Jan</source>
+    <translation>يناير</translation>
+  </message>
+  <message>
+    <source>Feb</source>
+    <translation>فبراير</translation>
+  </message>
+  <message>
+    <source>Mar</source>
+    <translation>مارس</translation>
+  </message>
+  <message>
+    <source>Apr</source>
+    <translation>أبريل</translation>
+  </message>
+  <message>
+    <source>May</source>
+    <translation>مايو</translation>
+  </message>
+  <message>
+    <source>Jun</source>
+    <translation>يونيو</translation>
+  </message>
+  <message>
+    <source>Jul</source>
+    <translation>يوليو</translation>
+  </message>
+  <message>
+    <source>Aug</source>
+    <translation>أغسطس</translation>
+  </message>
+  <message>
+    <source>Sep</source>
+    <translation>سبتمبر</translation>
+  </message>
+  <message>
+    <source>Oct</source>
+    <translation>أكتوبر</translation>
+  </message>
+  <message>
+    <source>Nov</source>
+    <translation>نوفمبر</translation>
+  </message>
+  <message>
+    <source>Dec</source>
+    <translation>ديسمبر</translation>
+  </message>
+  <message>
+    <source>Duplicate Group</source>
+    <translation>مجموعة مكررة</translation>
+  </message>
+  <message>
+    <source>%1 %2, %3</source>
+    <translation>%2 %1 %3</translation>
+  </message>
+  <message>
+    <source>%1 (Current)</source>
+    <translation>%1 (الحالية)</translation>
+  </message>
+  <message>
+    <source>Active</source>
+    <translation>نشطة</translation>
+  </message>
+  <message>
+    <source>Saved</source>
+    <translation>محفوظة</translation>
+  </message>
+  <message>
+    <source>Photos Library</source>
+    <translation>مكتبة الصور</translation>
+  </message>
+  <message>
+    <source>Today</source>
+    <translation>اليوم</translation>
+  </message>
+  <message>
+    <source>Pictures</source>
+    <translation>الصور</translation>
+  </message>
+  <message>
+    <source>%1 GB</source>
+    <translation>%1 غ.ب</translation>
+  </message>
+  <message>
+    <source>%1 MB</source>
+    <translation>%1 م.ب</translation>
+  </message>
+  <message>
+    <source>%1 KB</source>
+    <translation>%1 ك.ب</translation>
+  </message>
+  <message>
+    <source>%1 B</source>
+    <translation>%1 بايت</translation>
+  </message>
 </context>
 </TS>

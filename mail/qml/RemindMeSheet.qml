@@ -95,8 +95,8 @@ Item {
     readonly property color stepDiv: dark ? "#514f4f" : "#cbcbcb"
     readonly property color stepArrow: dark ? "#e5e5e5" : "#262626"
 
-    readonly property var monthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-    readonly property var weekdays: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+    readonly property var monthNames: [qsTr("Jan"), qsTr("Feb"), qsTr("Mar"), qsTr("Apr"), qsTr("May"), qsTr("Jun"), qsTr("Jul"), qsTr("Aug"), qsTr("Sep"), qsTr("Oct"), qsTr("Nov"), qsTr("Dec")]
+    readonly property var weekdays: [qsTr("Su"), qsTr("Mo"), qsTr("Tu"), qsTr("We"), qsTr("Th"), qsTr("Fr"), qsTr("Sa")]
 
     function pad2Space(n) { return n < 10 ? (" " + n) : ("" + n); }
     function pad2Zero(n) { return n < 10 ? ("0" + n) : ("" + n); }
@@ -318,7 +318,7 @@ Item {
             Text {
                 anchors.left: parent.left; anchors.leftMargin: 3; y: 1.5
                 horizontalAlignment: Text.AlignLeft
-                text: root.monthNames[root.month - 1] + " " + root.year
+                text: qsTr("%1 %2").arg(root.monthNames[root.month - 1]).arg(root.year)
                 color: root.calHeaderInk
                 font.family: Theme.uiFont
                 font.pixelSize: 13
@@ -328,8 +328,10 @@ Item {
                 renderType: Text.NativeRendering
             }
 
-            // Prev / Today / Next mini arrows
+            // Prev / Today / Next mini arrows (keep canvas & hit areas physically aligned)
             Canvas {
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
                 anchors.right: parent.right
                 anchors.rightMargin: 5
                 y: 4
@@ -354,9 +356,9 @@ Item {
                     ctx.moveTo(35.0, 5.5); ctx.lineTo(29.0, 2.0); ctx.lineTo(29.0, 9.0);
                     ctx.closePath(); ctx.fill();
                 }
-                MouseArea { objectName: "prevMonthBtn"; anchors.left: parent.left; y: 0; width: 11; height: 11; onClicked: root.stepMonth(-1) }
+                MouseArea { objectName: "prevMonthBtn"; anchors.left: parent.left; y: 0; width: 11; height: 11; onClicked: root.stepMonth(Theme.isRtl ? 1 : -1) }
                 MouseArea { objectName: "todayBtn"; anchors.left: parent.left; anchors.leftMargin: 11; y: 0; width: 13; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
-                MouseArea { objectName: "nextMonthBtn"; anchors.left: parent.left; anchors.leftMargin: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(1) }
+                MouseArea { objectName: "nextMonthBtn"; anchors.left: parent.left; anchors.leftMargin: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(Theme.isRtl ? -1 : 1) }
             }
 
             // Weekday row

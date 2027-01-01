@@ -20,7 +20,7 @@ Item {
     property alias cardItem: card
 
     property var libraries: [
-        { name: "Photos Library", path: "~/Pictures", modified: "Today" }
+        { name: qsTr("Photos Library"), path: "~/Pictures", modified: qsTr("Today") }
     ]
     property int selectedIndex: -1
 
