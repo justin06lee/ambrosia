@@ -1627,5 +1627,9 @@
         <source>resize2fs failed to start (%1). The image was safely reverted to its original %2 bytes.</source>
         <translation>resize2fs를 시작하지 못했습니다(%1). 이미지가 원래 크기(%2바이트)로 안전하게 되돌려졌습니다.</translation>
     </message>
+    <message>
+        <source>Enter a new password.</source>
+        <translation>새로운 암호를 입력하십시오.</translation>
+    </message>
 </context>
 </TS>

@@ -7,6 +7,8 @@ import Ambrosia
 // Finder's DecryptionPasswordSheet.nib (430×157 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var finder: null
     property bool dark: Theme.dark
@@ -106,7 +108,8 @@ Item {
 
         // Volume / folder icon (36, 36, 32×32 pt inside 20,20,64×64 slot).
         Image {
-            x: 36
+            anchors.left: parent.left
+            anchors.leftMargin: 36
             y: 36
             width: 32
             height: 32
@@ -117,7 +120,8 @@ Item {
 
         // Heading (103, 20.5, 309×16 pt, 13pt Bold).
         Text {
-            x: 103
+            anchors.left: parent.left
+            anchors.leftMargin: 103
             y: 20.5
             width: 309
             height: 16
@@ -134,7 +138,8 @@ Item {
 
         // Subtitle (103, 44, 309×14 pt, 11pt Regular).
         Text {
-            x: 103
+            anchors.left: parent.left
+            anchors.leftMargin: 103
             y: 44
             width: 309
             height: 14
@@ -150,7 +155,8 @@ Item {
 
         // Password: label (103, 77.5, 64×16 pt).
         Text {
-            x: 103
+            anchors.left: parent.left
+            anchors.leftMargin: 103
             y: 77.5
             width: 64
             height: 16
@@ -166,7 +172,8 @@ Item {
 
         // Password field (frame 172, 73, 238×24 -> outer rim 171, 72, 240×26, r=7).
         Rectangle {
-            x: 171
+            anchors.left: parent.left
+            anchors.leftMargin: 171
             y: 72
             width: 240
             height: 26
@@ -215,7 +222,8 @@ Item {
 
         // Circular Help button (?, 20, 113, 24×24 pt).
         Rectangle {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 113
             width: 24
             height: 24
@@ -242,7 +250,8 @@ Item {
 
         // Cancel button (189, 113, 66×24 pt, radius 7).
         Rectangle {
-            x: 189
+            anchors.left: parent.left
+            anchors.leftMargin: 189
             y: 113
             width: 66
             height: 24
@@ -270,7 +279,8 @@ Item {
 
         // Turn Off Encryption primary button (267, 113, 143×24 pt, radius 7).
         Rectangle {
-            x: 267
+            anchors.left: parent.left
+            anchors.leftMargin: 267
             y: 113
             width: 143
             height: 24

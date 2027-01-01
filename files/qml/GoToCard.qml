@@ -11,6 +11,8 @@ import Files
 // breadcrumb pill showing the resolved segments with the target bolded.
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     required property var finder
     property string lastPath: ""
@@ -180,9 +182,9 @@ Item {
         // Top 35.5 pt path input header (34.5 pt warm fill + 1 pt divider at y=34.5).
         Rectangle {
             id: topBar
-            x: 0
+            anchors.left: parent.left
+            anchors.right: parent.right
             y: 0
-            width: parent.width
             height: 35.5
             topLeftRadius: 16
             topRightRadius: 16
@@ -190,8 +192,10 @@ Item {
 
             TextInput {
                 id: input
-                x: 15.5
-                width: parent.width - 51.5
+                anchors.left: parent.left
+                anchors.leftMargin: 15.5
+                anchors.right: parent.right
+                anchors.rightMargin: 36
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: -0.5
                 font.family: Theme.uiFont
@@ -314,9 +318,11 @@ Item {
         // Highlighted live breadcrumb pill.
         Rectangle {
             visible: input.text.trim().length > 0
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: 68
-            width: parent.width - 20
             height: 22
             radius: 8
             color: sheet.selectedRow === 0 ? Finder.listSelection : "transparent"
@@ -370,9 +376,11 @@ Item {
         // Recent Go-to folders (up to 3 rows, shown only once history exists).
         Column {
             visible: sheet.recentVisible.length > 0
-            x: 10
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 10
             y: input.text.trim().length > 0 ? 96 : 68
-            width: parent.width - 20
             spacing: 2
 
             Repeater {
@@ -388,8 +396,10 @@ Item {
                     color: sel ? Finder.listSelection : (recMa.containsMouse ? (Theme.dark ? "#1affffff" : "#10000000") : "transparent")
 
                     Label {
-                        x: 9
-                        width: parent.width - 18
+                        anchors.left: parent.left
+                        anchors.leftMargin: 9
+                        anchors.right: parent.right
+                        anchors.rightMargin: 9
                         anchors.verticalCenter: parent.verticalCenter
                         elide: Text.ElideMiddle
                         text: recRow.modelData

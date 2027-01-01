@@ -2871,4 +2871,40 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         // MathNotesPanel: scratchpad Flickable stays physically LTR to prevent equation/result collision
         expect(readFileSync(join(ROOT, "calculator/qml/MathNotesPanel.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
     });
+
+    test("Round AIV: all remaining Disk Utility (8) & Files (8) modal sheets and cards wire Arabic RTL LayoutMirroring and RTL-safe anchors with zero unmirrored numeric x:", () => {
+        const sheets = [
+            "disk-utility/qml/AddApfsVolumeSheet.qml",
+            "disk-utility/qml/ApfsSizeOptionsSheet.qml",
+            "disk-utility/qml/PasswordEntrySheet.qml",
+            "disk-utility/qml/ChangePasswordSheet.qml",
+            "disk-utility/qml/EraseSecurityOptionsSheet.qml",
+            "disk-utility/qml/RaidDeleteSheet.qml",
+            "disk-utility/qml/ConvertToApfsSheet.qml",
+            "disk-utility/qml/ImageFromFolderSheet.qml",
+            "files/qml/DecryptDiskSheet.qml",
+            "files/qml/CompressPasswordSheet.qml",
+            "files/qml/CompressOptionsSheet.qml",
+            "files/qml/NewFolderSheet.qml",
+            "files/qml/BulkRenameCard.qml",
+            "files/qml/GoToCard.qml",
+            "files/qml/ApplyPrivilegesSheet.qml",
+            "files/qml/InfoWindowApplyPrivilegesSheet.qml",
+        ];
+        for (const rel of sheets) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must wire LayoutMirroring.enabled: Theme.isRtl`).toContain("LayoutMirroring.enabled: Theme.isRtl");
+            expect(src, `${rel} must wire LayoutMirroring.childrenInherit: true`).toContain("LayoutMirroring.childrenInherit: true");
+            const rawNumericX = src.split("\n").filter(l => /^\s*x:\s*-?[0-9]/.test(l));
+            expect(rawNumericX, `${rel} regressed unmirrored numeric x: (${rawNumericX.join(" | ")})`).toEqual([]);
+        }
+        // EraseSecurityOptionsSheet keeps Fastest -> Most Secure slider physically LTR
+        expect(readFileSync(join(ROOT, "disk-utility/qml/EraseSecurityOptionsSheet.qml"), "utf8")).toContain("LayoutMirroring.enabled: false");
+        // RaidDeleteSheet & ConvertToApfsSheet flip closed disclosure chevrons in RTL
+        expect(readFileSync(join(ROOT, "disk-utility/qml/RaidDeleteSheet.qml"), "utf8")).toContain("xScale: (!sheet.showDetails && Theme.isRtl) ? -1 : 1");
+        expect(readFileSync(join(ROOT, "disk-utility/qml/ConvertToApfsSheet.qml"), "utf8")).toContain("xScale: (!sheet.detailsOpen && Theme.isRtl) ? -1 : 1");
+        // ChangePasswordSheet & BulkRenameCard localize runtime error/example strings
+        expect(readFileSync(join(ROOT, "disk-utility/qml/ChangePasswordSheet.qml"), "utf8")).toContain('qsTr("Enter a new password.")');
+        expect(readFileSync(join(ROOT, "files/qml/BulkRenameCard.qml"), "utf8")).toContain('qsTr("Example: %1")');
+    });
 });

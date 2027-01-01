@@ -8,6 +8,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property var window: null
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -138,7 +140,7 @@ Item {
 
         // Row 1: Password
         Text {
-            x: 12; y: 15; width: 99.5; height: 26
+            anchors.left: parent.left; anchors.leftMargin: 12; y: 15; width: 99.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Password:")
@@ -147,7 +149,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 119; y: 15; width: 267; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 119; y: 15; width: 267; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: pwInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -178,7 +180,7 @@ Item {
 
         // Row 2: Verify + Password Assistant key button
         Text {
-            x: 12; y: 49; width: 99.5; height: 26
+            anchors.left: parent.left; anchors.leftMargin: 12; y: 49; width: 99.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Verify:")
@@ -187,7 +189,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 119; y: 49; width: 239; height: 26; radius: 7.5
+            anchors.left: parent.left; anchors.leftMargin: 119; y: 49; width: 239; height: 26; radius: 7.5
             color: sheet.fieldFill
             border.width: 1
             border.color: verInput.activeFocus ? "#017aff" : sheet.fieldRim
@@ -218,7 +220,7 @@ Item {
 
         // Password Assistant key button (x=365, y=54, 20×20)
         Rectangle {
-            x: 365; y: 54; width: 20; height: 20
+            anchors.left: parent.left; anchors.leftMargin: 365; y: 54; width: 20; height: 20
             border.width: 1
             border.color: sheet.dark ? "#5b5959" : "#b4b4b4"
             gradient: Gradient {
@@ -260,7 +262,7 @@ Item {
         // Optional validation error message (hidden by default as in nib)
         Text {
             visible: sheet.errorText.length > 0
-            x: 118; y: 82; width: 269
+            anchors.left: parent.left; anchors.leftMargin: 118; y: 82; width: 269
             text: sheet.errorText
             textFormat: Text.PlainText
             font.family: Theme.uiFont; font.pixelSize: 12; font.weight: 600
@@ -270,7 +272,7 @@ Item {
 
         // Row 3: Password hint + (recommended) + scrollable text box
         Text {
-            x: 12; y: 108.5; width: 99.5
+            anchors.left: parent.left; anchors.leftMargin: 12; y: 108.5; width: 99.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Password hint:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 13 })
@@ -278,7 +280,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Text {
-            x: 12; y: 133.5; width: 99.5
+            anchors.left: parent.left; anchors.leftMargin: 12; y: 133.5; width: 99.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("(recommended)")
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal; font.variableAxes: ({ "opsz": 11 })
@@ -286,7 +288,7 @@ Item {
             renderType: Text.NativeRendering
         }
         Rectangle {
-            x: 120; y: 108; width: 265; height: 63
+            anchors.left: parent.left; anchors.leftMargin: 120; y: 108; width: 265; height: 63
             color: sheet.boxFill
             border.width: 1
             border.color: hintInput.activeFocus ? Theme.accent.bg : sheet.boxBorder
@@ -316,7 +318,7 @@ Item {
 
         // Bottom buttons: Cancel & Choose
         Rectangle {
-            x: 232; y: 191; width: 70.5; height: 24; radius: 6.5
+            anchors.left: parent.left; anchors.leftMargin: 232; y: 191; width: 70.5; height: 24; radius: 6.5
             color: cancelMa.pressed ? sheet.ctrlPressed : sheet.ctrlFill
             Text {
                 anchors.centerIn: parent
@@ -330,7 +332,7 @@ Item {
         }
 
         Rectangle {
-            x: 314.5; y: 191; width: 70.5; height: 24; radius: 6.5
+            anchors.left: parent.left; anchors.leftMargin: 314.5; y: 191; width: 70.5; height: 24; radius: 6.5
             color: chooseMa.pressed
                 ? (sheet.activeControls ? "#0066d6" : sheet.ctrlPressed)
                 : sheet.primaryFill

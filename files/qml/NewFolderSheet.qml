@@ -5,6 +5,8 @@ import Ambrosia
 // macOS 27.3 Finder.app NewFolderWindow.nib).
 Item {
     id: root
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool matchNib: false
@@ -56,7 +58,7 @@ Item {
         color: root.ground
 
         Text {
-            x: 20; y: 20.5
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 20.5
             width: 280
             text: root.headingText
             color: root.ink
@@ -68,7 +70,7 @@ Item {
         }
 
         Text {
-            x: 20; y: 46.5
+            anchors.left: parent.left; anchors.leftMargin: 20; y: 46.5
             width: 280
             elide: Text.ElideRight
             text: qsTr("Name of new folder inside “%1”:").arg(root.parentFolderName)
@@ -82,7 +84,7 @@ Item {
 
         // Folder name text field (19, 69, 282x26, r=7)
         Rectangle {
-            x: 19; y: 69
+            anchors.left: parent.left; anchors.leftMargin: 19; y: 69
             width: 282; height: 26
             radius: 7
             color: root.fieldBg
@@ -123,7 +125,7 @@ Item {
 
         Rectangle {
             id: cancelBtn
-            x: 161.5; y: 138; width: 66; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 161.5; y: 138; width: 66; height: 24; radius: 7
             color: cancelMa.pressed ? root.btnPressed : root.btnBg
             activeFocusOnTab: true
             Accessible.role: Accessible.Button
@@ -142,7 +144,7 @@ Item {
 
         Rectangle {
             id: createBtn
-            x: 235.5; y: 138; width: 64.5; height: 24; radius: 7
+            anchors.left: parent.left; anchors.leftMargin: 235.5; y: 138; width: 64.5; height: 24; radius: 7
             color: createMa.pressed ? root.btnPressed : root.btnBg
             activeFocusOnTab: true
             Accessible.role: Accessible.Button

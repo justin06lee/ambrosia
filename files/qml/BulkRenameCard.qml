@@ -11,6 +11,8 @@ import Files
 // after/before name) with live "Example:" preview and real batch FileOps.rename.
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property var finder: null
     property bool dark: Theme.dark
@@ -86,7 +88,7 @@ Item {
     readonly property string exampleText: {
         if (exampleOverride !== "") return exampleOverride;
         const sample = targets.length > 0 ? targets[0] : { name: "photo-this text.jpg", isDir: false };
-        return "Example: " + computeName(sample.name, !!sample.isDir, 0);
+        return qsTr("Example: %1").arg(computeName(sample.name, !!sample.isDir, 0));
     }
 
     readonly property bool canRename: {
@@ -167,8 +169,10 @@ Item {
         }
         TextInput {
             id: ti
-            x: 7
-            width: parent.width - 14
+            anchors.left: parent.left
+            anchors.leftMargin: 7
+            anchors.right: parent.right
+            anchors.rightMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             font.family: Theme.uiFont
             font.pixelSize: 11
@@ -216,7 +220,8 @@ Item {
         }
         Label {
             visible: ti.text.length === 0 && mf.placeholder !== ""
-            x: 7
+            anchors.left: parent.left
+            anchors.leftMargin: 7
             anchors.verticalCenter: parent.verticalCenter
             text: mf.placeholder
             font.pixelSize: 11
@@ -235,8 +240,10 @@ Item {
         color: popMa.pressed ? sheet.btnPressed : sheet.btnFace
 
         Label {
-            x: 10
-            width: parent.width - 26
+            anchors.left: parent.left
+            anchors.leftMargin: 10
+            anchors.right: parent.right
+            anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             anchors.verticalCenterOffset: 0.5
             elide: Text.ElideRight
@@ -272,7 +279,7 @@ Item {
         }
         Rectangle {
             visible: sheet.openPopup === mp.key
-            x: 0
+            anchors.left: parent.left
             y: mp.height + 2
             width: Math.max(mp.width, 136)
             height: popCol.implicitHeight + 8
@@ -291,7 +298,10 @@ Item {
                         width: parent.width; height: 22; radius: 5
                         color: itMa.containsMouse ? Theme.accent.bg : "transparent"
                         Label {
-                            x: 8; anchors.verticalCenter: parent.verticalCenter
+                            anchors.left: parent.left; anchors.leftMargin: 8
+                            anchors.right: parent.right; anchors.rightMargin: 8
+                            elide: Text.ElideRight
+                            anchors.verticalCenter: parent.verticalCenter
                             text: modelData.text
                             font.pixelSize: 12
                             color: itMa.containsMouse ? "#ffffff" : sheet.ink
@@ -345,7 +355,7 @@ Item {
             weight: sheet.labelWeight
             color: sheet.headInk
         }
-        Rectangle { x: 0; y: 24.5; width: parent.width; height: 1; color: sheet.hairline }
+        Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: 24.5; height: 1; color: sheet.hairline }
 
         // Mode pop-up (x=20, y=35, w=148.5, h=20)
         MiniPop {
@@ -369,7 +379,7 @@ Item {
         // Mode 1: Replace Text (y=25..92)
         Item {
             visible: sheet.mode === "replace"
-            x: 0; y: 25; width: parent.width; height: 67
+            anchors.left: parent.left; anchors.right: parent.right; y: 25; height: 67
             Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 41.5; style: Theme.text.caption; text: qsTr("Find:"); weight: sheet.labelWeight; color: sheet.ink }
             MiniField { id: findInput; anchors.left: parent.left; anchors.leftMargin: 53; y: 36; width: 157; height: 24; forceFocused: sheet.forceFocus }
             Label { anchors.left: parent.left; anchors.leftMargin: 237; y: 41.5; style: Theme.text.caption; text: qsTr("Replace with:"); weight: sheet.labelWeight; color: sheet.ink }
@@ -379,7 +389,7 @@ Item {
         // Mode 2: Add Text (y=25..63)
         Item {
             visible: sheet.mode === "add"
-            x: 0; y: 25; width: parent.width; height: 38
+            anchors.left: parent.left; anchors.right: parent.right; y: 25; height: 38
             MiniField { id: addInput; anchors.left: parent.left; anchors.leftMargin: 177; y: 9; width: 178; height: 22 }
             MiniPop {
                 key: "addWhere"
@@ -394,7 +404,7 @@ Item {
         // Mode 3: Format (y=25..121)
         Item {
             visible: sheet.mode === "format"
-            x: 0; y: 25; width: parent.width; height: 96
+            anchors.left: parent.left; anchors.right: parent.right; y: 25; height: 96
             Label { anchors.left: parent.left; anchors.leftMargin: 20; y: 40; text: qsTr("Name Format:"); font.pixelSize: 11; color: sheet.ink }
             MiniPop {
                 key: "formatKind"
@@ -430,7 +440,7 @@ Item {
             width: parent.width
             height: 40
 
-            Rectangle { x: 0; y: -0.5; width: parent.width; height: 1; color: sheet.hairline }
+            Rectangle { anchors.left: parent.left; anchors.right: parent.right; y: -0.5; height: 1; color: sheet.hairline }
 
             Label {
                 anchors.left: parent.left

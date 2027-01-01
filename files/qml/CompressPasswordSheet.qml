@@ -6,6 +6,8 @@ import Ambrosia
 // CompressionPasswordSheet.nib (397×178 pt).
 Item {
     id: sheet
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
 
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -104,7 +106,8 @@ Item {
 
         // Heading ("Choose a password for the archive.", 20, 20.5, 357×16 pt, 13pt Regular).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 20.5
             width: 357
             height: 16
@@ -120,7 +123,8 @@ Item {
 
         // Password: label (78.5, 60.5, right edge 140.5).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 60.5
             width: 120.5
             height: 16
@@ -137,7 +141,8 @@ Item {
 
         // Password field (frame 148.5, 56, 228.5×24 -> outer rim 147.5, 55, 230.5×26, r=7).
         Rectangle {
-            x: 147.5
+            anchors.left: parent.left
+            anchors.leftMargin: 147.5
             y: 55
             width: 230.5
             height: 26
@@ -172,7 +177,8 @@ Item {
 
         // Verify password: label (40, 94.5, right edge 140.5).
         Text {
-            x: 20
+            anchors.left: parent.left
+            anchors.leftMargin: 20
             y: 94.5
             width: 120.5
             height: 16
@@ -189,7 +195,8 @@ Item {
 
         // Verify password field (frame 148.5, 90, 228.5×24 -> outer rim 147.5, 89, 230.5×26, r=7).
         Rectangle {
-            x: 147.5
+            anchors.left: parent.left
+            anchors.leftMargin: 147.5
             y: 89
             width: 230.5
             height: 26
@@ -224,7 +231,8 @@ Item {
 
         // Cancel button (213.5, 134, 66×24 pt, radius 7).
         Rectangle {
-            x: 213.5
+            anchors.left: parent.left
+            anchors.leftMargin: 213.5
             y: 134
             width: 66
             height: 24
@@ -252,7 +260,8 @@ Item {
 
         // Compress primary button (291.5, 134, 85.5×24 pt, radius 7).
         Rectangle {
-            x: 291.5
+            anchors.left: parent.left
+            anchors.leftMargin: 291.5
             y: 134
             width: 85.5
             height: 24

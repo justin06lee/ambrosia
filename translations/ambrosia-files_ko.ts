@@ -1914,5 +1914,9 @@ For help creating a good password, click the key.</source>
       <source>More</source>
       <translation>더 보기</translation>
     </message>
+    <message>
+      <source>Example: %1</source>
+      <translation>예제: %1</translation>
+    </message>
 </context>
 </TS>

@@ -7,6 +7,8 @@ import Ambrosia
 Item {
     id: sheet
 
+    LayoutMirroring.enabled: Theme.isRtl
+    LayoutMirroring.childrenInherit: true
     property var window: null
     property bool dark: Theme.dark
     property bool activeControls: true
@@ -128,7 +130,8 @@ Item {
 
             // Row 1: Encryption (label x=18, w=95, y=23; popup x=119, y=20, 309×20)
             Text {
-                x: 18
+                anchors.left: parent.left
+                anchors.leftMargin: 18
                 y: 23
                 width: 95
                 height: 14
@@ -144,7 +147,8 @@ Item {
             }
 
             SmallPopUp {
-                x: 119
+                anchors.left: parent.left
+                anchors.leftMargin: 119
                 y: 20
                 value: sheet.matchNib ? "Do not localize--set at runtime" : sheet.selectedEncryption
                 options: sheet.encryptionOptions
@@ -153,7 +157,8 @@ Item {
 
             // Row 2: Image Format (label x=18, w=95, y=51; popup x=119, y=48, 309×20)
             Text {
-                x: 18
+                anchors.left: parent.left
+                anchors.leftMargin: 18
                 y: 51
                 width: 95
                 height: 14
@@ -169,7 +174,8 @@ Item {
             }
 
             SmallPopUp {
-                x: 119
+                anchors.left: parent.left
+                anchors.leftMargin: 119
                 y: 48
                 value: sheet.matchNib ? "Do not localize--set at runtime" : sheet.selectedImageFormat
                 options: sheet.imageFormatOptions
@@ -185,7 +191,8 @@ Item {
             visible: !sheet.matchNib
 
             Rectangle {
-                x: 294
+                anchors.left: parent.left
+                anchors.leftMargin: 294
                 y: 6
                 width: 66
                 height: 24
@@ -211,7 +218,8 @@ Item {
             }
 
             Rectangle {
-                x: 370
+                anchors.left: parent.left
+                anchors.leftMargin: 370
                 y: 6
                 width: 58
                 height: 24
