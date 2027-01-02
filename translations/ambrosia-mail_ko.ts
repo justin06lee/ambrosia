@@ -1244,5 +1244,85 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>%1 %2</source>
         <translation>%2년 %1</translation>
     </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 %2</translation>
+    </message>
+    <message>
+        <source>The account used to schedule this message is no longer configured. Message kept in Drafts.</source>
+        <translation>이 메시지를 예약하는 데 사용한 계정이 더 이상 구성되어 있지 않습니다. 메시지가 임시 보관함에 유지되었습니다.</translation>
+    </message>
+    <message>
+        <source>Choose a future date and time.</source>
+        <translation>미래의 날짜 및 시간을 선택하십시오.</translation>
+    </message>
+    <message>
+        <source>Scheduled for %1</source>
+        <translation>%1에 전송 예약됨</translation>
+    </message>
+    <message>
+        <source>Reminder set: %1</source>
+        <translation>미리 알림 설정됨: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t save reminder.</source>
+        <translation>미리 알림을 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>in 1 hour (%1)</source>
+        <translation>1시간 후(%1)</translation>
+    </message>
+    <message>
+        <source>Tonight at %1</source>
+        <translation>오늘 밤 %1</translation>
+    </message>
+    <message>
+        <source>Tomorrow at %1</source>
+        <translation>내일 %1</translation>
+    </message>
+    <message>
+        <source>Next Monday at %1</source>
+        <translation>다음 주 월요일 %1</translation>
+    </message>
+    <message>
+        <source>Message saved to Drafts for later delivery</source>
+        <translation>나중에 전송하도록 메시지가 임시 보관함에 저장되었습니다</translation>
+    </message>
+    <message>
+        <source>Sent via %1</source>
+        <translation>%1을(를) 통해 전송됨</translation>
+    </message>
+    <message>
+        <source>Message sent</source>
+        <translation>메시지 전송됨</translation>
+    </message>
+    <message>
+        <source>The message could not be imported.</source>
+        <translation>메시지를 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>No valid Mail messages were found.</source>
+        <translation>유효한 Mail 메시지를 찾을 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Imported 1 message</source>
+        <translation>메시지 1개 가져옴</translation>
+    </message>
+    <message>
+        <source>Imported %1 messages</source>
+        <translation>메시지 %1개 가져옴</translation>
+    </message>
+    <message>
+        <source>Enter at least one recipient.</source>
+        <translation>받는 사람을 한 명 이상 입력하십시오.</translation>
+    </message>
+    <message>
+        <source>You can save your changes to the scheduled message or discard them.</source>
+        <translation>예약된 메시지의 변경 사항을 저장하거나 폐기할 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>You can save this message as a draft or discard your changes.</source>
+        <translation>이 메시지를 임시 보관함으로 저장하거나 변경 사항을 폐기할 수 있습니다.</translation>
+    </message>
 </context>
 </TS>

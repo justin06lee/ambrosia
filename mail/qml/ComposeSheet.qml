@@ -96,7 +96,7 @@ Rectangle {
     function triggerSchedule(preset) {
         sendLaterMenuOpen = false;
         if (toField.text.trim() === "" && ccField.text.trim() === "" && bccField.text.trim() === "") {
-            sheet.errorText = "Enter at least one recipient.";
+            sheet.errorText = qsTr("Enter at least one recipient.");
             return;
         }
         if (preset === "custom") {
@@ -134,8 +134,8 @@ Rectangle {
 
     function scheduleAtEpoch(targetMs) {
         if (!Number.isFinite(targetMs) || targetMs <= Date.now()) {
-            sendLaterPicker.validationError = "Choose a future date and time.";
-            sheet.errorText = "Choose a future date and time.";
+            sendLaterPicker.validationError = qsTr("Choose a future date and time.");
+            sheet.errorText = qsTr("Choose a future date and time.");
             return false;
         }
         sheet.customScheduleOpen = false;
@@ -278,7 +278,7 @@ Rectangle {
     function sendNow() {
         sheet.sendLaterMenuOpen = false;
         if (toField.text.trim() === "" && ccField.text.trim() === "" && bccField.text.trim() === "") {
-            sheet.errorText = "Enter at least one recipient.";
+            sheet.errorText = qsTr("Enter at least one recipient.");
             toField.forceActiveFocus();
             return;
         }
@@ -897,8 +897,8 @@ Rectangle {
                 Text {
                     width: parent.width
                     text: sheet.scheduledId !== ""
-                        ? "You can save your changes to the scheduled message or discard them."
-                        : "You can save this message as a draft or discard your changes."
+                        ? qsTr("You can save your changes to the scheduled message or discard them.")
+                        : qsTr("You can save this message as a draft or discard your changes.")
                     wrapMode: Text.WordWrap
                     font.family: Theme.uiFont; font.pixelSize: 12
                     color: Look.secondary; renderType: Text.NativeRendering

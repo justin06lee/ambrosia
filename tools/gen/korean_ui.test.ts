@@ -3751,4 +3751,33 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(reg).not.toContain('u" at "_s');
         expect(reg).toContain('QCoreApplication::translate("Ambrosia", "%1 at %2")');
     });
+
+    test("Round AJU: Mail MailWindow/RemindMeSheet/ComposeSheet localize toasts & scheduled/reminder dates with Qt.locale()", () => {
+        const mw = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mw).not.toContain("Qt.formatDate(");
+        expect(mw).not.toContain("Qt.formatTime(");
+        expect(mw).not.toContain('= "Choose a future date and time."');
+        expect(mw).not.toContain('"Scheduled for "');
+        expect(mw).not.toContain('"Reminder set: "');
+        expect(mw).not.toContain('= "Couldn’t save reminder."');
+        expect(mw).not.toContain('"Tonight at 21:00"');
+        expect(mw).not.toContain('"Tomorrow at 08:00"');
+        expect(mw).not.toContain('"Next Monday at 8:00 AM"');
+        expect(mw).not.toContain('= "Message saved to Drafts for later delivery"');
+        expect(mw).not.toContain('"Sent via "');
+        expect(mw).not.toContain('? "Imported 1 message"');
+        expect(mw).toContain("function localeTime(d)");
+        expect(mw).toContain("function localeMonthDayTime(d)");
+        expect(mw).toContain('qsTr("Scheduled for %1")');
+        expect(mw).toContain('qsTr("Reminder set: %1")');
+        expect(mw).toContain('qsTr("Imported %1 messages")');
+
+        const rm = readFileSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), "utf8");
+        expect(rm).not.toContain('validationError = "Choose a future date and time."');
+        expect(rm).toContain('validationError = qsTr("Choose a future date and time.")');
+
+        const cs = readFileSync(join(ROOT, "mail/qml/ComposeSheet.qml"), "utf8");
+        expect(cs).not.toContain('validationError = "Choose a future date and time."');
+        expect(cs).toContain('validationError = qsTr("Choose a future date and time.")');
+    });
 });
