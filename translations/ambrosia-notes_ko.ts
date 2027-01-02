@@ -944,5 +944,41 @@
       <source>Couldn’t remove folder “%1”. Check folder permissions.</source>
       <translation>‘%1’ 폴더를 제거할 수 없습니다. 폴더 권한을 확인하십시오.</translation>
     </message>
+    <message>
+      <source>Note changed while sketching; sketch was not inserted.</source>
+      <translation>스케치하는 동안 메모가 변경되어 스케치가 삽입되지 않았습니다.</translation>
+    </message>
+    <message>
+      <source>Draw something before inserting the sketch.</source>
+      <translation>스케치를 삽입하기 전에 무언가를 그리십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t save sketch. Check that the Notes folder is writable.</source>
+      <translation>스케치를 저장할 수 없습니다. 메모 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>1 file could not be imported.</source>
+      <translation>파일 1개를 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>%1 files could not be imported.</source>
+      <translation>파일 %1개를 가져올 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>couldn’t read file</source>
+      <translation>파일을 읽을 수 없음</translation>
+    </message>
+    <message>
+      <source>couldn't create folder “%1”</source>
+      <translation>‘%1’ 폴더를 생성할 수 없음</translation>
+    </message>
+    <message>
+      <source>Imported Note</source>
+      <translation>가져온 메모</translation>
+    </message>
+    <message>
+      <source>couldn't save note</source>
+      <translation>메모를 저장할 수 없음</translation>
+    </message>
 </context>
 </TS>

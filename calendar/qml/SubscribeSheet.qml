@@ -89,7 +89,7 @@ Item {
         if (raw === "" || checking) return;
         const normalized = raw.replace(/^webcals?:\/\//i, "https://");
         if (!/^https?:\/\/[^\s]+$/i.test(normalized)) {
-            errorText = "Enter an http://, https://, or webcal:// URL.";
+            errorText = qsTr("Enter an http://, https://, or webcal:// URL.");
             return;
         }
         abortPending();
@@ -102,7 +102,7 @@ Item {
         } catch (e) {
             activeXhr = null;
             checking = false;
-            errorText = "Invalid calendar subscription URL.";
+            errorText = qsTr("Invalid calendar subscription URL.");
             return;
         }
         if (authUser)
@@ -121,21 +121,21 @@ Item {
             } else if ((xhr.status === 401 || xhr.status === 403) && sheet.window && sheet.window.askAuth) {
                 const host = hostLabel(normalized);
                 sheet.window.askAuth(
-                    "Authentication failed for calendar",
-                    "“" + host + "” rejected your login or password.",
+                    qsTr("Authentication failed for calendar"),
+                    qsTr("“%1” rejected your login or password.").arg(host),
                     (u, p) => sheet.subscribe(u, p)
                 );
             } else if (body.length > (16 << 20)) {
-                errorText = "Calendar feed is too large.";
+                errorText = qsTr("Calendar feed is too large.");
             } else {
-                errorText = "Unable to read calendar feed from URL.";
+                errorText = qsTr("Unable to read calendar feed from URL.");
             }
         };
         xhr.onerror = function() {
             if (sheet.activeXhr !== xhr) return;
             sheet.activeXhr = null;
             checking = false;
-            errorText = "Unable to reach calendar server.";
+            errorText = qsTr("Unable to reach calendar server.");
         };
         xhr.send();
     }
@@ -275,16 +275,21 @@ Item {
             }
         }
 
-        // Status / error text: x=100, y=87.5
+        // Status / error text: x=100, y=87.5 in matchNib; full left width when live error is shown
         Text {
             visible: sheet.checking || sheet.errorText !== ""
-            anchors.left: parent.left; anchors.leftMargin: 100; y: 87.5; width: 230
+            anchors.left: parent.left
+            anchors.leftMargin: (!sheet.matchNib && sheet.errorText !== "") ? 20 : 100
+            y: (!sheet.matchNib && sheet.errorText !== "") ? 88 : 87.5
+            width: (!sheet.matchNib && sheet.errorText !== "") ? 309 : 230
+            wrapMode: (!sheet.matchNib && sheet.errorText !== "") ? Text.WordWrap : Text.NoWrap
+            maximumLineCount: (!sheet.matchNib && sheet.errorText !== "") ? 2 : 1
             elide: Text.ElideRight
             text: sheet.checking ? (sheet.matchNib ? "Checking URL..." : qsTr("Checking URL…")) : sheet.errorText
             textFormat: Text.PlainText
             font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.variableAxes: ({ opsz: 13 })
+            font.pixelSize: (!sheet.matchNib && sheet.errorText !== "") ? 11 : 13
+            font.variableAxes: ({ opsz: (!sheet.matchNib && sheet.errorText !== "") ? 11 : 13 })
             color: sheet.errorText !== "" ? "#ff453a" : sheet.ink
             renderType: Text.NativeRendering
         }

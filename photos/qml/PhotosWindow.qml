@@ -2077,19 +2077,19 @@ Window {
                         if (index >= 0 && index < albums.length) {
                             const ok = Library.addToAlbum(albums[index].id, paths);
                             if (ok === false) {
-                                collectionPickerSheet.errorText = "Couldn't add photos to the album.";
+                                collectionPickerSheet.errorText = qsTr("Couldn't add photos to the album.");
                                 return;
                             }
                             collectionPickerOverlay.visible = false;
                         } else {
                             const clean = String(name || "").trim();
                             if (clean === "") {
-                                collectionPickerSheet.errorText = "Enter a name for the new album.";
+                                collectionPickerSheet.errorText = qsTr("Enter a name for the new album.");
                                 return;
                             }
                             const madeId = Library.newAlbum(clean, paths);
                             if (!madeId || String(madeId) === "") {
-                                collectionPickerSheet.errorText = "Couldn't create the new album.";
+                                collectionPickerSheet.errorText = qsTr("Couldn't create the new album.");
                                 return;
                             }
                             collectionPickerOverlay.visible = false;

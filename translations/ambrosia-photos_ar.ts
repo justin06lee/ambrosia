@@ -1638,5 +1638,13 @@
     <source>Path:</source>
     <translation>المسار:</translation>
   </message>
+  <message>
+    <source>Couldn't add photos to the album.</source>
+    <translation>تعذرت إضافة الصور إلى الألبوم.</translation>
+  </message>
+  <message>
+    <source>Couldn't create the new album.</source>
+    <translation>تعذر إنشاء الألبوم الجديد.</translation>
+  </message>
 </context>
 </TS>

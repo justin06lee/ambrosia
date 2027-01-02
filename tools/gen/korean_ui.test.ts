@@ -4670,4 +4670,64 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(mailAr).toContain(`<source>${key}</source>`);
         }
     });
+
+    test("Round AKP: Notes sketch & import errors, Photos album picker errors & Calendar SubscribeSheet auth/errors localize in KO and AR", () => {
+        const notePane = readFileSync(join(ROOT, "notes/qml/NotePane.qml"), "utf8");
+        const notesWin = readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8");
+        const photosWin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        const subSheet = readFileSync(join(ROOT, "calendar/qml/SubscribeSheet.qml"), "utf8");
+        const notesKo = readFileSync(join(ROOT, "translations/ambrosia-notes_ko.ts"), "utf8");
+        const notesAr = readFileSync(join(ROOT, "translations/ambrosia-notes_ar.ts"), "utf8");
+        const photosKo = readFileSync(join(ROOT, "translations/ambrosia-photos_ko.ts"), "utf8");
+        const photosAr = readFileSync(join(ROOT, "translations/ambrosia-photos_ar.ts"), "utf8");
+        const calKo = readFileSync(join(ROOT, "translations/ambrosia-calendar_ko.ts"), "utf8");
+        const calAr = readFileSync(join(ROOT, "translations/ambrosia-calendar_ar.ts"), "utf8");
+
+        for (const s of [
+            "Note changed while sketching; sketch was not inserted.",
+            "Draw something before inserting the sketch.",
+            "Couldn’t save sketch. Check that the Notes folder is writable.",
+        ]) {
+            expect(notePane).toContain(`qsTr("${s}")`);
+            expect(notesKo).toContain(`<source>${s}</source>`);
+            expect(notesAr).toContain(`<source>${s}</source>`);
+        }
+
+        for (const s of [
+            "1 file could not be imported.",
+            "%1 files could not be imported.",
+            "couldn’t read file",
+            "couldn't create folder “%1”",
+            "Imported Note",
+            "couldn't save note",
+        ]) {
+            expect(notesWin).toContain(`qsTr("${s}")`);
+            expect(notesKo).toContain(`<source>${s}</source>`);
+            expect(notesAr).toContain(`<source>${s}</source>`);
+        }
+
+        for (const s of [
+            "Couldn't add photos to the album.",
+            "Enter a name for the new album.",
+            "Couldn't create the new album.",
+        ]) {
+            expect(photosWin).toContain(`qsTr("${s}")`);
+            expect(photosKo).toContain(`<source>${s}</source>`);
+            expect(photosAr).toContain(`<source>${s}</source>`);
+        }
+
+        for (const s of [
+            "Enter an http://, https://, or webcal:// URL.",
+            "Invalid calendar subscription URL.",
+            "Authentication failed for calendar",
+            "“%1” rejected your login or password.",
+            "Calendar feed is too large.",
+            "Unable to read calendar feed from URL.",
+            "Unable to reach calendar server.",
+        ]) {
+            expect(subSheet).toContain(`qsTr("${s}")`);
+            expect(calKo).toContain(`<source>${s}</source>`);
+            expect(calAr).toContain(`<source>${s}</source>`);
+        }
+    });
 });

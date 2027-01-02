@@ -1638,5 +1638,13 @@
     <source>Path:</source>
     <translation>경로:</translation>
   </message>
+  <message>
+    <source>Couldn't add photos to the album.</source>
+    <translation>앨범에 사진을 추가할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Couldn't create the new album.</source>
+    <translation>새로운 앨범을 생성할 수 없습니다.</translation>
+  </message>
 </context>
 </TS>

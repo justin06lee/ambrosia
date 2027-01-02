@@ -944,5 +944,41 @@
       <source>Couldn’t remove folder “%1”. Check folder permissions.</source>
       <translation>تعذرت إزالة المجلد “%1”. تحقق من أذونات المجلد.</translation>
     </message>
+    <message>
+      <source>Note changed while sketching; sketch was not inserted.</source>
+      <translation>تغيّرت الملاحظة أثناء الرسم؛ لم يتم إدراج الرسم.</translation>
+    </message>
+    <message>
+      <source>Draw something before inserting the sketch.</source>
+      <translation>ارسم شيئًا قبل إدراج الرسم.</translation>
+    </message>
+    <message>
+      <source>Couldn’t save sketch. Check that the Notes folder is writable.</source>
+      <translation>تعذر حفظ الرسم. تحقق من أن مجلد الملاحظات قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>1 file could not be imported.</source>
+      <translation>تعذر استيراد ملف واحد.</translation>
+    </message>
+    <message>
+      <source>%1 files could not be imported.</source>
+      <translation>تعذر استيراد %1 من الملفات.</translation>
+    </message>
+    <message>
+      <source>couldn’t read file</source>
+      <translation>تعذرت قراءة الملف</translation>
+    </message>
+    <message>
+      <source>couldn't create folder “%1”</source>
+      <translation>تعذر إنشاء المجلد “%1”</translation>
+    </message>
+    <message>
+      <source>Imported Note</source>
+      <translation>ملاحظة مستوردة</translation>
+    </message>
+    <message>
+      <source>couldn't save note</source>
+      <translation>تعذر حفظ الملاحظة</translation>
+    </message>
 </context>
 </TS>
