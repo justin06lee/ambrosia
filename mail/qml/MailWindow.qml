@@ -331,10 +331,10 @@ Window {
         // keep the banner visible until the user explicitly chooses Ignore.
         if (lower.startsWith("mailto:")) {
             openMailto(target);
-            showToast("Unsubscribe draft opened");
+            showToast(qsTr("Unsubscribe draft opened"));
         } else if (lower.startsWith("https://") || lower.startsWith("http://")) {
             if (App.openExternalUrl(target))
-                showToast("Opened unsubscribe page");
+                showToast(qsTr("Opened unsubscribe page"));
         }
     }
 

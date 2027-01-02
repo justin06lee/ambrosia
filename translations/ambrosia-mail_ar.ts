@@ -1324,5 +1324,13 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>You can save this message as a draft or discard your changes.</source>
         <translation>يمكنك حفظ هذه الرسالة كمسودة أو تجاهل التغييرات.</translation>
     </message>
+    <message>
+        <source>Unsubscribe draft opened</source>
+        <translation>تم فتح مسودة إلغاء الاشتراك</translation>
+    </message>
+    <message>
+        <source>Opened unsubscribe page</source>
+        <translation>تم فتح صفحة إلغاء الاشتراك</translation>
+    </message>
 </context>
 </TS>

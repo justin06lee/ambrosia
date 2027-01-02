@@ -1631,5 +1631,37 @@
         <source>Enter a new password.</source>
         <translation>أدخل كلمة سر جديدة.</translation>
     </message>
+    <message>
+        <source>Creating “%1”</source>
+        <translation>جارٍ إنشاء «%1»</translation>
+    </message>
+    <message>
+        <source>Running First Aid on “%1” (%2)</source>
+        <translation>جارٍ تشغيل الإسعاف الأولي على «%1» (%2)</translation>
+    </message>
+    <message>
+        <source>Encrypting “%1”</source>
+        <translation>جارٍ تشفير «%1»</translation>
+    </message>
+    <message>
+        <source>Erasing “%1” (%2) with LUKS2 encryption (%3).</source>
+        <translation>جارٍ مسح «%1» (%2) بتشفير LUKS2 (%3).</translation>
+    </message>
+    <message>
+        <source>Changing password for “%1”</source>
+        <translation>جارٍ تغيير كلمة السر لـ «%1»</translation>
+    </message>
+    <message>
+        <source>Updating LUKS passphrase for “%1” (%2)…</source>
+        <translation>جارٍ تحديث عبارة مرور LUKS لـ «%1» (%2)…</translation>
+    </message>
+    <message>
+        <source>Resizing “%1”</source>
+        <translation>جارٍ تغيير حجم «%1»</translation>
+    </message>
+    <message>
+        <source>Restoring from %1 to “%2”.</source>
+        <translation>جارٍ الاستعادة من %1 إلى «%2».</translation>
+    </message>
 </context>
 </TS>
