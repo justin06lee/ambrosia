@@ -296,6 +296,17 @@ Window {
         return n;
     }
 
+    function localizeFocusMode(mode) {
+        const m = String(mode || "");
+        switch (m) {
+        case "Do Not Disturb": return qsTr("Do Not Disturb");
+        case "Work": return qsTr("Work");
+        case "Personal": return qsTr("Personal");
+        case "Sleep": return qsTr("Sleep");
+        case "Reduce Interruptions": return qsTr("Reduce Interruptions");
+        default: return m;
+        }
+    }
     property bool focusFilterOverrideOff: false
     // Focus Filter is OFF by default until the user configures Prefs.focusFilterFocusMode
     // in Mail Settings. Never silently hides messages during Do Not Disturb or unconfigured Focuses.
@@ -1978,8 +1989,8 @@ Window {
                 height: visible ? 44 : 0
                 dark: Look.dark
                 labelText: win.focusFilterActive
-                    ? qsTr("Filtered by Focus: %1").arg(App.focusMode)
-                    : qsTr("Focus (%1) filter is off").arg(App.focusMode)
+                    ? qsTr("Filtered by Focus: %1").arg(win.localizeFocusMode(App.focusMode))
+                    : qsTr("Focus (%1) filter is off").arg(win.localizeFocusMode(App.focusMode))
                 buttonLabel: win.focusFilterActive ? qsTr("Turn Off") : qsTr("Turn On")
                 onActionClicked: win.focusFilterOverrideOff = !win.focusFilterOverrideOff
             }

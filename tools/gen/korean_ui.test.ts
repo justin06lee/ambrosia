@@ -4295,4 +4295,19 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(amTs).toContain("<source>Process:</source>");
         }
     });
+
+    test("Round AKH: Mail Focus filter badge localizes App.focusMode while preserving canonical Prefs matching", () => {
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailWin).toContain("function localizeFocusMode(mode)");
+        expect(mailWin).toContain("App.focusMode === Prefs.focusFilterFocusMode");
+        expect(mailWin).toContain('qsTr("Filtered by Focus: %1").arg(win.localizeFocusMode(App.focusMode))');
+        expect(mailWin).toContain('qsTr("Focus (%1) filter is off").arg(win.localizeFocusMode(App.focusMode))');
+        for (const mode of ["Do Not Disturb", "Work", "Personal", "Sleep", "Reduce Interruptions"]) {
+            expect(mailWin).toContain(`case "${mode}": return qsTr("${mode}");`);
+            for (const lang of ["ko", "ar"]) {
+                const mailTs = readFileSync(join(ROOT, `translations/ambrosia-mail_${lang}.ts`), "utf8");
+                expect(mailTs).toContain(`<source>${mode}</source>`);
+            }
+        }
+    });
 });
