@@ -213,7 +213,7 @@ QtObject {
         const title = Logic.titleOf(window.open);
         Printing.show({
             title: title,
-            accessoryTitle: "Notes",
+            accessoryTitle: qsTr("Notes"),
             accessory: notesPrintAccessory,
             initialOptions: { printHeaderFooter: true, rewrapToFit: true },
             make: (file, size, opts) => hands.exportPdf(file, title, size, opts || ({})),

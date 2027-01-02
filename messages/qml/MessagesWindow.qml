@@ -414,11 +414,11 @@ Window {
     }
     property string pendingTranscript: ""
     function formatTranscript(title, msgs) {
-        const lines = ["Conversation: " + title, ""];
+        const lines = [qsTr("Conversation: %1").arg(title), ""];
         for (const m of (msgs || [])) {
             const text = String(m.text || "").trim();
             if (!text) continue;
-            const who = m.isFromMe ? "Me" : (m.senderName || m.sender || title);
+            const who = m.isFromMe ? qsTr("Me") : (m.senderName || m.sender || title);
             const when = m.dateLabel ? (" [" + m.dateLabel + "]") : "";
             lines.push(who + when + ": " + text);
         }

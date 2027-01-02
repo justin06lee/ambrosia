@@ -1332,5 +1332,9 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>Opened unsubscribe page</source>
         <translation>구독 취소 페이지가 열림</translation>
     </message>
+    <message>
+        <source>Couldn’t move all messages to Trash; custom mailbox was kept.</source>
+        <translation>모든 메시지를 휴지통으로 이동할 수 없어 사용자 지정 메일 상자가 유지되었습니다.</translation>
+    </message>
 </context>
 </TS>

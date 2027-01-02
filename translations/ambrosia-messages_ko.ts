@@ -716,5 +716,13 @@
         <source>📷 Photo</source>
         <translation>📷 사진</translation>
     </message>
+    <message>
+        <source>Conversation: %1</source>
+        <translation>대화: %1</translation>
+    </message>
+    <message>
+        <source>Me</source>
+        <translation>나</translation>
+    </message>
 </context>
 </TS>

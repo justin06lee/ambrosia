@@ -589,7 +589,7 @@ Window {
         }
         if (!unsaved && !alreadyWritten && !Store.write(row.folder, row.id, Logic.serialize(toStore))) {
             console.warn("Notes: couldn’t write", key);
-            reportSaveError("Couldn’t save note. Check that the Notes folder is writable.");
+            reportSaveError(qsTr("Couldn’t save note. Check that the Notes folder is writable."));
             return false;
         }
         const made = makeRow(row.folder, row.id, toStore);
@@ -1019,7 +1019,7 @@ Window {
                 const restored = Object.assign({}, note, { deleted: 0, from: "", pinned: Boolean(entry.wasPinned) });
                 const back = { folder: target, id: freeId(target, row.id) };
                 if (!keep(back, restored, false)) {
-                    reportSaveError("Couldn’t undo delete into “" + target + "”. The note remains in Recently Deleted.");
+                    reportSaveError(qsTr("Couldn’t undo delete into “%1”. The note remains in Recently Deleted.").arg(target));
                     return "refused";
                 }
                 if (!Store.remove(row.folder, row.id))
@@ -1138,7 +1138,7 @@ Window {
             const trashed = Object.assign({}, note, { deleted: Date.now(), from: origFolder, pinned: false });
             trashRow = { folder: Logic.deleted, id: freeId(Logic.deleted, row.id) };
             if (!keep(trashRow, trashed, false)) {
-                reportSaveError("Couldn’t move note to Recently Deleted. The original note was kept.");
+                reportSaveError(qsTr("Couldn’t move note to Recently Deleted. The original note was kept."));
                 return "";
             }
             trashKey = keyOf(trashRow.folder, trashRow.id);
@@ -1148,7 +1148,7 @@ Window {
                 Store.remove(trashRow.folder, trashRow.id);
                 rows = rows.filter(entry => entry.key !== trashKey);
             }
-            reportSaveError("Couldn’t delete note. Check that the folder is writable.");
+            reportSaveError(qsTr("Couldn’t delete note. Check that the folder is writable."));
             return "";
         }
         if (own)
@@ -1196,7 +1196,7 @@ Window {
         const back = { folder: target, id: freeId(target, row.id) };
         // Write into destination folder BEFORE removing from Recently Deleted.
         if (!keep(back, restored, false)) {
-            reportSaveError("Couldn’t recover note to “" + target + "”. It remains in Recently Deleted.");
+            reportSaveError(qsTr("Couldn’t recover note to “%1”. It remains in Recently Deleted.").arg(target));
             return;
         }
         Store.remove(row.folder, row.id);
@@ -1275,7 +1275,7 @@ Window {
                 delete rollback[movedKey];
                 unlockedPasswords = rollback;
             }
-            reportSaveError("Couldn’t move note to “" + target + "”. The original note was kept.");
+            reportSaveError(qsTr("Couldn’t move note to “%1”. The original note was kept.").arg(target));
             return "";
         }
         if (!Store.remove(row.folder, row.id)) {
@@ -1286,7 +1286,7 @@ Window {
                 delete rollback[movedKey];
                 unlockedPasswords = rollback;
             }
-            reportSaveError("Couldn’t remove original note from “" + origFolder + "”. The move was rolled back.");
+            reportSaveError(qsTr("Couldn’t remove original note from “%1”. The move was rolled back.").arg(origFolder));
             return "";
         }
         if (pw) {
@@ -1339,7 +1339,7 @@ Window {
                 return;
             }
             if (!Store.createFolder(wanted)) {
-                reportSaveError("Couldn’t create folder “" + wanted + "”. Check that the Notes folder is writable.");
+                reportSaveError(qsTr("Couldn’t create folder “%1”. Check that the Notes folder is writable.").arg(wanted));
                 return;
             }
             folderNames = Array.from(Store.folders());
@@ -1390,7 +1390,7 @@ Window {
             }
             const full = parentKey + "/" + leaf;
             if (!Store.createFolder(full)) {
-                reportSaveError("Couldn’t create folder “" + leaf + "”. Check that the parent folder is writable.");
+                reportSaveError(qsTr("Couldn’t create folder “%1”. Check that the parent folder is writable.").arg(leaf));
                 return;
             }
             collapsedFolders = collapsedFolders.filter(k => k !== parentKey);
@@ -1402,7 +1402,7 @@ Window {
     function newSmartFolder() {
         endSearch();
         smartComposer.editingId = "";
-        smartComposer.folderName = "New Smart Folder";
+        smartComposer.folderName = qsTr("New Smart Folder");
         smartComposer.makeSmart = true;
         smartComposer.matchMode = "all";
         smartComposer.rules = [{ kind: "tags", value: "" }];
@@ -1416,7 +1416,7 @@ Window {
         smartComposer.editingId = "";
         smartComposer.folderName = clean.length > 0
             ? clean.map(t => t.charAt(0).toUpperCase() + t.slice(1)).join(" & ")
-            : "New Smart Folder";
+            : qsTr("New Smart Folder");
         smartComposer.makeSmart = true;
         smartComposer.matchMode = "all";
         smartComposer.rules = [{ kind: "tags", value: clean.join(", ") }];
@@ -1436,7 +1436,7 @@ Window {
         smartSheetOpen = true;
     }
     function saveSmartFolder(id, name, smart, matchMode, rules) {
-        const cleanName = String(name || "").trim() || "New Smart Folder";
+        const cleanName = String(name || "").trim() || qsTr("New Smart Folder");
         if (!smart) {
             const fault = Logic.nameFault(cleanName, folderNames);
             if (fault !== "") {
@@ -1446,7 +1446,7 @@ Window {
                 return;
             }
             if (!Store.createFolder(cleanName)) {
-                reportSaveError("Couldn’t create folder “" + cleanName + "”. Check that your Notes folder is writable.");
+                reportSaveError(qsTr("Couldn’t create folder “%1”. Check that your Notes folder is writable.").arg(cleanName));
                 return;
             }
             smartSheetOpen = false;
@@ -1462,7 +1462,7 @@ Window {
         const prev = smartFolders;
         const next = exists ? smartFolders.map(s => s.id === finalId ? entry : s) : smartFolders.concat([entry]);
         if (!Store.saveSmartFolders(next)) {
-            reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.");
+            reportSaveError(qsTr("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged."));
             smartFolders = prev;
             return;
         }
@@ -1475,7 +1475,7 @@ Window {
         const prev = smartFolders;
         const next = smartFolders.filter(s => s.id !== id);
         if (!Store.saveSmartFolders(next)) {
-            reportSaveError("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.");
+            reportSaveError(qsTr("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged."));
             smartFolders = prev;
             return;
         }
@@ -1500,7 +1500,7 @@ Window {
         for (const each of windows)
             each.flush();
         if (!Store.renameFolder(from, wanted)) {
-            reportSaveError("Couldn’t rename folder “" + from + "”. Check that the Notes folder is writable.");
+            reportSaveError(qsTr("Couldn’t rename folder “%1”. Check that the Notes folder is writable.").arg(from));
             return;
         }
         const remapFolder = (f) => f === from ? wanted : (f.startsWith(from + "/") ? wanted + f.slice(from.length) : f);
@@ -1540,13 +1540,13 @@ Window {
         const go = () => {
             for (const row of inside) {
                 if (drop(row.key, false) === "") {
-                    reportSaveError("Couldn’t move all notes out of “" + Logic.folderLeaf(name) + "”; folder was kept.");
+                    reportSaveError(qsTr("Couldn’t move all notes out of “%1”; folder was kept.").arg(Logic.folderLeaf(name)));
                     return;
                 }
             }
             for (const dir of subdirs) {
                 if (!Store.removeFolder(dir))
-                    reportSaveError("Couldn’t remove folder “" + Logic.folderLeaf(dir) + "”. Check folder permissions.");
+                    reportSaveError(qsTr("Couldn’t remove folder “%1”. Check folder permissions.").arg(Logic.folderLeaf(dir)));
             }
             folderNames = Array.from(Store.folders());
             if (folder === name || folder.startsWith(name + "/"))

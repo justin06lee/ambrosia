@@ -139,7 +139,7 @@ Window {
         const id = "smb-" + Date.now() + "-" + Math.floor(Math.random() * 10000);
         const next = smartMailboxes.concat([{
             id: id,
-            name: String(name || "Smart Mailbox").trim(),
+            name: String(name || qsTr("Smart Mailbox")).trim(),
             matchMode: matchMode === "all" ? "all" : "any",
             rules: Array.isArray(rules) ? rules : [],
             includeTrash: Boolean(includeTrash),
@@ -152,7 +152,7 @@ Window {
     function updateSmartMailbox(id, name, matchMode, rules, includeTrash, includeSent) {
         const next = smartMailboxes.map(s => s.id === id ? ({
             id: id,
-            name: String(name || "Smart Mailbox").trim(),
+            name: String(name || qsTr("Smart Mailbox")).trim(),
             matchMode: matchMode === "all" ? "all" : "any",
             rules: Array.isArray(rules) ? rules : [],
             includeTrash: Boolean(includeTrash),
@@ -207,7 +207,7 @@ Window {
         for (let i = 0; i < msgs.length; ++i)
             MailStore.moveMessage(msgs[i].id, "trash");
         if (MailStore.filtered(key, "all", "", false).length > 0) {
-            reportSaveError("Couldn’t move all messages to Trash; custom mailbox was kept.");
+            reportSaveError(qsTr("Couldn’t move all messages to Trash; custom mailbox was kept."));
             return false;
         }
         saveCustomMailboxes(customMailboxes.filter(m => m.id !== id));
@@ -1141,12 +1141,12 @@ Window {
     function plainTextFor(m) {
         if (!m || !m.id) return "";
         const lines = [
-            "Subject: " + (m.subject || "(No Subject)"),
-            "From: " + (m.sender && m.from && m.sender !== m.from ? (m.sender + " <" + m.from + ">") : (m.from || m.sender || "")),
+            qsTr("Subject:") + " " + (m.subject || qsTr("(No Subject)")),
+            qsTr("From:") + " " + (m.sender && m.from && m.sender !== m.from ? (m.sender + " <" + m.from + ">") : (m.from || m.sender || "")),
         ];
-        if (m.to) lines.push("To: " + m.to);
-        if (m.cc) lines.push("Cc: " + m.cc);
-        if (m.dateLabel) lines.push("Date: " + m.dateLabel);
+        if (m.to) lines.push(qsTr("To:") + " " + m.to);
+        if (m.cc) lines.push(qsTr("Cc:") + " " + m.cc);
+        if (m.dateLabel) lines.push(qsTr("Date:") + " " + m.dateLabel);
         lines.push("");
         lines.push(m.body || "");
         return lines.join("\n") + "\n";
@@ -1172,14 +1172,14 @@ Window {
                 const n = MailStore.importMboxFile(p, target);
                 importedCount += n;
                 if (n === 0 && firstErr === "")
-                    firstErr = String(MailStore.lastImportError || "No valid Mail messages were found.");
+                    firstErr = String(MailStore.lastImportError || qsTr("No valid Mail messages were found."));
             } else {
                 const id = MailStore.importEmlFile(p, target);
                 if (id !== "") {
                     lastId = id;
                     importedCount += 1;
                 } else if (firstErr === "") {
-                    firstErr = String(MailStore.lastImportError || "The message could not be imported.");
+                    firstErr = String(MailStore.lastImportError || qsTr("The message could not be imported."));
                 }
             }
         }

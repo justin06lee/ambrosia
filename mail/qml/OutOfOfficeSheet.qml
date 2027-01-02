@@ -52,8 +52,21 @@ Item {
     property date endDate: new Date(Date.now() + 7 * 86400000)
 
     function formatOofDate(d) {
-        const timePart = (typeof App !== "undefined" && App && App.hour24) ? "09:00" : "9:00 AM";
-        return (d.getMonth() + 1) + "/" + d.getDate() + "/" + d.getFullYear() + ",   " + timePart;
+        const loc = Qt.locale();
+        const name = String(loc.name || "").toLowerCase();
+        const h24 = (typeof App !== "undefined" && App && App.hour24);
+        const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9, 0, 0);
+        if (name.startsWith("ko")) {
+            const datePart = dt.getFullYear() + ". " + (dt.getMonth() + 1) + ". " + dt.getDate() + ".";
+            return datePart + " " + (h24 ? "09:00" : "오전 9:00");
+        }
+        if (name.startsWith("ar")) {
+            const datePart = loc.toString(dt, "d/M/yyyy");
+            const timePart = h24 ? loc.toString(dt, "HH:mm") : loc.toString(dt, "h:mm AP");
+            return datePart + "، " + timePart;
+        }
+        const timePart = h24 ? "09:00" : "9:00 AM";
+        return (dt.getMonth() + 1) + "/" + dt.getDate() + "/" + dt.getFullYear() + ",   " + timePart;
     }
     function stepOofDate(which, deltaDays) {
         if (which === "start") {

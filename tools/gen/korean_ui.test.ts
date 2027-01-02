@@ -4452,4 +4452,55 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AKL: Notes save alerts & print accessory, Preview Live Text toasts, Mail OOF/plainTextFor/alerts & Messages transcript localize cleanly", () => {
+        const notesWin = readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8");
+        expect(notesWin).not.toMatch(/reportSaveError\("Couldn’t/);
+        expect(notesWin).toContain('qsTr("New Smart Folder")');
+        expect(notesWin).toContain('qsTr("Couldn’t save note. Check that the Notes folder is writable.")');
+        expect(notesWin).toContain('qsTr("Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.")');
+
+        const notesEdit = readFileSync(join(ROOT, "notes/qml/Editing.qml"), "utf8");
+        expect(notesEdit).toContain('accessoryTitle: qsTr("Notes")');
+
+        const prevImg = readFileSync(join(ROOT, "preview-app/qml/ImageView.qml"), "utf8");
+        expect(prevImg).toContain('qsTr("Copied Subject")');
+        expect(prevImg).toContain('qsTr("Copied Live Text")');
+        expect(prevImg).toContain('qsTr("No text found in image")');
+
+        const oof = readFileSync(join(ROOT, "mail/qml/OutOfOfficeSheet.qml"), "utf8");
+        expect(oof).toContain("const loc = Qt.locale();");
+        expect(oof).toContain('if (name.startsWith("ko"))');
+        expect(oof).toContain("오전 9:00");
+        expect(oof).toContain('if (name.startsWith("ar"))');
+        expect(oof).toContain('loc.toString(dt, "h:mm AP")');
+
+        const mailWin = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mailWin).toContain('qsTr("Smart Mailbox")');
+        expect(mailWin).toContain('qsTr("Couldn’t move all messages to Trash; custom mailbox was kept.")');
+        expect(mailWin).toContain('qsTr("No valid Mail messages were found.")');
+        expect(mailWin).toContain('qsTr("The message could not be imported.")');
+        for (const label of ["Subject:", "From:", "To:", "Cc:", "Date:", "(No Subject)"]) {
+            expect(mailWin).toContain(`qsTr("${label}")`);
+        }
+
+        const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
+        expect(msgWin).toContain('qsTr("Conversation: %1").arg(title)');
+        expect(msgWin).toContain('qsTr("Me")');
+
+        for (const lang of ["ko", "ar"]) {
+            const notesTs = readFileSync(join(ROOT, `translations/ambrosia-notes_${lang}.ts`), "utf8");
+            expect(notesTs).toContain("<source>New Smart Folder</source>");
+            expect(notesTs).toContain("<source>Couldn’t save note. Check that the Notes folder is writable.</source>");
+            const prevTs = readFileSync(join(ROOT, `translations/ambrosia-preview_${lang}.ts`), "utf8");
+            for (const key of ["Copied Subject", "Copied Live Text", "No text found in image"]) {
+                expect(prevTs).toContain(`<source>${key}</source>`);
+            }
+            const mailTs = readFileSync(join(ROOT, `translations/ambrosia-mail_${lang}.ts`), "utf8");
+            expect(mailTs).toContain("<source>Couldn’t move all messages to Trash; custom mailbox was kept.</source>");
+            const msgTs = readFileSync(join(ROOT, `translations/ambrosia-messages_${lang}.ts`), "utf8");
+            expect(msgTs).toContain("<source>Conversation: %1</source>");
+            expect(msgTs).toContain("<source>Me</source>");
+        }
+    });
 });
