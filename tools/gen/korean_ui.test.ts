@@ -4005,4 +4005,68 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(files).not.toContain('Qt.locale("en_US")');
         expect(files).toContain('folder.count.toLocaleString(Qt.locale(), "f", 0)');
     });
+
+    test("Round AKC: Calendar buildPrintModel & makePrintPdf + Reminders custom weekday repeats localize cleanly in KO & AR", async () => {
+        const Cal = await import(join(ROOT, "calendar/qml/calendar.mjs"));
+        const cal = Cal.freshCalendar("home", "Home", Cal.blue, 0);
+        const now = new Date(2027, 0, 2, 9, 0, 0);
+        const allDayEv = Cal.freshEvent(now, "2027-01-02", "", 0);
+        allDayEv.allDay = true;
+        allDayEv.title = "Launch";
+        Cal.insert(cal, allDayEv);
+        const remLists = Cal.readReminders([{
+            id: "rlist",
+            name: "Tasks",
+            color: "#ff9f0a",
+            text: "BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VTODO\nUID:u1\nSUMMARY:Pay rent\nDUE:20270102T150000\nEND:VTODO\nEND:VCALENDAR\n",
+        }]);
+
+        // Default EN preserved when labels omitted
+        const enMonth = Cal.buildPrintModel("month", "2027-01-02", "2027-01-02", [cal], [], remLists, true, false, 0, false, false);
+        expect(enMonth.weekdays).toEqual(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+        const enDay = Cal.buildPrintModel("day", "2027-01-02", "2027-01-02", [cal], [], remLists, true, false, 0, false, false);
+        expect(enDay.sections[0].events.some((e: any) => e.timeRange === "All-day")).toBe(true);
+        expect(enDay.sections[0].events.some((e: any) => e.calendar === "Reminders")).toBe(true);
+
+        // Localized KO & AR print models
+        const koLabels = {
+            weekdays: ["일", "월", "화", "수", "목", "금", "토"],
+            allDay: "하루 종일",
+            reminders: "미리 알림",
+            locale: { name: "ko_KR", monthName: (i: number) => `${i + 1}월` },
+        };
+        const koMonth = Cal.buildPrintModel("month", "2027-01-02", "2027-01-02", [cal], [], remLists, true, false, 0, false, false, "새 이벤트", koLabels);
+        expect(koMonth.weekdays).toEqual(["일", "월", "화", "수", "목", "금", "토"]);
+        expect(koMonth.title).toBe("2027년 1월");
+        const koDay = Cal.buildPrintModel("day", "2027-01-02", "2027-01-02", [cal], [], remLists, true, false, 0, false, false, "새 이벤트", koLabels);
+        expect(koDay.sections[0].heading).toBe("2027년 1월 2일");
+        expect(koDay.sections[0].events.some((e: any) => e.timeRange === "하루 종일")).toBe(true);
+        expect(koDay.sections[0].events.some((e: any) => e.calendar === "미리 알림")).toBe(true);
+
+        const arLabels = {
+            weekdays: ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+            allDay: "طوال اليوم",
+            reminders: "التذكيرات",
+            locale: { name: "ar_SA", monthName: (i: number) => i === 0 ? "يناير" : "" },
+        };
+        const arMonth = Cal.buildPrintModel("month", "2027-01-02", "2027-01-02", [cal], [], remLists, true, false, 0, false, false, "حدث جديد", arLabels);
+        expect(arMonth.weekdays).toEqual(["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]);
+        const arDay = Cal.buildPrintModel("day", "2027-01-02", "2027-01-02", [cal], [], remLists, true, false, 0, false, false, "حدث جديد", arLabels);
+        expect(arDay.sections[0].heading).toBe("2 يناير 2027");
+        expect(arDay.sections[0].events.some((e: any) => e.timeRange === "طوال اليوم")).toBe(true);
+        expect(arDay.sections[0].events.some((e: any) => e.calendar === "التذكيرات")).toBe(true);
+
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        expect(calWin).toContain('title: model.title || qsTr("Calendar")');
+        expect(calWin).toContain('allDay: qsTr("All-day")');
+        expect(calWin).toContain('reminders: qsTr("Reminders")');
+        const calCpp = readFileSync(join(ROOT, "calendar/src/app.cpp"), "utf8");
+        expect(calCpp).toContain("loc.dayName(7, QLocale::NarrowFormat)");
+
+        for (const rel of ["reminders/qml/ListPane.qml", "reminders/qml/ColumnsPane.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain('"Mon": qsTr("Mon")');
+            expect(src).toContain('s.slice(6).split(", ").map(tok => dayMap[tok] ?? tok).join(", ")');
+        }
+    });
 });

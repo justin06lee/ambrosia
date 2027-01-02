@@ -1475,9 +1475,15 @@ Window {
         App.exportArchive(win, "Calendar " + today, entries);
     }
     function printCurrent() {
-        const model = Logic.buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, Prefs.doneReminders, firstWeekday, App.hour24, Prefs.weekNumbers, qsTr("New Event"));
+        const printLabels = {
+            weekdays: [qsTr("Sun"), qsTr("Mon"), qsTr("Tue"), qsTr("Wed"), qsTr("Thu"), qsTr("Fri"), qsTr("Sat")],
+            allDay: qsTr("All-day"),
+            reminders: qsTr("Reminders"),
+            locale: Qt.locale(),
+        };
+        const model = Logic.buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, Prefs.doneReminders, firstWeekday, App.hour24, Prefs.weekNumbers, qsTr("New Event"), printLabels);
         Printing.show({
-            title: model.title || "Calendar",
+            title: model.title || qsTr("Calendar"),
             pdf: true,
             make: (file, size) => App.makePrintPdf(model, file, size)
         }, win);

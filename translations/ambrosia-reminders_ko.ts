@@ -718,5 +718,33 @@ You can make regular lists into Smart Lists. Select the list, then choose File &
       <source>In an Hour</source>
       <translation>1시간 후</translation>
     </message>
+    <message>
+      <source>Sun</source>
+      <translation>일</translation>
+    </message>
+    <message>
+      <source>Mon</source>
+      <translation>월</translation>
+    </message>
+    <message>
+      <source>Tue</source>
+      <translation>화</translation>
+    </message>
+    <message>
+      <source>Wed</source>
+      <translation>수</translation>
+    </message>
+    <message>
+      <source>Thu</source>
+      <translation>목</translation>
+    </message>
+    <message>
+      <source>Fri</source>
+      <translation>금</translation>
+    </message>
+    <message>
+      <source>Sat</source>
+      <translation>토</translation>
+    </message>
 </context>
 </TS>

@@ -841,5 +841,41 @@
       <source>%1 at %2</source>
       <translation>%1 %2</translation>
     </message>
+    <message>
+      <source>Sun</source>
+      <translation>일</translation>
+    </message>
+    <message>
+      <source>Mon</source>
+      <translation>월</translation>
+    </message>
+    <message>
+      <source>Tue</source>
+      <translation>화</translation>
+    </message>
+    <message>
+      <source>Wed</source>
+      <translation>수</translation>
+    </message>
+    <message>
+      <source>Thu</source>
+      <translation>목</translation>
+    </message>
+    <message>
+      <source>Fri</source>
+      <translation>금</translation>
+    </message>
+    <message>
+      <source>Sat</source>
+      <translation>토</translation>
+    </message>
+    <message>
+      <source>All-day</source>
+      <translation>하루 종일</translation>
+    </message>
+    <message>
+      <source>Reminders</source>
+      <translation>미리 알림</translation>
+    </message>
 </context>
 </TS>
