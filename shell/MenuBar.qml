@@ -935,18 +935,17 @@ PanelWindow {
     }
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
-    readonly property string clockDatePart: ((Settings.clockWeekday ? "ddd " : "") + (Settings.clockDate ? "MMM d" : "")).trim()
-    readonly property string clockFormat: {
-        const time = (Settings.clock24 ? "HH:mm" : "h:mm") + (Settings.clockSeconds ? ":ss" : "")
-            + (!Settings.clock24 && Settings.clockAmPm ? "\u202FAP" : "");
-        return clockDatePart === "" ? time : clockDatePart + "  " + time;
-    }
     readonly property string clockDisplayText: {
-        const loc = Qt.locale();
-        if (Settings.clockAnalog)
-            return clockDatePart === "" ? "" : loc.toString(clock.date, clockDatePart);
-        const formatted = loc.toString(clock.date, clockFormat);
-        if (Settings.clockFlash && (clock.date.getSeconds() % 2 === 1))
+        const formatted = Tr.formatMenuBarClock(
+            clock.date,
+            Settings.clock24,
+            Settings.clockSeconds,
+            Settings.clockAmPm,
+            Settings.clockWeekday,
+            Settings.clockDate,
+            Settings.clockAnalog
+        );
+        if (!Settings.clockAnalog && Settings.clockFlash && (clock.date.getSeconds() % 2 === 1))
             return formatted.replace(/:/g, "\u2008");
         return formatted;
     }
@@ -1490,7 +1489,7 @@ PanelWindow {
             onRightPressed: {
                 const items = [
                     { text: Tr.t("Do Not Disturb"), checked: Settings.doNotDisturb, action: () => { Settings.doNotDisturb = !Settings.doNotDisturb; if (!Settings.doNotDisturb) Settings.dndUntil = 0; } },
-                    { text: Tr.t("Copy Date & Time"), action: () => Session.copyText(Qt.formatDateTime(clock.date, bar.clockFormat)) },
+                    { text: Tr.t("Copy Date & Time"), action: () => Session.copyText(Tr.formatMenuBarClock(clock.date, Settings.clock24, Settings.clockSeconds, Settings.clockAmPm, Settings.clockWeekday, Settings.clockDate, false)) },
                     { separator: true },
                     { text: Tr.t("Analog Clock"), checked: Settings.clockAnalog, action: () => { Settings.clockAnalog = !Settings.clockAnalog; } },
                     { text: Tr.t("Show Seconds"), checked: Settings.clockSeconds, enabled: !Settings.clockAnalog, action: () => { Settings.clockSeconds = !Settings.clockSeconds; } },

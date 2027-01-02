@@ -3780,4 +3780,31 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(cs).not.toContain('validationError = "Choose a future date and time."');
         expect(cs).toContain('validationError = qsTr("Choose a future date and time.")');
     });
+
+    test("Round AJV: Shell Tr.qml provides locale-aware date/time formatters wired into MenuBar, ControlCenter, NotificationCenter, StatusPopover & NotificationCard", () => {
+        const tr = readFileSync(join(ROOT, "shell/Tr.qml"), "utf8");
+        expect(tr).toContain("function formatTime(");
+        expect(tr).toContain("function formatShortDate(");
+        expect(tr).toContain("function formatMenuBarDate(");
+        expect(tr).toContain("function formatMenuBarClock(");
+        expect(tr).toContain('"M월 d일 (ddd)"');
+        expect(tr).toContain('"ddd d MMM"');
+        expect(tr).toContain('"AP " + hm');
+
+        for (const rel of [
+            "shell/MenuBar.qml",
+            "shell/ControlCenter.qml",
+            "shell/NotificationCenter.qml",
+            "shell/StatusPopover.qml",
+            "shell/NotificationCard.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must not use C-locale Qt.format*`).not.toMatch(/Qt\.format(?:Time|Date|DateTime)\(/);
+        }
+        expect(readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8")).toContain("Tr.formatMenuBarClock(");
+        expect(readFileSync(join(ROOT, "shell/ControlCenter.qml"), "utf8")).toContain("Tr.formatTime(Settings.dndUntil");
+        expect(readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8")).toContain("Tr.formatTime(Settings.dndUntil");
+        expect(readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8")).toContain("Tr.formatTime(ms");
+        expect(readFileSync(join(ROOT, "shell/NotificationCard.qml"), "utf8")).toContain("Tr.formatShortDate(then)");
+    });
 });
