@@ -255,9 +255,10 @@ export function formatDigitalTime(hour, minute, clock24 = false, tr = null) {
     const m = String(Math.max(0, Math.min(59, Math.floor(Number(minute) || 0)))).padStart(2, "0");
     if (clock24)
         return `${String(h).padStart(2, "0")}:${m}`;
-    const suffix = h >= 12 ? trText(tr, "PM") : trText(tr, "AM");
+    const period = h >= 12 ? trText(tr, "PM") : trText(tr, "AM");
     const h12 = h % 12 === 0 ? 12 : h % 12;
-    return `${h12}:${m} ${suffix}`;
+    const isKo = Boolean(tr && (tr.isKorean || trText(tr, "AM") === "오전"));
+    return isKo ? `${period} ${h12}:${m}` : `${h12}:${m} ${period}`;
 }
 
 export function worldClocksFor(now, cities = DEFAULT_CITIES, localTz = undefined, tr = null) {

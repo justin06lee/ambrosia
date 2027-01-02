@@ -3567,7 +3567,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const mailKo = NcMail.parseInboxSummary(mailRaw, 3, now, false, trKo);
         expect(mailKo.items[0].sender).toBe(ko["Unknown"]);
         expect(mailKo.items[0].subject).toBe(ko["(No Subject)"]);
-        expect(mailKo.items[0].when).toBe(`9:15 ${ko["AM"]}`);
+        expect(mailKo.items[0].when).toBe(`${ko["AM"]} 9:15`);
         expect(mailKo.items[1].when).toBe(ko["Yesterday"]);
         expect(mailKo.items[2].when).toBe("1월 5일");
         const mailAr = NcMail.parseInboxSummary(mailRaw, 3, now, false, trAr);
@@ -3581,7 +3581,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const notesKo = NcNotes.parseRecentNotes(notesRaw, 3, now, false, trKo);
         expect(notesKo[0].folder).toBe(ko["Notes"]);
         expect(notesKo[0].snippet).toBe(ko["Locked"]);
-        expect(notesKo[0].when).toBe(`9:15 ${ko["AM"]}`);
+        expect(notesKo[0].when).toBe(`${ko["AM"]} 9:15`);
         expect(notesKo[1].when).toBe(ko["Yesterday"]);
         expect(notesKo[2].when).toBe("1월 5일");
         const notesAr = NcNotes.parseRecentNotes(notesRaw, 3, now, false, trAr);
@@ -3634,7 +3634,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(NcClock.formatHourDelta(60, trKo)).toBe("+1시간");
         expect(NcClock.formatHourDelta(-540, trKo)).toBe("-9시간");
         expect(NcClock.formatHourDelta(540, trAr)).toBe("+9 س");
-        expect(NcClock.formatDigitalTime(9, 5, false, trKo)).toBe(`9:05 ${ko["AM"]}`);
+        expect(NcClock.formatDigitalTime(9, 5, false, trKo)).toBe(`${ko["AM"]} 9:05`);
         expect(NcClock.formatDigitalTime(15, 5, false, trAr)).toBe(`3:05 ${ar["PM"]}`);
         const clocks = NcClock.worldClocksFor(new Date("2027-01-01T12:00:00Z"), NcClock.resolveCities(["CUP", "SEL"]), "UTC", trKo);
         expect(clocks[0].label).toBe("CUP");
@@ -3851,5 +3851,100 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src).toContain("yyyy년 M월 d일 AP h:mm");
             expect(src).toContain("d MMM yyyy، h:mm\\u202FAP");
         }
+    });
+
+    test("Round AJY: Notification Center Calendar, Reminders, Mail, Notes, World Clock & Weather localize AM/PM with Korean prefix order", async () => {
+        const nc = readFileSync(join(ROOT, "shell/NotificationCenter.qml"), "utf8");
+        expect(nc).toContain("NcCal.parseDueReminders(chunks, nc.todayIso(), Settings.clock24, Tr)");
+
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        const mkTr = (dict: Record<string, string>, isKorean = false) => ({
+            isKorean,
+            t: (s: string) => dict[s] ?? s,
+            fmt: (s: string, ...args: unknown[]) => {
+                let out = dict[s] ?? s;
+                for (let i = 0; i < args.length; i++) out = out.replace("%" + (i + 1), String(args[i]));
+                return out;
+            },
+        });
+        const trKo = mkTr(ko, true);
+        const trAr = mkTr(ar, false);
+
+        const NcCal = await import(join(ROOT, "shell/nc_calendar.mjs"));
+        expect(NcCal.formatClock12("09:05")).toBe("9:05 AM");
+        expect(NcCal.formatClock12("15:30")).toBe("3:30 PM");
+        expect(NcCal.formatClock12("09:05", trKo)).toBe("오전 9:05");
+        expect(NcCal.formatClock12("15:30", trKo)).toBe("오후 3:30");
+        expect(NcCal.formatClock12("09:05", trAr)).toBe("9:05 ص");
+        expect(NcCal.formatClock12("15:30", trAr)).toBe("3:30 م");
+
+        const remIcs = [
+            "BEGIN:VCALENDAR",
+            "BEGIN:VTODO",
+            "UID:r1",
+            "SUMMARY:",
+            "DUE;VALUE=DATE:20270101",
+            "END:VTODO",
+            "BEGIN:VTODO",
+            "UID:r2",
+            "SUMMARY:Dentist",
+            "DUE:20270102T143000",
+            "END:VTODO",
+            "BEGIN:VTODO",
+            "UID:r3",
+            "SUMMARY:Groceries",
+            "DUE;VALUE=DATE:20270102",
+            "END:VTODO",
+            "END:VCALENDAR",
+        ].join("\n");
+        const remEn = NcCal.parseDueReminders([remIcs], "2027-01-02", false);
+        expect(remEn.map((r: any) => [r.title, r.timeLabel])).toEqual([
+            ["Reminder", "Overdue"],
+            ["Dentist", "2:30 PM"],
+            ["Groceries", "Today"],
+        ]);
+        const remKo = NcCal.parseDueReminders([remIcs], "2027-01-02", false, trKo);
+        expect(remKo.map((r: any) => [r.title, r.timeLabel])).toEqual([
+            [ko["Reminder"], ko["Overdue"]],
+            ["Dentist", "오후 2:30"],
+            ["Groceries", ko["Today"]],
+        ]);
+        const remAr = NcCal.parseDueReminders([remIcs], "2027-01-02", false, trAr);
+        expect(remAr.map((r: any) => [r.title, r.timeLabel])).toEqual([
+            [ar["Reminder"], ar["Overdue"]],
+            ["Dentist", "2:30 م"],
+            ["Groceries", ar["Today"]],
+        ]);
+
+        const NcWeather = await import(join(ROOT, "shell/nc_weather.mjs"));
+        const wttr = JSON.stringify({
+            current_condition: [{ temp_C: "12", weatherCode: "113", weatherDesc: [{ value: "Clear" }], localObsDateTime: "2027-01-02 10:00 AM" }],
+            nearest_area: [{ areaName: [{ value: "Seoul" }] }],
+            weather: [{
+                date: "2027-01-02", maxtempC: "15", mintempC: "5",
+                astronomy: [{ sunrise: "07:45 AM", sunset: "05:26 PM" }],
+                hourly: [{ time: "900", tempC: "10", weatherCode: "113" }, { time: "1500", tempC: "15", weatherCode: "113" }],
+            }],
+        });
+        const wEn = NcWeather.parseWttrJson(wttr, false, false);
+        expect(wEn?.sunrise).toBe("07:45 AM");
+        expect(wEn?.sunset).toBe("05:26 PM");
+        expect(wEn?.hourly[0]?.label).toBe("9AM");
+        const wKo = NcWeather.parseWttrJson(wttr, false, false, trKo);
+        expect(wKo?.sunrise).toBe("오전 7:45");
+        expect(wKo?.sunset).toBe("오후 5:26");
+        expect(wKo?.hourly[0]?.label).toBe("오전 9");
+        expect(wKo?.hourly[1]?.label).toBe("오후 3");
+        const wAr = NcWeather.parseWttrJson(wttr, false, false, trAr);
+        expect(wAr?.sunrise).toBe("7:45 ص");
+        expect(wAr?.sunset).toBe("5:26 م");
+        expect(wAr?.hourly[0]?.label).toBe("9 ص");
+        expect(wAr?.hourly[1]?.label).toBe("3 م");
+
+        const NcClock = await import(join(ROOT, "shell/nc_worldclock.mjs"));
+        expect(NcClock.formatDigitalTime(9, 5, false, trKo)).toBe("오전 9:05");
+        expect(NcClock.formatDigitalTime(15, 5, false, trKo)).toBe("오후 3:05");
+        expect(NcClock.formatDigitalTime(9, 5, false, trAr)).toBe("9:05 ص");
     });
 });

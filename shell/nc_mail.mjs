@@ -43,7 +43,9 @@ function formatWhen(tsSec, fallbackLabel, nowDate, clock24, tr = null) {
         if (clock24)
             return `${String(h).padStart(2, "0")}:${m}`;
         const h12 = h % 12 === 0 ? 12 : h % 12;
-        return `${h12}:${m} ${h < 12 ? trText(tr, "AM") : trText(tr, "PM")}`;
+        const period = h < 12 ? trText(tr, "AM") : trText(tr, "PM");
+        const isKo = Boolean(tr && (tr.isKorean || trText(tr, "AM") === "오전"));
+        return isKo ? `${period} ${h12}:${m}` : `${h12}:${m} ${period}`;
     }
     const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
     if (d.getFullYear() === yest.getFullYear()

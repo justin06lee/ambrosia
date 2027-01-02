@@ -405,7 +405,7 @@ Item {
         stdout: StdioCollector {
             onStreamFinished: {
                 const chunks = text.split("\n---AMBROSIA-ICS-SPLIT---\n").filter(s => s.trim() !== "");
-                nc.dueReminders = NcCal.parseDueReminders(chunks, nc.todayIso(), Settings.clock24);
+                nc.dueReminders = NcCal.parseDueReminders(chunks, nc.todayIso(), Settings.clock24, Tr);
             }
         }
     }

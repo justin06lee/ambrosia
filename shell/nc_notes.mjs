@@ -30,7 +30,9 @@ export function formatShortWhen(mtimeSec, nowMs, clock24 = false, tr = null) {
         if (clock24)
             return `${String(hh).padStart(2, "0")}:${mm}`;
         const h12 = ((hh + 11) % 12) + 1;
-        return `${h12}:${mm} ${hh >= 12 ? trText(tr, "PM") : trText(tr, "AM")}`;
+        const period = hh >= 12 ? trText(tr, "PM") : trText(tr, "AM");
+        const isKo = Boolean(tr && (tr.isKorean || trText(tr, "AM") === "오전"));
+        return isKo ? `${period} ${h12}:${mm}` : `${h12}:${mm} ${period}`;
     }
     const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
     if (d.getFullYear() === yest.getFullYear()

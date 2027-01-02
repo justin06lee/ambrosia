@@ -26,13 +26,18 @@ export function weatherGlyph(kind, night = false) {
     }
 }
 
-function formatHour(hhmm, clock24) {
+function formatHour(hhmm, clock24, tr = null) {
     const h = ((Math.floor((parseInt(hhmm, 10) || 0) / 100) % 24) + 24) % 24;
     if (clock24) return String(h).padStart(2, "0");
-    if (h === 0) return "12AM";
-    if (h < 12) return `${h}AM`;
-    if (h === 12) return "12PM";
-    return `${h - 12}PM`;
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    const pm = h >= 12;
+    const amLoc = _trW(tr, "AM");
+    const pmLoc = _trW(tr, "PM");
+    const isKo = Boolean(tr && (tr.isKorean || amLoc === "오전"));
+    if (!tr || (!isKo && amLoc === "AM" && pmLoc === "PM"))
+        return `${h12}${pm ? "PM" : "AM"}`;
+    const period = pm ? pmLoc : amLoc;
+    return isKo ? `${period} ${h12}` : `${h12} ${period}`;
 }
 
 function _trW(tr, s) {
@@ -57,17 +62,27 @@ function formatWeekday(dateStr, index, tr = null) {
     return names[d.getUTCDay()] ? _trW(tr, names[d.getUTCDay()]) : _fmtW(tr, "Day %1", index + 1);
 }
 
-function formatAstroTime(raw, clock24) {
+function formatAstroTime(raw, clock24, tr = null) {
     const s = String(raw || "").trim();
-    if (!s || !clock24) return s;
+    if (!s) return s;
     const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(s);
     if (!m) return s;
     let h = parseInt(m[1], 10);
     const min = m[2];
     const pm = m[3].toUpperCase() === "PM";
-    if (pm && h < 12) h += 12;
-    if (!pm && h === 12) h = 0;
-    return `${String(h).padStart(2, "0")}:${min}`;
+    if (clock24) {
+        if (pm && h < 12) h += 12;
+        if (!pm && h === 12) h = 0;
+        return `${String(h).padStart(2, "0")}:${min}`;
+    }
+    const amLoc = _trW(tr, "AM");
+    const pmLoc = _trW(tr, "PM");
+    const isKo = Boolean(tr && (tr.isKorean || amLoc === "오전"));
+    if (!tr || (!isKo && amLoc === "AM" && pmLoc === "PM"))
+        return s;
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    const period = pm ? pmLoc : amLoc;
+    return isKo ? `${period} ${h12}:${min}` : `${h12}:${min} ${period}`;
 }
 
 function minutesOfClock(raw) {
@@ -148,7 +163,7 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false, tr = 
             ? (slotMin < sunriseMin || slotMin >= sunsetMin)
             : (slotHour < 6 || slotHour >= 19);
         return {
-            label: formatHour(slot.time, clock24),
+            label: formatHour(slot.time, clock24, tr),
             temp: Number.isFinite(t) ? `${t}°` : "--",
             kind: k,
             glyph: weatherGlyph(k, slotNight),
@@ -191,8 +206,8 @@ export function parseWttrJson(raw, useFahrenheit = false, clock24 = false, tr = 
         barEnd: Math.max(0, Math.min(1, (d.highVal - spanMin) / (spanMax - spanMin))),
     }));
 
-    const sunrise = formatAstroTime(astro?.sunrise, clock24);
-    const sunset = formatAstroTime(astro?.sunset, clock24);
+    const sunrise = formatAstroTime(astro?.sunrise, clock24, tr);
+    const sunset = formatAstroTime(astro?.sunset, clock24, tr);
     const maxRain = hourlyRaw.reduce((best, slot) => {
         const p = parseInt(slot?.chanceofrain, 10);
         return Number.isFinite(p) && p > best ? p : best;
