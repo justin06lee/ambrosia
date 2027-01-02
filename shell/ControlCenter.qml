@@ -621,7 +621,7 @@ Item {
             glyph: 21
             title: Tr.t("Focus")
             detail: !on ? "" : (Settings.dndUntil > Date.now()
-                ? Tr.fmt("Until %1", Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP"))
+                ? Tr.fmt("Until %1", Tr.formatTime(Settings.dndUntil, Settings.clock24))
                 : Tr.t(FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList)))
             on: Settings.doNotDisturb
             onToggled: {

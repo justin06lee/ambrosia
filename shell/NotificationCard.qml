@@ -68,7 +68,7 @@ Item {
         if (days === 0) return Tr.fmt("%1h ago", Math.floor(minutes / 60));
         if (days === 1) return Tr.t("Yesterday");
         if (days < 7) return Qt.locale().toString(then, "dddd");
-        return Qt.locale().toString(then, "MMM d");
+        return Tr.formatShortDate(then);
     }
 
     Glass {

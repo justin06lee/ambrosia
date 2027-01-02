@@ -881,7 +881,7 @@ Item {
                         text: {
                             const lbl = Tr.t(FocusSched.activeFocusLabel(Settings.doNotDisturb, Settings.focusMode, Settings.focusCustomList) || "Do Not Disturb");
                             if (Settings.dndUntil > Date.now())
-                                return Tr.fmt("%1 · Until %2", lbl, Qt.formatTime(new Date(Settings.dndUntil), Settings.clock24 ? "HH:mm" : "h:mm\u202FAP"));
+                                return Tr.fmt("%1 · Until %2", lbl, Tr.formatTime(Settings.dndUntil, Settings.clock24));
                             return Tr.fmt("%1 On", lbl);
                         }
                         font.pixelSize: 12
