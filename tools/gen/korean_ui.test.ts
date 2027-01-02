@@ -4387,4 +4387,69 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AKK: Shared kit AboutWindow/PrintPanel + Font Book & Calendar print/share localize cleanly while preserving EN defaults", async () => {
+        // @ts-expect-error untyped mjs module
+        const Book = await import("../../fontbook/qml/fontbook.mjs");
+        const listed = [
+            { family: "Inter", styles: [{ name: "Regular" }, { name: "Bold" }] },
+            { family: "JetBrains Mono", styles: [{ name: "Regular" }] },
+        ];
+        // Default EN behavior unchanged
+        const enModel = Book.buildPrintModel(null, "", listed, "", "Font Book");
+        expect(enModel.items[0].meta).toBe("2 styles");
+        expect(enModel.items[1].meta).toBe("1 style");
+        // Localized via opts.localizeStyles
+        const koModel = Book.buildPrintModel(null, "", listed, "", "서체 관리자", {
+            localizeStyles: (n: number) => n === 1 ? "1개 스타일" : `${n}개 스타일`,
+        });
+        expect(koModel.title).toBe("서체 관리자");
+        expect(koModel.items[0].meta).toBe("2개 스타일");
+        expect(koModel.items[1].meta).toBe("1개 스타일");
+        const arModel = Book.buildPrintModel(null, "", listed, "", "دفتر الخطوط", {
+            localizeStyles: (n: number) => n === 1 ? "نمط واحد" : `${n} أنماط`,
+        });
+        expect(arModel.items[0].meta).toBe("2 أنماط");
+        expect(arModel.items[1].meta).toBe("نمط واحد");
+
+        const aboutQml = readFileSync(join(ROOT, "kit/AboutWindow.qml"), "utf8");
+        expect(aboutQml).toContain('readonly property string displayName: name ? qsTr(name) : ""');
+        expect(aboutQml).toContain('title: displayName ? qsTr("About %1").arg(displayName) : qsTr("About")');
+        expect(aboutQml).toContain("text: about.displayName;");
+        expect(aboutQml).toContain('const ver = qsTr("Version %1").arg(version);');
+
+        const printQml = readFileSync(join(ROOT, "kit/PrintPanel.qml"), "utf8");
+        expect(printQml).toContain('qsTr("Custom Preset %1").arg(idx)');
+        expect(printQml).toContain('qsTr("Untitled")');
+        expect(printQml).toContain('qsTr("The PDF could not be saved.")');
+
+        const fbWin = readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8");
+        expect(fbWin).toContain('localizeStyles: (count) => count === 1 ? qsTr("1 style") : qsTr("%1 styles").arg(count)');
+        expect(fbWin).toContain('qsTr("Font Book")');
+        expect(fbWin).toContain('qsTr("Fonts")');
+
+        const calWin = readFileSync(join(ROOT, "calendar/qml/CalendarWindow.qml"), "utf8");
+        expect(calWin).toContain('qsTr("Event")');
+        expect(calWin).toContain('qsTr("All-day")');
+        expect(calWin).toContain('qsTr("When:") + " " + when');
+        expect(calWin).toContain('qsTr("Location:") + " " + ev.location');
+        expect(calWin).toContain('qsTr("Calendar Event")');
+        expect(calWin).toContain('qsTr("Calendar %1").arg(today)');
+
+        const nativeApps = [
+            "Files", "System Settings", "Calculator", "Preview", "TextEdit",
+            "Activity Monitor", "Font Book", "Disk Utility", "Notes", "Reminders",
+            "Calendar", "Photos", "Music", "Mail", "Messages",
+        ];
+        for (const lang of ["ko", "ar"]) {
+            const kitTs = readFileSync(join(ROOT, `translations/ambrosia-kit_${lang}.ts`), "utf8");
+            for (const key of [...nativeApps, "Custom Preset %1", "Untitled", "The PDF could not be saved.", "PDF Documents (*.pdf)"]) {
+                expect(kitTs).toContain(`<source>${key}</source>`);
+            }
+            const calTs = readFileSync(join(ROOT, `translations/ambrosia-calendar_${lang}.ts`), "utf8");
+            for (const key of ["Event", "All-day", "When:", "Location:", "Calendar Event", "Calendar %1"]) {
+                expect(calTs).toContain(`<source>${key}</source>`);
+            }
+        }
+    });
 });

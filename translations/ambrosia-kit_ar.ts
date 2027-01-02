@@ -447,5 +447,77 @@
       <source>Image dimensions are too large to rotate.</source>
       <translation>أبعاد الصورة كبيرة جدًا بحيث لا يمكن تدويرها.</translation>
     </message>
+    <message>
+      <source>Files</source>
+      <translation>الملفات</translation>
+    </message>
+    <message>
+      <source>System Settings</source>
+      <translation>إعدادات النظام</translation>
+    </message>
+    <message>
+      <source>Calculator</source>
+      <translation>الحاسبة</translation>
+    </message>
+    <message>
+      <source>Preview</source>
+      <translation>المعاينة</translation>
+    </message>
+    <message>
+      <source>TextEdit</source>
+      <translation>محرر النصوص</translation>
+    </message>
+    <message>
+      <source>Activity Monitor</source>
+      <translation>مراقب النشاط</translation>
+    </message>
+    <message>
+      <source>Font Book</source>
+      <translation>دفتر الخطوط</translation>
+    </message>
+    <message>
+      <source>Disk Utility</source>
+      <translation>أداة القرص</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>الملاحظات</translation>
+    </message>
+    <message>
+      <source>Reminders</source>
+      <translation>التذكيرات</translation>
+    </message>
+    <message>
+      <source>Calendar</source>
+      <translation>التقويم</translation>
+    </message>
+    <message>
+      <source>Photos</source>
+      <translation>الصور</translation>
+    </message>
+    <message>
+      <source>Music</source>
+      <translation>الموسيقى</translation>
+    </message>
+    <message>
+      <source>Mail</source>
+      <translation>البريد</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>الرسائل</translation>
+    </message>
+    <message>
+      <source>Custom Preset %1</source>
+      <translation>إعداد مسبق مخصص %1</translation>
+    </message>
+    <message>
+      <source>The PDF could not be saved.</source>
+      <translation>تعذر حفظ ملف PDF.</translation>
+    </message>
+    <message>
+      <source>PDF Documents (*.pdf)</source>
+      <translation>مستندات PDF (*.pdf)</translation>
+    </message>
 </context>
 </TS>

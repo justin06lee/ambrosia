@@ -585,7 +585,7 @@ export function customSpecimen(family, custom) {
 
 // Build a serializable print payload for App.makePrintPdf(model, target, paper):
 // single-typeface Waterfall+Alphabet when `focus` is given, else a multi-family Catalog.
-export function buildPrintModel(focus, focusStyle, listed, custom, title) {
+export function buildPrintModel(focus, focusStyle, listed, custom, title, opts) {
     if (focus) {
         const styleName = focusStyle || (focus.styles?.[0]?.name ?? "");
         return {
@@ -597,13 +597,14 @@ export function buildPrintModel(focus, focusStyle, listed, custom, title) {
             sample: customLine(focus, custom),
         };
     }
+    const locStyles = (opts && typeof opts.localizeStyles === "function") ? opts.localizeStyles : stylesText;
     return {
         mode: "catalog",
         title: title || "Font Book",
         items: (listed ?? []).map(f => ({
             family: f.family,
             style: f.styles?.[0]?.name ?? "",
-            meta: stylesText(f.styles?.length ?? 0),
+            meta: locStyles(f.styles?.length ?? 0),
             sample: customLine(f, custom),
         })),
     };

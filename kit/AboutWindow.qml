@@ -17,6 +17,7 @@ Window {
     // The app's name, its version, and its icon's name in the Ambrosia
     // icon theme.
     property string name
+    readonly property string displayName: name ? qsTr(name) : ""
     property string version
     property string icon
     property string iconDir: "/usr/share/icons/Ambrosia/apps/scalable/"
@@ -37,7 +38,8 @@ Window {
     }
     TextEdit { id: aboutClip; visible: false }
     function copyVersion() {
-        const text = (name ? name + " " : "") + "Version " + version;
+        const ver = qsTr("Version %1").arg(version);
+        const text = displayName ? (displayName + " " + ver) : ver;
         aboutClip.text = text.trim();
         aboutClip.selectAll();
         aboutClip.copy();
@@ -45,7 +47,7 @@ Window {
         copiedTimer.restart();
     }
 
-    title: name ? qsTr("About %1").arg(name) : qsTr("About")
+    title: displayName ? qsTr("About %1").arg(displayName) : qsTr("About")
     flags: Qt.Window | Qt.FramelessWindowHint
     width: 284
     height: 204
@@ -187,7 +189,7 @@ Window {
                 blurMax: 16
             }
         }
-        Line { line: 126.0; text: about.name; px: 14; font.weight: Font.Bold }
+        Line { line: 126.0; text: about.displayName; px: 14; font.weight: Font.Bold }
         Line {
             line: 147.0; text: about.copiedVersion ? qsTr("Copied") : qsTr("Version %1").arg(about.version); px: 10
             font.weight: about.dark ? 500 : 400

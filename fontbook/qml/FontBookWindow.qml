@@ -262,15 +262,22 @@ Window {
         }
         if (files.length === 0)
             return;
-        const label = infoFamily !== null ? infoFamily.family : "Fonts";
+        const label = infoFamily !== null ? infoFamily.family : qsTr("Fonts");
         App.exportFonts(win, label, files);
     }
     function printCurrent() {
         const focus = infoFamily;
         const styleName = focus ? (opened !== "" ? (focus.styles[openedStyle]?.name ?? "") : plain(focus).name) : "";
-        const model = Book.buildPrintModel(focus, styleName, listedFamilies, customSample, section.startsWith("collection:") ? section.slice(11) : "Font Book");
+        const model = Book.buildPrintModel(
+            focus,
+            styleName,
+            listedFamilies,
+            customSample,
+            section.startsWith("collection:") ? section.slice(11) : qsTr("Font Book"),
+            { localizeStyles: (count) => count === 1 ? qsTr("1 style") : qsTr("%1 styles").arg(count) }
+        );
         Printing.show({
-            title: model.title || "Font Book",
+            title: model.title || qsTr("Font Book"),
             pdf: true,
             make: (file, size) => App.makePrintPdf(model, file, size)
         }, win);
@@ -588,7 +595,7 @@ Window {
         const files = filesForFamilies(familiesInSection(sectionKey));
         if (files.length === 0)
             return;
-        App.exportFonts(win, label || "Fonts", files);
+        App.exportFonts(win, label || qsTr("Fonts"), files);
     }
     function validateFamily(family) {
         const item = families.find(entry => entry.family === family);

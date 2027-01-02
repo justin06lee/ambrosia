@@ -877,5 +877,21 @@
       <source>Reminders</source>
       <translation>التذكيرات</translation>
     </message>
+    <message>
+      <source>Event</source>
+      <translation>حدث</translation>
+    </message>
+    <message>
+      <source>When:</source>
+      <translation>الوقت:</translation>
+    </message>
+    <message>
+      <source>Calendar Event</source>
+      <translation>حدث التقويم</translation>
+    </message>
+    <message>
+      <source>Calendar %1</source>
+      <translation>التقويم %1</translation>
+    </message>
 </context>
 </TS>
