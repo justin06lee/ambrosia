@@ -38,20 +38,20 @@ Item {
     onSelectedEpochMsChanged: {
         const past = disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now());
         if (past)
-            validationError = "Choose a future date and time.";
+            validationError = qsTr("Choose a future date and time.");
         else if (validationError !== "")
             validationError = "";
     }
     onIsPastSelectionChanged: {
         if (isPastSelection)
-            validationError = "Choose a future date and time.";
+            validationError = qsTr("Choose a future date and time.");
         else if (validationError !== "")
             validationError = "";
     }
 
     function attemptSchedule() {
         if (disallowPast && selectedEpochMs <= (minEpochMs > 0 ? minEpochMs : Date.now())) {
-            validationError = "Choose a future date and time.";
+            validationError = qsTr("Choose a future date and time.");
             return false;
         }
         validationError = "";

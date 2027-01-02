@@ -639,20 +639,35 @@ Window {
             return pref;
         return (list.length > 0 && list[0] && list[0].id) ? String(list[0].id) : "";
     }
+    function localeTime(d) {
+        const loc = Qt.locale();
+        const isKo = /^ko(?:$|[_-])/i.test(String(loc.name || ""));
+        return loc.toString(d, App.hour24 ? "HH:mm" : (isKo ? "AP h:mm" : "h:mm\u202FAP"));
+    }
+    function localeMonthDayTime(d) {
+        const loc = Qt.locale();
+        const name = String(loc.name || "");
+        const tm = localeTime(d);
+        if (/^ko(?:$|[_-])/i.test(name))
+            return loc.toString(d, "M월 d일") + " " + tm;
+        if (/^ar(?:$|[_-])/i.test(name))
+            return loc.toString(d, "d MMM") + "، " + tm;
+        return qsTr("%1 at %2").arg(loc.toString(d, "MMM d")).arg(tm);
+    }
     function sendItemWithStoredAccount(it) {
         const acc = String((it && it.accountId) || "").trim();
         if (acc !== "" && acc !== "auto") {
             const list = MailStore.accounts || [];
             if (!list.some(a => a && String(a.id || "") === acc)) {
                 MailStore.saveDraft(it.draftId || "", it.to || "", it.cc || "", it.subject || "", it.body || "", it.bcc || "", it.attachments || [], acc);
-                return "The account used to schedule this message is no longer configured. Message kept in Drafts.";
+                return qsTr("The account used to schedule this message is no longer configured. Message kept in Drafts.");
             }
         }
         return MailStore.sendMessage(it.draftId, it.to, it.cc, it.subject, it.body, it.bcc || "", it.attachments || [], acc || Prefs.sendFromAccount);
     }
     function scheduleEmail(draftId, to, cc, subject, body, sendAtMs, bcc, attachments, scheduledId, accountId) {
         if (!Number.isFinite(sendAtMs) || sendAtMs <= Date.now()) {
-            remindToastText = "Choose a future date and time.";
+            remindToastText = qsTr("Choose a future date and time.");
             remindToastTimer.restart();
             return false;
         }
@@ -675,7 +690,7 @@ Window {
         };
         Scheduled.upsertScheduled(scheduledEmails, entry, (next) => saveScheduledEmails(next));
         const d = new Date(sendAtMs);
-        remindToastText = "Scheduled for " + Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
+        remindToastText = qsTr("Scheduled for %1").arg(localeMonthDayTime(d));
         remindToastTimer.restart();
         return true;
     }
@@ -820,8 +835,8 @@ Window {
         const h24 = (hour12 % 12) + (isPM ? 12 : 0);
         const d = new Date(year, month - 1, day, h24, minute, 0, 0);
         if (!Number.isFinite(d.getTime()) || d.getTime() <= Date.now()) {
-            remindMeLaterSheet.validationError = "Choose a future date and time.";
-            remindToastText = "Choose a future date and time.";
+            remindMeLaterSheet.validationError = qsTr("Choose a future date and time.");
+            remindToastText = qsTr("Choose a future date and time.");
             remindToastTimer.restart();
             return false;
         }
@@ -829,13 +844,13 @@ Window {
         const pad = (n) => (n < 10 ? "0" : "") + n;
         const dueIso = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate())
             + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
-        const label = Qt.formatDate(d, "MMM d") + " at " + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
+        const label = localeMonthDayTime(d);
         if (App.scheduleReminder(String(m.subject || "(No Subject)"), String(m.sender || ""), dueIso)) {
-            remindToastText = "Reminder set: " + label;
+            remindToastText = qsTr("Reminder set: %1").arg(label);
             remindToastTimer.restart();
             return true;
         }
-        remindToastText = "Couldn’t save reminder.";
+        remindToastText = qsTr("Couldn’t save reminder.");
         remindToastTimer.restart();
         return false;
     }
@@ -846,29 +861,29 @@ Window {
         let label = "";
         if (preset === "1h") {
             d.setHours(d.getHours() + 1, d.getMinutes(), 0, 0);
-            label = "in 1 hour (" + Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP") + ")";
+            label = qsTr("in 1 hour (%1)").arg(localeTime(d));
         } else if (preset === "tonight") {
             if (d.getHours() >= 21) d.setDate(d.getDate() + 1);
             d.setHours(21, 0, 0, 0);
-            label = App.hour24 ? "Tonight at 21:00" : "Tonight at 9:00 PM";
+            label = qsTr("Tonight at %1").arg(localeTime(d));
         } else if (preset === "tomorrow") {
             d.setDate(d.getDate() + 1);
             d.setHours(8, 0, 0, 0);
-            label = App.hour24 ? "Tomorrow at 08:00" : "Tomorrow at 8:00 AM";
+            label = qsTr("Tomorrow at %1").arg(localeTime(d));
         } else {
             const daysUntilMon = ((8 - d.getDay()) % 7) || 7;
             d.setDate(d.getDate() + daysUntilMon);
             d.setHours(8, 0, 0, 0);
-            label = "Next Monday at 8:00 AM";
+            label = qsTr("Next Monday at %1").arg(localeTime(d));
         }
         const pad = (n) => (n < 10 ? "0" : "") + n;
         const dueIso = "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate())
             + "T" + pad(d.getHours()) + pad(d.getMinutes()) + "00";
         if (App.scheduleReminder(String(m.subject || "(No Subject)"), String(m.sender || ""), dueIso)) {
-            remindToastText = "Reminder set: " + label;
+            remindToastText = qsTr("Reminder set: %1").arg(label);
             remindToastTimer.restart();
         } else {
-            remindToastText = "Couldn’t save reminder.";
+            remindToastText = qsTr("Couldn’t save reminder.");
             remindToastTimer.restart();
         }
     }
@@ -2894,7 +2909,7 @@ Window {
                     text: firstItem
                         ? (failedCount > 0
                             ? qsTr("Send Failed (%1/%2)").arg(failedCount).arg(win.scheduledEmails.length)
-                            : qsTr("Send Later (%1) · %2").arg(win.scheduledEmails.length).arg(Qt.formatTime(new Date(firstItem.sendAt), App.hour24 ? "HH:mm" : "h:mm\u202FAP")))
+                            : qsTr("Send Later (%1) · %2").arg(win.scheduledEmails.length).arg(win.localeTime(new Date(firstItem.sendAt))))
                         : ""
                     font.family: Theme.uiFont; font.pixelSize: 12; font.weight: Font.Medium
                     color: failedCount > 0 ? (Look.dark ? "#ff6961" : "#d70015") : Look.ink
@@ -3273,7 +3288,7 @@ Window {
                 win.failedSend = null;
                 if (f) {
                     MailStore.saveDraft(f.draftId || "", f.to || "", f.cc || "", f.subject || "", f.body || "", f.bcc || "", f.attachments || [], f.accountId || "");
-                    win.remindToastText = "Message saved to Drafts for later delivery";
+                    win.remindToastText = qsTr("Message saved to Drafts for later delivery");
                     remindToastTimer.restart();
                 }
             }
@@ -3290,7 +3305,7 @@ Window {
                     const schedId = f.scheduledId || "";
                     win.failedSend = null;
                     win.clearScheduledById(schedId);
-                    win.remindToastText = serverName ? ("Sent via " + serverName) : "Message sent";
+                    win.remindToastText = serverName ? qsTr("Sent via %1").arg(serverName) : qsTr("Message sent");
                     remindToastTimer.restart();
                 }
             }
@@ -3504,18 +3519,18 @@ Window {
                         if (MailStore.importEmlFile(local, importTarget) !== "")
                             imported++;
                         else if (firstImportErr === "")
-                            firstImportErr = String(MailStore.lastImportError || "The message could not be imported.");
+                            firstImportErr = String(MailStore.lastImportError || qsTr("The message could not be imported."));
                     } else if (low.endsWith(".mbox")) {
                         const n = MailStore.importMboxFile(local, importTarget);
                         imported += n;
                         if (n === 0 && firstImportErr === "")
-                            firstImportErr = String(MailStore.lastImportError || "No valid Mail messages were found.");
+                            firstImportErr = String(MailStore.lastImportError || qsTr("No valid Mail messages were found."));
                     } else {
                         attachPaths.push(local);
                     }
                 }
                 if (imported > 0) {
-                    win.remindToastText = imported === 1 ? "Imported 1 message" : ("Imported " + imported + " messages");
+                    win.remindToastText = imported === 1 ? qsTr("Imported 1 message") : qsTr("Imported %1 messages").arg(imported);
                     remindToastTimer.restart();
                 } else if (firstImportErr !== "") {
                     win.remindToastText = firstImportErr;

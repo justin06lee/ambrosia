@@ -1244,5 +1244,85 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1، %2</translation>
+    </message>
+    <message>
+        <source>The account used to schedule this message is no longer configured. Message kept in Drafts.</source>
+        <translation>لم يعد الحساب المستخدم لجدولة هذه الرسالة مكونًا. تم الاحتفاظ بالرسالة في المسودات.</translation>
+    </message>
+    <message>
+        <source>Choose a future date and time.</source>
+        <translation>اختر تاريخًا ووقتًا في المستقبل.</translation>
+    </message>
+    <message>
+        <source>Scheduled for %1</source>
+        <translation>تمت الجدولة في %1</translation>
+    </message>
+    <message>
+        <source>Reminder set: %1</source>
+        <translation>تم تعيين التذكير: %1</translation>
+    </message>
+    <message>
+        <source>Couldn’t save reminder.</source>
+        <translation>تعذر حفظ التذكير.</translation>
+    </message>
+    <message>
+        <source>in 1 hour (%1)</source>
+        <translation>خلال ساعة واحدة (%1)</translation>
+    </message>
+    <message>
+        <source>Tonight at %1</source>
+        <translation>الليلة الساعة %1</translation>
+    </message>
+    <message>
+        <source>Tomorrow at %1</source>
+        <translation>غدًا الساعة %1</translation>
+    </message>
+    <message>
+        <source>Next Monday at %1</source>
+        <translation>الاثنين القادم الساعة %1</translation>
+    </message>
+    <message>
+        <source>Message saved to Drafts for later delivery</source>
+        <translation>تم حفظ الرسالة في المسودات للتسليم لاحقًا</translation>
+    </message>
+    <message>
+        <source>Sent via %1</source>
+        <translation>تم الإرسال عبر %1</translation>
+    </message>
+    <message>
+        <source>Message sent</source>
+        <translation>تم إرسال الرسالة</translation>
+    </message>
+    <message>
+        <source>The message could not be imported.</source>
+        <translation>تعذر استيراد الرسالة.</translation>
+    </message>
+    <message>
+        <source>No valid Mail messages were found.</source>
+        <translation>لم يتم العثور على رسائل بريد صالحة.</translation>
+    </message>
+    <message>
+        <source>Imported 1 message</source>
+        <translation>تم استيراد رسالة واحدة</translation>
+    </message>
+    <message>
+        <source>Imported %1 messages</source>
+        <translation>تم استيراد %1 من الرسائل</translation>
+    </message>
+    <message>
+        <source>Enter at least one recipient.</source>
+        <translation>أدخل مستلمًا واحدًا على الأقل.</translation>
+    </message>
+    <message>
+        <source>You can save your changes to the scheduled message or discard them.</source>
+        <translation>يمكنك حفظ التغييرات على الرسالة المجدولة أو تجاهلها.</translation>
+    </message>
+    <message>
+        <source>You can save this message as a draft or discard your changes.</source>
+        <translation>يمكنك حفظ هذه الرسالة كمسودة أو تجاهل التغييرات.</translation>
+    </message>
 </context>
 </TS>
