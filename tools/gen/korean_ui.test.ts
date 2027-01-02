@@ -4584,4 +4584,51 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(Convert.evaluateQuickInfo("2h 45m + 1h 35m", now, { tr: koTr })?.detail).toContain("분 ·");
         expect(Convert.evaluateQuickInfo("u+2318", now, { tr: arTr })?.detail).toContain("عشري 8984");
     });
+
+    test("Round AKN: shared kit PrintPanel, ColorPanel & FindReplacePanel strings, errors, a11y names & filters are localized in KO and AR", () => {
+        const printQml = readFileSync(join(ROOT, "kit/PrintPanel.qml"), "utf8");
+        const colorQml = readFileSync(join(ROOT, "kit/ColorPanel.qml"), "utf8");
+        const findQml = readFileSync(join(ROOT, "kit/FindReplacePanel.qml"), "utf8");
+        const kitKo = readFileSync(join(ROOT, "translations/ambrosia-kit_ko.ts"), "utf8");
+        const kitAr = readFileSync(join(ROOT, "translations/ambrosia-kit_ar.ts"), "utf8");
+
+        // PrintPanel: Layout subtitle, help banner, Save PDF to Desktop error & control names
+        expect(printQml).not.toContain('" · Header & footer"');
+        expect(printQml).toContain('qsTr("Header & footer")');
+        expect(printQml).toContain('qsTr("Choose a printer, pages, or PDF ▾ to save as PDF.")');
+        expect(printQml).not.toContain('panel.trouble = "The PDF could not be saved."');
+        expect(printQml).toContain('panel.trouble = qsTr("The PDF could not be saved.")');
+        for (const n of ["Printer", "Presets", "Copies", "From page", "To page", "Double-sided", "Paper Size", "Pages per Sheet", "Scale"]) {
+            expect(printQml).not.toContain(`name: "${n}"`);
+            expect(printQml).toContain(`name: qsTr("${n}")`);
+        }
+
+        // ColorPanel: a11y names & image FileDialog filter
+        for (const n of ["Brightness", "Hex color", "Opacity"]) {
+            expect(colorQml).not.toContain(`name: "${n}"`);
+            expect(colorQml).toContain(`name: qsTr("${n}")`);
+        }
+        expect(colorQml).toContain('qsTr("Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)")');
+
+        // FindReplacePanel: accessible names
+        expect(findQml).toContain('accessibleName: qsTr("Find")');
+        expect(findQml).toContain('accessibleName: qsTr("Replace with")');
+        expect(findQml).toContain('Accessible.name: qsTr("Match Mode")');
+
+        // 1:1 KO/AR catalog entries
+        for (const key of [
+            "Header &amp; footer",
+            "Choose a printer, pages, or PDF ▾ to save as PDF.",
+            "From page",
+            "To page",
+            "Hex color",
+            "Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)",
+            "Find",
+            "Replace with",
+            "Match Mode",
+        ]) {
+            expect(kitKo).toContain(`<source>${key}</source>`);
+            expect(kitAr).toContain(`<source>${key}</source>`);
+        }
+    });
 });

@@ -287,7 +287,7 @@ Rectangle {
     ComboBoxField {
         id: findField
         x: 97.5; y: 9
-        accessibleName: "Find"
+        accessibleName: qsTr("Find")
         value: root.findText
         history: root.recentFinds
         emptyLabel: qsTr("No Recent Searches")
@@ -305,7 +305,7 @@ Rectangle {
     ComboBoxField {
         id: replaceField
         x: 97.5; y: 41
-        accessibleName: "Replace with"
+        accessibleName: qsTr("Replace with")
         value: root.replaceText
         history: root.recentReplaces
         emptyLabel: qsTr("No Recent Replacements")
@@ -343,7 +343,7 @@ Rectangle {
         color: root.ctrlFill
         activeFocusOnTab: true
         Accessible.role: Accessible.ComboBox
-        Accessible.name: "Match Mode"
+        Accessible.name: qsTr("Match Mode")
         Accessible.description: root.matchMode
         Keys.onSpacePressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
         Keys.onReturnPressed: event => { matchModeMenu.open(matchModeBtn); event.accepted = true; }
