@@ -330,7 +330,7 @@ Rectangle {
         readonly property var monthNames: [qsTr("Jan"), qsTr("Feb"), qsTr("Mar"), qsTr("Apr"), qsTr("May"), qsTr("Jun"), qsTr("Jul"), qsTr("Aug"), qsTr("Sep"), qsTr("Oct"), qsTr("Nov"), qsTr("Dec")]
         Text {
             anchors.left: parent.left; anchors.leftMargin: 3; y: 4; height: 15
-            text: (parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || qsTr("Jan")) + " " + root.year
+            text: qsTr("%1 %2").arg(parent.monthNames[Math.max(0, Math.min(11, root.month - 1))] || qsTr("Jan")).arg(root.year)
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Bold
             font.variableAxes: Theme.axesFor(13, root.dark, 700)
             renderType: Text.NativeRendering
@@ -338,36 +338,39 @@ Rectangle {
             verticalAlignment: Text.AlignVCenter
         }
 
-        // Prev / Today / Next glyphs (keep canvas & hit areas physically aligned)
-        Canvas {
-            id: calNav
-            LayoutMirroring.enabled: false
-            LayoutMirroring.childrenInherit: true
+        // Prev / Today / Next glyphs (outer Item mirrors to trailing edge; inner Canvas keeps hit areas physically aligned)
+        Item {
             anchors.right: parent.right; anchors.rightMargin: 2.5; y: 5; width: 38; height: 12
-            onPaint: {
-                var ctx = getContext("2d")
-                if (!ctx) return
-                ctx.reset()
-                ctx.fillStyle = root.automatic ? root.calOutInk : root.calHdrInk
-                // Left triangle
-                ctx.beginPath()
-                ctx.moveTo(1, 6); ctx.lineTo(7, 2.5); ctx.lineTo(7, 9.5); ctx.closePath(); ctx.fill()
-                // Center dot
-                ctx.beginPath()
-                ctx.arc(19, 6, 3.2, 0, Math.PI * 2); ctx.fill()
-                // Right triangle
-                ctx.beginPath()
-                ctx.moveTo(37, 6); ctx.lineTo(31, 2.5); ctx.lineTo(31, 9.5); ctx.closePath(); ctx.fill()
+            Canvas {
+                id: calNav
+                anchors.fill: parent
+                LayoutMirroring.enabled: false
+                LayoutMirroring.childrenInherit: true
+                onPaint: {
+                    var ctx = getContext("2d")
+                    if (!ctx) return
+                    ctx.reset()
+                    ctx.fillStyle = root.automatic ? root.calOutInk : root.calHdrInk
+                    // Left triangle
+                    ctx.beginPath()
+                    ctx.moveTo(1, 6); ctx.lineTo(7, 2.5); ctx.lineTo(7, 9.5); ctx.closePath(); ctx.fill()
+                    // Center dot
+                    ctx.beginPath()
+                    ctx.arc(19, 6, 3.2, 0, Math.PI * 2); ctx.fill()
+                    // Right triangle
+                    ctx.beginPath()
+                    ctx.moveTo(37, 6); ctx.lineTo(31, 2.5); ctx.lineTo(31, 9.5); ctx.closePath(); ctx.fill()
+                }
+                Connections { target: root; function onDarkChanged() { calNav.requestPaint() } }
+                MouseArea { objectName: "dtManualPrevMonth"; anchors.left: parent.left; y: 0; width: 12; height: 12; onClicked: root.stepMonth(Theme.isRtl ? 1 : -1) }
+                MouseArea { objectName: "dtManualToday"; anchors.left: parent.left; anchors.leftMargin: 13; y: 0; width: 12; height: 12; onClicked: root.setFromDate(new Date()) }
+                MouseArea { objectName: "dtManualNextMonth"; anchors.left: parent.left; anchors.leftMargin: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(Theme.isRtl ? -1 : 1) }
             }
-            Connections { target: root; function onDarkChanged() { calNav.requestPaint() } }
-            MouseArea { objectName: "dtManualPrevMonth"; anchors.left: parent.left; y: 0; width: 12; height: 12; onClicked: root.stepMonth(Theme.isRtl ? 1 : -1) }
-            MouseArea { objectName: "dtManualToday"; anchors.left: parent.left; anchors.leftMargin: 13; y: 0; width: 12; height: 12; onClicked: root.setFromDate(new Date()) }
-            MouseArea { objectName: "dtManualNextMonth"; anchors.left: parent.left; anchors.leftMargin: 26; y: 0; width: 12; height: 12; onClicked: root.stepMonth(Theme.isRtl ? -1 : 1) }
         }
 
         // Weekday headers
         Repeater {
-            model: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+            model: [qsTr("Su"), qsTr("Mo"), qsTr("Tu"), qsTr("We"), qsTr("Th"), qsTr("Fr"), qsTr("Sa")]
             Text {
                 required property int index
                 required property string modelData
@@ -480,11 +483,13 @@ Rectangle {
         }
     }
 
-    // Classic macOS Analog Clock (120x120 at x: 367, y: 122.5; face stays physically LTR clockwise)
+    // Classic macOS Analog Clock (120x120 at x: 367, y: 122.5; outer Item mirrors column, inner dial stays physically LTR clockwise)
     Item {
-        LayoutMirroring.enabled: false
-        LayoutMirroring.childrenInherit: true
         anchors.left: parent.left; anchors.leftMargin: 367; y: 122.5; width: 120; height: 120
+        Item {
+            anchors.fill: parent
+            LayoutMirroring.enabled: false
+            LayoutMirroring.childrenInherit: true
 
         // Clock face + bezel
         Canvas {
@@ -588,6 +593,7 @@ Rectangle {
                 ctx.arc(cx, cy, 2.2, 0, Math.PI * 2)
                 ctx.fill()
             }
+        }
         }
     }
 

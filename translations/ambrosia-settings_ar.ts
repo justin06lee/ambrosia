@@ -2251,5 +2251,37 @@ located in the Utilities folder.</source>
         <source>Storage: %1 (%2)</source>
         <translation>التخزين: %1 (%2)</translation>
     </message>
+    <message>
+        <source>Su</source>
+        <translation>ح</translation>
+    </message>
+    <message>
+        <source>Mo</source>
+        <translation>ن</translation>
+    </message>
+    <message>
+        <source>Tu</source>
+        <translation>ث</translation>
+    </message>
+    <message>
+        <source>We</source>
+        <translation>ر</translation>
+    </message>
+    <message>
+        <source>Th</source>
+        <translation>خ</translation>
+    </message>
+    <message>
+        <source>Fr</source>
+        <translation>ج</translation>
+    </message>
+    <message>
+        <source>Sa</source>
+        <translation>س</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation>%1 %2</translation>
+    </message>
 </context>
 </TS>

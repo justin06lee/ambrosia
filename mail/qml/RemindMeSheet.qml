@@ -328,37 +328,40 @@ Item {
                 renderType: Text.NativeRendering
             }
 
-            // Prev / Today / Next mini arrows (keep canvas & hit areas physically aligned)
-            Canvas {
-                LayoutMirroring.enabled: false
-                LayoutMirroring.childrenInherit: true
+            // Prev / Today / Next mini arrows (outer Item mirrors to trailing edge; inner Canvas keeps hit areas physically aligned)
+            Item {
                 anchors.right: parent.right
                 anchors.rightMargin: 5
                 y: 4
                 width: 35.5; height: 11
-                property color glyphColor: root.calWeekdayInk
-                onGlyphColorChanged: requestPaint()
-                onPaint: {
-                    var ctx = getContext("2d");
-                    if (!ctx) return;
-                    ctx.clearRect(0, 0, width, height);
-                    ctx.fillStyle = glyphColor;
-                    // Left triangle
-                    ctx.beginPath();
-                    ctx.moveTo(0.5, 5.5); ctx.lineTo(6.5, 2.0); ctx.lineTo(6.5, 9.0);
-                    ctx.closePath(); ctx.fill();
-                    // Center dot
-                    ctx.beginPath();
-                    ctx.arc(17.75, 5.5, 3.3, 0, Math.PI * 2);
-                    ctx.fill();
-                    // Right triangle
-                    ctx.beginPath();
-                    ctx.moveTo(35.0, 5.5); ctx.lineTo(29.0, 2.0); ctx.lineTo(29.0, 9.0);
-                    ctx.closePath(); ctx.fill();
+                Canvas {
+                    anchors.fill: parent
+                    LayoutMirroring.enabled: false
+                    LayoutMirroring.childrenInherit: true
+                    property color glyphColor: root.calWeekdayInk
+                    onGlyphColorChanged: requestPaint()
+                    onPaint: {
+                        var ctx = getContext("2d");
+                        if (!ctx) return;
+                        ctx.clearRect(0, 0, width, height);
+                        ctx.fillStyle = glyphColor;
+                        // Left triangle
+                        ctx.beginPath();
+                        ctx.moveTo(0.5, 5.5); ctx.lineTo(6.5, 2.0); ctx.lineTo(6.5, 9.0);
+                        ctx.closePath(); ctx.fill();
+                        // Center dot
+                        ctx.beginPath();
+                        ctx.arc(17.75, 5.5, 3.3, 0, Math.PI * 2);
+                        ctx.fill();
+                        // Right triangle
+                        ctx.beginPath();
+                        ctx.moveTo(35.0, 5.5); ctx.lineTo(29.0, 2.0); ctx.lineTo(29.0, 9.0);
+                        ctx.closePath(); ctx.fill();
+                    }
+                    MouseArea { objectName: "prevMonthBtn"; anchors.left: parent.left; y: 0; width: 11; height: 11; onClicked: root.stepMonth(Theme.isRtl ? 1 : -1) }
+                    MouseArea { objectName: "todayBtn"; anchors.left: parent.left; anchors.leftMargin: 11; y: 0; width: 13; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
+                    MouseArea { objectName: "nextMonthBtn"; anchors.left: parent.left; anchors.leftMargin: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(Theme.isRtl ? -1 : 1) }
                 }
-                MouseArea { objectName: "prevMonthBtn"; anchors.left: parent.left; y: 0; width: 11; height: 11; onClicked: root.stepMonth(Theme.isRtl ? 1 : -1) }
-                MouseArea { objectName: "todayBtn"; anchors.left: parent.left; anchors.leftMargin: 11; y: 0; width: 13; height: 11; onClicked: { root.year = root.todayYear; root.month = root.todayMonth; root.selectedDay = root.todayDay; } }
-                MouseArea { objectName: "nextMonthBtn"; anchors.left: parent.left; anchors.leftMargin: 24; y: 0; width: 11.5; height: 11; onClicked: root.stepMonth(Theme.isRtl ? -1 : 1) }
             }
 
             // Weekday row
