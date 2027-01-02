@@ -83,8 +83,11 @@ Page {
     function badgeFor(k) {
         if (activeMode === k) {
             if (dndUntil > Date.now()) {
-                const fmt = (Preferences.all.clock24 ?? false) ? "HH:mm" : "h:mm\u202FAP";
-                return qsTr("Until ") + Qt.formatTime(new Date(dndUntil), fmt);
+                const loc = Qt.locale();
+                const h24 = Preferences.all.clock24 ?? false;
+                const isKo = /^ko(?:$|[_-])/i.test(String(loc.name || ""));
+                const fmt = h24 ? "HH:mm" : (isKo ? "AP h:mm" : "h:mm\u202FAP");
+                return qsTr("Until %1").arg(loc.toString(new Date(dndUntil), fmt));
             }
             return qsTr("On");
         }
@@ -122,12 +125,14 @@ Page {
 
     readonly property var hourItems: {
         const list = [];
+        const loc = Qt.locale();
+        const h24 = Preferences.all.clock24 ?? false;
+        const isKo = /^ko(?:$|[_-])/i.test(String(loc.name || ""));
+        const fmt = h24 ? "HH:mm" : (isKo ? "AP h:mm" : "h:mm\u202FAP");
         for (let h = 0; h < 24; h++) {
             const hh = (h < 10 ? "0" : "") + h + ":00";
-            const label = (Preferences.all.clock24 ?? false)
-                ? hh
-                : (h === 0 ? "12:00 AM" : h < 12 ? (h + ":00 AM") : h === 12 ? "12:00 PM" : ((h - 12) + ":00 PM"));
-            list.push({ text: label, value: hh });
+            const d = new Date(2026, 0, 1, h, 0, 0);
+            list.push({ text: loc.toString(d, fmt), value: hh });
         }
         return list;
     }

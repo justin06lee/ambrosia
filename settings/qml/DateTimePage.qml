@@ -67,7 +67,16 @@ Page {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.color.label.secondary
                     font.features: ({ "tnum": 1 })
-                    text: Qt.formatDateTime(page.now, (Preferences.all.clock24 ?? false) ? "MMM d, yyyy 'at' HH:mm:ss" : "MMM d, yyyy 'at' h:mm:ss\u202FAP")
+                    text: {
+                        const loc = Qt.locale();
+                        const name = String(loc.name || "");
+                        const h24 = Preferences.all.clock24 ?? false;
+                        if (/^ko(?:$|[_-])/i.test(name))
+                            return loc.toString(page.now, h24 ? "yyyy년 M월 d일 HH:mm:ss" : "yyyy년 M월 d일 AP h:mm:ss");
+                        if (/^ar(?:$|[_-])/i.test(name))
+                            return loc.toString(page.now, h24 ? "d MMM yyyy، HH:mm:ss" : "d MMM yyyy، h:mm:ss\u202FAP");
+                        return loc.toString(page.now, h24 ? "MMM d, yyyy 'at' HH:mm:ss" : "MMM d, yyyy 'at' h:mm:ss\u202FAP");
+                    }
                 }
                 PushButton {
                     objectName: "dateTimeSetManualBtn"

@@ -3,6 +3,7 @@
 
 #include <KConfigGroup>
 #include <KSharedConfig>
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QDir>
 #include <QHash>
@@ -151,7 +152,13 @@ QString Region::sampleLong() const
 {
     const QDateTime now = QDateTime::currentDateTime();
     const QLocale here = locale();
-    return here.toString(now.date(), QLocale::LongFormat) + u" at "_s + kitFormatTimeShort(now.time(), here);
+    const QString dateStr = here.toString(now.date(), QLocale::LongFormat);
+    const QString timeStr = kitFormatTimeShort(now.time(), here);
+    if (here.language() == QLocale::Korean)
+        return dateStr + u" "_s + timeStr;
+    if (here.language() == QLocale::Arabic)
+        return dateStr + u"، "_s + timeStr;
+    return QCoreApplication::translate("Ambrosia", "%1 at %2").arg(dateStr, timeStr);
 }
 
 QString Region::sampleShort() const

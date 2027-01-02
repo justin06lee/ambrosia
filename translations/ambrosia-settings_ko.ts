@@ -2287,5 +2287,13 @@ located in the Utilities folder.</source>
         <source>%1 %2</source>
         <translation>%2년 %1</translation>
     </message>
+    <message>
+        <source>Until %1</source>
+        <translation>%1까지</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1 %2</translation>
+    </message>
 </context>
 </TS>
