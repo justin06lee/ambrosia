@@ -326,7 +326,7 @@ Item {
             Text {
                 objectName: "lockDateLabel"
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: root.uiLocale.toString(root.now, root.isKorean ? "MMMM d일 dddd" : "dddd, MMMM d")
+                text: root.uiLocale.toString(root.now, root.isKorean ? "MMMM d일 dddd" : (root.isArabic ? "dddd، d MMMM" : "dddd, MMMM d"))
                 color: Qt.rgba(1, 1, 1, 0.94)
                 font.family: Theme.uiFont
                 font.pixelSize: Math.max(1, Math.round(21 * root.u))

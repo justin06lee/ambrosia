@@ -2255,5 +2255,37 @@ located in the Utilities folder.</source>
         <source>Storage: %1 (%2)</source>
         <translation>저장 공간: %1 (%2)</translation>
     </message>
+    <message>
+        <source>Su</source>
+        <translation>일</translation>
+    </message>
+    <message>
+        <source>Mo</source>
+        <translation>월</translation>
+    </message>
+    <message>
+        <source>Tu</source>
+        <translation>화</translation>
+    </message>
+    <message>
+        <source>We</source>
+        <translation>수</translation>
+    </message>
+    <message>
+        <source>Th</source>
+        <translation>목</translation>
+    </message>
+    <message>
+        <source>Fr</source>
+        <translation>금</translation>
+    </message>
+    <message>
+        <source>Sa</source>
+        <translation>토</translation>
+    </message>
+    <message>
+        <source>%1 %2</source>
+        <translation>%2년 %1</translation>
+    </message>
 </context>
 </TS>

@@ -1861,7 +1861,7 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             "drop", "swap", "roll", "enter", "xʸ", "yˣ", "2ˣ", "10ˣ", "eˣ", "x²", "x³", "1/x", "x!", "√x", "∛x", "ʸ√x",
             "&lt;&lt;", "&gt;&gt;", "X&lt;&lt;Y", "X&gt;&gt;Y",
             // Date/time format patterns & locale keys
-            "yyyy-MM-dd", "MMM d", "MMMM", "MMM yyyy", "MMMM yyyy", "MMMM d일 dddd", "dddd, MMMM d",
+            "yyyy-MM-dd", "MMM d", "MMMM", "MMM yyyy", "MMMM yyyy", "MMMM d일 dddd", "dddd، d MMMM", "dddd, MMMM d",
             "MMM d, yyyy 'at' HH:mm:ss", "MMM d, yyyy 'at' h:mm:ss\\u202FAP", "h:mm a", "HH:mm", "ddd", "dddd",
             "long", "short", "narrow",
             // App root menu bar titles
@@ -3708,5 +3708,26 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const lib = readFileSync(join(ROOT, "photos/qml/LibraryChooserSheet.qml"), "utf8");
         expect(lib).toContain('qsTr("Photos Library")');
         expect(lib).toContain('qsTr("Today")');
+    });
+
+    test("Round AJS: Settings DateTimeManualPrefsPane localizes weekdays & month-year, mirrors clock/calNav cleanly in RTL, and LockScreen/SDDM format Arabic dates idiomatically", () => {
+        const dt = readFileSync(join(ROOT, "settings/qml/DateTimeManualPrefsPane.qml"), "utf8");
+        expect(dt).toContain('model: [qsTr("Su"), qsTr("Mo"), qsTr("Tu"), qsTr("We"), qsTr("Th"), qsTr("Fr"), qsTr("Sa")]');
+        expect(dt).toContain('qsTr("%1 %2").arg(parent.monthNames[');
+        expect(dt).not.toContain('model: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]');
+        // Outer anchored Items mirror into the right/left RTL columns while inner Canvas/dial stay physically LTR
+        expect(dt).toMatch(/Item \{\s*anchors\.right: parent\.right; anchors\.rightMargin: 2\.5; y: 5; width: 38; height: 12\s*Canvas \{\s*id: calNav/);
+        expect(dt).toMatch(/Item \{\s*anchors\.left: parent\.left; anchors\.leftMargin: 367; y: 122\.5; width: 120; height: 120\s*Item \{\s*anchors\.fill: parent\s*LayoutMirroring\.enabled: false/);
+
+        const remind = readFileSync(join(ROOT, "mail/qml/RemindMeSheet.qml"), "utf8");
+        expect(remind).toMatch(/Item \{\s*anchors\.right: parent\.right\s*anchors\.rightMargin: 5\s*y: 4\s*width: 35\.5; height: 11\s*Canvas \{/);
+
+        for (const rel of [
+            "session/plasma-shell/org.ambrosia.desktop/contents/lockscreen/Login.qml",
+            "packaging/sddm-theme/Main.qml",
+        ]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain('root.isKorean ? "MMMM d일 dddd" : (root.isArabic ? "dddd، d MMMM" : "dddd, MMMM d")');
+        }
     });
 });
