@@ -88,6 +88,19 @@ Item {
         return qsTr("The original photos will be adjusted by %1.").arg(parts.join(" "));
     }
 
+    function formatLocaleDateTime(ms) {
+        const d = new Date(ms);
+        if (!Number.isFinite(d.getTime()))
+            return "";
+        const loc = Qt.locale();
+        const name = String(loc.name || "");
+        if (/^ko(?:$|[_-])/i.test(name))
+            return loc.toString(d, "yyyy년 M월 d일 AP h:mm:ss");
+        if (/^ar(?:$|[_-])/i.test(name))
+            return loc.toString(d, "d MMM yyyy، h:mm:ss\u202FAP");
+        return loc.toString(d, "M/d/yyyy, h:mm:ss\u202FAP");
+    }
+
     function open(title, sourceUrl, dateStr, takenMs) {
         photoTitle = title && title.length > 0 ? title : qsTr("Selected Photo");
         photoSource = sourceUrl || "";
@@ -96,7 +109,7 @@ Item {
             : (dateStr && dateStr.length > 0 && Number.isFinite(Date.parse(dateStr)) ? Date.parse(dateStr) : Date.now());
         originalMs = baseMs;
         adjustedMs = baseMs;
-        const d = dateStr && dateStr.length > 0 ? dateStr : new Date(baseMs).toLocaleString();
+        const d = dateStr && dateStr.length > 0 ? dateStr : formatLocaleDateTime(baseMs);
         originalDateText = d;
         adjustedDateText = d;
         deltaText = qsTr("The original photos will not be adjusted.");
@@ -113,7 +126,9 @@ Item {
     }
 
     function submitAdjust() {
-        const parsed = Date.parse(sheet.adjustedDateText);
+        const formattedCur = (Number.isFinite(sheet.adjustedMs) && sheet.adjustedMs > 0)
+            ? formatLocaleDateTime(sheet.adjustedMs) : "";
+        const parsed = (sheet.adjustedDateText !== formattedCur) ? Date.parse(sheet.adjustedDateText) : NaN;
         const finalMs = Number.isFinite(parsed) ? parsed : sheet.adjustedMs;
         const deltaMs = (Number.isFinite(finalMs) && Number.isFinite(sheet.originalMs))
             ? (finalMs - sheet.originalMs) : 0;
@@ -123,18 +138,20 @@ Item {
     }
 
     function stepMinutes(delta) {
-        const parsed = Date.parse(sheet.adjustedDateText);
+        const formattedCur = (Number.isFinite(sheet.adjustedMs) && sheet.adjustedMs > 0)
+            ? formatLocaleDateTime(sheet.adjustedMs) : "";
+        const parsed = (sheet.adjustedDateText !== formattedCur) ? Date.parse(sheet.adjustedDateText) : NaN;
         const base = Number.isFinite(parsed) ? parsed : (Number.isFinite(sheet.adjustedMs) && sheet.adjustedMs > 0 ? sheet.adjustedMs : Date.now());
         const nextMs = base + delta * 60000;
         if (!Number.isFinite(nextMs))
             return;
         sheet.adjustedMs = nextMs;
-        sheet.adjustedDateText = new Date(nextMs).toLocaleString();
+        sheet.adjustedDateText = formatLocaleDateTime(nextMs);
         const origMs = (Number.isFinite(sheet.originalMs) && sheet.originalMs > 0) ? sheet.originalMs : Date.parse(sheet.originalDateText);
         if (Number.isFinite(origMs)) {
             sheet.deltaText = formatDeltaText((nextMs - origMs) / 60000);
         } else {
-            sheet.deltaText = "The original photos will be adjusted to the new date and time.";
+            sheet.deltaText = qsTr("The original photos will be adjusted to the new date and time.");
         }
     }
 
@@ -266,13 +283,13 @@ Item {
         Rectangle {
             anchors.left: parent.left
             anchors.leftMargin: 322.5
-            y: 99.5; width: Theme.isRtl ? 236 : 165; height: 26; radius: 7
+            y: 99.5; width: sheet.matchNib ? 165 : 236; height: 26; radius: 7
             color: sheet.dpFill
             border.width: 1
             border.color: adjInput.activeFocus ? "#017aff" : sheet.dpRim
             TextInput {
                 id: adjInput
-                anchors.fill: parent; anchors.leftMargin: 10.5; anchors.rightMargin: Theme.isRtl ? 8 : 1; anchors.topMargin: 1
+                anchors.fill: parent; anchors.leftMargin: 10.5; anchors.rightMargin: sheet.matchNib ? 1 : 8; anchors.topMargin: 1
                 horizontalAlignment: TextInput.AlignLeft
                 verticalAlignment: Text.AlignVCenter
                 text: sheet.adjustedDateText
@@ -329,7 +346,7 @@ Item {
         }
         Rectangle {
             anchors.left: parent.left
-            anchors.leftMargin: Theme.isRtl ? 561.5 : 490.5
+            anchors.leftMargin: sheet.matchNib ? 490.5 : 561.5
             y: 100.5; width: 19.5; height: 24; radius: 6
             color: sheet.ctrlFill
             border.width: (Theme.increaseContrast || Theme.showBorders) ? 1 : 0
@@ -370,7 +387,8 @@ Item {
         Text {
             anchors.left: parent.left
             anchors.leftMargin: 323.5
-            y: 141; width: 280
+            y: 141; width: 270
+            wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignLeft
             text: sheet.deltaText
             font.family: Theme.uiFont; font.pixelSize: 11; font.weight: Font.Normal
@@ -424,8 +442,8 @@ Item {
         // Time Zone row
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 132
-            y: 473.5; width: 84.5
+            anchors.leftMargin: sheet.matchNib ? 132 : 92
+            y: 473.5; width: sheet.matchNib ? 84.5 : 124.5
             horizontalAlignment: Text.AlignRight
             text: qsTr("Time Zone:")
             font.family: Theme.uiFont; font.pixelSize: 13; font.weight: Font.Normal
@@ -448,8 +466,8 @@ Item {
         // Closest City row + ComboBox
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 132
-            y: 493.5; width: 84.5; height: 26
+            anchors.leftMargin: sheet.matchNib ? 132 : 92
+            y: 493.5; width: sheet.matchNib ? 84.5 : 124.5; height: 26
             horizontalAlignment: Text.AlignRight
             verticalAlignment: Text.AlignVCenter
             text: qsTr("Closest City:")
@@ -555,6 +573,7 @@ Item {
             MouseArea {
                 id: revMa; anchors.fill: parent
                 onClicked: {
+                    sheet.adjustedMs = sheet.originalMs;
                     sheet.adjustedDateText = sheet.originalDateText;
                     sheet.deltaText = qsTr("The original photos will not be adjusted.");
                 }

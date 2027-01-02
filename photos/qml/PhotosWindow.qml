@@ -589,12 +589,11 @@ Window {
         const all = targets();
         win.adjustTargets = all;
         const first = all.length > 0 ? all[0] : "";
-        const baseName = first ? first.split("/").pop() : "Selected Photo";
-        const label = all.length > 1 ? (baseName + " (+" + (all.length - 1) + " more)") : baseName;
+        const baseName = first ? first.split("/").pop() : qsTr("Selected Photo");
+        const label = all.length > 1 ? qsTr("%1 (+%2 more)").arg(baseName).arg(all.length - 1) : baseName;
         const meta = first ? Library.info(first) : ({});
         const takenMs = Number(meta.taken || 0);
-        const dateStr = (Number.isFinite(takenMs) && takenMs > 0) ? new Date(takenMs).toLocaleString() : "";
-        adjustDateTimeSheet.open(label, first ? ("image://photo/" + encodeURIComponent(first)) : "", dateStr, takenMs);
+        adjustDateTimeSheet.open(label, first ? ("image://photo/" + encodeURIComponent(first)) : "", "", takenMs);
     }
     function rotate(left) {
         const all = targets();
@@ -605,8 +604,16 @@ Window {
             pushPhotoUndo({ kind: "rotate", label: left ? qsTr("Rotate Left") : qsTr("Rotate Right"), paths: turnedPaths, left: left });
         if (turnedPaths.length < all.length) {
             const reason = (typeof Library.lastRotateError === "function") ? String(Library.lastRotateError() || "") : "";
-            say(named(all.length === 1 ? "The photo couldn’t be rotated." : (all.length - turnedPaths.length) + " photos couldn’t be rotated."),
-                reason !== "" ? reason : "Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.");
+            const failedCount = all.length - turnedPaths.length;
+            const rotTitle = all.length === 1
+                ? (targetNoun === "Video" ? qsTr("The video couldn’t be rotated.")
+                   : targetNoun === "Item" ? qsTr("The item couldn’t be rotated.")
+                   : qsTr("The photo couldn’t be rotated."))
+                : (targetNoun === "Video" ? qsTr("%1 videos couldn’t be rotated.").arg(failedCount)
+                   : targetNoun === "Item" ? qsTr("%1 items couldn’t be rotated.").arg(failedCount)
+                   : qsTr("%1 photos couldn’t be rotated.").arg(failedCount));
+            say(rotTitle,
+                reason !== "" ? reason : qsTr("Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos."));
         }
     }
     property var copiedAdjustments: null
@@ -680,14 +687,14 @@ Window {
                           return;
                       const gone = Library.trash(all);
                       if (gone < all.length) {
-                          say(all.length - gone === 1 ? "A photo couldn’t be moved to the Trash." : (all.length - gone) + " photos couldn’t be moved to the Trash.",
-                              "Their files can’t be changed, or lie where there is no Trash.");
+                          say(all.length - gone === 1 ? qsTr("A photo couldn’t be moved to the Trash.") : qsTr("%1 photos couldn’t be moved to the Trash.").arg(all.length - gone),
+                              qsTr("Their files can’t be changed, or lie where there is no Trash."));
                       }
                   });
     }
     function newAlbum() {
         const all = viewing ? [] : pickedPaths();
-        const id = Library.newAlbum(Logic.freshName(Library.albums.map(album => album.name), "Untitled Album"), all);
+        const id = Library.newAlbum(Logic.freshName(Library.albums.map(album => album.name), qsTr("Untitled Album")), all);
         if (id === "")
             return;
         if (source.startsWith("albumFolder:"))
@@ -697,7 +704,7 @@ Window {
         renaming = id;
     }
     function newAlbumFolder() {
-        const id = Library.newAlbumFolder(Logic.freshName(Library.albumFolders.map(f => f.name), "Untitled Folder"));
+        const id = Library.newAlbumFolder(Logic.freshName(Library.albumFolders.map(f => f.name), qsTr("Untitled Folder")));
         if (id === "")
             return;
         sidebarShown = true;
@@ -795,7 +802,7 @@ Window {
         if (list.length === 0)
             return "";
         const shown = list.slice(0, 5).join(", ");
-        return list.length > 5 ? (shown + "… and " + (list.length - 5) + " more") : shown;
+        return list.length > 5 ? qsTr("%1… and %2 more").arg(shown).arg(list.length - 5) : shown;
     }
 
     function runWithPreparedEdits(all, verb, actionFn) {
@@ -819,8 +826,8 @@ Window {
             const allFailed = failed.concat(typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : []);
             if (allFailed.length > 0) {
                 const n = allFailed.length;
-                win.say(n === 1 ? "1 photo couldn’t be copied." : (n + " photos couldn’t be copied."),
-                        "Failed: " + formatFailedPhotoNames(allFailed) + ".");
+                win.say(n === 1 ? qsTr("1 photo couldn’t be copied.") : qsTr("%1 photos couldn’t be copied.").arg(n),
+                        qsTr("Failed: %1.").arg(formatFailedPhotoNames(allFailed)));
             }
         });
     }
@@ -831,7 +838,7 @@ Window {
                 if (ready.length > 0)
                     App.copySubject(ready[0]);
                 else if (failed.length > 0)
-                    win.say("1 photo couldn’t be prepared.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+                    win.say(qsTr("1 photo couldn’t be prepared."), qsTr("Failed: %1.").arg(formatFailedPhotoNames(failed)));
             });
         }
     }
@@ -842,7 +849,7 @@ Window {
                 if (ready.length > 0)
                     App.copyLiveText(ready[0]);
                 else if (failed.length > 0)
-                    win.say("1 photo couldn’t be prepared.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+                    win.say(qsTr("1 photo couldn’t be prepared."), qsTr("Failed: %1.").arg(formatFailedPhotoNames(failed)));
             });
         }
     }
@@ -857,11 +864,11 @@ Window {
             runWithPreparedEdits(all, "wallpaper", (ready, failed) => {
                 if (ready.length > 0) {
                     if (!App.setDesktopPicture(ready[0])) {
-                        win.say("Desktop picture couldn’t be set.",
-                                "Check that your settings folder is writable and has free disk space.");
+                        win.say(qsTr("Desktop picture couldn’t be set."),
+                                qsTr("Check that your settings folder is writable and has free disk space."));
                     }
                 } else if (failed.length > 0) {
-                    win.say("1 photo couldn’t be set as desktop picture.", "Failed: " + formatFailedPhotoNames(failed) + ".");
+                    win.say(qsTr("1 photo couldn’t be set as desktop picture."), qsTr("Failed: %1.").arg(formatFailedPhotoNames(failed)));
                 }
             });
         }
@@ -876,8 +883,8 @@ Window {
             const allFailed = failed.concat(typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : []);
             if (allFailed.length > 0) {
                 const n = allFailed.length;
-                win.say(n === 1 ? "1 photo couldn’t be shared." : (n + " photos couldn’t be shared."),
-                        "Failed: " + formatFailedPhotoNames(allFailed) + ".");
+                win.say(n === 1 ? qsTr("1 photo couldn’t be shared.") : qsTr("%1 photos couldn’t be shared.").arg(n),
+                        qsTr("Failed: %1.").arg(formatFailedPhotoNames(allFailed)));
             }
         });
     }
@@ -905,14 +912,14 @@ Window {
         runWithPreparedEdits(all, "printing", (ready, failed) => {
             if (failed.length > 0) {
                 const n = failed.length;
-                win.say(n === 1 ? "1 photo couldn’t be prepared for printing." : (n + " photos couldn’t be prepared for printing."),
-                        "Failed: " + formatFailedPhotoNames(failed) + ".");
+                win.say(n === 1 ? qsTr("1 photo couldn’t be prepared for printing.") : qsTr("%1 photos couldn’t be prepared for printing.").arg(n),
+                        qsTr("Failed: %1.").arg(formatFailedPhotoNames(failed)));
             }
             if (ready.length === 0)
                 return;
             const title = ready.length === 1
                 ? (Library.title(ready[0]) || ready[0].split("/").pop().replace(/\.[^.]+$/, ""))
-                : (ready.length + " Photos");
+                : qsTr("%1 Photos").arg(ready.length);
             Printing.show({
                 title: title,
                 pdf: true,
@@ -1366,10 +1373,10 @@ Window {
             const sendFailed = typeof Library.lastActionFailures === "function" ? (Library.lastActionFailures() || []) : [];
             if (written < all.length || sendFailed.length > 0) {
                 const n = sendFailed.length > 0 ? sendFailed.length : (all.length - written);
-                win.say(n === 1 ? "1 photo couldn’t be exported." : (n + " photos couldn’t be exported."),
+                win.say(n === 1 ? qsTr("1 photo couldn’t be exported.") : qsTr("%1 photos couldn’t be exported.").arg(n),
                         sendFailed.length > 0
-                            ? ("Failed: " + win.formatFailedPhotoNames(sendFailed) + ". Check that the destination folder is writable and the selected format is available.")
-                            : "The folder chosen can’t be written to or the selected format isn’t available.");
+                            ? qsTr("Failed: %1. Check that the destination folder is writable and the selected format is available.").arg(win.formatFailedPhotoNames(sendFailed))
+                            : qsTr("The folder chosen can’t be written to or the selected format isn’t available."));
             }
         }
     }
@@ -2399,19 +2406,19 @@ Window {
                 if (canceled) {
                     const verb = String(entry.verb || "");
                     if (verb === "copy")
-                        win.say("Copy canceled.", "No photos were copied.");
+                        win.say(qsTr("Copy canceled."), qsTr("No photos were copied."));
                     else if (verb === "sharing")
-                        win.say("Sharing canceled.", "No photos were shared.");
+                        win.say(qsTr("Sharing canceled."), qsTr("No photos were shared."));
                     else if (verb === "printing")
-                        win.say("Printing canceled.", "Nothing was sent to the printer.");
+                        win.say(qsTr("Printing canceled."), qsTr("Nothing was sent to the printer."));
                     else if (verb === "copy subject")
-                        win.say("Copy Subject canceled.", "The photo subject wasn’t copied.");
+                        win.say(qsTr("Copy Subject canceled."), qsTr("The photo subject wasn’t copied."));
                     else if (verb === "copy text")
-                        win.say("Copy Text canceled.", "The photo text wasn’t copied.");
+                        win.say(qsTr("Copy Text canceled."), qsTr("The photo text wasn’t copied."));
                     else if (verb === "wallpaper")
-                        win.say("Desktop picture canceled.", "Your desktop picture wasn’t changed.");
+                        win.say(qsTr("Desktop picture canceled."), qsTr("Your desktop picture wasn’t changed."));
                     else
-                        win.say("Action canceled.", "The pending photo action was canceled.");
+                        win.say(qsTr("Action canceled."), qsTr("The pending photo action was canceled."));
                     return;
                 }
                 if (!entry.callback)
@@ -2421,18 +2428,18 @@ Window {
             function onExportFinished(jobId, written, total, failedNames, canceled) {
                 if (canceled) {
                     const detail = written === 0
-                        ? "No photos were exported."
-                        : (written === 1 ? "1 photo was exported before canceling." : (written + " photos were exported before canceling."));
-                    win.say("Export canceled.", detail);
+                        ? qsTr("No photos were exported.")
+                        : (written === 1 ? qsTr("1 photo was exported before canceling.") : qsTr("%1 photos were exported before canceling.").arg(written));
+                    win.say(qsTr("Export canceled."), detail);
                     return;
                 }
                 const failed = failedNames || [];
                 if (failed.length > 0 || written < total) {
                     const n = failed.length > 0 ? failed.length : (total - written);
-                    win.say(n === 1 ? "1 photo couldn’t be exported." : (n + " photos couldn’t be exported."),
+                    win.say(n === 1 ? qsTr("1 photo couldn’t be exported.") : qsTr("%1 photos couldn’t be exported.").arg(n),
                             failed.length > 0
-                                ? ("Failed: " + win.formatFailedPhotoNames(failed) + ". Check that the destination folder is writable and the selected format is available.")
-                                : "Check that the destination folder is writable and the selected format is available.");
+                                ? qsTr("Failed: %1. Check that the destination folder is writable and the selected format is available.").arg(win.formatFailedPhotoNames(failed))
+                                : qsTr("Check that the destination folder is writable and the selected format is available."));
                 }
             }
         }

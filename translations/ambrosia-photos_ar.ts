@@ -1418,5 +1418,193 @@
     <source>%1 B</source>
     <translation>%1 بايت</translation>
   </message>
+  <message>
+    <source>%1 (+%2 more)</source>
+    <translation>%1 (+%2 أخرى)</translation>
+  </message>
+  <message>
+    <source>The photo couldn’t be rotated.</source>
+    <translation>تعذّر تدوير الصورة.</translation>
+  </message>
+  <message>
+    <source>The video couldn’t be rotated.</source>
+    <translation>تعذّر تدوير الفيديو.</translation>
+  </message>
+  <message>
+    <source>The item couldn’t be rotated.</source>
+    <translation>تعذّر تدوير العنصر.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be rotated.</source>
+    <translation>تعذّر تدوير %1 من الصور.</translation>
+  </message>
+  <message>
+    <source>%1 videos couldn’t be rotated.</source>
+    <translation>تعذّر تدوير %1 من الفيديوهات.</translation>
+  </message>
+  <message>
+    <source>%1 items couldn’t be rotated.</source>
+    <translation>تعذّر تدوير %1 من العناصر.</translation>
+  </message>
+  <message>
+    <source>Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.</source>
+    <translation>يدوّر تطبيق الصور ملفات JPEG وPNG وTIFF وBMP وWebP المسموح بتعديلها فقط، ولا يدوّر الفيديوهات.</translation>
+  </message>
+  <message>
+    <source>A photo couldn’t be moved to the Trash.</source>
+    <translation>تعذّر نقل صورة إلى سلة المهملات.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be moved to the Trash.</source>
+    <translation>تعذّر نقل %1 من الصور إلى سلة المهملات.</translation>
+  </message>
+  <message>
+    <source>Their files can’t be changed, or lie where there is no Trash.</source>
+    <translation>لا يمكن تعديل ملفاتها، أو أنها في موقع لا يحتوي على سلة مهملات.</translation>
+  </message>
+  <message>
+    <source>Untitled Album</source>
+    <translation>ألبوم بدون عنوان</translation>
+  </message>
+  <message>
+    <source>%1… and %2 more</source>
+    <translation>%1… و%2 أخرى</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be copied.</source>
+    <translation>تعذّر نسخ صورة واحدة.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be copied.</source>
+    <translation>تعذّر نسخ %1 من الصور.</translation>
+  </message>
+  <message>
+    <source>Failed: %1.</source>
+    <translation>فشل: %1.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be prepared.</source>
+    <translation>تعذّر تجهيز صورة واحدة.</translation>
+  </message>
+  <message>
+    <source>Desktop picture couldn’t be set.</source>
+    <translation>تعذّر تعيين صورة سطح المكتب.</translation>
+  </message>
+  <message>
+    <source>Check that your settings folder is writable and has free disk space.</source>
+    <translation>تحقق من أن مجلد الإعدادات قابل للكتابة ويحتوي على مساحة قرص كافية.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be set as desktop picture.</source>
+    <translation>تعذّر تعيين صورة واحدة كصورة لسطح المكتب.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be shared.</source>
+    <translation>تعذّر مشاركة صورة واحدة.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be shared.</source>
+    <translation>تعذّر مشاركة %1 من الصور.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be prepared for printing.</source>
+    <translation>تعذّر تجهيز صورة واحدة للطباعة.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be prepared for printing.</source>
+    <translation>تعذّر تجهيز %1 من الصور للطباعة.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be exported.</source>
+    <translation>تعذّر تصدير صورة واحدة.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be exported.</source>
+    <translation>تعذّر تصدير %1 من الصور.</translation>
+  </message>
+  <message>
+    <source>Failed: %1. Check that the destination folder is writable and the selected format is available.</source>
+    <translation>فشل: %1. تحقق من أن مجلد الوجهة قابل للكتابة وأن التنسيق المحدد متوفر.</translation>
+  </message>
+  <message>
+    <source>The folder chosen can’t be written to or the selected format isn’t available.</source>
+    <translation>لا يمكن الكتابة إلى المجلد المحدد أو أن التنسيق المحدد غير متوفر.</translation>
+  </message>
+  <message>
+    <source>Copy canceled.</source>
+    <translation>تم إلغاء النسخ.</translation>
+  </message>
+  <message>
+    <source>No photos were copied.</source>
+    <translation>لم يتم نسخ أي صور.</translation>
+  </message>
+  <message>
+    <source>Sharing canceled.</source>
+    <translation>تم إلغاء المشاركة.</translation>
+  </message>
+  <message>
+    <source>No photos were shared.</source>
+    <translation>لم تتم مشاركة أي صور.</translation>
+  </message>
+  <message>
+    <source>Printing canceled.</source>
+    <translation>تم إلغاء الطباعة.</translation>
+  </message>
+  <message>
+    <source>Nothing was sent to the printer.</source>
+    <translation>لم يُرسل أي شيء إلى الطابعة.</translation>
+  </message>
+  <message>
+    <source>Copy Subject canceled.</source>
+    <translation>تم إلغاء نسخ العنصر.</translation>
+  </message>
+  <message>
+    <source>The photo subject wasn’t copied.</source>
+    <translation>لم يتم نسخ عنصر الصورة.</translation>
+  </message>
+  <message>
+    <source>Copy Text canceled.</source>
+    <translation>تم إلغاء نسخ النص.</translation>
+  </message>
+  <message>
+    <source>The photo text wasn’t copied.</source>
+    <translation>لم يتم نسخ نص الصورة.</translation>
+  </message>
+  <message>
+    <source>Desktop picture canceled.</source>
+    <translation>تم إلغاء صورة سطح المكتب.</translation>
+  </message>
+  <message>
+    <source>Your desktop picture wasn’t changed.</source>
+    <translation>لم يتم تغيير صورة سطح المكتب.</translation>
+  </message>
+  <message>
+    <source>Action canceled.</source>
+    <translation>تم إلغاء الإجراء.</translation>
+  </message>
+  <message>
+    <source>The pending photo action was canceled.</source>
+    <translation>تم إلغاء إجراء الصورة المعلّق.</translation>
+  </message>
+  <message>
+    <source>No photos were exported.</source>
+    <translation>لم يتم تصدير أي صور.</translation>
+  </message>
+  <message>
+    <source>1 photo was exported before canceling.</source>
+    <translation>تم تصدير صورة واحدة قبل الإلغاء.</translation>
+  </message>
+  <message>
+    <source>%1 photos were exported before canceling.</source>
+    <translation>تم تصدير %1 من الصور قبل الإلغاء.</translation>
+  </message>
+  <message>
+    <source>Export canceled.</source>
+    <translation>تم إلغاء التصدير.</translation>
+  </message>
+  <message>
+    <source>Check that the destination folder is writable and the selected format is available.</source>
+    <translation>تحقق من أن مجلد الوجهة قابل للكتابة وأن التنسيق المحدد متوفر.</translation>
+  </message>
 </context>
 </TS>
