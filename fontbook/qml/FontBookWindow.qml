@@ -245,7 +245,7 @@ Window {
                 Qt.callLater(pane.reveal, at);
         }
         if (done.failed.length > 0)
-            say(done.failed.length === 1 ? "“" + done.failed[0] + "” isn’t a font Font Book can read." : done.failed.length + " of the files aren’t fonts Font Book can read.", done.failed.length === 1 ? "" : done.failed.join(", "));
+            say(done.failed.length === 1 ? qsTr("“%1” isn’t a font Font Book can read.").arg(done.failed[0]) : qsTr("%1 of the files aren’t fonts Font Book can read.").arg(done.failed.length), done.failed.length === 1 ? "" : done.failed.join(", "));
     }
     function revealSelected() {
         if (infoFamily !== null)
@@ -320,7 +320,7 @@ Window {
                 return "gone";
             const want = reverse ? Boolean(entry.from) : Boolean(entry.to);
             if (!Library.setFamilyEnabled(entry.family, want)) {
-                say("Couldn’t " + (want ? "activate" : "deactivate") + " “" + entry.family + "”.", "Check that your fontconfig directory is writable.");
+                say(want ? qsTr("Couldn’t activate “%1”.").arg(entry.family) : qsTr("Couldn’t deactivate “%1”.").arg(entry.family), qsTr("Check that your fontconfig directory is writable."));
                 return "refused";
             }
             return "ok";
@@ -337,7 +337,8 @@ Window {
                     failed++;
             }
             if (failed > 0) {
-                say("Couldn’t " + (want ? "activate" : "deactivate") + " all fonts in “" + (entry.name || "collection") + "”.", "Check that your fontconfig directory is writable.");
+                const colName = entry.name || qsTr("collection");
+                say(want ? qsTr("Couldn’t activate all fonts in “%1”.").arg(colName) : qsTr("Couldn’t deactivate all fonts in “%1”.").arg(colName), qsTr("Check that your fontconfig directory is writable."));
                 return failed === live.length ? "refused" : "ok";
             }
             return "ok";
@@ -349,7 +350,7 @@ Window {
             }
             if (reverse) {
                 if (Object.prototype.hasOwnProperty.call(collections || {}, entry.name)) {
-                    say("Couldn’t undo deleting “" + entry.name + "”.", "A collection with that name already exists.");
+                    say(qsTr("Couldn’t undo deleting “%1”.").arg(entry.name), qsTr("A collection with that name already exists."));
                     return "conflict";
                 }
                 const next = Object.assign({}, collections || {});
@@ -400,7 +401,7 @@ Window {
         if (!family)
             return;
         if (!Library.setFamilyEnabled(family, active)) {
-            say("Couldn’t " + (active ? "activate" : "deactivate") + " “" + family + "”.", "Check that your fontconfig directory is writable.");
+            say(active ? qsTr("Couldn’t activate “%1”.").arg(family) : qsTr("Couldn’t deactivate “%1”.").arg(family), qsTr("Check that your fontconfig directory is writable."));
             return;
         }
         pushFontUndo({ kind: "active", label: active ? qsTr("Activate Font") : qsTr("Deactivate Font"), family: family, from: !active, to: active });
@@ -575,7 +576,7 @@ Window {
         if (changed.length > 0)
             pushFontUndo({ kind: "activeBatch", label: active ? qsTr("Activate Collection") : qsTr("Deactivate Collection"), name: name, families: changed, from: !active, to: active });
         if (failed > 0)
-            say("Couldn’t " + (active ? "activate" : "deactivate") + " all fonts in “" + name + "”.", "Check that your fontconfig directory is writable.");
+            say(active ? qsTr("Couldn’t activate all fonts in “%1”.").arg(name) : qsTr("Couldn’t deactivate all fonts in “%1”.").arg(name), qsTr("Check that your fontconfig directory is writable."));
     }
     function validateSection(sectionKey) {
         const files = filesForFamilies(familiesInSection(sectionKey));
@@ -615,12 +616,12 @@ Window {
     function resolveDuplicates(files) {
         if (Prefs.trashDuplicates) {
             const gone = Library.removeFiles(files);
-            say(gone === 1 ? "1 duplicate font file was moved to the Trash."
-                           : gone + " duplicate font files were moved to the Trash.", "");
+            say(gone === 1 ? qsTr("1 duplicate font file was moved to the Trash.")
+                           : qsTr("%1 duplicate font files were moved to the Trash.").arg(gone), "");
         } else {
             const off = Library.disableFiles(files);
-            say(off === 1 ? "1 duplicate font file was deactivated."
-                          : off + " duplicate font files were deactivated.", "");
+            say(off === 1 ? qsTr("1 duplicate font file was deactivated.")
+                          : qsTr("%1 duplicate font files were deactivated.").arg(off), "");
         }
     }
     function removeValidatedFiles(files) {
@@ -628,10 +629,10 @@ Window {
             return;
         const gone = Library.removeFiles(files);
         if (gone === 0)
-            say("No font files could be moved to the Trash.", "System fonts and read-only locations cannot be removed.");
+            say(qsTr("No font files could be moved to the Trash."), qsTr("System fonts and read-only locations cannot be removed."));
         else
-            say(gone === 1 ? "1 font file was moved to the Trash."
-                           : gone + " font files were moved to the Trash.", "");
+            say(gone === 1 ? qsTr("1 font file was moved to the Trash.")
+                           : qsTr("%1 font files were moved to the Trash.").arg(gone), "");
     }
 
     // A key that is also a menu item's shortcut is handed to one of the two
@@ -807,9 +808,9 @@ Window {
         }
         function onExportFinished(copied, folder) {
             if (copied <= 0) {
-                win.say("Couldn’t export fonts.", folder ? ("Check that “" + folder + "” is writable.") : "Check that the destination folder is writable.");
+                win.say(qsTr("Couldn’t export fonts."), folder ? qsTr("Check that “%1” is writable.").arg(folder) : qsTr("Check that the destination folder is writable."));
             } else {
-                win.say(copied === 1 ? "Exported 1 font file." : ("Exported " + copied + " font files."), folder ? ("Saved to “" + folder + "”.") : "");
+                win.say(copied === 1 ? qsTr("Exported 1 font file.") : qsTr("Exported %1 font files.").arg(copied), folder ? qsTr("Saved to “%1”.").arg(folder) : "");
             }
         }
     }

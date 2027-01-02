@@ -29,7 +29,7 @@ QtObject {
             if (!told.ok) {
                 main.window.visible = true;
                 App.activate(main.window);
-                main.window.say(told.error ? String(told.error) : ("“" + told.name + "” isn’t a font Font Book can read."), "");
+                main.window.say(told.error ? String(told.error) : qsTr("“%1” isn’t a font Font Book can read.").arg(told.name), "");
                 continue;
             }
             if (told.installed) {

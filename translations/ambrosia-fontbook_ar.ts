@@ -781,5 +781,101 @@ already installed</source><translation>يوجد إصدار من هذا الخط
         <source>%1 font files passed. These files should be safe to use.</source>
         <translation>اجتاز %1 من ملفات الخطوط الفحص. يُفترض أن تكون هذه الملفات آمنة للاستخدام.</translation>
     </message>
+    <message>
+        <source>“%1” isn’t a font Font Book can read.</source>
+        <translation>«%1» ليس خطًا يمكن لدفتر الخطوط قراءته.</translation>
+    </message>
+    <message>
+        <source>%1 of the files aren’t fonts Font Book can read.</source>
+        <translation>%1 من الملفات ليست خطوطًا يمكن لدفتر الخطوط قراءتها.</translation>
+    </message>
+    <message>
+        <source>Couldn’t activate “%1”.</source>
+        <translation>تعذّر تنشيط «%1».</translation>
+    </message>
+    <message>
+        <source>Couldn’t deactivate “%1”.</source>
+        <translation>تعذّر تعطيل «%1».</translation>
+    </message>
+    <message>
+        <source>Check that your fontconfig directory is writable.</source>
+        <translation>تحقق من أن مجلد fontconfig قابل للكتابة.</translation>
+    </message>
+    <message>
+        <source>collection</source>
+        <translation>المجموعة</translation>
+    </message>
+    <message>
+        <source>Couldn’t activate all fonts in “%1”.</source>
+        <translation>تعذّر تنشيط جميع الخطوط في «%1».</translation>
+    </message>
+    <message>
+        <source>Couldn’t deactivate all fonts in “%1”.</source>
+        <translation>تعذّر تعطيل جميع الخطوط في «%1».</translation>
+    </message>
+    <message>
+        <source>Couldn’t undo deleting “%1”.</source>
+        <translation>تعذّر التراجع عن حذف «%1».</translation>
+    </message>
+    <message>
+        <source>A collection with that name already exists.</source>
+        <translation>توجد مجموعة بهذا الاسم بالفعل.</translation>
+    </message>
+    <message>
+        <source>1 duplicate font file was moved to the Trash.</source>
+        <translation>تم نقل ملف خط مكرر واحد إلى سلة المهملات.</translation>
+    </message>
+    <message>
+        <source>%1 duplicate font files were moved to the Trash.</source>
+        <translation>تم نقل %1 من ملفات الخطوط المكررة إلى سلة المهملات.</translation>
+    </message>
+    <message>
+        <source>1 duplicate font file was deactivated.</source>
+        <translation>تم تعطيل ملف خط مكرر واحد.</translation>
+    </message>
+    <message>
+        <source>%1 duplicate font files were deactivated.</source>
+        <translation>تم تعطيل %1 من ملفات الخطوط المكررة.</translation>
+    </message>
+    <message>
+        <source>No font files could be moved to the Trash.</source>
+        <translation>تعذّر نقل أي ملفات خطوط إلى سلة المهملات.</translation>
+    </message>
+    <message>
+        <source>System fonts and read-only locations cannot be removed.</source>
+        <translation>لا يمكن إزالة خطوط النظام أو الخطوط في المواقع للقراءة فقط.</translation>
+    </message>
+    <message>
+        <source>1 font file was moved to the Trash.</source>
+        <translation>تم نقل ملف خط واحد إلى سلة المهملات.</translation>
+    </message>
+    <message>
+        <source>%1 font files were moved to the Trash.</source>
+        <translation>تم نقل %1 من ملفات الخطوط إلى سلة المهملات.</translation>
+    </message>
+    <message>
+        <source>Couldn’t export fonts.</source>
+        <translation>تعذّر تصدير الخطوط.</translation>
+    </message>
+    <message>
+        <source>Check that “%1” is writable.</source>
+        <translation>تحقق من أن «%1» قابل للكتابة.</translation>
+    </message>
+    <message>
+        <source>Check that the destination folder is writable.</source>
+        <translation>تحقق من أن مجلد الوجهة قابل للكتابة.</translation>
+    </message>
+    <message>
+        <source>Exported 1 font file.</source>
+        <translation>تم تصدير ملف خط واحد.</translation>
+    </message>
+    <message>
+        <source>Exported %1 font files.</source>
+        <translation>تم تصدير %1 من ملفات الخطوط.</translation>
+    </message>
+    <message>
+        <source>Saved to “%1”.</source>
+        <translation>تم الحفظ في «%1».</translation>
+    </message>
 </context>
 </TS>
