@@ -144,7 +144,14 @@ QtObject {
     function insertDateTime() {
         if (window.open === null || !window.editable || !pane.edit)
             return;
-        const stamp = Qt.formatDateTime(new Date(), App.hour24 ? "yyyy-MM-dd HH:mm" : "MMM d, yyyy 'at' h:mm\u202FAP");
+        const now = new Date();
+        const loc = Qt.locale();
+        const name = String(loc.name || "");
+        const stamp = /^ko(?:$|[_-])/i.test(name)
+            ? loc.toString(now, App.hour24 ? "yyyy년 M월 d일 HH:mm" : "yyyy년 M월 d일 AP h:mm")
+            : /^ar(?:$|[_-])/i.test(name)
+                ? loc.toString(now, App.hour24 ? "d MMM yyyy، HH:mm" : "d MMM yyyy، h:mm\u202FAP")
+                : loc.toString(now, App.hour24 ? "MMM d, yyyy 'at' HH:mm" : "MMM d, yyyy 'at' h:mm\u202FAP");
         pane.edit.remove(pane.edit.selectionStart, pane.edit.selectionEnd);
         pane.edit.insert(pane.edit.cursorPosition, stamp);
     }
