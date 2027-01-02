@@ -447,5 +447,77 @@
       <source>Image dimensions are too large to rotate.</source>
       <translation>이미지 크기가 너무 커서 회전할 수 없습니다.</translation>
     </message>
+    <message>
+      <source>Files</source>
+      <translation>Files</translation>
+    </message>
+    <message>
+      <source>System Settings</source>
+      <translation>시스템 설정</translation>
+    </message>
+    <message>
+      <source>Calculator</source>
+      <translation>계산기</translation>
+    </message>
+    <message>
+      <source>Preview</source>
+      <translation>미리보기</translation>
+    </message>
+    <message>
+      <source>TextEdit</source>
+      <translation>텍스트 편집기</translation>
+    </message>
+    <message>
+      <source>Activity Monitor</source>
+      <translation>활성 상태 보기</translation>
+    </message>
+    <message>
+      <source>Font Book</source>
+      <translation>서체 관리자</translation>
+    </message>
+    <message>
+      <source>Disk Utility</source>
+      <translation>디스크 유틸리티</translation>
+    </message>
+    <message>
+      <source>Notes</source>
+      <translation>메모</translation>
+    </message>
+    <message>
+      <source>Reminders</source>
+      <translation>미리 알림</translation>
+    </message>
+    <message>
+      <source>Calendar</source>
+      <translation>캘린더</translation>
+    </message>
+    <message>
+      <source>Photos</source>
+      <translation>사진</translation>
+    </message>
+    <message>
+      <source>Music</source>
+      <translation>음악</translation>
+    </message>
+    <message>
+      <source>Mail</source>
+      <translation>Mail</translation>
+    </message>
+    <message>
+      <source>Messages</source>
+      <translation>메시지</translation>
+    </message>
+    <message>
+      <source>Custom Preset %1</source>
+      <translation>사용자 지정 프리셋 %1</translation>
+    </message>
+    <message>
+      <source>The PDF could not be saved.</source>
+      <translation>PDF를 저장할 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>PDF Documents (*.pdf)</source>
+      <translation>PDF 문서 (*.pdf)</translation>
+    </message>
 </context>
 </TS>

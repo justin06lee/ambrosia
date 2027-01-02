@@ -877,5 +877,21 @@
       <source>Reminders</source>
       <translation>미리 알림</translation>
     </message>
+    <message>
+      <source>Event</source>
+      <translation>이벤트</translation>
+    </message>
+    <message>
+      <source>When:</source>
+      <translation>일시:</translation>
+    </message>
+    <message>
+      <source>Calendar Event</source>
+      <translation>캘린더 이벤트</translation>
+    </message>
+    <message>
+      <source>Calendar %1</source>
+      <translation>캘린더 %1</translation>
+    </message>
 </context>
 </TS>

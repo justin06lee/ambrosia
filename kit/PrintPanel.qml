@@ -176,7 +176,7 @@ Window {
         const idx = savedPresets.length + 1;
         const entry = {
             id: "custom-" + Date.now(),
-            name: "Custom Preset " + idx,
+            name: qsTr("Custom Preset %1").arg(idx),
             copies: copies,
             colored: colored,
             sides: sides,
@@ -307,7 +307,7 @@ Window {
             options.fit = true;
             options.landscape = landscape;
         }
-        Cups.send(printer, file, job.title ?? "Untitled", options);
+        Cups.send(printer, file, job.title ?? qsTr("Untitled"), options);
     }
     function savePdf() {
         if (job && job.save && !job.accessory && !printHeaderFooter && scalePercent === 100) {
@@ -318,7 +318,7 @@ Window {
         }
         if (pageCount <= 0)
             return;
-        const title = job?.title ?? "Untitled";
+        const title = job?.title ?? qsTr("Untitled");
         universalPdfSave.folder = Cups.defaultPdfFolder();
         universalPdfSave.currentFile = Cups.defaultPdfTarget(title);
         universalPdfSave.open();
@@ -328,12 +328,12 @@ Window {
         id: universalPdfSave
         title: qsTr("Save as PDF")
         fileMode: Platform.FileDialog.SaveFile
-        nameFilters: ["PDF Documents (*.pdf)"]
+        nameFilters: [qsTr("PDF Documents (*.pdf)")]
         onAccepted: {
-            if (Cups.savePdf(panel.file, file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
+            if (Cups.savePdf(panel.file, file, panel.job?.title ?? qsTr("Untitled"), { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
                 panel.close();
             else
-                panel.trouble = "The PDF could not be saved.";
+                panel.trouble = qsTr("The PDF could not be saved.");
         }
     }
 
