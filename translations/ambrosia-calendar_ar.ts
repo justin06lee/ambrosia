@@ -841,5 +841,41 @@
       <source>%1 at %2</source>
       <translation>%1، %2</translation>
     </message>
+    <message>
+      <source>Sun</source>
+      <translation>الأحد</translation>
+    </message>
+    <message>
+      <source>Mon</source>
+      <translation>الاثنين</translation>
+    </message>
+    <message>
+      <source>Tue</source>
+      <translation>الثلاثاء</translation>
+    </message>
+    <message>
+      <source>Wed</source>
+      <translation>الأربعاء</translation>
+    </message>
+    <message>
+      <source>Thu</source>
+      <translation>الخميس</translation>
+    </message>
+    <message>
+      <source>Fri</source>
+      <translation>الجمعة</translation>
+    </message>
+    <message>
+      <source>Sat</source>
+      <translation>السبت</translation>
+    </message>
+    <message>
+      <source>All-day</source>
+      <translation>طوال اليوم</translation>
+    </message>
+    <message>
+      <source>Reminders</source>
+      <translation>التذكيرات</translation>
+    </message>
 </context>
 </TS>

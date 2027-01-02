@@ -2604,9 +2604,10 @@ export function buildArchiveEntries(calendars) {
 
 // Build a serializable print model for App.makePrintPdf(model, target, paper)
 // across Month, Week, Day, and Year views.
-export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers, defaultTitle = "New Event") {
-    const hd = title(view, day);
-    const fullTitle = hd.bold ? (hd.bold + " " + hd.light) : hd.light;
+export function buildPrintModel(view, day, today, calendars, hidden, reminderLists, remindersShown, doneReminders, firstWeekday, hour24, weekNumbers, defaultTitle = "New Event", labels = null) {
+    const loc = labels && labels.locale ? labels.locale : null;
+    const hd = title(view, day, loc);
+    const fullTitle = (hd.bold ? (hd.bold + " " + hd.light) : hd.light).trim();
     const calMap = Object.create(null);
     for (const c of calendars)
         calMap[c.id] = c.name;
@@ -2629,11 +2630,13 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
                     title: ev.title || defaultTitle,
                     color: ev.color || blue,
                     allDay: !!ev.allDay,
-                    time: ev.allDay ? "" : shortTime(ev.start.time, hour24),
+                    time: ev.allDay ? "" : shortTime(ev.start.time, hour24, loc),
                 });
             }
         }
-        const wdBase = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const wdBase = (labels && Array.isArray(labels.weekdays) && labels.weekdays.length === 7)
+            ? labels.weekdays
+            : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
         const weekdays = [];
         for (let i = 0; i < 7; ++i)
             weekdays.push(wdBase[(firstWeekday + i) % 7]);
@@ -2670,6 +2673,8 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
     }
 
     // Day or Week schedule sections
+    const allDayLabel = (labels && labels.allDay) ? labels.allDay : "All-day";
+    const remindersLabel = (labels && labels.reminders) ? labels.reminders : "Reminders";
     const days = view === "week" ? weekOf(day, firstWeekday) : [day];
     const all = collect(days[0], days[days.length - 1]);
     const sections = days.map(d => {
@@ -2679,11 +2684,11 @@ export function buildPrintModel(view, day, today, calendars, hidden, reminderLis
             .map(ev => ({
                 title: ev.title || defaultTitle,
                 color: ev.color || blue,
-                timeRange: ev.allDay ? "All-day" : (shortTime(ev.start.time, hour24) + " – " + shortTime(ev.end.time, hour24)),
+                timeRange: ev.allDay ? allDayLabel : (shortTime(ev.start.time, hour24, loc) + " – " + shortTime(ev.end.time, hour24, loc)),
                 location: ev.location || "",
-                calendar: ev.reminder ? "Reminders" : (calMap[ev.calendar] || ""),
+                calendar: ev.reminder ? remindersLabel : (calMap[ev.calendar] || ""),
             }));
-        return { heading: dayLabel(d), day: d, events: items };
+        return { heading: dayLabel(d, loc), day: d, events: items };
     });
     return {
         view,

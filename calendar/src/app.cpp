@@ -663,9 +663,12 @@ bool App::makePrintPdf(const QVariantMap &model, const QUrl &target, const QSize
         const qreal gapY = 16.0;
         const qreal mW = (body.width() - gapX * (cols - 1)) / cols;
         const qreal mH = (body.bottom() - gridTop - gapY * (rows - 1) - 8.0) / rows;
+        const QLocale loc;
         const QStringList wdInitials = {
-            QStringLiteral("S"), QStringLiteral("M"), QStringLiteral("T"),
-            QStringLiteral("W"), QStringLiteral("T"), QStringLiteral("F"), QStringLiteral("S")
+            loc.dayName(7, QLocale::NarrowFormat), loc.dayName(1, QLocale::NarrowFormat),
+            loc.dayName(2, QLocale::NarrowFormat), loc.dayName(3, QLocale::NarrowFormat),
+            loc.dayName(4, QLocale::NarrowFormat), loc.dayName(5, QLocale::NarrowFormat),
+            loc.dayName(6, QLocale::NarrowFormat)
         };
 
         for (int mo = 1; mo <= 12; ++mo) {

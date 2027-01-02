@@ -46,8 +46,19 @@ Item {
             if (m[2] === "Months") return qsTr("Every %1 Months").arg(m[1]);
             return qsTr("Every %1 Years").arg(m[1]);
         }
-        if (s.startsWith("Every "))
-            return qsTr("Every %1").arg(s.slice(6));
+        if (s.startsWith("Every ")) {
+            const dayMap = {
+                "Sun": qsTr("Sun"),
+                "Mon": qsTr("Mon"),
+                "Tue": qsTr("Tue"),
+                "Wed": qsTr("Wed"),
+                "Thu": qsTr("Thu"),
+                "Fri": qsTr("Fri"),
+                "Sat": qsTr("Sat"),
+            };
+            const localized = s.slice(6).split(", ").map(tok => dayMap[tok] ?? tok).join(", ");
+            return qsTr("Every %1").arg(localized);
+        }
         return s;
     }
     function localizeInfo(info) {
