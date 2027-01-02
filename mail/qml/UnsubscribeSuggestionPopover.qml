@@ -15,9 +15,9 @@ Rectangle {
     property bool dark: Theme.dark
     color: root.dark ? "#242222" : "#ffffff"
 
-    property string messageText: "This message is from a mailing list."
-    property string ignoreLabel: "Ignore"
-    property string unsubscribeLabel: "Unsubscribe"
+    property string messageText: qsTr("This message is from a mailing list.")
+    property string ignoreLabel: qsTr("Ignore")
+    property string unsubscribeLabel: qsTr("Unsubscribe")
 
     signal ignored()
     signal unsubscribed()
@@ -27,7 +27,7 @@ Rectangle {
     readonly property color btnInk: root.dark ? "#e5e5e5" : "#262626"
 
     Text {
-        anchors.left: parent.left; anchors.leftMargin: 12; y: 12; width: 284; height: 17
+        anchors.left: parent.left; anchors.leftMargin: 12; anchors.right: parent.right; anchors.rightMargin: 12; y: 12; height: 17
         text: root.messageText
         color: root.labelInk
         font.family: Theme.uiFont
@@ -35,38 +35,19 @@ Rectangle {
         font.variableAxes: ({ opsz: 13 })
         renderType: Text.NativeRendering
         verticalAlignment: Text.AlignVCenter
+        elide: Text.ElideRight
     }
 
-    // Ignore button (x=129, y=56, w=62.5, h=24, r=7)
+    // Unsubscribe button (308px default: x=199.5, y=56, w=100.5, h=24, r=7)
     Rectangle {
-        anchors.left: parent.left; anchors.leftMargin: 129; y: 56; width: 62.5; height: 24; radius: 7
+        id: unsubBtn
+        anchors.right: parent.right; anchors.rightMargin: 8; y: 56
+        width: Math.max(100.5, Math.ceil(unsubTxt.implicitWidth) + 22)
+        height: 24; radius: 7
         color: root.btnFill
 
         Text {
-            anchors.centerIn: parent
-            anchors.verticalCenterOffset: 0.5
-            text: root.ignoreLabel
-            color: root.btnInk
-            font.family: Theme.uiFont
-            font.pixelSize: 13
-            font.variableAxes: ({ opsz: 13 })
-            renderType: Text.NativeRendering
-        }
-
-        MouseArea {
-            objectName: "unsubscribeIgnoreBtn"
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: root.ignored()
-        }
-    }
-
-    // Unsubscribe button (x=199.5, y=56, w=100.5, h=24, r=7)
-    Rectangle {
-        anchors.left: parent.left; anchors.leftMargin: 199.5; y: 56; width: 100.5; height: 24; radius: 7
-        color: root.btnFill
-
-        Text {
+            id: unsubTxt
             anchors.centerIn: parent
             anchors.verticalCenterOffset: 0.5
             text: root.unsubscribeLabel
@@ -82,6 +63,34 @@ Rectangle {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor
             onClicked: root.unsubscribed()
+        }
+    }
+
+    // Ignore button (308px default: x=129, y=56, w=62.5, h=24, r=7)
+    Rectangle {
+        id: ignoreBtn
+        anchors.right: unsubBtn.left; anchors.rightMargin: 8; y: 56
+        width: Math.max(62.5, Math.ceil(ignoreTxt.implicitWidth) + 22)
+        height: 24; radius: 7
+        color: root.btnFill
+
+        Text {
+            id: ignoreTxt
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: 0.5
+            text: root.ignoreLabel
+            color: root.btnInk
+            font.family: Theme.uiFont
+            font.pixelSize: 13
+            font.variableAxes: ({ opsz: 13 })
+            renderType: Text.NativeRendering
+        }
+
+        MouseArea {
+            objectName: "unsubscribeIgnoreBtn"
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.ignored()
         }
     }
 }

@@ -37,11 +37,11 @@ Item {
     function commitDraftHeader() {
         const clean = headerInput.text.trim();
         if (clean === "") {
-            errorText = "Enter a header name (for example, X-Mailer).";
+            errorText = qsTr("Enter a header name (for example, X-Mailer).");
             return false;
         }
         if (!isValidHeaderName(clean)) {
-            errorText = "Header names cannot contain spaces or colons.";
+            errorText = qsTr("Header names cannot contain spaces or colons.");
             return false;
         }
         errorText = "";
@@ -240,7 +240,6 @@ Item {
             anchors.leftMargin: 20
             y: 173
             width: 306
-            horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
             text: root.errorText
             color: Theme.color.palette.red
