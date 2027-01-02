@@ -3968,4 +3968,20 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(adj).not.toContain('sheet.deltaText = "The original photos will be adjusted to the new date and time."');
         expect(adj).toContain('sheet.deltaText = qsTr("The original photos will be adjusted to the new date and time.")');
     });
+
+    test("Round AKA: Font Book FontBookWindow.qml alerts use full-sentence qsTr() with zero bare English say() calls", () => {
+        const fb = readFileSync(join(ROOT, "fontbook/qml/FontBookWindow.qml"), "utf8");
+        expect(fb).not.toMatch(/\bsay\s*\(\s*["']/);
+        expect(fb).not.toContain('"Couldn’t " +');
+        expect(fb).toContain('qsTr("“%1” isn’t a font Font Book can read.")');
+        expect(fb).toContain('qsTr("Couldn’t activate “%1”.")');
+        expect(fb).toContain('qsTr("Couldn’t deactivate “%1”.")');
+        expect(fb).toContain('qsTr("Check that your fontconfig directory is writable.")');
+        expect(fb).toContain('qsTr("Couldn’t undo deleting “%1”.")');
+        expect(fb).toContain('qsTr("No font files could be moved to the Trash.")');
+        expect(fb).toContain('qsTr("Couldn’t export fonts.")');
+        expect(fb).toContain('qsTr("Exported 1 font file.")');
+        const fbMain = readFileSync(join(ROOT, "fontbook/qml/Main.qml"), "utf8");
+        expect(fbMain).toContain('qsTr("“%1” isn’t a font Font Book can read.").arg(told.name)');
+    });
 });

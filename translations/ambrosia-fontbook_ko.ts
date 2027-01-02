@@ -781,5 +781,101 @@ already installed</source><translation>이 서체의 버전이
         <source>%1 font files passed. These files should be safe to use.</source>
         <translation>%1개의 서체 파일이 통과했습니다. 이 파일은 안전하게 사용할 수 있습니다.</translation>
     </message>
+    <message>
+        <source>“%1” isn’t a font Font Book can read.</source>
+        <translation>“%1”은(는) 서체 관리자에서 읽을 수 있는 서체가 아닙니다.</translation>
+    </message>
+    <message>
+        <source>%1 of the files aren’t fonts Font Book can read.</source>
+        <translation>%1개의 파일은 서체 관리자에서 읽을 수 있는 서체가 아닙니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t activate “%1”.</source>
+        <translation>“%1”을(를) 활성화할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t deactivate “%1”.</source>
+        <translation>“%1”을(를) 비활성화할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Check that your fontconfig directory is writable.</source>
+        <translation>fontconfig 디렉토리에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>collection</source>
+        <translation>모음</translation>
+    </message>
+    <message>
+        <source>Couldn’t activate all fonts in “%1”.</source>
+        <translation>“%1”의 모든 서체를 활성화할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t deactivate all fonts in “%1”.</source>
+        <translation>“%1”의 모든 서체를 비활성화할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t undo deleting “%1”.</source>
+        <translation>“%1” 삭제를 실행 취소할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>A collection with that name already exists.</source>
+        <translation>같은 이름의 모음이 이미 있습니다.</translation>
+    </message>
+    <message>
+        <source>1 duplicate font file was moved to the Trash.</source>
+        <translation>중복된 서체 파일 1개가 휴지통으로 이동되었습니다.</translation>
+    </message>
+    <message>
+        <source>%1 duplicate font files were moved to the Trash.</source>
+        <translation>중복된 서체 파일 %1개가 휴지통으로 이동되었습니다.</translation>
+    </message>
+    <message>
+        <source>1 duplicate font file was deactivated.</source>
+        <translation>중복된 서체 파일 1개가 비활성화되었습니다.</translation>
+    </message>
+    <message>
+        <source>%1 duplicate font files were deactivated.</source>
+        <translation>중복된 서체 파일 %1개가 비활성화되었습니다.</translation>
+    </message>
+    <message>
+        <source>No font files could be moved to the Trash.</source>
+        <translation>휴지통으로 이동할 수 있는 서체 파일이 없습니다.</translation>
+    </message>
+    <message>
+        <source>System fonts and read-only locations cannot be removed.</source>
+        <translation>시스템 서체 및 읽기 전용 위치의 서체는 제거할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>1 font file was moved to the Trash.</source>
+        <translation>서체 파일 1개가 휴지통으로 이동되었습니다.</translation>
+    </message>
+    <message>
+        <source>%1 font files were moved to the Trash.</source>
+        <translation>서체 파일 %1개가 휴지통으로 이동되었습니다.</translation>
+    </message>
+    <message>
+        <source>Couldn’t export fonts.</source>
+        <translation>서체를 내보낼 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Check that “%1” is writable.</source>
+        <translation>“%1”에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Check that the destination folder is writable.</source>
+        <translation>대상 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+        <source>Exported 1 font file.</source>
+        <translation>서체 파일 1개를 내보냈습니다.</translation>
+    </message>
+    <message>
+        <source>Exported %1 font files.</source>
+        <translation>서체 파일 %1개를 내보냈습니다.</translation>
+    </message>
+    <message>
+        <source>Saved to “%1”.</source>
+        <translation>“%1”에 저장되었습니다.</translation>
+    </message>
 </context>
 </TS>
