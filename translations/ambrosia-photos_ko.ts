@@ -1418,5 +1418,193 @@
     <source>%1 B</source>
     <translation>%1바이트</translation>
   </message>
+  <message>
+    <source>%1 (+%2 more)</source>
+    <translation>%1 외 %2개</translation>
+  </message>
+  <message>
+    <source>The photo couldn’t be rotated.</source>
+    <translation>사진을 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>The video couldn’t be rotated.</source>
+    <translation>비디오를 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>The item couldn’t be rotated.</source>
+    <translation>항목을 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be rotated.</source>
+    <translation>사진 %1장을 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 videos couldn’t be rotated.</source>
+    <translation>비디오 %1개를 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 items couldn’t be rotated.</source>
+    <translation>항목 %1개를 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Photos turns JPEG, PNG, TIFF, BMP and WebP pictures that it is allowed to change, and no videos.</source>
+    <translation>사진 앱은 수정 권한이 있는 JPEG, PNG, TIFF, BMP 및 WebP 이미지만 회전할 수 있으며 비디오는 회전할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>A photo couldn’t be moved to the Trash.</source>
+    <translation>사진을 휴지통으로 이동할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be moved to the Trash.</source>
+    <translation>사진 %1장을 휴지통으로 이동할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Their files can’t be changed, or lie where there is no Trash.</source>
+    <translation>파일을 변경할 수 없거나 휴지통이 없는 위치에 있습니다.</translation>
+  </message>
+  <message>
+    <source>Untitled Album</source>
+    <translation>무제 앨범</translation>
+  </message>
+  <message>
+    <source>%1… and %2 more</source>
+    <translation>%1… 외 %2개</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be copied.</source>
+    <translation>사진 1장을 복사할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be copied.</source>
+    <translation>사진 %1장을 복사할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Failed: %1.</source>
+    <translation>실패: %1.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be prepared.</source>
+    <translation>사진 1장을 준비할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Desktop picture couldn’t be set.</source>
+    <translation>데스크탑 배경화면을 설정할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Check that your settings folder is writable and has free disk space.</source>
+    <translation>설정 폴더에 쓰기 권한이 있고 여유 디스크 공간이 있는지 확인하십시오.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be set as desktop picture.</source>
+    <translation>사진 1장을 데스크탑 배경화면으로 설정할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be shared.</source>
+    <translation>사진 1장을 공유할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be shared.</source>
+    <translation>사진 %1장을 공유할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be prepared for printing.</source>
+    <translation>사진 1장을 프린트할 준비를 할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be prepared for printing.</source>
+    <translation>사진 %1장을 프린트할 준비를 할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>1 photo couldn’t be exported.</source>
+    <translation>사진 1장을 내보낼 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos couldn’t be exported.</source>
+    <translation>사진 %1장을 내보낼 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Failed: %1. Check that the destination folder is writable and the selected format is available.</source>
+    <translation>실패: %1. 대상 폴더에 쓰기 권한이 있고 선택한 포맷을 사용할 수 있는지 확인하십시오.</translation>
+  </message>
+  <message>
+    <source>The folder chosen can’t be written to or the selected format isn’t available.</source>
+    <translation>선택한 폴더에 쓸 수 없거나 선택한 포맷을 사용할 수 없습니다.</translation>
+  </message>
+  <message>
+    <source>Copy canceled.</source>
+    <translation>복사가 취소됨.</translation>
+  </message>
+  <message>
+    <source>No photos were copied.</source>
+    <translation>복사된 사진이 없습니다.</translation>
+  </message>
+  <message>
+    <source>Sharing canceled.</source>
+    <translation>공유가 취소됨.</translation>
+  </message>
+  <message>
+    <source>No photos were shared.</source>
+    <translation>공유된 사진이 없습니다.</translation>
+  </message>
+  <message>
+    <source>Printing canceled.</source>
+    <translation>프린트가 취소됨.</translation>
+  </message>
+  <message>
+    <source>Nothing was sent to the printer.</source>
+    <translation>프린터로 전송된 항목이 없습니다.</translation>
+  </message>
+  <message>
+    <source>Copy Subject canceled.</source>
+    <translation>대상 복사가 취소됨.</translation>
+  </message>
+  <message>
+    <source>The photo subject wasn’t copied.</source>
+    <translation>사진의 대상이 복사되지 않았습니다.</translation>
+  </message>
+  <message>
+    <source>Copy Text canceled.</source>
+    <translation>텍스트 복사가 취소됨.</translation>
+  </message>
+  <message>
+    <source>The photo text wasn’t copied.</source>
+    <translation>사진의 텍스트가 복사되지 않았습니다.</translation>
+  </message>
+  <message>
+    <source>Desktop picture canceled.</source>
+    <translation>데스크탑 배경화면 설정이 취소됨.</translation>
+  </message>
+  <message>
+    <source>Your desktop picture wasn’t changed.</source>
+    <translation>데스크탑 배경화면이 변경되지 않았습니다.</translation>
+  </message>
+  <message>
+    <source>Action canceled.</source>
+    <translation>동작이 취소됨.</translation>
+  </message>
+  <message>
+    <source>The pending photo action was canceled.</source>
+    <translation>대기 중이던 사진 동작이 취소되었습니다.</translation>
+  </message>
+  <message>
+    <source>No photos were exported.</source>
+    <translation>내보낸 사진이 없습니다.</translation>
+  </message>
+  <message>
+    <source>1 photo was exported before canceling.</source>
+    <translation>취소하기 전에 사진 1장을 내보냈습니다.</translation>
+  </message>
+  <message>
+    <source>%1 photos were exported before canceling.</source>
+    <translation>취소하기 전에 사진 %1장을 내보냈습니다.</translation>
+  </message>
+  <message>
+    <source>Export canceled.</source>
+    <translation>내보내기가 취소됨.</translation>
+  </message>
+  <message>
+    <source>Check that the destination folder is writable and the selected format is available.</source>
+    <translation>대상 폴더에 쓰기 권한이 있고 선택한 포맷을 사용할 수 있는지 확인하십시오.</translation>
+  </message>
 </context>
 </TS>

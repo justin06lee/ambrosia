@@ -3947,4 +3947,25 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(NcClock.formatDigitalTime(15, 5, false, trKo)).toBe("오후 3:05");
         expect(NcClock.formatDigitalTime(9, 5, false, trAr)).toBe("9:05 ص");
     });
+
+    test("Round AJZ: Photos PhotosWindow.qml alerts/album labels and AdjustDateTimeSheet.qml locale formatting use qsTr & Qt.locale()", () => {
+        const pwin = readFileSync(join(ROOT, "photos/qml/PhotosWindow.qml"), "utf8");
+        expect(pwin).not.toContain(".toLocaleString()");
+        expect(pwin).not.toMatch(/\bsay\s*\(\s*["']/);
+        expect(pwin).toContain('qsTr("Selected Photo")');
+        expect(pwin).toContain('qsTr("%1 (+%2 more)")');
+        expect(pwin).toContain('qsTr("Untitled Album")');
+        expect(pwin).toContain('qsTr("%1 Photos").arg(ready.length)');
+        expect(pwin).toContain('qsTr("Copy canceled.")');
+        expect(pwin).toContain('qsTr("Export canceled.")');
+        expect(pwin).toContain('qsTr("Desktop picture couldn’t be set.")');
+
+        const adj = readFileSync(join(ROOT, "photos/qml/AdjustDateTimeSheet.qml"), "utf8");
+        expect(adj).not.toContain(".toLocaleString()");
+        expect(adj).toContain("function formatLocaleDateTime(");
+        expect(adj).toContain("yyyy년 M월 d일 AP h:mm:ss");
+        expect(adj).toContain("d MMM yyyy، h:mm:ss\\u202FAP");
+        expect(adj).not.toContain('sheet.deltaText = "The original photos will be adjusted to the new date and time."');
+        expect(adj).toContain('sheet.deltaText = qsTr("The original photos will be adjusted to the new date and time.")');
+    });
 });
