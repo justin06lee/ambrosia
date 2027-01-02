@@ -611,10 +611,14 @@ export function foldAppEnergy(processes) {
 }
 
 // Export the visible process table as CSV (RFC 4180) or TSV with column headers.
-export function formatProcessTable(processes, columns, format) {
+export function formatProcessTable(processes, columns, format, opts) {
     const list = processes || [];
     const cols = columns || [];
     const isCsv = format === "csv";
+    const o = opts || {};
+    const nameHeader = typeof o.nameHeader === "string" && o.nameHeader !== "" ? o.nameHeader : "Process Name";
+    const locHeader = typeof o.localizeHeader === "function" ? o.localizeHeader : (title) => title;
+    const locCell = typeof o.localizeCell === "function" ? o.localizeCell : (val) => val;
     const escapeCell = (raw) => {
         const s = String(raw ?? "");
         if (!isCsv)
@@ -624,10 +628,10 @@ export function formatProcessTable(processes, columns, format) {
         return s;
     };
     const sep = isCsv ? "," : "\t";
-    const header = ["Process Name"].concat(cols.map(c => c.title)).map(escapeCell).join(sep);
+    const header = [nameHeader].concat(cols.map(c => locHeader(c.title, c))).map(escapeCell).join(sep);
     const lines = [header];
     for (const proc of list) {
-        const vals = [proc.name].concat(cols.map(c => cell(proc, c)));
+        const vals = [proc.name].concat(cols.map(c => locCell(cell(proc, c), c, proc)));
         lines.push(vals.map(escapeCell).join(sep));
     }
     return lines.join("\n") + "\n";

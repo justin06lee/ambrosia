@@ -813,5 +813,41 @@
         <source>Process:</source>
         <translation>프로세스:</translation>
     </message>
+    <message>
+        <source>Activity Monitor — %1</source>
+        <translation>활성 상태 보기 — %1</translation>
+    </message>
+    <message>
+        <source>Activity Monitor %1</source>
+        <translation>활성 상태 보기 %1</translation>
+    </message>
+    <message>
+        <source>1 process</source>
+        <translation>1개 프로세스</translation>
+    </message>
+    <message>
+        <source>%1 processes</source>
+        <translation>%1개 프로세스</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>%1 · %2 · Filter: %3</source>
+        <translation>%1 · %2 · 필터: %3</translation>
+    </message>
+    <message>
+        <source>CSV Files (*.csv)</source>
+        <translation>CSV 파일 (*.csv)</translation>
+    </message>
+    <message>
+        <source>Tab-Separated Text (*.txt)</source>
+        <translation>탭으로 구분된 텍스트 (*.txt)</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>모든 파일 (*)</translation>
+    </message>
 </context>
 </TS>

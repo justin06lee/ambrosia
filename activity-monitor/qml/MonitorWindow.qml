@@ -323,26 +323,50 @@ Window {
         if (list.length > 0)
             alert.confirmSignalMany(list, sigNum, sigName);
     }
+    function localizeCellText(raw, column) {
+        if (!raw)
+            return "";
+        if (column && column.kind === "yesNo")
+            return raw === "Yes" ? qsTr("Yes") : raw === "No" ? qsTr("No") : raw;
+        if (column && column.kind === "bytes") {
+            if (raw === "1 byte")
+                return qsTr("1 byte");
+            const m = /^(\d+) bytes$/.exec(raw);
+            if (m)
+                return qsTr("%1 bytes").arg(m[1]);
+        }
+        return raw;
+    }
+    function tableFormatOpts(tabObj) {
+        return {
+            nameHeader: qsTr((tabObj && tabObj.name) ? tabObj.name : "Process Name"),
+            localizeHeader: (title) => qsTr(title),
+            localizeCell: (raw, col) => win.localizeCellText(raw, col),
+        };
+    }
     // The chosen row(s) as tab-separated lines.
     function copy() {
         if (toolbar.search.editing || selectedProcesses.length === 0)
             return;
-        const lines = selectedProcesses.map(proc => [proc.name].concat(columns.map(column => Monitor.cell(proc, column))).join("\t"));
+        const lines = selectedProcesses.map(proc => [proc.name].concat(columns.map(column => win.localizeCellText(Monitor.cell(proc, column), column))).join("\t"));
         App.copy(lines.join("\n"));
     }
     function copyAllRows() {
         if (rows.length === 0)
             return;
-        App.copy(Monitor.formatProcessTable(rows, columns, "tsv"));
+        App.copy(Monitor.formatProcessTable(rows, columns, "tsv", win.tableFormatOpts(tab)));
     }
     property var pendingExportRows: []
     property var pendingExportColumns: []
+    property var pendingExportTab: null
     function exportProcessList() {
         if (rows.length === 0)
             return;
         pendingExportRows = rows.slice();
         pendingExportColumns = columns.slice();
-        exportDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/Activity Monitor " + tabKey.toUpperCase() + ".csv";
+        pendingExportTab = tab;
+        const tabLabel = tab ? qsTr(tab.title) : tabKey.toUpperCase();
+        exportDialog.currentFile = StandardPaths.writableLocation(StandardPaths.DocumentsLocation) + "/" + qsTr("Activity Monitor %1").arg(tabLabel) + ".csv";
         exportDialog.open();
     }
     function printProcessList() {
@@ -350,12 +374,15 @@ Window {
             return;
         const snapRows = rows.slice();
         const snapCols = columns.slice();
-        const tabLabel = tab ? tab.title : tabKey.toUpperCase();
-        const headers = [(tab && tab.name) ? tab.name : "Process Name"].concat(snapCols.map(c => c.title));
-        const body = snapRows.map(proc => [proc.name || ""].concat(snapCols.map(c => String(Monitor.cell(proc, c) ?? ""))));
-        const subtitle = tabLabel + " · " + snapRows.length + (snapRows.length === 1 ? " process" : " processes")
-            + (toolbar.search.text.trim() !== "" ? (" · Filter: " + toolbar.search.text.trim()) : "");
-        const title = "Activity Monitor — " + tabLabel;
+        const tabLabel = tab ? qsTr(tab.title) : tabKey.toUpperCase();
+        const headers = [qsTr((tab && tab.name) ? tab.name : "Process Name")].concat(snapCols.map(c => qsTr(c.title)));
+        const body = snapRows.map(proc => [proc.name || ""].concat(snapCols.map(c => String(win.localizeCellText(Monitor.cell(proc, c), c) ?? ""))));
+        const countText = snapRows.length === 1 ? qsTr("1 process") : qsTr("%1 processes").arg(snapRows.length);
+        const filterText = toolbar.search.text.trim();
+        const subtitle = filterText !== ""
+            ? qsTr("%1 · %2 · Filter: %3").arg(tabLabel).arg(countText).arg(filterText)
+            : qsTr("%1 · %2").arg(tabLabel).arg(countText);
+        const title = qsTr("Activity Monitor — %1").arg(tabLabel);
         Printing.show({
             title: title,
             make: (file, size) => App.makePrintPdf(title, subtitle, headers, body, file, size)
@@ -466,11 +493,11 @@ Window {
         id: exportDialog
         title: qsTr("Export Process List")
         fileMode: Platform.FileDialog.SaveFile
-        nameFilters: ["CSV Files (*.csv)", "Tab-Separated Text (*.txt)", "All Files (*)"]
+        nameFilters: [qsTr("CSV Files (*.csv)"), qsTr("Tab-Separated Text (*.txt)"), qsTr("All Files (*)")]
         onAccepted: {
             const path = String(file);
             const fmt = path.toLowerCase().endsWith(".txt") || path.toLowerCase().endsWith(".tsv") ? "tsv" : "csv";
-            App.saveTextFile(file, Monitor.formatProcessTable(win.pendingExportRows, win.pendingExportColumns, fmt));
+            App.saveTextFile(file, Monitor.formatProcessTable(win.pendingExportRows, win.pendingExportColumns, fmt, win.tableFormatOpts(win.pendingExportTab || win.tab)));
         }
     }
 
