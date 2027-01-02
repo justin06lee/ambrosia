@@ -428,7 +428,7 @@ int main(int argc, char **argv) {
         expect(metaSlice).not.toContain("QThreadPool::globalInstance()");
 
         const itemMetaH = readFileSync("files/src/itemmeta.h", "utf8");
-        expect(itemMetaH).toContain('QStringLiteral("No items")');
+        expect(itemMetaH).toContain('QCoreApplication::translate("Ambrosia", "No items")');
         expect(itemMetaH).toContain("S_ISREG(st.st_mode)");
         expect(itemMetaH).toContain("out.readable = false;");
         expect(itemMetaH).toContain("out.emptyDir = false;");

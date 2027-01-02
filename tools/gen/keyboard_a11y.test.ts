@@ -289,7 +289,7 @@ Item {
 
     qmlTest("Round AFR: Lock Screen & SDDM Main.qml formats Korean date as 'MMMM d일 dddd' (12월 31일 목요일) and mirrors submit arrow in Arabic RTL", () => {
         const sddmSrc = readFileSync(join(ROOT, "packaging/sddm-theme/Main.qml"), "utf8");
-        expect(sddmSrc).toContain('root.uiLocale.toString(root.now, root.isKorean ? "MMMM d일 dddd" : "dddd, MMMM d")');
+        expect(sddmSrc).toContain('root.uiLocale.toString(root.now, root.isKorean ? "MMMM d일 dddd" : (root.isArabic ? "dddd، d MMMM" : "dddd, MMMM d"))');
         expect(sddmSrc).toContain("transform: Scale { origin.x: width / 2; xScale: root.isRtl ? -1 : 1 }");
 
         const tmp = mkdtempSync(join(tmpdir(), "ambrosia-afr-sddm-"));
@@ -357,7 +357,7 @@ Item {
                 expect(run.stdout).toContain(`PASS   : qmltestrunner::LockScreenLocale_${localeCode.slice(0, 2)}::test_locale()`);
             };
             makeTest("ko_KR", 'compare(root.isKorean, true); compare(dateLbl.text, "12월 31일 목요일"); compare(arrow.transform[0].xScale, 1);');
-            makeTest("ar_SA", 'compare(root.isRtl, true); compare(arrow.transform[0].xScale, -1);');
+            makeTest("ar_SA", 'compare(root.isRtl, true); verify(dateLbl.text.indexOf("،") !== -1); compare(arrow.transform[0].xScale, -1);');
         } finally {
             rmSync(tmp, { recursive: true, force: true });
         }
