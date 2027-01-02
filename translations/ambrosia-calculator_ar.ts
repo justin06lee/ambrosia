@@ -193,5 +193,41 @@
       <source>Calculator Tape</source>
       <translation>شريط الحاسبة</translation>
     </message>
+    <message>
+      <source>Calculator History</source>
+      <translation>سجل الحاسبة</translation>
+    </message>
+    <message>
+      <source>No rates yet</source>
+      <translation>لا توجد أسعار صرف بعد</translation>
+    </message>
+    <message>
+      <source>Updated just now</source>
+      <translation>تم التحديث الآن</translation>
+    </message>
+    <message>
+      <source>Updated %1 minute ago</source>
+      <translation>تم التحديث قبل دقيقة واحدة (%1)</translation>
+    </message>
+    <message>
+      <source>Updated %1 minutes ago</source>
+      <translation>تم التحديث قبل %1 دقيقة</translation>
+    </message>
+    <message>
+      <source>Updated %1 hour ago</source>
+      <translation>تم التحديث قبل ساعة واحدة (%1)</translation>
+    </message>
+    <message>
+      <source>Updated %1 hours ago</source>
+      <translation>تم التحديث قبل %1 ساعة</translation>
+    </message>
+    <message>
+      <source>Updated %1 day ago</source>
+      <translation>تم التحديث قبل يوم واحد (%1)</translation>
+    </message>
+    <message>
+      <source>Updated %1 days ago</source>
+      <translation>تم التحديث قبل %1 يومًا</translation>
+    </message>
 </context>
 </TS>

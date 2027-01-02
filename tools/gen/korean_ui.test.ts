@@ -4201,4 +4201,65 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(searchQml).toContain("Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24, entropyHex: search.entropyHex, tr: Tr })");
         expect(searchQml).toContain("Convert.matchSystemStatusQuery(query.trim(), sysStatus, Tr)");
     });
+
+    test("Round AKF: Calculator Units.updated, UnitPicker Accessible.name, History.formatTape & Print/Save titles localize in KO & AR while preserving EN defaults", async () => {
+        const Units = await import(join(ROOT, "calculator/qml/units.mjs"));
+        const History = await import(join(ROOT, "calculator/qml/history.mjs"));
+        const koMap = new Map(parseTsCatalog(join(ROOT, "translations/ambrosia-calculator_ko.ts")).map((e) => [e.source, e.translation]));
+        const arMap = new Map(parseTsCatalog(join(ROOT, "translations/ambrosia-calculator_ar.ts")).map((e) => [e.source, e.translation]));
+
+        const now = Date.UTC(2027, 0, 2, 12, 0, 0);
+        // Default EN unchanged
+        expect(Units.updated(0, now)).toBe("No rates yet");
+        expect(Units.updated(now - 20_000, now)).toBe("Updated just now");
+        expect(Units.updated(now - 5 * 60_000, now)).toBe("Updated 5 minutes ago");
+        expect(Units.updated(now - 2 * 3600_000, now)).toBe("Updated 2 hours ago");
+        expect(Units.updated(now - 3 * 86400_000, now)).toBe("Updated 3 days ago");
+
+        // KO & AR localized labels
+        for (const map of [koMap, arMap]) {
+            const labels = {
+                none: map.get("No rates yet"),
+                justNow: map.get("Updated just now"),
+                minOne: map.get("Updated %1 minute ago"),
+                minMany: map.get("Updated %1 minutes ago"),
+                hourOne: map.get("Updated %1 hour ago"),
+                hourMany: map.get("Updated %1 hours ago"),
+                dayOne: map.get("Updated %1 day ago"),
+                dayMany: map.get("Updated %1 days ago"),
+            };
+            expect(Units.updated(0, now, labels)).toBe(labels.none);
+            expect(Units.updated(now - 20_000, now, labels)).toBe(labels.justNow);
+            expect(Units.updated(now - 5 * 60_000, now, labels)).toBe(labels.minMany!.replace("%1", "5"));
+            expect(Units.updated(now - 2 * 3600_000, now, labels)).toBe(labels.hourMany!.replace("%1", "2"));
+            expect(Units.updated(now - 3 * 86400_000, now, labels)).toBe(labels.dayMany!.replace("%1", "3"));
+        }
+
+        // History.formatTape EN default + KO/AR localized
+        const list = [{ at: now - 1000, asked: "12+34", value: 46 }];
+        const enTape = History.formatTape(list, now);
+        expect(enTape).toContain("Calculator History\n\nToday\n");
+        const koTape = History.formatTape(list, now, {
+            title: koMap.get("Calculator History"),
+            localizeHeading: (h: string) => koMap.get(h) ?? h,
+        });
+        expect(koTape).toContain("계산기 기록\n\n오늘\n");
+        const arTape = History.formatTape(list, now, {
+            title: arMap.get("Calculator History"),
+            localizeHeading: (h: string) => arMap.get(h) ?? h,
+        });
+        expect(arTape).toContain("سجل الحاسبة\n\nاليوم\n");
+
+        // QML wiring checks
+        const picker = readFileSync(join(ROOT, "calculator/qml/UnitPicker.qml"), "utf8");
+        expect(picker).toContain("Accessible.name: qsTr(modelData.name)");
+        expect(picker).toContain('none: qsTr("No rates yet")');
+        expect(picker).toContain('justNow: qsTr("Updated just now")');
+        const calcWin = readFileSync(join(ROOT, "calculator/qml/CalculatorWindow.qml"), "utf8");
+        expect(calcWin).toContain('title: qsTr("Calculator History")');
+        expect(calcWin).toContain("localizeHeading: localizeHistoryHeading");
+        expect(calcWin).toContain('const title = isNotes ? qsTr("Math Notes") : qsTr("Calculator Tape");');
+        expect(calcWin).toContain('App.saveText(qsTr("Calculator History") + ".txt", tape)');
+        expect(calcWin).toContain('App.saveText(qsTr("Math Notes") + ".txt", out)');
+    });
 });
