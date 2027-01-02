@@ -1663,5 +1663,9 @@
         <source>Restoring from %1 to “%2”.</source>
         <translation>جارٍ الاستعادة من %1 إلى «%2».</translation>
     </message>
+    <message>
+        <source>%1 — Disk Utility Info</source>
+        <translation>%1 — معلومات أداة القرص</translation>
+    </message>
 </context>
 </TS>

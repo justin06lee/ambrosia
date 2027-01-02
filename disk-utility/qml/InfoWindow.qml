@@ -76,7 +76,7 @@ Window {
     }
 
     function formattedInfo() {
-        return win.rows.map(r => r[0] + "\t" + r[1]).join("\n");
+        return win.rows.map(r => qsTr(String(r[0] ?? "")) + "\t" + localizeValue(r[1])).join("\n");
     }
     function copyAllInfo() {
         const out = formattedInfo();
@@ -86,7 +86,7 @@ Window {
     function saveInfoAs() {
         const out = formattedInfo();
         if (out.length > 0)
-            App.saveTextFile((win.name || "Disk") + " Info.txt", out);
+            App.saveTextFile(qsTr("%1 Info").arg(win.name || qsTr("Disk")) + ".txt", out);
     }
 
     Shortcut { sequences: ["Ctrl+W", "Meta+W", "Ctrl+.", "Meta+."]; onActivated: win.close() }

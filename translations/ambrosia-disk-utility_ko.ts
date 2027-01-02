@@ -1663,5 +1663,9 @@
         <source>Restoring from %1 to “%2”.</source>
         <translation>%1에서 “%2”(으)로 복원 중.</translation>
     </message>
+    <message>
+        <source>%1 — Disk Utility Info</source>
+        <translation>%1 — 디스크 유틸리티 정보</translation>
+    </message>
 </context>
 </TS>

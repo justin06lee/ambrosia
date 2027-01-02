@@ -124,21 +124,21 @@ Window {
     }
     function copySummary() {
         const out = [
-            "Process: " + win.name + " (" + win.pid + ")",
-            "Executable Path: " + (win.about.exe ?? ""),
-            "Parent Process: " + (win.about.parent ?? ""),
-            "User: " + (win.about.user ?? ""),
-            "Process Group: " + (win.about.group ?? ""),
-            "% CPU: " + (win.gone ? "" : Monitor.percent(win.cpu, 2)),
-            "Real Memory Size: " + Monitor.bytes(win.about.rss),
-            "Virtual Memory Size: " + Monitor.bytes(win.about.vsize),
-            "Shared Memory Size: " + Monitor.bytes(win.about.shared),
-            "Private Memory Size: " + Monitor.bytes(win.about.own),
-            "Threads: " + Monitor.count(win.about.threads),
-            "CPU Time: " + Monitor.cpuTime(win.about.cpuTime),
-            "Context Switches: " + Monitor.count(win.about.switches),
-            "Faults: " + Monitor.count(win.about.faults),
-            "Disk I/O: " + Monitor.bytes((win.about.readBytes ?? 0) + (win.about.writeBytes ?? 0)),
+            qsTr("Process:") + " " + win.name + " (" + win.pid + ")",
+            qsTr("Executable Path:") + " " + (win.about.exe ?? ""),
+            qsTr("Parent Process:") + " " + (win.about.parent ?? ""),
+            qsTr("User:") + " " + (win.about.user ?? ""),
+            qsTr("Process Group:") + " " + (win.about.group ?? ""),
+            qsTr("% CPU:") + " " + (win.gone ? "" : Monitor.percent(win.cpu, 2)),
+            qsTr("Real Memory Size:") + " " + Monitor.bytes(win.about.rss),
+            qsTr("Virtual Memory Size:") + " " + Monitor.bytes(win.about.vsize),
+            qsTr("Shared Memory Size:") + " " + Monitor.bytes(win.about.shared),
+            qsTr("Private Memory Size:") + " " + Monitor.bytes(win.about.own),
+            qsTr("Threads:") + " " + Monitor.count(win.about.threads),
+            qsTr("CPU Time:") + " " + Monitor.cpuTime(win.about.cpuTime),
+            qsTr("Context Switches:") + " " + Monitor.count(win.about.switches),
+            qsTr("Faults:") + " " + Monitor.count(win.about.faults),
+            qsTr("Disk I/O:") + " " + Monitor.bytes((win.about.readBytes ?? 0) + (win.about.writeBytes ?? 0)),
         ].join("\n");
         App.copy(out);
     }
