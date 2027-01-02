@@ -151,41 +151,60 @@ Window {
         if (item)
             infoRequested(chosen);
     }
+    function localizeInfoValue(text) {
+        if (!text) return "";
+        const s = String(text);
+        if (s === "Zero KB") return qsTr("Zero KB");
+        if (s === "1 byte") return qsTr("1 byte");
+        const bm = /^(\d+) bytes$/.exec(s);
+        if (bm) return qsTr("%1 bytes").arg(bm[1]);
+        if (s === "Logical Volume" || s === "Disk Image" || s === "Disk Image Volume")
+            return qsTr(s);
+        const m = s.match(/^(.+?)\s+(Internal|External)\s+Physical\s+(Disk|Volume)$/);
+        if (m) {
+            const bus = qsTr(m[1]);
+            if (m[2] === "Internal" && m[3] === "Disk") return qsTr("%1 Internal Physical Disk").arg(bus);
+            if (m[2] === "Internal" && m[3] === "Volume") return qsTr("%1 Internal Physical Volume").arg(bus);
+            if (m[2] === "External" && m[3] === "Disk") return qsTr("%1 External Physical Disk").arg(bus);
+            return qsTr("%1 External Physical Volume").arg(bus);
+        }
+        return qsTr(s);
+    }
     function copySelected() {
         if (!item)
             return;
-        const lines = [item.name || "Untitled"];
+        const lines = [item.name || qsTr("Untitled")];
         if (item.block?.device)
-            lines.push("Device: " + item.block.device);
+            lines.push(qsTr("Device:") + " " + item.block.device);
         if (item.mounted && item.mountPoint)
-            lines.push("Mount Point: " + item.mountPoint);
+            lines.push(qsTr("Mount Point:") + " " + item.mountPoint);
         if (told?.kind)
-            lines.push("Type: " + told.kind);
+            lines.push(qsTr("Type:") + " " + localizeInfoValue(told.kind));
         if (told?.capacity)
-            lines.push("Capacity: " + told.capacity);
+            lines.push(qsTr("Capacity:") + " " + told.capacity);
         App.copyText(lines.join("\n"));
     }
     function saveDiskInfo() {
         if (!item)
             return;
         const rows = Logic.info(all, item);
-        const title = item.name || "Untitled";
+        const title = item.name || qsTr("Untitled");
         const lines = [title, "=".repeat(Math.max(8, title.length)), ""];
         for (let i = 0; i < rows.length; i++)
-            lines.push(rows[i][0] + ": " + rows[i][1]);
-        const safe = title.replace(/[\/\\:*?"<>|]/g, "-").trim() || "Disk";
-        App.saveTextFile(safe + " Info.txt", lines.join("\n") + "\n");
+            lines.push(qsTr(String(rows[i][0] ?? "")) + ": " + localizeInfoValue(rows[i][1]));
+        const safe = title.replace(/[\/\\:*?"<>|]/g, "-").trim() || qsTr("Disk");
+        App.saveTextFile(qsTr("%1 Info").arg(safe) + ".txt", lines.join("\n") + "\n");
     }
     function printDiskInfo() {
         if (!item)
             return;
-        const rows = Logic.info(all, item).map(pair => [String(pair[0] ?? ""), String(pair[1] ?? "")]);
-        const title = (item.name || "Untitled") + " — Disk Utility Info";
+        const rows = Logic.info(all, item).map(pair => [qsTr(String(pair[0] ?? "")), localizeInfoValue(pair[1])]);
+        const title = qsTr("%1 — Disk Utility Info").arg(item.name || qsTr("Untitled"));
         const parts = [];
         if (item.block?.device)
             parts.push(item.block.device);
         if (told?.kind)
-            parts.push(told.kind);
+            parts.push(localizeInfoValue(told.kind));
         if (told?.capacity)
             parts.push(told.capacity);
         const subtitle = parts.join(" · ");

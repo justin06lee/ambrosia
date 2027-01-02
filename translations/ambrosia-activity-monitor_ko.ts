@@ -809,5 +809,9 @@
         <source>Core %1</source>
         <translation>코어 %1</translation>
     </message>
+    <message>
+        <source>Process:</source>
+        <translation>프로세스:</translation>
+    </message>
 </context>
 </TS>

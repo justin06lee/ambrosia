@@ -809,5 +809,9 @@
         <source>Core %1</source>
         <translation>النواة %1</translation>
     </message>
+    <message>
+        <source>Process:</source>
+        <translation>العملية:</translation>
+    </message>
 </context>
 </TS>

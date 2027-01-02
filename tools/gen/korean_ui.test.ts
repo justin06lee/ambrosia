@@ -4262,4 +4262,37 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(calcWin).toContain('App.saveText(qsTr("Calculator History") + ".txt", tape)');
         expect(calcWin).toContain('App.saveText(qsTr("Math Notes") + ".txt", out)');
     });
+
+    test("Round AKG: Disk Utility save/print/InfoWindow/PartitionSheet & Activity Monitor InspectorWindow copySummary localize cleanly", () => {
+        const duWin = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        expect(duWin).toContain('qsTr("%1 — Disk Utility Info").arg(item.name || qsTr("Untitled"))');
+        expect(duWin).toContain('qsTr(String(rows[i][0] ?? "")) + ": " + localizeInfoValue(rows[i][1])');
+        expect(duWin).toContain('[qsTr(String(pair[0] ?? "")), localizeInfoValue(pair[1])]');
+        expect(duWin).toContain('qsTr("Device:") + " " + item.block.device');
+
+        const duInfo = readFileSync(join(ROOT, "disk-utility/qml/InfoWindow.qml"), "utf8");
+        expect(duInfo).toContain('win.rows.map(r => qsTr(String(r[0] ?? "")) + "\\t" + localizeValue(r[1])).join("\\n")');
+        expect(duInfo).toContain('qsTr("%1 Info").arg(win.name || qsTr("Disk"))');
+
+        const duPart = readFileSync(join(ROOT, "disk-utility/qml/PartitionSheet.qml"), "utf8");
+        expect(duPart).toContain('property string schemeName: "GUID Partition Map"');
+        expect(duPart).toContain("text: qsTr(sheet.schemeName)");
+
+        const amInsp = readFileSync(join(ROOT, "activity-monitor/qml/InspectorWindow.qml"), "utf8");
+        for (const label of [
+            "Process:", "Executable Path:", "Parent Process:", "User:", "Process Group:",
+            "% CPU:", "Real Memory Size:", "Virtual Memory Size:", "Shared Memory Size:",
+            "Private Memory Size:", "Threads:", "CPU Time:", "Context Switches:",
+            "Faults:", "Disk I/O:",
+        ]) {
+            expect(amInsp).toContain(`qsTr("${label}") + " "`);
+        }
+
+        for (const lang of ["ko", "ar"]) {
+            const duTs = readFileSync(join(ROOT, `translations/ambrosia-disk-utility_${lang}.ts`), "utf8");
+            expect(duTs).toContain("<source>%1 — Disk Utility Info</source>");
+            const amTs = readFileSync(join(ROOT, `translations/ambrosia-activity-monitor_${lang}.ts`), "utf8");
+            expect(amTs).toContain("<source>Process:</source>");
+        }
+    });
 });
