@@ -519,5 +519,41 @@
       <source>PDF Documents (*.pdf)</source>
       <translation>مستندات PDF (*.pdf)</translation>
     </message>
+    <message>
+      <source>Header &amp; footer</source>
+      <translation>الرأس والتذييل</translation>
+    </message>
+    <message>
+      <source>Choose a printer, pages, or PDF ▾ to save as PDF.</source>
+      <translation>اختر طابعة أو صفحات، أو PDF ▾ للحفظ كملف PDF.</translation>
+    </message>
+    <message>
+      <source>From page</source>
+      <translation>من صفحة</translation>
+    </message>
+    <message>
+      <source>To page</source>
+      <translation>إلى صفحة</translation>
+    </message>
+    <message>
+      <source>Hex color</source>
+      <translation>اللون الست عشري</translation>
+    </message>
+    <message>
+      <source>Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)</source>
+      <translation>الصور (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)</translation>
+    </message>
+    <message>
+      <source>Find</source>
+      <translation>بحث</translation>
+    </message>
+    <message>
+      <source>Replace with</source>
+      <translation>استبدال بـ</translation>
+    </message>
+    <message>
+      <source>Match Mode</source>
+      <translation>وضع المطابقة</translation>
+    </message>
 </context>
 </TS>

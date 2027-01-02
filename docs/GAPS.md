@@ -55,6 +55,16 @@ Non-regression enforced by `tools/gen/reachability.test.ts` (unreachable counts 
 
 ## Open, biggest first
 
+### Next — Shared Kit, Mail Banner/Errors, Notes/Photos/Calendar Alerts, Messages/TextEdit/FileDialogs & A11y/Spoken/Shell Localization (`Rounds AKN–AKR`)
+
+Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.
+
+- [x] **1. Shared Kit (`PrintPanel`, `ColorPanel`, `FindReplacePanel`) Remaining Strings, Help/Save Errors & Layout Subtitle (`Round AKN` — `kwin vm`, `ambrosia-theme` + all 14 native apps embedding `PrintPanel`/`ColorPanel`/`FindReplacePanel` repacked & installed at `0.1.0-289`, live Korean & Arabic RTL captures of `ambrosia-notes` `⌘P` `PrintPanel` collapsed `Layout` subtitle (`면당 1페이지 · 머리말 및 꼬리말` / `صفحة واحدة لكل ورقة · الرأس والتذييل`) and `?` help banner (`프린터, 페이지를 선택하거나 PDF ▾에서 PDF로 저장하십시오.` / `اختر طابعة أو صفحات، أو PDF ▾ للحفظ كملف PDF.`) inspected by eye strictly from installed `/`, `0` QML warnings, `0` Ambrosia crashes)**: localized `kit/PrintPanel.qml` collapsed `Layout` `"Header & footer"`, `?` help banner, second `Save PDF to Desktop` error, and all 9 control `name` props; localized `kit/ColorPanel.qml` 3 control `name` props & image `FileDialog` `nameFilters`; localized `kit/FindReplacePanel.qml` `Find`/`Replace with`/`Match Mode` accessible names; added `+9` 1:1 KO/AR entries in `translations/ambrosia-kit_{ko,ar}.ts` and permanent `Round AKN` guard in `tools/gen/korean_ui.test.ts` (`229/229` targeted tests pass, `tsc` clean).
+- [ ] **2. Mail Unsubscribe Banner, Drag-Drop Undo Labels, Custom Header Errors & FileDialog Filters (`Round AKO`)**
+- [ ] **3. Notes Sketch & Import Errors + Photos Album Picker Errors & Calendar Subscribe Auth/Errors (`Round AKP`)**
+- [ ] **4. Messages Delivery/Mute Status + TextEdit Select-by-Style/Ruler Errors + Remaining FileDialog `nameFilters` & Fallbacks (`Round AKQ`)**
+- [ ] **5. Accessibility Labels, Spoken Calculator Keys, Shell Window/Locked-Note Fallbacks & Mission Control Shortcuts (`Round AKR`)**
+
 ### Completed — Metadata/Info Copy, Monitor Print/Export, Shared Kit, Notes/Preview/Mail/Messages & Spotlight Evaluators Localization (`Rounds AKI–AKM`)
 
 Worked round-to-round while `tenet` is offline (reproduce before fixing, test refused cases too, merged & pushed whole; `"master green"` means the **full sequential repo test run** + `bunx tsc --noEmit` + `bun run build`). Proof kind for the real KWin Linux VM (`ssh -p 2224 alarm@100.74.137.16`, strictly from installed `/` packages): **`kwin vm`** (leave `[ ]` `T1–T10` checkboxes unmarked for `tenet`). No credentials or Justin's files in the VM, never touch `/dev/vda`, never use the real signing key, never publish anything.

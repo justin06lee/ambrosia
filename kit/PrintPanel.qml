@@ -920,7 +920,7 @@ Window {
                     anchors.right: parent.right
                     anchors.rightMargin: 16.5
                     y: 11.5
-                    name: "Printer"
+                    name: qsTr("Printer")
                     warns: panel.printer === ""
                     text: panel.printer === "" ? (Cups.looked ? qsTr("No Printer Selected") : qsTr("Looking for Printers…")) : panel.printerTitle
                     current: panel.printer
@@ -935,7 +935,7 @@ Window {
                     anchors.right: parent.right
                     anchors.rightMargin: 16.5
                     y: 54.5
-                    name: "Presets"
+                    name: qsTr("Presets")
                     readonly property var presetItems: {
                         const base = [
                             { text: qsTr("Default Settings"), value: "default" },
@@ -1064,7 +1064,7 @@ Window {
                             anchors.leftMargin: 375
                             y: 11.5
                             width: 61
-                            name: "Copies"
+                            name: qsTr("Copies")
                             value: panel.copies
                             onEntered: (value) => panel.copies = value
                         }
@@ -1132,7 +1132,7 @@ Window {
                             anchors.left: parent.left
                             anchors.leftMargin: Math.max(112, Math.ceil(13 + rangeRadio.implicitWidth + 8))
                             y: 104
-                            name: "From page"
+                            name: qsTr("From page")
                             most: Math.max(1, panel.pageCount)
                             value: panel.fromPage
                             onEntered: (value) => {
@@ -1147,7 +1147,7 @@ Window {
                             anchors.left: toLabel.right
                             anchors.leftMargin: 7
                             y: 104
-                            name: "To page"
+                            name: qsTr("To page")
                             most: Math.max(1, panel.pageCount)
                             value: panel.toPage
                             onEntered: (value) => {
@@ -1227,7 +1227,7 @@ Window {
                                 anchors.right: parent.right
                                 anchors.rightMargin: 12
                                 y: 9.5
-                                name: "Double-sided"
+                                name: qsTr("Double-sided")
                                 readonly property var ways: [
                                     { text: qsTr("Off"), value: "one-sided" },
                                     { text: qsTr("On"), value: "two-sided-long-edge" },
@@ -1254,7 +1254,7 @@ Window {
                                 anchors.right: parent.right
                                 anchors.rightMargin: 16.5
                                 y: 9
-                                name: "Paper Size"
+                                name: qsTr("Paper Size")
                                 text: panel.sheet?.name ?? ""
                                 note: panel.sheet?.note ?? ""
                                 current: panel.paper
@@ -1336,7 +1336,7 @@ Window {
                                 visible: !panel.layoutOpen
                                 text: (panel.pagesPerSheet === 1 ? qsTr("1 page per sheet") : qsTr("%1 pages per sheet").arg(panel.pagesPerSheet))
                                     + (panel.scalePercent !== 100 ? " · " + panel.scalePercent + "%" : "")
-                                    + (panel.printHeaderFooter ? " · Header & footer" : "")
+                                    + (panel.printHeaderFooter ? " · " + qsTr("Header & footer") : "")
                                 px: 11
                                 color: panel.quiet
                             }
@@ -1361,7 +1361,7 @@ Window {
                                 anchors.right: parent.right
                                 anchors.rightMargin: 12
                                 y: 9.5
-                                name: "Pages per Sheet"
+                                name: qsTr("Pages per Sheet")
                                 text: String(panel.pagesPerSheet)
                                 current: panel.pagesPerSheet
                                 items: [1, 2, 4, 6, 9, 16].map(n => ({ text: String(n), value: n }))
@@ -1374,7 +1374,7 @@ Window {
                                 anchors.right: parent.right
                                 anchors.rightMargin: 28
                                 y: 55.5
-                                name: "Scale"
+                                name: qsTr("Scale")
                                 least: 25
                                 most: 400
                                 value: panel.scalePercent
@@ -1528,7 +1528,7 @@ Window {
                 MouseArea {
                     id: helpMa
                     anchors.fill: parent
-                    onClicked: panel.trouble = (panel.trouble === "" ? "Choose a printer, pages, or PDF ▾ to save as PDF." : "")
+                    onClicked: panel.trouble = (panel.trouble === "" ? qsTr("Choose a printer, pages, or PDF ▾ to save as PDF.") : "")
                 }
             }
 
@@ -1598,7 +1598,7 @@ Window {
                             if (Cups.savePdfToDesktop(panel.file, panel.job?.title ?? "Untitled", { scale: panel.scalePercent, headerFooter: panel.printHeaderFooter }))
                                 panel.close();
                             else
-                                panel.trouble = "The PDF could not be saved.";
+                                panel.trouble = qsTr("The PDF could not be saved.");
                         }
                     }
                     Platform.MenuSeparator {

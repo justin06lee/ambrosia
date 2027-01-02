@@ -1101,7 +1101,7 @@ Window {
                 height: 23
                 verticalThumb: false
                 centerTick: false
-                name: "Brightness"
+                name: qsTr("Brightness")
                 value: 1 - panel.brightness
                 stops: [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map(t => Qt.hsva(panel.hue, panel.saturation, Math.pow(1 - t, 1.32), 1))
                 knob: panel.value
@@ -1203,7 +1203,7 @@ Window {
                 y: 197
                 width: 54
                 letters: true
-                name: "Hex color"
+                name: qsTr("Hex color")
                 value: panel.hex(panel.value)
                 onEntered: (text) => {
                     let typed = text.trim().replace(/^#/, "");
@@ -1435,7 +1435,7 @@ Window {
                 Platform.FileDialog {
                     id: imagePicker
                     title: qsTr("Choose Image for Color Palette")
-                    nameFilters: ["Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)"]
+                    nameFilters: [qsTr("Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)")]
                     onAccepted: {
                         const url = String(imagePicker.file);
                         if (url !== "") {
@@ -1791,7 +1791,7 @@ Window {
                 height: 22.5
                 radius: 7
                 textSize: 12
-                name: "Opacity"
+                name: qsTr("Opacity")
                 forceFocus: panel.forceOpacityFocus
                 value: Math.round(panel.colorAlpha * 100) + "%"
                 onEntered: (text) => {

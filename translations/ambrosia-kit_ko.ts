@@ -519,5 +519,41 @@
       <source>PDF Documents (*.pdf)</source>
       <translation>PDF 문서 (*.pdf)</translation>
     </message>
+    <message>
+      <source>Header &amp; footer</source>
+      <translation>머리말 및 꼬리말</translation>
+    </message>
+    <message>
+      <source>Choose a printer, pages, or PDF ▾ to save as PDF.</source>
+      <translation>프린터, 페이지를 선택하거나 PDF ▾에서 PDF로 저장하십시오.</translation>
+    </message>
+    <message>
+      <source>From page</source>
+      <translation>시작 페이지</translation>
+    </message>
+    <message>
+      <source>To page</source>
+      <translation>끝 페이지</translation>
+    </message>
+    <message>
+      <source>Hex color</source>
+      <translation>16진수 색상</translation>
+    </message>
+    <message>
+      <source>Images (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)</source>
+      <translation>이미지 (*.png *.jpg *.jpeg *.webp *.gif *.bmp *.tiff *.svg)</translation>
+    </message>
+    <message>
+      <source>Find</source>
+      <translation>찾기</translation>
+    </message>
+    <message>
+      <source>Replace with</source>
+      <translation>대치할 단어</translation>
+    </message>
+    <message>
+      <source>Match Mode</source>
+      <translation>일치 모드</translation>
+    </message>
 </context>
 </TS>
