@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Photos</source>
-        <translation>حول Photos</translation>
+        <translation>حول الصور</translation>
     </message>
     <message>
         <source>Settings…</source>

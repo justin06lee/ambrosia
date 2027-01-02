@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Disk Utility</source>
-        <translation>حول Disk Utility</translation>
+        <translation>حول أداة القرص</translation>
     </message>
     <message>
         <source>File</source>

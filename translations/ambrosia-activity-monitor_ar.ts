@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Activity Monitor</source>
-        <translation>حول Activity Monitor</translation>
+        <translation>حول مراقب النشاط</translation>
     </message>
     <message>
         <source>File</source>

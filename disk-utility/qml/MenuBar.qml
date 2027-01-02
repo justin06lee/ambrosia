@@ -19,7 +19,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.disks.shellOpen = true
         onAboutToHide: bar.disks.shellOpen = false
-        title: "Disk Utility"
+        title: qsTr("Disk Utility")
         Platform.MenuItem { text: qsTr("About Disk Utility"); onTriggered: About.show("Disk Utility", "org.ambrosia.diskutility") }
     }
 

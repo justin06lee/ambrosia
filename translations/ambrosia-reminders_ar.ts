@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Reminders</source><translation>حول Reminders</translation></message>
+    <message><source>About Reminders</source><translation>حول التذكيرات</translation></message>
     <message><source>Add List</source><translation>إضافة قائمة</translation></message>
     <message><source>Add Tag…</source><translation>إضافة علامة…</translation></message>
     <message><source>All</source><translation>الكل</translation></message>

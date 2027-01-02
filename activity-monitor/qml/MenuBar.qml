@@ -20,7 +20,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.monitor.shellOpen = true
         onAboutToHide: bar.monitor.shellOpen = false
-        title: "Activity Monitor"
+        title: qsTr("Activity Monitor")
         Platform.MenuItem { text: qsTr("About Activity Monitor"); onTriggered: About.show("Activity Monitor", "org.ambrosia.activitymonitor") }
     }
 

@@ -23,7 +23,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.calendar.shellOpen = true
         onAboutToHide: bar.calendar.shellOpen = false
-        title: "Calendar"
+        title: qsTr("Calendar")
         Platform.MenuItem { text: qsTr("About Calendar"); onTriggered: About.show("Calendar", "org.ambrosia.calendar") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: bar.calendar.act("settings", bar.calendar.showSettings) }

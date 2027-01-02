@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Disk Utility</source>
-        <translation>Disk Utility에 관하여</translation>
+        <translation>디스크 유틸리티에 관하여</translation>
     </message>
     <message>
         <source>File</source>

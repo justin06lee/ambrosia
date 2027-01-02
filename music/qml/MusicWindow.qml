@@ -503,7 +503,7 @@ Window {
         else aacEncoderSheet.open(cb);
     }
 
-    title: "Music"
+    title: qsTr("Music")
     width: Look.windowWidth
     height: Look.windowHeight
     minimumWidth: 760

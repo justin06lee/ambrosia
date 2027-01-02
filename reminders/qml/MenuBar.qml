@@ -26,7 +26,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.reminders.shellOpen = true
         onAboutToHide: bar.reminders.shellOpen = false
-        title: "Reminders"
+        title: qsTr("Reminders")
         Platform.MenuItem { text: qsTr("About Reminders"); onTriggered: About.show("Reminders", "org.ambrosia.reminders") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: bar.reminders.act("settings", bar.reminders.showSettings) }

@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Mail</source><translation>حول Mail</translation></message>
+    <message><source>About Mail</source><translation>حول البريد</translation></message>
     <message><source>Actual Size</source><translation>الحجم الفعلي</translation></message>
     <message><source>Add Account…</source><translation>إضافة حساب…</translation></message>
     <message><source>Add Favorite…</source><translation>إضافة إلى المفضلة…</translation></message>

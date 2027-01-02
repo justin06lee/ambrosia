@@ -20,7 +20,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.calculator.shellOpen = true
         onAboutToHide: bar.calculator.shellOpen = false
-        title: "Calculator"
+        title: qsTr("Calculator")
         Platform.MenuItem { text: qsTr("About Calculator"); onTriggered: About.show("Calculator", "accessories-calculator") }
     }
 

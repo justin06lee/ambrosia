@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Music</source>
-        <translation>حول Music</translation>
+        <translation>حول الموسيقى</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -17,7 +17,7 @@
     </message>
     <message>
         <source>Quit Music</source>
-        <translation>إنهاء Music</translation>
+        <translation>إنهاء الموسيقى</translation>
     </message>
     <message>
         <source>File</source>

@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Photos</source>
-        <translation>Photos에 관하여</translation>
+        <translation>사진에 관하여</translation>
     </message>
     <message>
         <source>Settings…</source>

@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Activity Monitor</source>
-        <translation>Activity Monitor에 관하여</translation>
+        <translation>활성 상태 보기에 관하여</translation>
     </message>
     <message>
         <source>File</source>

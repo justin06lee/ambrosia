@@ -14,7 +14,7 @@ Platform.MenuBar {
     Platform.Menu {
         onAboutToShow: bar.win.shellOpen = true
         onAboutToHide: bar.win.shellOpen = false
-        title: "Mail"
+        title: qsTr("Mail")
         Platform.MenuItem { text: qsTr("About Mail"); onTriggered: About.show("Mail", "org.ambrosia.mail") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: Preferences.show("Mail", "SettingsWindow") }

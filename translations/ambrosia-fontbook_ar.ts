@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Font Book</source>
-        <translation>حول Font Book</translation>
+        <translation>حول دفتر الخطوط</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -876,6 +876,10 @@ already installed</source><translation>يوجد إصدار من هذا الخط
     <message>
         <source>Saved to “%1”.</source>
         <translation>تم الحفظ في «%1».</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>الإعدادات</translation>
     </message>
 </context>
 </TS>

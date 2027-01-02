@@ -14,7 +14,7 @@ Platform.MenuBar {
     Platform.Menu {
         onAboutToShow: bar.win.shellOpen = true
         onAboutToHide: bar.win.shellOpen = false
-        title: "Music"
+        title: qsTr("Music")
         Platform.MenuItem { text: qsTr("About Music"); onTriggered: About.show("Music", "org.ambrosia.music") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: Preferences.show("Music", "SettingsWindow") }

@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Font Book</source>
-        <translation>Font Book에 관하여</translation>
+        <translation>서체 관리자에 관하여</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -876,6 +876,10 @@ already installed</source><translation>이 서체의 버전이
     <message>
         <source>Saved to “%1”.</source>
         <translation>“%1”에 저장되었습니다.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>설정</translation>
     </message>
 </context>
 </TS>

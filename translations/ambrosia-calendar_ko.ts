@@ -3,7 +3,7 @@
 <TS version="2.1" language="ko_KR">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Calendar</source><translation>Calendar에 관하여</translation></message>
+    <message><source>About Calendar</source><translation>캘린더에 관하여</translation></message>
     <message><source>Accept</source><translation>수락</translation></message>
     <message><source>Add Holiday Calendar…</source><translation>공휴일 캘린더 추가…</translation></message>
     <message><source>Birthdays</source><translation>생일</translation></message>

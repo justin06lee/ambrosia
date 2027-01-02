@@ -1879,7 +1879,7 @@ Window {
     flags: Qt.Window | Qt.FramelessWindowHint
     // It opens where it was last, as large (../kit/placing.h).
     property string frameName: "main"
-    title: "Notes"
+    title: qsTr("Notes")
 
     readonly property Appearance appearance: Appearance {}
     MenuBar { notes: win }

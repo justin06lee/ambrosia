@@ -137,9 +137,10 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(trQml).toContain("isKorean");
         expect(trQml).toContain("AMBROSIA_LANG");
 
-        // Native app names (other than Files / System Settings) must stay untranslated in MenuBar
+        // Round AKD: MenuBar translates all 15 native app names via Tr.t() (third-party names pass through untouched)
         const menuBarQml = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
-        expect(menuBarQml).toContain('Apps.activeName === "System Settings") ? Tr.t(Apps.activeName || "Files") : Apps.activeName');
+        expect(menuBarQml).toContain('readonly property string displayAppName: Tr.t(Apps.activeName || "Files")');
+        expect(menuBarQml).toContain('id: appName; owner: "app"; text: bar.displayAppName;');
 
         const pkgbuild = readFileSync(join(ROOT, "packaging/PKGBUILD"), "utf8");
         expect(pkgbuild).toContain("qt6-tools");
@@ -4067,6 +4068,64 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             const src = readFileSync(join(ROOT, rel), "utf8");
             expect(src).toContain('"Mon": qsTr("Mon")');
             expect(src).toContain('s.slice(6).split(", ").map(tok => dayMap[tok] ?? tok).join(", ")');
+        }
+    });
+
+    test("Round AKD: Shell MenuBar translates all 15 native app names and all 13 native app MenuBars & window titles use qsTr", () => {
+        const mb = readFileSync(join(ROOT, "shell/MenuBar.qml"), "utf8");
+        expect(mb).toContain('readonly property string displayAppName: Tr.t(Apps.activeName || "Files")');
+        expect(mb).toContain('id: appName; owner: "app"; text: bar.displayAppName;');
+        expect(mb).not.toContain('Apps.activeName === "System Settings") ? Tr.t(');
+        expect(mb).toContain('Tr.fmt("About %1", bar.displayAppName)');
+        expect(mb).toContain('Tr.fmt("Hide %1", bar.displayAppName)');
+        expect(mb).toContain('Tr.fmt("Force Quit %1", bar.displayAppName)');
+        expect(mb).toContain('Tr.fmt("Quit %1", bar.displayAppName)');
+        expect(mb).toContain('Tr.fmt("Force Quit %1", Tr.t(activeApp))');
+        expect(mb).toContain('walk(bar.appNameMenu(), [bar.displayAppName]);');
+        expect(mb).toContain('if (top === bar.displayAppName) return appName;');
+        expect(mb).toContain('item.appNameAlt = Qt.binding(() => Tr.t(Apps.canonicalAppName(Apps.activeId) || Apps.activeName));');
+        // Keep canonical English lookup for showDesktopMenus & showAppHelp
+        expect(mb).toContain('Apps.canonicalAppName(Apps.activeId) || Apps.activeName || "Files"');
+        expect(mb).toContain('Apps.activeName === "Files"');
+
+        const nativeMenus: Array<[string, string, string]> = [
+            ["activity-monitor/qml/MenuBar.qml", "Activity Monitor", "activity-monitor"],
+            ["calculator/qml/MenuBar.qml", "Calculator", "calculator"],
+            ["calendar/qml/MenuBar.qml", "Calendar", "calendar"],
+            ["disk-utility/qml/MenuBar.qml", "Disk Utility", "disk-utility"],
+            ["fontbook/qml/MenuBar.qml", "Font Book", "fontbook"],
+            ["mail/qml/MenuBar.qml", "Mail", "mail"],
+            ["messages/qml/MenuBar.qml", "Messages", "messages"],
+            ["music/qml/MenuBar.qml", "Music", "music"],
+            ["notes/qml/MenuBar.qml", "Notes", "notes"],
+            ["photos/qml/MenuBar.qml", "Photos", "photos"],
+            ["preview-app/qml/MenuBar.qml", "Preview", "preview"],
+            ["reminders/qml/MenuBar.qml", "Reminders", "reminders"],
+            ["textedit/qml/MenuBar.qml", "TextEdit", "textedit"],
+        ];
+        for (const [rel, name, slug] of nativeMenus) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src).toContain(`title: qsTr("${name}")`);
+            expect(src).not.toMatch(new RegExp(`title:\\s*"${name}"`));
+            for (const lang of ["ko", "ar"]) {
+                const entries = new Map(parseTsCatalog(join(ROOT, `translations/ambrosia-${slug}_${lang}.ts`)).map((e) => [e.source, e.translation]));
+                const appLoc = entries.get(name);
+                expect(appLoc).toBeTruthy();
+                const aboutLoc = entries.get(`About ${name}`);
+                expect(aboutLoc).toBeTruthy();
+                expect(aboutLoc).toContain(appLoc!);
+                const quitLoc = entries.get(`Quit ${name}`);
+                if (quitLoc) expect(quitLoc).toContain(appLoc!);
+            }
+        }
+        expect(readFileSync(join(ROOT, "activity-monitor/qml/MonitorWindow.qml"), "utf8")).toContain('title: qsTr("Activity Monitor")');
+        expect(readFileSync(join(ROOT, "music/qml/MusicWindow.qml"), "utf8")).toContain('title: qsTr("Music")');
+        expect(readFileSync(join(ROOT, "notes/qml/NotesWindow.qml"), "utf8")).toContain('title: qsTr("Notes")');
+        expect(readFileSync(join(ROOT, "reminders/qml/RemindersWindow.qml"), "utf8")).toContain('title: qsTr("Reminders")');
+        expect(readFileSync(join(ROOT, "fontbook/qml/SettingsWindow.qml"), "utf8")).toContain('?? qsTr("Settings")');
+        for (const lang of ["ko", "ar"]) {
+            const fbTs = readFileSync(join(ROOT, `translations/ambrosia-fontbook_${lang}.ts`), "utf8");
+            expect(fbTs).toContain("<source>Settings</source>");
         }
     });
 });
