@@ -3730,4 +3730,25 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(src).toContain('root.isKorean ? "MMMM d일 dddd" : (root.isArabic ? "dddd، d MMMM" : "dddd, MMMM d")');
         }
     });
+
+    test("Round AJT: Settings DateTimePage, FocusPage, LanguagePage & region.cpp use locale-aware date/time formatting", () => {
+        const dtp = readFileSync(join(ROOT, "settings/qml/DateTimePage.qml"), "utf8");
+        expect(dtp).not.toContain("Qt.formatDateTime(");
+        expect(dtp).toContain("yyyy년 M월 d일 AP h:mm:ss");
+        expect(dtp).toContain("d MMM yyyy، h:mm:ss\\u202FAP");
+
+        const fp = readFileSync(join(ROOT, "settings/qml/FocusPage.qml"), "utf8");
+        expect(fp).toContain('qsTr("Until %1").arg(');
+        expect(fp).not.toContain('qsTr("Until ") +');
+        expect(fp).not.toContain("Qt.formatTime(");
+
+        const lp = readFileSync(join(ROOT, "settings/qml/LanguagePage.qml"), "utf8");
+        expect(lp).not.toContain("Qt.formatTime(");
+        expect(lp).toContain('(isKo ? "AP h:mm:ss" : "h:mm:ss\\u202FAP")');
+        expect(lp).toContain('(isKo ? "AP h:mm" : "h:mm\\u202FAP")');
+
+        const reg = readFileSync(join(ROOT, "settings/src/region.cpp"), "utf8");
+        expect(reg).not.toContain('u" at "_s');
+        expect(reg).toContain('QCoreApplication::translate("Ambrosia", "%1 at %2")');
+    });
 });

@@ -2283,5 +2283,13 @@ located in the Utilities folder.</source>
         <source>%1 %2</source>
         <translation>%1 %2</translation>
     </message>
+    <message>
+        <source>Until %1</source>
+        <translation>حتى %1</translation>
+    </message>
+    <message>
+        <source>%1 at %2</source>
+        <translation>%1، %2</translation>
+    </message>
 </context>
 </TS>

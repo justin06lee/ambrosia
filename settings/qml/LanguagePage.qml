@@ -33,16 +33,19 @@ Page {
     readonly property string liveSampleLong: {
         const d = new Date(2026, 11, 20, 1, 46, 56);
         const loc = Qt.locale();
+        const isKo = /^ko(?:$|[_-])/i.test(String(loc.name || ""));
         const h24 = Preferences.all.clock24 ?? false;
         const dateStr = loc.toString(d, loc.dateFormat(Locale.LongFormat));
-        const timeStr = h24 ? loc.toString(d, "HH:mm:ss") : loc.toString(d, "h:mm:ss\u202FAP");
+        const timeStr = loc.toString(d, h24 ? "HH:mm:ss" : (isKo ? "AP h:mm:ss" : "h:mm:ss\u202FAP"));
         const tz = activeRegionMeta.tz;
         return dateStr + " " + timeStr + " " + tz;
     }
     readonly property string liveSampleDate: {
         const h24 = Preferences.all.clock24 ?? false;
+        const loc = Qt.locale();
+        const isKo = /^ko(?:$|[_-])/i.test(String(loc.name || ""));
         const d = new Date(2026, 11, 20, 1, 46, 0);
-        const shortTime = h24 ? Qt.formatTime(d, "HH:mm") : Qt.formatTime(d, "h:mm") + "\u202F" + Qt.formatTime(d, "AP");
+        const shortTime = loc.toString(d, h24 ? "HH:mm" : (isKo ? "AP h:mm" : "h:mm\u202FAP"));
         let dateStr = "12/20/26";
         if (dateFormatPref === "19/8/26") dateStr = "20/12/26";
         else if (dateFormatPref === "2026-08-19") dateStr = "2026-12-20";
