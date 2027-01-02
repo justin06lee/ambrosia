@@ -297,7 +297,7 @@ Window {
                 width: kindName.implicitWidth + 21
                 height: kinds.height
                 Accessible.role: Accessible.Button
-                Accessible.name: modelData.name
+                Accessible.name: qsTr(modelData.name)
 
                 Rectangle {
                     visible: kind.shown
@@ -375,7 +375,7 @@ Window {
                 width: list.width
                 height: 46
                 Accessible.role: Accessible.Button
-                Accessible.name: modelData.name
+                Accessible.name: qsTr(modelData.name)
 
                 Rectangle {
                     visible: rowArea.pressed || row.index === picker.highlighted
@@ -515,7 +515,16 @@ Window {
                 anchors.right: parent.right
                 anchors.rightMargin: 17.5
                 anchors.verticalCenter: parent.verticalCenter
-                text: Units.updated(App.ratesAt, picker.now)
+                text: Units.updated(App.ratesAt, picker.now, {
+                    none: qsTr("No rates yet"),
+                    justNow: qsTr("Updated just now"),
+                    minOne: qsTr("Updated %1 minute ago"),
+                    minMany: qsTr("Updated %1 minutes ago"),
+                    hourOne: qsTr("Updated %1 hour ago"),
+                    hourMany: qsTr("Updated %1 hours ago"),
+                    dayOne: qsTr("Updated %1 day ago"),
+                    dayMany: qsTr("Updated %1 days ago"),
+                })
                 color: "#989796"
                 font.family: Theme.uiFont
                 font.pixelSize: 11

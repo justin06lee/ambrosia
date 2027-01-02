@@ -220,11 +220,12 @@ export function formatTape(list, now, opts = {}) {
     const items = rows(list, now, opts.query ?? "");
     if (items.length === 0)
         return "";
-    const lines = ["Calculator History"];
+    const trHeading = typeof opts.localizeHeading === "function" ? opts.localizeHeading : (h) => h;
+    const lines = [opts.title || "Calculator History"];
     for (const item of items) {
         if (item.heading !== undefined) {
             lines.push("");
-            lines.push(item.heading);
+            lines.push(trHeading(item.heading));
         } else {
             lines.push("  " + formatEntry(item.entry, opts));
         }

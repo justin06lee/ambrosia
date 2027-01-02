@@ -326,19 +326,21 @@ export function chosen(pair, line, id, region) {
 }
 
 // How long ago the rates were fetched, as the picker's foot says it.
-export function updated(at, now) {
+export function updated(at, now, labels) {
+    const L = labels || {};
+    const fmt = (tpl, n) => String(tpl).replace("%1", String(n));
     if (!(at > 0) || !Number.isFinite(at) || !Number.isFinite(now))
-        return "No rates yet";
+        return L.none || "No rates yet";
     const minutes = Math.floor((now - at) / 60000);
     if (minutes < 1)
-        return "Updated just now";
+        return L.justNow || "Updated just now";
     if (minutes < 60)
-        return "Updated " + minutes + (minutes === 1 ? " minute ago" : " minutes ago");
+        return fmt(minutes === 1 ? (L.minOne || "Updated %1 minute ago") : (L.minMany || "Updated %1 minutes ago"), minutes);
     const hours = Math.floor(minutes / 60);
     if (hours < 24)
-        return "Updated " + hours + (hours === 1 ? " hour ago" : " hours ago");
+        return fmt(hours === 1 ? (L.hourOne || "Updated %1 hour ago") : (L.hourMany || "Updated %1 hours ago"), hours);
     const days = Math.floor(hours / 24);
-    return "Updated " + days + (days === 1 ? " day ago" : " days ago");
+    return fmt(days === 1 ? (L.dayOne || "Updated %1 day ago") : (L.dayMany || "Updated %1 days ago"), days);
 }
 
 // Recent units list (most recently used first, deduplicated, capped at `limit`).

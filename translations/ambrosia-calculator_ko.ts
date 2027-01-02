@@ -193,5 +193,41 @@
       <source>Calculator Tape</source>
       <translation>계산기 테이프</translation>
     </message>
+    <message>
+      <source>Calculator History</source>
+      <translation>계산기 기록</translation>
+    </message>
+    <message>
+      <source>No rates yet</source>
+      <translation>환율 정보 없음</translation>
+    </message>
+    <message>
+      <source>Updated just now</source>
+      <translation>방금 업데이트됨</translation>
+    </message>
+    <message>
+      <source>Updated %1 minute ago</source>
+      <translation>%1분 전 업데이트됨</translation>
+    </message>
+    <message>
+      <source>Updated %1 minutes ago</source>
+      <translation>%1분 전 업데이트됨</translation>
+    </message>
+    <message>
+      <source>Updated %1 hour ago</source>
+      <translation>%1시간 전 업데이트됨</translation>
+    </message>
+    <message>
+      <source>Updated %1 hours ago</source>
+      <translation>%1시간 전 업데이트됨</translation>
+    </message>
+    <message>
+      <source>Updated %1 day ago</source>
+      <translation>%1일 전 업데이트됨</translation>
+    </message>
+    <message>
+      <source>Updated %1 days ago</source>
+      <translation>%1일 전 업데이트됨</translation>
+    </message>
 </context>
 </TS>

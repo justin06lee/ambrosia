@@ -540,6 +540,27 @@ Window {
         else
             App.copy(programmer ? (rpn ? Prog.rpnCopied(sum) : Prog.copied(sum)) : rpn ? Rpn.copied(sum) : Calc.copied(sum));
     }
+    function localizeHistoryHeading(h) {
+        switch (String(h ?? "")) {
+        case "Today": return qsTr("Today");
+        case "Yesterday": return qsTr("Yesterday");
+        case "Previous 7 Days": return qsTr("Previous 7 Days");
+        case "Previous 30 Days": return qsTr("Previous 30 Days");
+        case "January": return qsTr("January");
+        case "February": return qsTr("February");
+        case "March": return qsTr("March");
+        case "April": return qsTr("April");
+        case "May": return qsTr("May");
+        case "June": return qsTr("June");
+        case "July": return qsTr("July");
+        case "August": return qsTr("August");
+        case "September": return qsTr("September");
+        case "October": return qsTr("October");
+        case "November": return qsTr("November");
+        case "December": return qsTr("December");
+        default: return String(h ?? "");
+        }
+    }
     function historyFormatOpts() {
         return {
             places: places,
@@ -547,6 +568,8 @@ Window {
             format: Calc.format,
             money: Calc.money,
             ungrouped: Calc.ungrouped,
+            title: qsTr("Calculator History"),
+            localizeHeading: localizeHistoryHeading,
         };
     }
     function copyExpression() {
@@ -576,7 +599,7 @@ Window {
             return;
         const tape = History.formatTape(history, Date.now(), historyFormatOpts());
         if (tape.length > 0)
-            App.saveText("Calculator History.txt", tape);
+            App.saveText(qsTr("Calculator History") + ".txt", tape);
     }
     function copyMathNotesResults() {
         if (mathNotesText.trim().length === 0)
@@ -590,7 +613,7 @@ Window {
             return;
         const out = MathNotes.formatNotesExport(mathNotesText, look);
         if (out.length > 0)
-            App.saveText("Math Notes.txt", out);
+            App.saveText(qsTr("Math Notes") + ".txt", out);
     }
     function printDocument() {
         const isNotes = mathNotes;
@@ -599,7 +622,7 @@ Window {
             : History.formatTape(history, Date.now(), historyFormatOpts());
         if (!text || text.trim().length === 0)
             return;
-        const title = isNotes ? "Math Notes" : "Calculator Tape";
+        const title = isNotes ? qsTr("Math Notes") : qsTr("Calculator Tape");
         Printing.show({
             title: title,
             make: (file, size) => App.makePrintPdf(title, text, file, size)
