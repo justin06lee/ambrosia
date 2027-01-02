@@ -893,5 +893,33 @@
       <source>Calendar %1</source>
       <translation>캘린더 %1</translation>
     </message>
+    <message>
+      <source>Enter an http://, https://, or webcal:// URL.</source>
+      <translation>http://, https:// 또는 webcal:// URL을 입력하십시오.</translation>
+    </message>
+    <message>
+      <source>Invalid calendar subscription URL.</source>
+      <translation>유효하지 않은 캘린더 구독 URL입니다.</translation>
+    </message>
+    <message>
+      <source>Authentication failed for calendar</source>
+      <translation>캘린더 인증 실패</translation>
+    </message>
+    <message>
+      <source>“%1” rejected your login or password.</source>
+      <translation>‘%1’에서 로그인 또는 암호를 거부했습니다.</translation>
+    </message>
+    <message>
+      <source>Calendar feed is too large.</source>
+      <translation>캘린더 피드가 너무 큽니다.</translation>
+    </message>
+    <message>
+      <source>Unable to read calendar feed from URL.</source>
+      <translation>URL에서 캘린더 피드를 읽을 수 없습니다.</translation>
+    </message>
+    <message>
+      <source>Unable to reach calendar server.</source>
+      <translation>캘린더 서버에 연결할 수 없습니다.</translation>
+    </message>
 </context>
 </TS>

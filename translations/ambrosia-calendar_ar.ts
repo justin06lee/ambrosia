@@ -893,5 +893,33 @@
       <source>Calendar %1</source>
       <translation>التقويم %1</translation>
     </message>
+    <message>
+      <source>Enter an http://, https://, or webcal:// URL.</source>
+      <translation>أدخل عنوان URL يبدأ بـ http:// أو https:// أو webcal://.</translation>
+    </message>
+    <message>
+      <source>Invalid calendar subscription URL.</source>
+      <translation>عنوان URL لاشتراك التقويم غير صالح.</translation>
+    </message>
+    <message>
+      <source>Authentication failed for calendar</source>
+      <translation>فشلت مصادقة التقويم</translation>
+    </message>
+    <message>
+      <source>“%1” rejected your login or password.</source>
+      <translation>رفض “%1” اسم الدخول أو كلمة السر.</translation>
+    </message>
+    <message>
+      <source>Calendar feed is too large.</source>
+      <translation>موجز التقويم كبير جدًا.</translation>
+    </message>
+    <message>
+      <source>Unable to read calendar feed from URL.</source>
+      <translation>تعذرت قراءة موجز التقويم من عنوان URL.</translation>
+    </message>
+    <message>
+      <source>Unable to reach calendar server.</source>
+      <translation>تعذر الوصول إلى خادم التقويم.</translation>
+    </message>
 </context>
 </TS>

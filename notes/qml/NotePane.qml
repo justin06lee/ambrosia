@@ -1120,11 +1120,11 @@ Item {
         }
         function commitSketch() {
             if (pane.sketchNoteKey !== "" && String(pane.window.chosen || "") !== pane.sketchNoteKey) {
-                errorText = "Note changed while sketching; sketch was not inserted.";
+                errorText = qsTr("Note changed while sketching; sketch was not inserted.");
                 return;
             }
             if (strokes.length === 0) {
-                errorText = "Draw something before inserting the sketch.";
+                errorText = qsTr("Draw something before inserting the sketch.");
                 return;
             }
             const w = Math.max(200, Math.round(sketchCanvas.width));
@@ -1132,7 +1132,7 @@ Item {
             // Save transparent PNG so sketches adapt cleanly across Light & Dark mode.
             const ok = pane.hands.insertSketch(w, h, strokes, Qt.rgba(0, 0, 0, 0));
             if (!ok) {
-                errorText = "Couldn’t save sketch. Check that the Notes folder is writable.";
+                errorText = qsTr("Couldn’t save sketch. Check that the Notes folder is writable.");
                 return;
             }
             pane.redraw();
@@ -1346,6 +1346,7 @@ Item {
 
             // Footer: Undo / Clear / inline error / Cancel / Done
             Row {
+                id: sketchLeftRow
                 anchors.left: parent.left
                 anchors.leftMargin: 14
                 anchors.bottom: parent.bottom
@@ -1367,19 +1368,28 @@ Item {
                     Text { anchors.centerIn: parent; text: qsTr("Clear"); font.family: Theme.uiFont; font.pixelSize: 12; color: Look.dark ? "#e8e8e8" : "#222222"; renderType: Text.NativeRendering }
                     MouseArea { anchors.fill: parent; enabled: sketchSheet.strokes.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: sketchSheet.clearAll() }
                 }
-                Text {
-                    objectName: "notesSketchErrorLabel"
-                    visible: sketchSheet.errorText !== ""
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: sketchSheet.errorText
-                    textFormat: Text.PlainText
-                    font.family: Theme.uiFont; font.pixelSize: 11
-                    color: Look.dark ? "#ff6961" : "#c62828"
-                    renderType: Text.NativeRendering
-                }
+            }
+
+            Text {
+                objectName: "notesSketchErrorLabel"
+                visible: sketchSheet.errorText !== ""
+                anchors.left: sketchLeftRow.right
+                anchors.leftMargin: 8
+                anchors.right: sketchRightRow.left
+                anchors.rightMargin: 8
+                anchors.verticalCenter: sketchLeftRow.verticalCenter
+                text: sketchSheet.errorText
+                textFormat: Text.PlainText
+                font.family: Theme.uiFont; font.pixelSize: 11
+                color: Look.dark ? "#ff6961" : "#c62828"
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                elide: Text.ElideRight
+                renderType: Text.NativeRendering
             }
 
             Row {
+                id: sketchRightRow
                 anchors.right: parent.right
                 anchors.rightMargin: 14
                 anchors.bottom: parent.bottom

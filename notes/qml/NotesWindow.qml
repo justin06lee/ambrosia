@@ -1712,8 +1712,8 @@ Window {
             if (importFailures.length > 0) {
                 win.showImportErrors(
                     importFailures.length === 1
-                        ? "1 file could not be imported."
-                        : (importFailures.length + " files could not be imported."),
+                        ? qsTr("1 file could not be imported.")
+                        : qsTr("%1 files could not be imported.").arg(importFailures.length),
                     importFailures.join("\n")
                 );
             }
@@ -1724,7 +1724,7 @@ Window {
         const fallbackTarget = folder === Logic.everything ? Logic.home : folder;
         const read = Store.readExternalFile(p);
         if (!read || !read.ok) {
-            importFailures = importFailures.concat([String(p) + ": " + String((read && read.error) ? read.error : "couldn’t read file")]);
+            importFailures = importFailures.concat([String(p) + ": " + String((read && read.error) ? read.error : qsTr("couldn’t read file"))]);
         } else {
             let destFolder = fallbackTarget;
             let folderOk = true;
@@ -1736,7 +1736,7 @@ Window {
                         destFolder = candidate;
                     } else {
                         folderOk = false;
-                        importFailures = importFailures.concat([String(p) + ": couldn't create folder “" + candidate + "”"]);
+                        importFailures = importFailures.concat([String(p) + ": " + qsTr("couldn't create folder “%1”").arg(candidate)]);
                     }
                 } else {
                     destFolder = candidate;
@@ -1746,9 +1746,9 @@ Window {
                 const stamp = Date.now() + (importStampOffset++);
                 let text = String(read.text ?? "").trim();
                 if (text === "")
-                    text = "# " + (read.name || "Imported Note");
+                    text = "# " + (read.name || qsTr("Imported Note"));
                 else if (!text.startsWith("#"))
-                    text = "# " + (read.name || "Imported Note") + "\n\n" + text;
+                    text = "# " + (read.name || qsTr("Imported Note")) + "\n\n" + text;
                 const parsed = Logic.parse(text, stamp);
                 const row = { folder: destFolder, id: freeId(destFolder, Logic.newId(stamp)) };
                 const written = Logic.serialize(parsed);
@@ -1757,7 +1757,7 @@ Window {
                     importLastKey = keyOf(row.folder, row.id);
                     importLastNote = parsed;
                 } else {
-                    importFailures = importFailures.concat([String(p) + ": couldn't save note"]);
+                    importFailures = importFailures.concat([String(p) + ": " + qsTr("couldn't save note")]);
                 }
             }
         }
