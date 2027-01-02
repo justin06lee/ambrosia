@@ -4128,4 +4128,77 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(fbTs).toContain("<source>Settings</source>");
         }
     });
+
+    test("Round AKE: Spotlight Quick Info & System Status localize 12h order, cities, dates, subnets & system status in KO & AR while keeping default EN", async () => {
+        const Conv = await import(join(ROOT, "shell/search_convert.mjs"));
+        const { ko } = await import(join(ROOT, "shell/translations_ko.mjs"));
+        const { ar } = await import(join(ROOT, "shell/translations_ar.mjs"));
+        const makeTr = (map: Record<string, string>, lang: "ko" | "ar") => ({
+            isKorean: lang === "ko",
+            isArabic: lang === "ar",
+            t: (k: string) => map[k] ?? k,
+            fmt: (k: string, ...args: any[]) => {
+                let s = map[k] ?? k;
+                for (let i = 0; i < args.length; i++) s = s.replace(`%${i + 1}`, String(args[i]));
+                return s;
+            },
+        });
+        const trKo = makeTr(ko, "ko");
+        const trAr = makeTr(ar, "ar");
+        const ref = new Date("2027-01-02T05:30:00Z");
+
+        // World Clock ("time in tokyo"): EN default unchanged, KO prefix 오전/오후 + 도쿄, AR ص/م + طوكيو
+        const enTokyo = Conv.evaluateQuickInfo("time in tokyo", ref);
+        expect(enTokyo?.answer).toBe("2:30 PM · Sat, Jan 2");
+        expect(enTokyo?.detail).toBe("Tokyo (Asia/Tokyo)");
+        const koTokyo = Conv.evaluateQuickInfo("time in tokyo", ref, { tr: trKo });
+        expect(koTokyo?.answer).toBe("오후 2:30 · 1월 2일 (토)");
+        expect(koTokyo?.detail).toBe("도쿄 (Asia/Tokyo)");
+        const arTokyo = Conv.evaluateQuickInfo("time in tokyo", ref, { tr: trAr });
+        expect(arTokyo?.answer).toBe("2:30 م · السبت، 2 يناير");
+        expect(arTokyo?.detail).toBe("طوكيو (Asia/Tokyo)");
+
+        // Timezone conversion
+        const koConv = Conv.evaluateQuickInfo("3pm nyc in seoul", ref, { tr: trKo });
+        expect(koConv?.answer).toContain("오전 5:00");
+        expect(koConv?.answer).toContain("+1일");
+        expect(koConv?.detail).toContain("뉴욕 → 서울");
+        const arConv = Conv.evaluateQuickInfo("3pm nyc in seoul", ref, { tr: trAr });
+        expect(arConv?.answer).toContain("5:00 ص");
+        expect(arConv?.detail).toContain("نيويورك → سول");
+
+        // Date countdown & weekday & day of year & subnet
+        const koUntil = Conv.evaluateQuickInfo("days until 2027-12-31", ref, { tr: trKo });
+        expect(koUntil?.answer).toBe("363일");
+        expect(koUntil?.detail).toBe("2027년 12월 31일 (금)까지");
+        const arUntil = Conv.evaluateQuickInfo("days until 2027-12-31", ref, { tr: trAr });
+        expect(arUntil?.answer).toBe("363 يومًا");
+        expect(arUntil?.detail).toBe("حتى الجمعة، 31 ديسمبر 2027");
+
+        expect(Conv.evaluateQuickInfo("what day is 2027-01-01", ref, { tr: trKo })?.answer).toBe("금요일");
+        expect(Conv.evaluateQuickInfo("what day is 2027-01-01", ref, { tr: trAr })?.answer).toBe("الجمعة");
+        expect(Conv.evaluateQuickInfo("day of year", ref, { tr: trKo })?.answer).toBe("365일 중 2일차");
+        expect(Conv.evaluateQuickInfo("day of year", ref, { tr: trAr })?.answer).toBe("اليوم 2 من 365");
+        expect(Conv.evaluateQuickInfo("192.168.1.0/24", ref, { tr: trKo })?.answer).toBe("호스트 254개");
+        expect(Conv.evaluateQuickInfo("192.168.1.0/24", ref, { tr: trAr })?.answer).toBe("254 مضيفًا");
+
+        // System status (parseSystemStatus + matchSystemStatusQuery)
+        const rawSys = "host=ambrosia-vm\nip=10.0.2.15\nuptimeSec=90060\nmemUsedMb=2048\nmemTotalMb=4096\ndiskAvailGb=20\ndiskTotalGb=40\n";
+        const stKo = Conv.parseSystemStatus(rawSys, trKo);
+        expect(stKo.uptime).toBe("1일 1시간 1분");
+        expect(Conv.matchSystemStatusQuery("uptime", stKo, trKo)?.detail).toBe("시스템 가동 시간 · ambrosia-vm");
+        expect(Conv.matchSystemStatusQuery("memory", stKo, trKo)?.detail).toContain("활성 상태 보기 열기");
+        expect(Conv.matchSystemStatusQuery("disk", stKo, trKo)?.answer).toBe("40 GB 중 20 GB 사용 가능");
+
+        const stAr = Conv.parseSystemStatus(rawSys, trAr);
+        expect(stAr.uptime).toBe("1 ي 1 س 1 د");
+        expect(Conv.matchSystemStatusQuery("uptime", stAr, trAr)?.detail).toBe("مدة تشغيل النظام · ambrosia-vm");
+        expect(Conv.matchSystemStatusQuery("memory", stAr, trAr)?.detail).toContain("فتح مراقب النشاط");
+
+        // Search.qml wiring check
+        const searchQml = readFileSync(join(ROOT, "shell/Search.qml"), "utf8");
+        expect(searchQml).toContain("Convert.parseSystemStatus(text, Tr)");
+        expect(searchQml).toContain("Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24, entropyHex: search.entropyHex, tr: Tr })");
+        expect(searchQml).toContain("Convert.matchSystemStatusQuery(query.trim(), sysStatus, Tr)");
+    });
 });

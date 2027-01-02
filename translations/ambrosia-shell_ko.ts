@@ -2443,5 +2443,249 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>Melbourne</source>
       <translation>멜버른</translation>
     </message>
+    <message>
+      <source>Alaska Time</source>
+      <translation>알래스카 시간</translation>
+    </message>
+    <message>
+      <source>Bangalore</source>
+      <translation>벵갈루루</translation>
+    </message>
+    <message>
+      <source>Busan</source>
+      <translation>부산</translation>
+    </message>
+    <message>
+      <source>Central European Time</source>
+      <translation>중부 유럽 시간</translation>
+    </message>
+    <message>
+      <source>Central Time</source>
+      <translation>중부 시간</translation>
+    </message>
+    <message>
+      <source>Eastern European Time</source>
+      <translation>동부 유럽 시간</translation>
+    </message>
+    <message>
+      <source>Eastern Time</source>
+      <translation>동부 시간</translation>
+    </message>
+    <message>
+      <source>GMT</source>
+      <translation>그리니치 표준시</translation>
+    </message>
+    <message>
+      <source>Hawaii Time</source>
+      <translation>하와이 시간</translation>
+    </message>
+    <message>
+      <source>India Standard Time</source>
+      <translation>인도 표준시</translation>
+    </message>
+    <message>
+      <source>Japan Standard Time</source>
+      <translation>일본 표준시</translation>
+    </message>
+    <message>
+      <source>Korea Standard Time</source>
+      <translation>한국 표준시</translation>
+    </message>
+    <message>
+      <source>Montréal</source>
+      <translation>몬트리올</translation>
+    </message>
+    <message>
+      <source>Mountain Time</source>
+      <translation>산악 시간</translation>
+    </message>
+    <message>
+      <source>New Zealand Time</source>
+      <translation>뉴질랜드 시간</translation>
+    </message>
+    <message>
+      <source>Osaka</source>
+      <translation>오사카</translation>
+    </message>
+    <message>
+      <source>Pacific Time</source>
+      <translation>태평양 시간</translation>
+    </message>
+    <message>
+      <source>Western European Time</source>
+      <translation>서부 유럽 시간</translation>
+    </message>
+    <message>
+      <source>Sunday</source>
+      <translation>일요일</translation>
+    </message>
+    <message>
+      <source>Monday</source>
+      <translation>월요일</translation>
+    </message>
+    <message>
+      <source>Tuesday</source>
+      <translation>화요일</translation>
+    </message>
+    <message>
+      <source>Wednesday</source>
+      <translation>수요일</translation>
+    </message>
+    <message>
+      <source>Thursday</source>
+      <translation>목요일</translation>
+    </message>
+    <message>
+      <source>Friday</source>
+      <translation>금요일</translation>
+    </message>
+    <message>
+      <source>Saturday</source>
+      <translation>토요일</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>예</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>아니요</translation>
+    </message>
+    <message>
+      <source>%1 day</source>
+      <translation>%1일</translation>
+    </message>
+    <message>
+      <source>%1 days</source>
+      <translation>%1일</translation>
+    </message>
+    <message>
+      <source>+%1d</source>
+      <translation>+%1일</translation>
+    </message>
+    <message>
+      <source>%1d</source>
+      <translation>%1일</translation>
+    </message>
+    <message>
+      <source>Since %1</source>
+      <translation>%1부터</translation>
+    </message>
+    <message>
+      <source>Week %1</source>
+      <translation>%1주차</translation>
+    </message>
+    <message>
+      <source>Day %1 of %2</source>
+      <translation>%2일 중 %1일차</translation>
+    </message>
+    <message>
+      <source>Day %1 of %2 in %3</source>
+      <translation>%3년 %2일 중 %1일차</translation>
+    </message>
+    <message>
+      <source>%1 day left</source>
+      <translation>%1일 남음</translation>
+    </message>
+    <message>
+      <source>%1 days left</source>
+      <translation>%1일 남음</translation>
+    </message>
+    <message>
+      <source>%1 day remaining in %2</source>
+      <translation>%2년 %1일 남음</translation>
+    </message>
+    <message>
+      <source>%1 days remaining in %2</source>
+      <translation>%2년 %1일 남음</translation>
+    </message>
+    <message>
+      <source>Yes · %1 is a leap year</source>
+      <translation>예 · %1년은 윤년입니다</translation>
+    </message>
+    <message>
+      <source>No · %1 is not a leap year</source>
+      <translation>아니요 · %1년은 윤년이 아닙니다</translation>
+    </message>
+    <message>
+      <source>%1 has 366 days (Feb 29)</source>
+      <translation>%1년은 366일(2월 29일 포함)입니다</translation>
+    </message>
+    <message>
+      <source>%1 has 365 days</source>
+      <translation>%1년은 365일입니다</translation>
+    </message>
+    <message>
+      <source>%1 host</source>
+      <translation>호스트 %1개</translation>
+    </message>
+    <message>
+      <source>%1 hosts</source>
+      <translation>호스트 %1개</translation>
+    </message>
+    <message>
+      <source>%1 to %2</source>
+      <translation>%1 ~ %2</translation>
+    </message>
+    <message>
+      <source>%1w %2d</source>
+      <translation>%1주 %2일</translation>
+    </message>
+    <message>
+      <source>%1 week</source>
+      <translation>%1주</translation>
+    </message>
+    <message>
+      <source>%1 weeks</source>
+      <translation>%1주</translation>
+    </message>
+    <message>
+      <source>System Uptime</source>
+      <translation>시스템 가동 시간</translation>
+    </message>
+    <message>
+      <source>System Uptime · %1</source>
+      <translation>시스템 가동 시간 · %1</translation>
+    </message>
+    <message>
+      <source>Memory Usage</source>
+      <translation>메모리 사용량</translation>
+    </message>
+    <message>
+      <source>Disk Space</source>
+      <translation>디스크 공간</translation>
+    </message>
+    <message>
+      <source>Local IP Address</source>
+      <translation>로컬 IP 주소</translation>
+    </message>
+    <message>
+      <source>Local IP · %1 · Click to copy</source>
+      <translation>로컬 IP · %1 · 클릭하여 복사</translation>
+    </message>
+    <message>
+      <source>Local IP Address · Click to copy</source>
+      <translation>로컬 IP 주소 · 클릭하여 복사</translation>
+    </message>
+    <message>
+      <source>Hostname · %1 · Click to copy</source>
+      <translation>호스트 이름 · %1 · 클릭하여 복사</translation>
+    </message>
+    <message>
+      <source>Hostname · Click to copy</source>
+      <translation>호스트 이름 · 클릭하여 복사</translation>
+    </message>
+    <message>
+      <source>%1 GB available · Open Activity Monitor</source>
+      <translation>%1 GB 사용 가능 · 활성 상태 보기 열기</translation>
+    </message>
+    <message>
+      <source>%1 available of %2</source>
+      <translation>%2 중 %1 사용 가능</translation>
+    </message>
+    <message>
+      <source>%1 used (%2%) · Open Storage Settings</source>
+      <translation>%1 사용됨(%2%) · 저장 공간 설정 열기</translation>
+    </message>
 </context>
 </TS>

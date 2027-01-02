@@ -2443,5 +2443,249 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>Melbourne</source>
       <translation>ملبورن</translation>
     </message>
+    <message>
+      <source>Alaska Time</source>
+      <translation>توقيت ألاسكا</translation>
+    </message>
+    <message>
+      <source>Bangalore</source>
+      <translation>بنغالور</translation>
+    </message>
+    <message>
+      <source>Busan</source>
+      <translation>بوسان</translation>
+    </message>
+    <message>
+      <source>Central European Time</source>
+      <translation>توقيت وسط أوروبا</translation>
+    </message>
+    <message>
+      <source>Central Time</source>
+      <translation>التوقيت المركزي</translation>
+    </message>
+    <message>
+      <source>Eastern European Time</source>
+      <translation>توقيت شرق أوروبا</translation>
+    </message>
+    <message>
+      <source>Eastern Time</source>
+      <translation>التوقيت الشرقي</translation>
+    </message>
+    <message>
+      <source>GMT</source>
+      <translation>توقيت غرينتش</translation>
+    </message>
+    <message>
+      <source>Hawaii Time</source>
+      <translation>توقيت هاواي</translation>
+    </message>
+    <message>
+      <source>India Standard Time</source>
+      <translation>توقيت الهند القياسي</translation>
+    </message>
+    <message>
+      <source>Japan Standard Time</source>
+      <translation>توقيت اليابان القياسي</translation>
+    </message>
+    <message>
+      <source>Korea Standard Time</source>
+      <translation>توقيت كوريا القياسي</translation>
+    </message>
+    <message>
+      <source>Montréal</source>
+      <translation>مونتريال</translation>
+    </message>
+    <message>
+      <source>Mountain Time</source>
+      <translation>التوقيت الجبلي</translation>
+    </message>
+    <message>
+      <source>New Zealand Time</source>
+      <translation>توقيت نيوزيلندا</translation>
+    </message>
+    <message>
+      <source>Osaka</source>
+      <translation>أوساكا</translation>
+    </message>
+    <message>
+      <source>Pacific Time</source>
+      <translation>توقيت المحيط الهادئ</translation>
+    </message>
+    <message>
+      <source>Western European Time</source>
+      <translation>توقيت غرب أوروبا</translation>
+    </message>
+    <message>
+      <source>Sunday</source>
+      <translation>الأحد</translation>
+    </message>
+    <message>
+      <source>Monday</source>
+      <translation>الإثنين</translation>
+    </message>
+    <message>
+      <source>Tuesday</source>
+      <translation>الثلاثاء</translation>
+    </message>
+    <message>
+      <source>Wednesday</source>
+      <translation>الأربعاء</translation>
+    </message>
+    <message>
+      <source>Thursday</source>
+      <translation>الخميس</translation>
+    </message>
+    <message>
+      <source>Friday</source>
+      <translation>الجمعة</translation>
+    </message>
+    <message>
+      <source>Saturday</source>
+      <translation>السبت</translation>
+    </message>
+    <message>
+      <source>Yes</source>
+      <translation>نعم</translation>
+    </message>
+    <message>
+      <source>No</source>
+      <translation>لا</translation>
+    </message>
+    <message>
+      <source>%1 day</source>
+      <translation>يوم واحد (%1)</translation>
+    </message>
+    <message>
+      <source>%1 days</source>
+      <translation>%1 يومًا</translation>
+    </message>
+    <message>
+      <source>+%1d</source>
+      <translation>+%1 ي</translation>
+    </message>
+    <message>
+      <source>%1d</source>
+      <translation>%1 ي</translation>
+    </message>
+    <message>
+      <source>Since %1</source>
+      <translation>منذ %1</translation>
+    </message>
+    <message>
+      <source>Week %1</source>
+      <translation>الأسبوع %1</translation>
+    </message>
+    <message>
+      <source>Day %1 of %2</source>
+      <translation>اليوم %1 من %2</translation>
+    </message>
+    <message>
+      <source>Day %1 of %2 in %3</source>
+      <translation>اليوم %1 من %2 في %3</translation>
+    </message>
+    <message>
+      <source>%1 day left</source>
+      <translation>يتبقى يوم واحد (%1)</translation>
+    </message>
+    <message>
+      <source>%1 days left</source>
+      <translation>يتبقى %1 يومًا</translation>
+    </message>
+    <message>
+      <source>%1 day remaining in %2</source>
+      <translation>يتبقى %1 يوم في %2</translation>
+    </message>
+    <message>
+      <source>%1 days remaining in %2</source>
+      <translation>يتبقى %1 يومًا في %2</translation>
+    </message>
+    <message>
+      <source>Yes · %1 is a leap year</source>
+      <translation>نعم · %1 سنة كبيسة</translation>
+    </message>
+    <message>
+      <source>No · %1 is not a leap year</source>
+      <translation>لا · %1 ليست سنة كبيسة</translation>
+    </message>
+    <message>
+      <source>%1 has 366 days (Feb 29)</source>
+      <translation>تتضمن %1 عدد 366 يومًا (29 فبراير)</translation>
+    </message>
+    <message>
+      <source>%1 has 365 days</source>
+      <translation>تتضمن %1 عدد 365 يومًا</translation>
+    </message>
+    <message>
+      <source>%1 host</source>
+      <translation>مضيف %1</translation>
+    </message>
+    <message>
+      <source>%1 hosts</source>
+      <translation>%1 مضيفًا</translation>
+    </message>
+    <message>
+      <source>%1 to %2</source>
+      <translation>%1 إلى %2</translation>
+    </message>
+    <message>
+      <source>%1w %2d</source>
+      <translation>%1 أ %2 ي</translation>
+    </message>
+    <message>
+      <source>%1 week</source>
+      <translation>أسبوع %1</translation>
+    </message>
+    <message>
+      <source>%1 weeks</source>
+      <translation>%1 أسابيع</translation>
+    </message>
+    <message>
+      <source>System Uptime</source>
+      <translation>مدة تشغيل النظام</translation>
+    </message>
+    <message>
+      <source>System Uptime · %1</source>
+      <translation>مدة تشغيل النظام · %1</translation>
+    </message>
+    <message>
+      <source>Memory Usage</source>
+      <translation>استخدام الذاكرة</translation>
+    </message>
+    <message>
+      <source>Disk Space</source>
+      <translation>مساحة القرص</translation>
+    </message>
+    <message>
+      <source>Local IP Address</source>
+      <translation>عنوان IP المحلي</translation>
+    </message>
+    <message>
+      <source>Local IP · %1 · Click to copy</source>
+      <translation>عنوان IP المحلي · %1 · انقر للنسخ</translation>
+    </message>
+    <message>
+      <source>Local IP Address · Click to copy</source>
+      <translation>عنوان IP المحلي · انقر للنسخ</translation>
+    </message>
+    <message>
+      <source>Hostname · %1 · Click to copy</source>
+      <translation>اسم المضيف · %1 · انقر للنسخ</translation>
+    </message>
+    <message>
+      <source>Hostname · Click to copy</source>
+      <translation>اسم المضيف · انقر للنسخ</translation>
+    </message>
+    <message>
+      <source>%1 GB available · Open Activity Monitor</source>
+      <translation>%1 غ.ب متوفرة · فتح مراقب النشاط</translation>
+    </message>
+    <message>
+      <source>%1 available of %2</source>
+      <translation>%1 متوفرة من %2</translation>
+    </message>
+    <message>
+      <source>%1 used (%2%) · Open Storage Settings</source>
+      <translation>%1 مستخدمة (%2%) · فتح إعدادات التخزين</translation>
+    </message>
 </context>
 </TS>

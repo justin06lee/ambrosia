@@ -462,7 +462,7 @@ PanelWindow {
         ]
         stdout: StdioCollector {
             onStreamFinished: {
-                search.sysStatus = Convert.parseSystemStatus(text);
+                search.sysStatus = Convert.parseSystemStatus(text, Tr);
             }
         }
     }
@@ -783,7 +783,7 @@ PanelWindow {
                 });
             }
         }
-        const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24, entropyHex: search.entropyHex });
+        const quickInfo = (conv !== null || off.includes("calculator")) ? null : Convert.evaluateQuickInfo(query.trim(), new Date(), { clock24: Settings.clock24, entropyHex: search.entropyHex, tr: Tr });
         if (quickInfo !== null)
             found.push({
                 name: quickInfo.answer,
@@ -801,7 +801,7 @@ PanelWindow {
                     Session.copyText(quickInfo.copyValue);
                 }
             });
-        const sysHit = (conv !== null || quickInfo !== null || off.includes("calculator")) ? null : Convert.matchSystemStatusQuery(query.trim(), sysStatus);
+        const sysHit = (conv !== null || quickInfo !== null || off.includes("calculator")) ? null : Convert.matchSystemStatusQuery(query.trim(), sysStatus, Tr);
         if (sysHit !== null) {
             const sysAction = sysHit.kind === "memory"
                 ? () => Apps.activateEntry("org.ambrosia.activitymonitor")
