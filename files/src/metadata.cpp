@@ -469,15 +469,15 @@ QList<Row> readPdf(QIODevice &file)
     if (const qsizetype at = all.lastIndexOf("/Title"); at >= 0)
         title = pdfString(all, at + 6);
     if (!title.isEmpty())
-        rows.append({QStringLiteral("Title"), title, true});
+        rows.append({trMeta("Title"), title, true});
     QString author;
     if (const qsizetype at = all.lastIndexOf("/Author"); at >= 0)
         author = pdfString(all, at + 7);
     if (!author.isEmpty())
-        rows.append({QStringLiteral("Authors"), author, true});
+        rows.append({trMeta("Authors"), author, true});
     static const QRegularExpression version(QStringLiteral("^%PDF-(\\d\\.\\d)"));
     if (const auto m = version.match(QString::fromLatin1(head.left(16))); m.hasMatch())
-        rows.append({QStringLiteral("Version"), m.captured(1), true});
+        rows.append({trMeta("Version"), m.captured(1), true});
     // Its pages: the linearization dictionary's count, else the page tree's.
     const QString text = QString::fromLatin1(all);
     static const QRegularExpression linearized(QStringLiteral("/Linearized\\b[^>]*?/N\\s+(\\d+)"));
@@ -493,8 +493,8 @@ QList<Row> readPdf(QIODevice &file)
                 pages = std::max(pages, count.captured(1).toInt());
     }
     if (pages > 0)
-        rows.append({QStringLiteral("Pages"), QLocale(QLocale::English).toString(pages), true});
-    rows.append({QStringLiteral("Security"), all.contains("/Encrypt") ? QStringLiteral("Encrypted") : QStringLiteral("None"), true});
+        rows.append({trMeta("Pages"), QLocale().toString(pages), true});
+    rows.append({trMeta("Security"), all.contains("/Encrypt") ? trMeta("Encrypted") : trMeta("None"), true});
     QString producer;
     if (const qsizetype at = all.lastIndexOf("/Producer"); at >= 0)
         producer = pdfString(all, at + 9);

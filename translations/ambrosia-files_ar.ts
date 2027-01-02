@@ -1938,5 +1938,33 @@ For help creating a good password, click the key.</source>
       <source>No items</source>
       <translation>لا توجد عناصر</translation>
     </message>
+    <message>
+      <source>Title</source>
+      <translation>العنوان</translation>
+    </message>
+    <message>
+      <source>Authors</source>
+      <translation>المؤلفون</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>الإصدار</translation>
+    </message>
+    <message>
+      <source>Pages</source>
+      <translation>الصفحات</translation>
+    </message>
+    <message>
+      <source>Security</source>
+      <translation>الأمان</translation>
+    </message>
+    <message>
+      <source>Encrypted</source>
+      <translation>مشفر</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>الاسم:</translation>
+    </message>
 </context>
 </TS>

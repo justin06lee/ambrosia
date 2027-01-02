@@ -4310,4 +4310,37 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AKI: Files PDF metadata & Get Info copySummary + Photos copyPhotoInfo localize cleanly", () => {
+        const metaCpp = readFileSync(join(ROOT, "files/src/metadata.cpp"), "utf8");
+        for (const key of ["Title", "Authors", "Version", "Pages", "Security", "Encrypted", "None"]) {
+            expect(metaCpp).toContain(`trMeta("${key}")`);
+        }
+        expect(metaCpp).toContain('rows.append({trMeta("Pages"), QLocale().toString(pages), true});');
+        expect(metaCpp).not.toContain('QStringLiteral("Security")');
+
+        const filesInfo = readFileSync(join(ROOT, "files/qml/InfoWindow.qml"), "utf8");
+        for (const label of ["Name:", "Kind:", "Size:", "Where:", "Created:", "Modified:"]) {
+            expect(filesInfo).toContain(`[qsTr("${label}"),`);
+        }
+
+        const photosInfo = readFileSync(join(ROOT, "photos/qml/InfoWindow.qml"), "utf8");
+        for (const label of ["Title:", "Filename:", "Date:", "Camera:", "Lens:", "Dimensions:", "Size:", "Exposure:", "Path:"]) {
+            expect(photosInfo).toContain(`qsTr("${label}") + " "`);
+        }
+        expect(photosInfo).toContain("Logic.localeDayTitle(panel.about.taken)");
+        expect(photosInfo).toContain("Logic.localeTimeText(panel.about.taken, App.hour24)");
+        expect(photosInfo).not.toContain("Logic.dayTitle(panel.about.taken)");
+
+        for (const lang of ["ko", "ar"]) {
+            const filesTs = readFileSync(join(ROOT, `translations/ambrosia-files_${lang}.ts`), "utf8");
+            for (const key of ["Title", "Authors", "Version", "Pages", "Security", "Encrypted", "None", "Name:", "Kind:", "Size:", "Where:", "Created:", "Modified:"]) {
+                expect(filesTs).toContain(`<source>${key}</source>`);
+            }
+            const photosTs = readFileSync(join(ROOT, `translations/ambrosia-photos_${lang}.ts`), "utf8");
+            for (const key of ["Title:", "Filename:", "Date:", "Camera:", "Lens:", "Dimensions:", "Size:", "Exposure:", "Path:"]) {
+                expect(photosTs).toContain(`<source>${key}</source>`);
+            }
+        }
+    });
 });

@@ -1938,5 +1938,33 @@ For help creating a good password, click the key.</source>
       <source>No items</source>
       <translation>항목 없음</translation>
     </message>
+    <message>
+      <source>Title</source>
+      <translation>제목</translation>
+    </message>
+    <message>
+      <source>Authors</source>
+      <translation>저자</translation>
+    </message>
+    <message>
+      <source>Version</source>
+      <translation>버전</translation>
+    </message>
+    <message>
+      <source>Pages</source>
+      <translation>페이지</translation>
+    </message>
+    <message>
+      <source>Security</source>
+      <translation>보안</translation>
+    </message>
+    <message>
+      <source>Encrypted</source>
+      <translation>암호화됨</translation>
+    </message>
+    <message>
+      <source>Name:</source>
+      <translation>이름:</translation>
+    </message>
 </context>
 </TS>

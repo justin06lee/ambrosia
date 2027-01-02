@@ -1606,5 +1606,37 @@
     <source>Check that the destination folder is writable and the selected format is available.</source>
     <translation>대상 폴더에 쓰기 권한이 있고 선택한 포맷을 사용할 수 있는지 확인하십시오.</translation>
   </message>
+  <message>
+    <source>Title:</source>
+    <translation>제목:</translation>
+  </message>
+  <message>
+    <source>Filename:</source>
+    <translation>파일 이름:</translation>
+  </message>
+  <message>
+    <source>Date:</source>
+    <translation>날짜:</translation>
+  </message>
+  <message>
+    <source>Camera:</source>
+    <translation>카메라:</translation>
+  </message>
+  <message>
+    <source>Lens:</source>
+    <translation>렌즈:</translation>
+  </message>
+  <message>
+    <source>Dimensions:</source>
+    <translation>크기(픽셀):</translation>
+  </message>
+  <message>
+    <source>Exposure:</source>
+    <translation>노출:</translation>
+  </message>
+  <message>
+    <source>Path:</source>
+    <translation>경로:</translation>
+  </message>
 </context>
 </TS>

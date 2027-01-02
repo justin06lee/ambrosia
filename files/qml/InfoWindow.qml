@@ -81,12 +81,12 @@ Window {
 
     function copySummary() {
         const rows = [
-            ["Name:", info.name],
-            ["Kind:", info.kind],
-            ["Size:", info.sizeDetail || info.size],
-            ["Where:", info.where],
-            ["Created:", info.created],
-            ["Modified:", info.modified],
+            [qsTr("Name:"), info.name],
+            [qsTr("Kind:"), info.kind],
+            [qsTr("Size:"), info.sizeDetail || info.size],
+            [qsTr("Where:"), info.where],
+            [qsTr("Created:"), info.created],
+            [qsTr("Modified:"), info.modified],
         ].filter(r => r[1] !== "");
         FileOps.copyText(rows.map(r => r[0] + " " + r[1]).join("\n"));
     }

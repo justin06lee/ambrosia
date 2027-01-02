@@ -107,16 +107,16 @@ Window {
         if (!panel.one)
             return;
         const lines = [];
-        if (panel.about.title) lines.push("Title: " + panel.about.title);
-        if (panel.about.name) lines.push("Filename: " + panel.about.name);
+        if (panel.about.title) lines.push(qsTr("Title:") + " " + panel.about.title);
+        if (panel.about.name) lines.push(qsTr("Filename:") + " " + panel.about.name);
         if (panel.about.taken !== undefined)
-            lines.push("Date: " + Logic.dayTitle(panel.about.taken) + " " + Logic.timeText(panel.about.taken, App.hour24));
-        if (panel.about.camera) lines.push("Camera: " + panel.about.camera);
-        if (panel.about.lens) lines.push("Lens: " + panel.about.lens);
-        if ((panel.about.width ?? 0) > 0) lines.push("Dimensions: " + panel.about.width + " × " + panel.about.height);
-        if (panel.about.bytes) lines.push("Size: " + panel.about.bytes);
-        if (panel.exposure.length > 0) lines.push("Exposure: " + panel.exposure.join(" · "));
-        if (panel.about.path) lines.push("Path: " + panel.about.path);
+            lines.push(qsTr("Date:") + " " + Logic.localeDayTitle(panel.about.taken) + " " + Logic.localeTimeText(panel.about.taken, App.hour24));
+        if (panel.about.camera) lines.push(qsTr("Camera:") + " " + panel.about.camera);
+        if (panel.about.lens) lines.push(qsTr("Lens:") + " " + panel.about.lens);
+        if ((panel.about.width ?? 0) > 0) lines.push(qsTr("Dimensions:") + " " + panel.about.width + " × " + panel.about.height);
+        if (panel.about.bytes) lines.push(qsTr("Size:") + " " + panel.about.bytes);
+        if (panel.exposure.length > 0) lines.push(qsTr("Exposure:") + " " + panel.exposure.join(" · "));
+        if (panel.about.path) lines.push(qsTr("Path:") + " " + panel.about.path);
         if (lines.length > 0)
             App.copyText(lines.join("\n"));
     }
