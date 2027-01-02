@@ -674,24 +674,221 @@ const WORLD_CITIES = nullMap({
     wet: { name: "Western European Time", tz: "Europe/Lisbon" },
 });
 
-function tzOffsetMinutes(date, timeZone) {
-    const parts = Object.create(null);
-    for (const p of new Intl.DateTimeFormat("en-US", {
-        timeZone, year: "numeric", month: "2-digit", day: "2-digit",
-        hour: "2-digit", minute: "2-digit", hour12: false,
-    }).formatToParts(date)) {
-        if (p.type !== "literal") parts[p.type] = Number(p.value);
+const QUICK_SHORT_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const QUICK_LONG_WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const QUICK_SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const QUICK_LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+// Standard UTC offsets (minutes) and DST rules for Qt V4 fallback when Intl.DateTimeFormat is absent.
+const QUICK_TZ_RULES = nullMap({
+    "UTC": { std: 0, dst: "none" },
+    "America/Los_Angeles": { std: -480, dst: "us" },
+    "America/Vancouver": { std: -480, dst: "us" },
+    "America/Denver": { std: -420, dst: "us" },
+    "America/Chicago": { std: -360, dst: "us" },
+    "America/New_York": { std: -300, dst: "us" },
+    "America/Toronto": { std: -300, dst: "us" },
+    "America/Anchorage": { std: -540, dst: "us" },
+    "America/Mexico_City": { std: -360, dst: "none" },
+    "America/Sao_Paulo": { std: -180, dst: "none" },
+    "America/Argentina/Buenos_Aires": { std: -180, dst: "none" },
+    "Pacific/Honolulu": { std: -600, dst: "none" },
+    "Pacific/Auckland": { std: 720, dst: "nz" },
+    "Europe/London": { std: 0, dst: "eu" },
+    "Europe/Dublin": { std: 0, dst: "eu" },
+    "Europe/Lisbon": { std: 0, dst: "eu" },
+    "Europe/Paris": { std: 60, dst: "eu" },
+    "Europe/Amsterdam": { std: 60, dst: "eu" },
+    "Europe/Berlin": { std: 60, dst: "eu" },
+    "Europe/Madrid": { std: 60, dst: "eu" },
+    "Europe/Rome": { std: 60, dst: "eu" },
+    "Europe/Stockholm": { std: 60, dst: "eu" },
+    "Europe/Zurich": { std: 60, dst: "eu" },
+    "Europe/Warsaw": { std: 60, dst: "eu" },
+    "Europe/Athens": { std: 120, dst: "eu" },
+    "Europe/Istanbul": { std: 180, dst: "none" },
+    "Africa/Cairo": { std: 120, dst: "eg" },
+    "Africa/Johannesburg": { std: 120, dst: "none" },
+    "Asia/Jerusalem": { std: 120, dst: "il" },
+    "Asia/Dubai": { std: 240, dst: "none" },
+    "Asia/Kolkata": { std: 330, dst: "none" },
+    "Asia/Bangkok": { std: 420, dst: "none" },
+    "Asia/Jakarta": { std: 420, dst: "none" },
+    "Asia/Singapore": { std: 480, dst: "none" },
+    "Asia/Hong_Kong": { std: 480, dst: "none" },
+    "Asia/Taipei": { std: 480, dst: "none" },
+    "Asia/Shanghai": { std: 480, dst: "none" },
+    "Asia/Kuala_Lumpur": { std: 480, dst: "none" },
+    "Asia/Manila": { std: 480, dst: "none" },
+    "Asia/Seoul": { std: 540, dst: "none" },
+    "Asia/Tokyo": { std: 540, dst: "none" },
+    "Australia/Sydney": { std: 600, dst: "au" },
+    "Australia/Melbourne": { std: 600, dst: "au" },
+});
+
+function quickTr(tr, key) {
+    return (tr && typeof tr.t === "function") ? tr.t(key) : key;
+}
+
+function quickFmt(tr, key, ...args) {
+    if (tr && typeof tr.fmt === "function")
+        return tr.fmt(key, ...args);
+    let out = key;
+    for (let i = 0; i < args.length; i++)
+        out = out.replace("%" + (i + 1), String(args[i]));
+    return out;
+}
+
+function isQuickKorean(tr) {
+    return !!(tr && (tr.isKorean === true || (typeof tr.t === "function" && tr.t("AM") === "오전")));
+}
+
+function isQuickArabic(tr) {
+    return !!(tr && (tr.isArabic === true || (typeof tr.t === "function" && tr.t("AM") === "ص")));
+}
+
+function quickNthWeekdayUtcMs(year, month0, weekday, n, hour) {
+    const firstDow = new Date(Date.UTC(year, month0, 1)).getUTCDay();
+    const delta = (weekday - firstDow + 7) % 7;
+    return Date.UTC(year, month0, 1 + delta + (n - 1) * 7, hour, 0, 0);
+}
+
+function quickLastWeekdayUtcMs(year, month0, weekday, hour) {
+    const lastDay = new Date(Date.UTC(year, month0 + 1, 0)).getUTCDate();
+    const lastDow = new Date(Date.UTC(year, month0, lastDay)).getUTCDay();
+    const delta = (lastDow - weekday + 7) % 7;
+    return Date.UTC(year, month0, lastDay - delta, hour, 0, 0);
+}
+
+function fallbackZonedParts(date, timeZone) {
+    const rule = QUICK_TZ_RULES[timeZone] || { std: 0, dst: "none" };
+    const ms = date.getTime();
+    const y = date.getUTCFullYear();
+    let offsetMin = rule.std;
+    if (rule.dst === "us") {
+        const start = quickNthWeekdayUtcMs(y, 2, 0, 2, 2) - rule.std * 60000;
+        const end = quickNthWeekdayUtcMs(y, 10, 0, 1, 2) - (rule.std + 60) * 60000;
+        if (ms >= start && ms < end) offsetMin += 60;
+    } else if (rule.dst === "eu") {
+        const start = quickLastWeekdayUtcMs(y, 2, 0, 1);
+        const end = quickLastWeekdayUtcMs(y, 9, 0, 1);
+        if (ms >= start && ms < end) offsetMin += 60;
+    } else if (rule.dst === "au") {
+        const end = quickNthWeekdayUtcMs(y, 3, 0, 1, 3) - (rule.std + 60) * 60000;
+        const start = quickNthWeekdayUtcMs(y, 9, 0, 1, 2) - rule.std * 60000;
+        if (ms < end || ms >= start) offsetMin += 60;
+    } else if (rule.dst === "nz") {
+        const end = quickNthWeekdayUtcMs(y, 3, 0, 1, 3) - (rule.std + 60) * 60000;
+        const start = quickLastWeekdayUtcMs(y, 8, 0, 2) - rule.std * 60000;
+        if (ms < end || ms >= start) offsetMin += 60;
+    } else if (rule.dst === "il") {
+        const lastSunMar = quickLastWeekdayUtcMs(y, 2, 0, 2);
+        const start = lastSunMar - 2 * 86400000 - rule.std * 60000;
+        const end = quickLastWeekdayUtcMs(y, 9, 0, 2) - (rule.std + 60) * 60000;
+        if (ms >= start && ms < end) offsetMin += 60;
+    } else if (rule.dst === "eg") {
+        const start = quickNthWeekdayUtcMs(y, 3, 5, 4, 0) - rule.std * 60000;
+        const end = quickLastWeekdayUtcMs(y, 9, 4, 24) - (rule.std + 60) * 60000;
+        if (ms >= start && ms < end) offsetMin += 60;
     }
-    const h = parts.hour === 24 ? 0 : (parts.hour || 0);
-    const asUtc = Date.UTC(parts.year || 1970, (parts.month || 1) - 1, parts.day || 1, h, parts.minute || 0);
+    const shifted = new Date(ms + offsetMin * 60000);
+    return {
+        year: shifted.getUTCFullYear(),
+        month: shifted.getUTCMonth() + 1,
+        day: shifted.getUTCDate(),
+        weekday: shifted.getUTCDay(),
+        hour: shifted.getUTCHours(),
+        minute: shifted.getUTCMinutes(),
+        second: shifted.getUTCSeconds(),
+    };
+}
+
+function zonedDateParts(date, timeZone) {
+    if (typeof Intl !== "undefined" && typeof Intl.DateTimeFormat === "function") {
+        try {
+            const parts = Object.create(null);
+            for (const p of new Intl.DateTimeFormat("en-US", {
+                timeZone, year: "numeric", month: "2-digit", day: "2-digit",
+                hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
+            }).formatToParts(date)) {
+                if (p.type !== "literal") parts[p.type] = Number(p.value);
+            }
+            const year = parts.year || 1970;
+            const month = parts.month || 1;
+            const day = parts.day || 1;
+            const hour = parts.hour === 24 ? 0 : (parts.hour || 0);
+            const minute = parts.minute || 0;
+            const second = parts.second || 0;
+            const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+            return { year, month, day, weekday, hour, minute, second };
+        } catch (e) {}
+    }
+    return fallbackZonedParts(date, timeZone);
+}
+
+function utcDateParts(date) {
+    return {
+        year: date.getUTCFullYear(),
+        month: date.getUTCMonth() + 1,
+        day: date.getUTCDate(),
+        weekday: date.getUTCDay(),
+        hour: date.getUTCHours(),
+        minute: date.getUTCMinutes(),
+        second: date.getUTCSeconds(),
+    };
+}
+
+function localDateParts(date) {
+    return {
+        year: date.getFullYear(),
+        month: date.getMonth() + 1,
+        day: date.getDate(),
+        weekday: date.getDay(),
+        hour: date.getHours(),
+        minute: date.getMinutes(),
+        second: date.getSeconds(),
+    };
+}
+
+function formatShortDateLocalized(parts, includeYear, tr) {
+    const wd = quickTr(tr, QUICK_SHORT_WEEKDAYS[parts.weekday]);
+    const mo = quickTr(tr, QUICK_SHORT_MONTHS[parts.month - 1]);
+    if (isQuickKorean(tr)) {
+        return includeYear
+            ? `${parts.year}년 ${mo} ${parts.day}일 (${wd})`
+            : `${mo} ${parts.day}일 (${wd})`;
+    }
+    if (isQuickArabic(tr)) {
+        return includeYear
+            ? `${wd}، ${parts.day} ${mo} ${parts.year}`
+            : `${wd}، ${parts.day} ${mo}`;
+    }
+    return includeYear
+        ? `${wd}, ${mo} ${parts.day}, ${parts.year}`
+        : `${wd}, ${mo} ${parts.day}`;
+}
+
+function formatLongDateLocalized(parts, tr) {
+    const mo = quickTr(tr, QUICK_LONG_MONTHS[parts.month - 1]);
+    if (isQuickKorean(tr))
+        return `${parts.year}년 ${mo} ${parts.day}일`;
+    if (isQuickArabic(tr))
+        return `${parts.day} ${mo} ${parts.year}`;
+    return `${mo} ${parts.day}, ${parts.year}`;
+}
+
+function tzOffsetMinutes(date, timeZone) {
+    const p = zonedDateParts(date, timeZone);
+    const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
     return Math.round((asUtc - Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes())) / 60000);
 }
 
-function formatClockTime(hour, minute, clock24) {
+function formatClockTime(hour, minute, clock24, tr = null) {
     const mm = String(minute).padStart(2, "0");
     if (clock24) return `${String(hour).padStart(2, "0")}:${mm}`;
-    const ap = hour >= 12 ? "PM" : "AM";
+    const ap = quickTr(tr, hour >= 12 ? "PM" : "AM");
     const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    if (isQuickKorean(tr)) return `${ap} ${h12}:${mm}`;
     return `${h12}:${mm} ${ap}`;
 }
 
@@ -805,6 +1002,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     const low = s.toLowerCase();
     const lowAscii = stripLatinAccents(low);
     const clock24 = !!(prefs && prefs.clock24 === true);
+    const tr = (prefs && prefs.tr) ? prefs.tr : null;
 
     // Timezone conversion: "3pm pst in kst", "9:30 am est to tokyo", "14:00 utc in zürich"
     const tzConvM = lowAscii.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+([a-z][a-z\s]*?)\s+(?:to|in)\s+([a-z][a-z\s]*)$/);
@@ -826,13 +1024,15 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 const mod = ((total % 1440) + 1440) % 1440;
                 const dstH = Math.floor(mod / 60);
                 const dstM = mod % 60;
-                const ansTime = formatClockTime(dstH, dstM, clock24);
-                const dayTag = dayDelta > 0 ? ` (+${dayDelta}d)` : dayDelta < 0 ? ` (${dayDelta}d)` : "";
-                const srcLabel = formatClockTime(srcH, rawMin, clock24);
+                const ansTime = formatClockTime(dstH, dstM, clock24, tr);
+                const dayTag = dayDelta > 0
+                    ? ` (${quickFmt(tr, "+%1d", dayDelta)})`
+                    : dayDelta < 0 ? ` (${quickFmt(tr, "%1d", dayDelta)})` : "";
+                const srcLabel = formatClockTime(srcH, rawMin, clock24, tr);
                 return {
                     answer: ansTime + dayTag,
                     copyValue: ansTime + dayTag,
-                    detail: `${srcLabel} ${srcCity.name} → ${dstCity.name}`,
+                    detail: `${srcLabel} ${quickTr(tr, srcCity.name)} → ${quickTr(tr, dstCity.name)}`,
                     category: "World Clock",
                     icon: "org.kde.kclock",
                 };
@@ -847,13 +1047,10 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         if (city) {
             try {
                 const d = now instanceof Date ? now : new Date(now);
-                const tStr = new Intl.DateTimeFormat("en-US", {
-                    timeZone: city.tz, hour: clock24 ? "2-digit" : "numeric", minute: "2-digit", hour12: !clock24,
-                }).format(d);
-                const dStr = new Intl.DateTimeFormat("en-US", {
-                    timeZone: city.tz, weekday: "short", month: "short", day: "numeric",
-                }).format(d);
-                return { answer: `${tStr} · ${dStr}`, copyValue: tStr, detail: `${city.name} (${city.tz})`, category: "World Clock", icon: "org.kde.kclock" };
+                const p = zonedDateParts(d, city.tz);
+                const tStr = formatClockTime(p.hour, p.minute, clock24, tr);
+                const dStr = formatShortDateLocalized(p, false, tr);
+                return { answer: `${tStr} · ${dStr}`, copyValue: tStr, detail: `${quickTr(tr, city.name)} (${city.tz})`, category: "World Clock", icon: "org.kde.kclock" };
             } catch (e) {}
         }
     }
@@ -934,9 +1131,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const targetUtc = parseNaturalDateUtc(daysM[2].trim(), mode, d);
         if (Number.isFinite(targetUtc)) {
             const diff = Math.round((mode === "until" ? (targetUtc - todayUtc) : (todayUtc - targetUtc)) / 86400000);
-            const ans = `${diff} ${Math.abs(diff) === 1 ? "day" : "days"}`;
-            const targetFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date(targetUtc));
-            return { answer: ans, copyValue: String(diff), detail: `${mode === "until" ? "Until" : "Since"} ${targetFmt}`, category: "Date", icon: "org.ambrosia.calendar" };
+            const ans = quickFmt(tr, Math.abs(diff) === 1 ? "%1 day" : "%1 days", diff);
+            const targetFmt = formatShortDateLocalized(utcDateParts(new Date(targetUtc)), true, tr);
+            return { answer: ans, copyValue: String(diff), detail: quickFmt(tr, mode === "until" ? "Until %1" : "Since %1", targetFmt), category: "Date", icon: "org.ambrosia.calendar" };
         }
     }
 
@@ -954,7 +1151,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         else if (unit.startsWith("mo")) target.setUTCMonth(target.getUTCMonth() + n);
         else target.setUTCFullYear(target.getUTCFullYear() + n);
         if (Number.isFinite(target.getTime()) && target.getUTCFullYear() >= 1 && target.getUTCFullYear() <= 9999) {
-            const ans = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(target);
+            const ans = formatShortDateLocalized(utcDateParts(target), true, tr);
             const isoOut = target.toISOString().slice(0, 10);
             return { answer: ans, copyValue: isoOut, detail: isoOut, category: "Date", icon: "org.ambrosia.calendar" };
         }
@@ -967,8 +1164,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const targetUtc = parseNaturalDateUtc(dowM[1].trim(), "until", d);
         if (Number.isFinite(targetUtc)) {
             const dt = new Date(targetUtc);
-            const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long" }).format(dt);
-            const fullFmt = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }).format(dt);
+            const p = utcDateParts(dt);
+            const weekday = quickTr(tr, QUICK_LONG_WEEKDAYS[p.weekday]);
+            const fullFmt = formatLongDateLocalized(p, tr);
             return { answer: weekday, copyValue: weekday, detail: fullFmt, category: "Date", icon: "org.ambrosia.calendar" };
         }
     }
@@ -977,8 +1175,8 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
     if (low === "week number" || low === "what week is it" || low === "iso week") {
         const d = now instanceof Date ? now : new Date(now);
         const wk = isoWeekNumber(d);
-        const fmt = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(d);
-        return { answer: `Week ${wk}`, copyValue: String(wk), detail: fmt, category: "Date", icon: "org.ambrosia.calendar" };
+        const fmt = formatShortDateLocalized(localDateParts(d), true, tr);
+        return { answer: quickFmt(tr, "Week %1", wk), copyValue: String(wk), detail: fmt, category: "Date", icon: "org.ambrosia.calendar" };
     }
     if (low === "day of year" || low === "what day of the year is it" || low === "days left in year" || low === "days left in the year") {
         const d = now instanceof Date ? now : new Date(now);
@@ -990,19 +1188,19 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const doy = Math.floor((todayUtc - startUtc) / 86400000) + 1;
         const left = totalDays - doy;
         if (low.startsWith("days left")) {
-            const ans = `${left} ${left === 1 ? "day" : "days"} left`;
-            return { answer: ans, copyValue: String(left), detail: `Day ${doy} of ${totalDays} in ${yr}`, category: "Date", icon: "org.ambrosia.calendar" };
+            const ans = quickFmt(tr, left === 1 ? "%1 day left" : "%1 days left", left);
+            return { answer: ans, copyValue: String(left), detail: quickFmt(tr, "Day %1 of %2 in %3", doy, totalDays, yr), category: "Date", icon: "org.ambrosia.calendar" };
         }
-        return { answer: `Day ${doy} of ${totalDays}`, copyValue: String(doy), detail: `${left} ${left === 1 ? "day" : "days"} remaining in ${yr}`, category: "Date", icon: "org.ambrosia.calendar" };
+        return { answer: quickFmt(tr, "Day %1 of %2", doy, totalDays), copyValue: String(doy), detail: quickFmt(tr, left === 1 ? "%1 day remaining in %2" : "%1 days remaining in %2", left, yr), category: "Date", icon: "org.ambrosia.calendar" };
     }
     const leapM = low.match(/^(?:is\s+(\d{4})\s+a\s+leap\s+year\??|leap\s+year\s+(\d{4}))$/);
     if (leapM) {
         const yr = Number(leapM[1] || leapM[2]);
         const isLeap = (yr % 4 === 0 && yr % 100 !== 0) || (yr % 400 === 0);
         return {
-            answer: isLeap ? `Yes · ${yr} is a leap year` : `No · ${yr} is not a leap year`,
-            copyValue: isLeap ? "Yes" : "No",
-            detail: isLeap ? `${yr} has 366 days (Feb 29)` : `${yr} has 365 days`,
+            answer: isLeap ? quickFmt(tr, "Yes · %1 is a leap year", yr) : quickFmt(tr, "No · %1 is not a leap year", yr),
+            copyValue: quickTr(tr, isLeap ? "Yes" : "No"),
+            detail: isLeap ? quickFmt(tr, "%1 has 366 days (Feb 29)", yr) : quickFmt(tr, "%1 has 365 days", yr),
             category: "Date",
             icon: "org.ambrosia.calendar",
         };
@@ -1047,10 +1245,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const d = new Date(ms);
         if (!isNaN(d.getTime())) {
             const iso = d.toISOString();
-            const fmt = new Intl.DateTimeFormat("en-US", {
-                timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric",
-                hour: "numeric", minute: "2-digit", second: "2-digit", hour12: false,
-            }).format(d) + " UTC";
+            const p = utcDateParts(d);
+            const hms = `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}:${String(p.second).padStart(2, "0")}`;
+            const dateStr = formatShortDateLocalized(p, true, tr);
+            const sep = (isQuickKorean(tr) || isQuickArabic(tr)) ? " " : ", ";
+            const fmt = `${dateStr}${sep}${hms} UTC`;
             return { answer: fmt, copyValue: iso, detail: iso, category: "Date", icon: "org.kde.kclock" };
         }
     }
@@ -1200,7 +1399,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const first = prefix >= 31 ? toIp(net) : toIp((net + 1) >>> 0);
             const last = prefix >= 31 ? toIp(bcast) : toIp((bcast - 1) >>> 0);
             return {
-                answer: `${usable.toLocaleString("en-US")} ${usable === 1 ? "host" : "hosts"}`,
+                answer: quickFmt(tr, usable === 1 ? "%1 host" : "%1 hosts", usable.toLocaleString("en-US")),
                 copyValue: `${toIp(net)}/${prefix} (${first} - ${last})`,
                 detail: `${first} – ${last} · mask ${toIp(mask)} · bcast ${toIp(bcast)}`,
                 category: "Network",
@@ -1408,11 +1607,13 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         if (Number.isFinite(d1) && Number.isFinite(d2)) {
             const diff = Math.abs(Math.round((d2 - d1) / 86400000));
             const weeks = Math.floor(diff / 7), rem = diff % 7;
-            const wk = weeks > 0 ? (rem > 0 ? ` · ${weeks}w ${rem}d` : ` · ${weeks} weeks`) : "";
-            const ans = `${diff} ${diff === 1 ? "day" : "days"}`;
+            const wk = weeks > 0
+                ? (rem > 0 ? ` · ${quickFmt(tr, "%1w %2d", weeks, rem)}` : ` · ${quickFmt(tr, weeks === 1 ? "%1 week" : "%1 weeks", weeks)}`)
+                : "";
+            const ans = quickFmt(tr, diff === 1 ? "%1 day" : "%1 days", diff);
             const s1 = `${betweenM[1]}-${betweenM[2]}-${betweenM[3]}`;
             const s2 = `${betweenM[4]}-${betweenM[5]}-${betweenM[6]}`;
-            return { answer: ans, copyValue: String(diff), detail: `${s1} to ${s2}${wk}`, category: "Date", icon: "org.ambrosia.calendar" };
+            return { answer: ans, copyValue: String(diff), detail: `${quickFmt(tr, "%1 to %2", s1, s2)}${wk}`, category: "Date", icon: "org.ambrosia.calendar" };
         }
     }
 
@@ -3222,7 +3423,7 @@ export function parseWeatherQuery(raw) {
 }
 
 // Parse key=value system status lines from Search.qml's fast sysStatusReader.
-export function parseSystemStatus(raw) {
+export function parseSystemStatus(raw, tr = null) {
     const out = {
         host: "",
         ip: "",
@@ -3247,9 +3448,9 @@ export function parseSystemStatus(raw) {
         const hrs = Math.floor((totalMin % 1440) / 60);
         const mins = totalMin % 60;
         const parts = [];
-        if (days > 0) parts.push(`${days}d`);
-        if (hrs > 0 || days > 0) parts.push(`${hrs}h`);
-        parts.push(`${mins}m`);
+        if (days > 0) parts.push(quickFmt(tr, "%1d", days));
+        if (hrs > 0 || days > 0) parts.push(quickFmt(tr, "%1h", hrs));
+        parts.push(quickFmt(tr, "%1m", mins));
         out.uptime = parts.join(" ");
     }
     const usedMb = Number(kv.memUsedMb);
@@ -3260,7 +3461,7 @@ export function parseSystemStatus(raw) {
         const pct = Math.max(0, Math.min(100, Math.round((usedMb / totalMb) * 100)));
         out.memSummary = `${usedGb} GB / ${totalGb} GB (${pct}%)`;
         const freeGb = Math.max(0, (totalMb - usedMb) / 1024).toFixed(1);
-        out.memDetail = `${freeGb} GB available · Open Activity Monitor`;
+        out.memDetail = quickFmt(tr, "%1 GB available · Open Activity Monitor", freeGb);
     }
     const availGb = Number(kv.diskAvailGb);
     const diskTotalGb = Number(kv.diskTotalGb);
@@ -3268,14 +3469,14 @@ export function parseSystemStatus(raw) {
         const fmtGb = (g) => g >= 1024 ? `${(g / 1024).toFixed(1)} TB` : `${g} GB`;
         const usedGb = Math.round(Math.max(0, diskTotalGb - availGb) * 10) / 10;
         const pct = Math.max(0, Math.min(100, Math.round((usedGb / diskTotalGb) * 100)));
-        out.diskSummary = `${fmtGb(availGb)} available of ${fmtGb(diskTotalGb)}`;
-        out.diskDetail = `${fmtGb(usedGb)} used (${pct}%) · Open Storage Settings`;
+        out.diskSummary = quickFmt(tr, "%1 available of %2", fmtGb(availGb), fmtGb(diskTotalGb));
+        out.diskDetail = quickFmt(tr, "%1 used (%2%) · Open Storage Settings", fmtGb(usedGb), pct);
     }
     return out;
 }
 
 // Match live Spotlight system status queries: ip, hostname, uptime, ram/memory, disk/storage.
-export function matchSystemStatusQuery(raw, status) {
+export function matchSystemStatusQuery(raw, status, tr = null) {
     if (!status) return null;
     const q = String(raw ?? "").trim().toLowerCase();
     if (!q) return null;
@@ -3284,7 +3485,7 @@ export function matchSystemStatusQuery(raw, status) {
             kind: "host",
             answer: status.host,
             copyValue: status.host,
-            detail: status.ip ? `Hostname · ${status.ip} · Click to copy` : "Hostname · Click to copy",
+            detail: status.ip ? quickFmt(tr, "Hostname · %1 · Click to copy", status.ip) : quickTr(tr, "Hostname · Click to copy"),
             category: "System",
             icon: "computer",
         };
@@ -3294,7 +3495,7 @@ export function matchSystemStatusQuery(raw, status) {
             kind: "ip",
             answer: status.ip,
             copyValue: status.ip,
-            detail: status.host ? `Local IP · ${status.host} · Click to copy` : "Local IP Address · Click to copy",
+            detail: status.host ? quickFmt(tr, "Local IP · %1 · Click to copy", status.host) : quickTr(tr, "Local IP Address · Click to copy"),
             category: "System",
             icon: "network-server",
         };
@@ -3304,7 +3505,7 @@ export function matchSystemStatusQuery(raw, status) {
             kind: "uptime",
             answer: status.uptime,
             copyValue: status.uptime,
-            detail: status.host ? `System Uptime · ${status.host}` : "System Uptime",
+            detail: status.host ? quickFmt(tr, "System Uptime · %1", status.host) : quickTr(tr, "System Uptime"),
             category: "System",
             icon: "org.kde.kclock",
         };
@@ -3314,7 +3515,7 @@ export function matchSystemStatusQuery(raw, status) {
             kind: "memory",
             answer: status.memSummary,
             copyValue: status.memSummary,
-            detail: status.memDetail || "Memory Usage",
+            detail: status.memDetail || quickTr(tr, "Memory Usage"),
             category: "System",
             icon: "org.ambrosia.activitymonitor",
         };
@@ -3324,7 +3525,7 @@ export function matchSystemStatusQuery(raw, status) {
             kind: "disk",
             answer: status.diskSummary,
             copyValue: status.diskSummary,
-            detail: status.diskDetail || "Disk Space",
+            detail: status.diskDetail || quickTr(tr, "Disk Space"),
             category: "System",
             icon: "drive-harddisk",
         };
