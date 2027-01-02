@@ -4503,4 +4503,85 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(msgTs).toContain("<source>Me</source>");
         }
     });
+
+    test("Round AKM: Shell Spotlight remaining evaluateQuickInfo evaluators localize in KO & AR while preserving exact default EN", async () => {
+        // @ts-expect-error untyped mjs module
+        const Convert = await import("../../shell/search_convert.mjs");
+        // @ts-expect-error untyped mjs module
+        const { ko } = await import("../../shell/translations_ko.mjs");
+        // @ts-expect-error untyped mjs module
+        const { ar } = await import("../../shell/translations_ar.mjs");
+        const mkTr = (dict: Record<string, string>, isKorean: boolean, isArabic: boolean) => ({
+            isKorean,
+            isArabic,
+            t: (s: string) => dict[s] ?? s,
+            fmt: (s: string, ...args: unknown[]) => {
+                let out = dict[s] ?? s;
+                for (let i = 0; i < args.length; i++) out = out.replace("%" + (i + 1), String(args[i]));
+                return out;
+            },
+        });
+        const koTr = mkTr(ko, true, false);
+        const arTr = mkTr(ar, false, true);
+        const now = new Date("2027-01-02T12:00:00Z");
+
+        // 1. Discounts: "20% off 100"
+        expect(Convert.evaluateQuickInfo("20% off 100", now)?.detail).toBe("Save 20 (20% off 100)");
+        expect(Convert.evaluateQuickInfo("20% off 100", now, { tr: koTr })?.detail).toBe("20 절약 (100에서 20% 할인)");
+        expect(Convert.evaluateQuickInfo("20% off 100", now, { tr: arTr })?.detail).toBe("توفير 20 (خصم 20% من 100)");
+
+        // 2. Loan / Mortgage
+        expect(Convert.evaluateQuickInfo("loan 25000 at 5% for 5y", now)?.detail).toContain("Total ");
+        expect(Convert.evaluateQuickInfo("loan 25000 at 5% for 5y", now, { tr: koTr })?.detail).toContain("총 ");
+        expect(Convert.evaluateQuickInfo("loan 25000 at 5% for 5y", now, { tr: koTr })?.answer).toContain("월 ");
+        expect(Convert.evaluateQuickInfo("loan 25000 at 5% for 5y", now, { tr: arTr })?.detail).toContain("الإجمالي ");
+
+        // 3. UUID & Password
+        expect(Convert.evaluateQuickInfo("uuid", now)?.detail).toBe("Generated UUID v4 (Return to copy)");
+        expect(Convert.evaluateQuickInfo("uuid", now, { tr: koTr })?.detail).toBe("UUID v4 생성됨 (Return 키를 눌러 복사)");
+        expect(Convert.evaluateQuickInfo("uuid", now, { tr: arTr })?.detail).toBe("تم إنشاء UUID v4 (اضغط Return للنسخ)");
+        expect(Convert.evaluateQuickInfo("pass 16", now, { tr: koTr })?.detail).toBe("16자 암호 생성됨 (Return 키를 눌러 복사)");
+        expect(Convert.evaluateQuickInfo("pass 16", now, { tr: arTr })?.detail).toBe("تم إنشاء كلمة سر من 16 حرفاً (اضغط Return للنسخ)");
+
+        // 4. Word & character count (both "wc" and "word count")
+        expect(Convert.evaluateQuickInfo("word count hello world", now)?.answer).toBe("2 words · 11 chars");
+        expect(Convert.evaluateQuickInfo("word count hello world", now, { tr: koTr })?.answer).toBe("2단어 · 11자");
+        expect(Convert.evaluateQuickInfo("word count hello world", now, { tr: koTr })?.detail).toBe("단어 및 문자 수 (Return 키를 눌러 단어 수 복사)");
+        expect(Convert.evaluateQuickInfo("word count hello world", now, { tr: arTr })?.answer).toBe("2 كلمات · 11 حرف");
+        expect(Convert.evaluateQuickInfo("word count hello world", now, { tr: arTr })?.detail).toBe("عدد الكلمات والأحرف (اضغط Return لنسخ عدد الكلمات)");
+
+        // 5. Coin toss & random integer
+        const coinEn = Convert.evaluateQuickInfo("flip a coin", now);
+        expect(["Heads", "Tails"]).toContain(coinEn?.answer);
+        expect(coinEn?.detail).toBe("Fair 50/50 coin toss");
+        const coinKo = Convert.evaluateQuickInfo("flip a coin", now, { tr: koTr });
+        expect(["앞면", "뒷면"]).toContain(coinKo?.answer);
+        expect(coinKo?.detail).toBe("공정한 50/50 동전 던지기");
+        const coinAr = Convert.evaluateQuickInfo("flip a coin", now, { tr: arTr });
+        expect(["صورة", "كتابة"]).toContain(coinAr?.answer);
+        expect(coinAr?.detail).toBe("رمية عملة عادلة 50/50");
+        expect(Convert.evaluateQuickInfo("random 1-100", now, { tr: koTr })?.detail).toBe("[1, 100] 범위의 무작위 정수");
+        expect(Convert.evaluateQuickInfo("random 1-100", now, { tr: arTr })?.detail).toBe("عدد صحيح عشوائي ضمن [1, 100]");
+
+        // 6. Base64, URL, Roman, BMI, ISO week-by-date, umask, chmod, HTTP, port, Ohm, RAID, MIDI, Periodic, Battery, Prime, GCD, Duration, Unicode
+        expect(Convert.evaluateQuickInfo("base64 encode hi", now, { tr: koTr })?.detail).toBe("Base64 인코딩됨 (2바이트)");
+        expect(Convert.evaluateQuickInfo("urlencode a b", now, { tr: arTr })?.detail).toBe("تم ترميز URL");
+        expect(Convert.evaluateQuickInfo("roman 2026", now, { tr: koTr })?.detail).toBe("2026의 로마 숫자");
+        expect(Convert.evaluateQuickInfo("bmi 70kg 175cm", now, { tr: koTr })?.answer).toContain("정상 체중");
+        expect(Convert.evaluateQuickInfo("week of 2026-12-25", now, { tr: koTr })?.answer).toBe("52주차");
+        expect(Convert.evaluateQuickInfo("week of 2026-12-25", now, { tr: arTr })?.answer).toBe("الأسبوع 52");
+        expect(Convert.evaluateQuickInfo("umask 022", now, { tr: koTr })?.answer).toBe("파일 644 · 디렉토리 755");
+        expect(Convert.evaluateQuickInfo("umask 022", now, { tr: arTr })?.answer).toBe("الملفات 644 · المجلدات 755");
+        expect(Convert.evaluateQuickInfo("http 404", now, { tr: koTr })?.detail).toBe("HTTP 클라이언트 오류");
+        expect(Convert.evaluateQuickInfo("port 443", now, { tr: arTr })?.detail).toBe("منفذ TCP/UDP رقم 443");
+        expect(Convert.evaluateQuickInfo("12V 2A", now, { tr: koTr })?.detail).toContain("옴의 법칙");
+        expect(Convert.evaluateQuickInfo("raid5 4x4TB", now, { tr: arTr })?.answer).toBe("12 TB قابل للاستخدام");
+        expect(Convert.evaluateQuickInfo("midi 69", now, { tr: koTr })?.detail).toContain("MIDI 노트 69");
+        expect(Convert.evaluateQuickInfo("element 79", now, { tr: arTr })?.detail).toContain("العدد الذري 79");
+        expect(Convert.evaluateQuickInfo("10000 mah at 3.7v", now, { tr: koTr })?.detail).toContain("FAA 기내 반입 가능");
+        expect(Convert.evaluateQuickInfo("factor 997", now, { tr: koTr })?.answer).toBe("997은(는) 소수");
+        expect(Convert.evaluateQuickInfo("gcd 48 18", now, { tr: arTr })?.detail).toContain("القاسم المشترك الأكبر");
+        expect(Convert.evaluateQuickInfo("2h 45m + 1h 35m", now, { tr: koTr })?.detail).toContain("분 ·");
+        expect(Convert.evaluateQuickInfo("u+2318", now, { tr: arTr })?.detail).toContain("عشري 8984");
+    });
 });
