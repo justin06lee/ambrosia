@@ -3843,4 +3843,13 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const msgCli = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
         expect(msgCli).toContain('QLocale().toString(dt.date(), QStringLiteral("dddd"))');
     });
+
+    test("Round AJX: TextEdit & Notes Insert Date & Time use locale-aware Qt.locale() formatting", () => {
+        for (const rel of ["textedit/qml/EditorWindow.qml", "notes/qml/Editing.qml"]) {
+            const src = readFileSync(join(ROOT, rel), "utf8");
+            expect(src, `${rel} must not use C-locale Qt.formatDateTime`).not.toContain("Qt.formatDateTime(");
+            expect(src).toContain("yyyy년 M월 d일 AP h:mm");
+            expect(src).toContain("d MMM yyyy، h:mm\\u202FAP");
+        }
+    });
 });
