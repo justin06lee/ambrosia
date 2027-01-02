@@ -1606,5 +1606,37 @@
     <source>Check that the destination folder is writable and the selected format is available.</source>
     <translation>تحقق من أن مجلد الوجهة قابل للكتابة وأن التنسيق المحدد متوفر.</translation>
   </message>
+  <message>
+    <source>Title:</source>
+    <translation>العنوان:</translation>
+  </message>
+  <message>
+    <source>Filename:</source>
+    <translation>اسم الملف:</translation>
+  </message>
+  <message>
+    <source>Date:</source>
+    <translation>التاريخ:</translation>
+  </message>
+  <message>
+    <source>Camera:</source>
+    <translation>الكاميرا:</translation>
+  </message>
+  <message>
+    <source>Lens:</source>
+    <translation>العدسة:</translation>
+  </message>
+  <message>
+    <source>Dimensions:</source>
+    <translation>الأبعاد:</translation>
+  </message>
+  <message>
+    <source>Exposure:</source>
+    <translation>التعريض:</translation>
+  </message>
+  <message>
+    <source>Path:</source>
+    <translation>المسار:</translation>
+  </message>
 </context>
 </TS>
