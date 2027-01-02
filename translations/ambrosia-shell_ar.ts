@@ -2687,5 +2687,481 @@ This can’t be undone.</source><translation>سيتم مسح “%1” (%2) وت�
       <source>%1 used (%2%) · Open Storage Settings</source>
       <translation>%1 مستخدمة (%2%) · فتح إعدادات التخزين</translation>
     </message>
+    <message>
+      <source>%1 %2 at %3 %4</source>
+      <translation>%1 %2 بسرعة %3 %4</translation>
+    </message>
+    <message>
+      <source>%1 %2 for %3 %4 (%5 MiB)</source>
+      <translation>%1 %2 لمدة %3 %4 (%5 MiB)</translation>
+    </message>
+    <message>
+      <source>%1 (#%2 vs #%3)</source>
+      <translation>%1 (#%2 مقابل #%3)</translation>
+    </message>
+    <message>
+      <source>%1 (Return to copy)</source>
+      <translation>%1 (اضغط Return للنسخ)</translation>
+    </message>
+    <message>
+      <source>%1 -&gt; Unix timestamp</source>
+      <translation>%1 -&gt; طابع Unix الزمني</translation>
+    </message>
+    <message>
+      <source>%1 / %2 · %3 · Capital: %4</source>
+      <translation>%1 / %2 · %3 · العاصمة: %4</translation>
+    </message>
+    <message>
+      <source>%1 = %2 (16px root · 72pt = 96px)</source>
+      <translation>%1 = %2 (الأساس 16px · 72pt = 96px)</translation>
+    </message>
+    <message>
+      <source>%1 claims</source>
+      <translation>%1 مطالبات</translation>
+    </message>
+    <message>
+      <source>%1 drive fault tolerance</source>
+      <translation>تحمّل تعطل %1 أقراص</translation>
+    </message>
+    <message>
+      <source>%1 each</source>
+      <translation>%1 لكل شخص</translation>
+    </message>
+    <message>
+      <source>%1 in %2</source>
+      <translation>%1 بـ %2</translation>
+    </message>
+    <message>
+      <source>%1 in Roman numerals</source>
+      <translation>%1 بالأرقام الرومانية</translation>
+    </message>
+    <message>
+      <source>%1 is newer</source>
+      <translation>%1 أحدث</translation>
+    </message>
+    <message>
+      <source>%1 is prime</source>
+      <translation>%1 عدد أولي</translation>
+    </message>
+    <message>
+      <source>%1 min · %2 sec</source>
+      <translation>%1 دقيقة · %2 ثانية</translation>
+    </message>
+    <message>
+      <source>%1 port %2</source>
+      <translation>منفذ %1 رقم %2</translation>
+    </message>
+    <message>
+      <source>%1 split %2 ways</source>
+      <translation>تقسيم %1 على %2</translation>
+    </message>
+    <message>
+      <source>%1 total (incl. %2 %3% tip) · %4 ways</source>
+      <translation>الإجمالي %1 (يشمل بقشيش %2 بنسبة %3%) · %4 أشخاص</translation>
+    </message>
+    <message>
+      <source>%1 usable</source>
+      <translation>%1 قابل للاستخدام</translation>
+    </message>
+    <message>
+      <source>%1 word</source>
+      <translation>كلمة واحدة (%1)</translation>
+    </message>
+    <message>
+      <source>%1 words</source>
+      <translation>%1 كلمات</translation>
+    </message>
+    <message>
+      <source>%1 · Decimal %2 · HTML &amp;#%3;</source>
+      <translation>%1 · عشري %2 · HTML &amp;#%3;</translation>
+    </message>
+    <message>
+      <source>%1 · decimal %2</source>
+      <translation>%1 · عشري %2</translation>
+    </message>
+    <message>
+      <source>%1 × %2 · %3:1%4 (GCD %5)</source>
+      <translation>%1 × %2 · %3:1%4 (القاسم المشترك الأكبر %5)</translation>
+    </message>
+    <message>
+      <source>%1 – %2 · mask %3 · bcast %4</source>
+      <translation>%1 – %2 · القناع %3 · البث %4</translation>
+    </message>
+    <message>
+      <source>%1% scale of %2×%3 (aspect preserved)</source>
+      <translation>مقياس %1% من %2×%3 (مع الحفاظ على النسبة)</translation>
+    </message>
+    <message>
+      <source>%1% tip on %2 = %3 tip</source>
+      <translation>بقشيش %1% من %2 = %3</translation>
+    </message>
+    <message>
+      <source>%1%2 dB gain (voltage/SPL ×%3, power ×%4)</source>
+      <translation>كسب %1%2 ديسيبل (الجهد/SPL ×%3، القدرة ×%4)</translation>
+    </message>
+    <message>
+      <source>%1/hr</source>
+      <translation>%1/ساعة</translation>
+    </message>
+    <message>
+      <source>%1/mo</source>
+      <translation>%1/شهر</translation>
+    </message>
+    <message>
+      <source>%1/mo · based on 40 hr/wk (2,080 hr/yr)</source>
+      <translation>%1/شهر · بناءً على 40 ساعة/أسبوع (2,080 ساعة/سنة)</translation>
+    </message>
+    <message>
+      <source>%1/yr</source>
+      <translation>%1/سنة</translation>
+    </message>
+    <message>
+      <source>%1× amplitude · %2× power</source>
+      <translation>السعة %1× · القدرة %2×</translation>
+    </message>
+    <message>
+      <source>%1×%2 on %3" (%4 MP · 2× logical %5×%6)</source>
+      <translation>%1×%2 على %3" (%4 ميجابكسل · منطقي 2× %5×%6)</translation>
+    </message>
+    <message>
+      <source>+%1 (+%2% on %3)</source>
+      <translation>+%1 (+%2% على %3)</translation>
+    </message>
+    <message>
+      <source>+%1 interest (%2% compounded annually for %3y)</source>
+      <translation>فائدة +%1 (%2% مركبة سنوياً لمدة %3 سنوات)</translation>
+    </message>
+    <message>
+      <source>0 drive fault tolerance</source>
+      <translation>لا يوجد تحمّل لتعطل الأقراص</translation>
+    </message>
+    <message>
+      <source>0¢ (in tune)</source>
+      <translation>0¢ (مضبوط)</translation>
+    </message>
+    <message>
+      <source>1 drive fault tolerance</source>
+      <translation>تحمّل تعطل قرص واحد</translation>
+    </message>
+    <message>
+      <source>1 drive per mirror fault tolerance</source>
+      <translation>تحمّل تعطل قرص واحد لكل مرآة</translation>
+    </message>
+    <message>
+      <source>2 drives fault tolerance</source>
+      <translation>تحمّل تعطل قرصين</translation>
+    </message>
+    <message>
+      <source>AA Large Only</source>
+      <translation>AA للنص الكبير فقط</translation>
+    </message>
+    <message>
+      <source>AA Normal · AAA Large</source>
+      <translation>AA عادي · AAA كبير</translation>
+    </message>
+    <message>
+      <source>AAA Normal &amp; Large</source>
+      <translation>AAA عادي وكبير</translation>
+    </message>
+    <message>
+      <source>Arabic value of Roman %1</source>
+      <translation>القيمة العربية للرقم الروماني %1</translation>
+    </message>
+    <message>
+      <source>At %1:%2</source>
+      <translation>عند الساعة %1:%2</translation>
+    </message>
+    <message>
+      <source>Atomic #%1 · Atomic mass %2 u</source>
+      <translation>العدد الذري %1 · الكتلة الذرية %2 u</translation>
+    </message>
+    <message>
+      <source>BMI · %1 kg, %2 cm</source>
+      <translation>مؤشر كتلة الجسم · %1 كجم، %2 سم</translation>
+    </message>
+    <message>
+      <source>Base64 decoded (%1 bytes)</source>
+      <translation>تم فك ترميز Base64 (%1 بايت)</translation>
+    </message>
+    <message>
+      <source>Base64 encoded (%1 bytes)</source>
+      <translation>تم ترميز Base64 (%1 بايت)</translation>
+    </message>
+    <message>
+      <source>Candlelight</source>
+      <translation>ضوء الشموع</translation>
+    </message>
+    <message>
+      <source>Character “%1” · %2 · HTML &amp;#%3;</source>
+      <translation>الحرف “%1” · %2 · HTML &amp;#%3;</translation>
+    </message>
+    <message>
+      <source>Client Error</source>
+      <translation>خطأ في العميل</translation>
+    </message>
+    <message>
+      <source>Code point %1 · %2</source>
+      <translation>نقطة الترميز %1 · %2</translation>
+    </message>
+    <message>
+      <source>Cool Blue Sky</source>
+      <translation>سماء زرقاء باردة</translation>
+    </message>
+    <message>
+      <source>Cron: %1</source>
+      <translation>Cron: %1</translation>
+    </message>
+    <message>
+      <source>DOW %1</source>
+      <translation>يوم الأسبوع %1</translation>
+    </message>
+    <message>
+      <source>Daylight D65</source>
+      <translation>ضوء النهار D65</translation>
+    </message>
+    <message>
+      <source>Decimal %1 · %2</source>
+      <translation>عشري %1 · %2</translation>
+    </message>
+    <message>
+      <source>Every %1 hours</source>
+      <translation>كل %1 ساعات</translation>
+    </message>
+    <message>
+      <source>Every %1 minutes</source>
+      <translation>كل %1 دقيقة</translation>
+    </message>
+    <message>
+      <source>Every hour</source>
+      <translation>كل ساعة</translation>
+    </message>
+    <message>
+      <source>Every minute</source>
+      <translation>كل دقيقة</translation>
+    </message>
+    <message>
+      <source>Exceeds 100 Wh FAA carry-on limit</source>
+      <translation>يتجاوز حد FAA للحمل في المقصورة (100 Wh)</translation>
+    </message>
+    <message>
+      <source>FAA carry-on OK (≤100 Wh)</source>
+      <translation>مسموح به في المقصورة وفق FAA (≤100 Wh)</translation>
+    </message>
+    <message>
+      <source>Fail WCAG AA</source>
+      <translation>فشل WCAG AA</translation>
+    </message>
+    <message>
+      <source>Fair 50/50 coin toss</source>
+      <translation>رمية عملة عادلة 50/50</translation>
+    </message>
+    <message>
+      <source>Files %1 · Dirs %2</source>
+      <translation>الملفات %1 · المجلدات %2</translation>
+    </message>
+    <message>
+      <source>For (%1) · GCD = %2 · LCM = %3</source>
+      <translation>لـ (%1) · القاسم المشترك الأكبر = %2 · المضاعف المشترك الأصغر = %3</translation>
+    </message>
+    <message>
+      <source>Generated %1-character password (Return to copy)</source>
+      <translation>تم إنشاء كلمة سر من %1 حرفاً (اضغط Return للنسخ)</translation>
+    </message>
+    <message>
+      <source>Generated UUID v4 (Return to copy)</source>
+      <translation>تم إنشاء UUID v4 (اضغط Return للنسخ)</translation>
+    </message>
+    <message>
+      <source>HTTP %1</source>
+      <translation>HTTP %1</translation>
+    </message>
+    <message>
+      <source>Heads</source>
+      <translation>صورة</translation>
+    </message>
+    <message>
+      <source>Identical versions</source>
+      <translation>إصداران متطابقان</translation>
+    </message>
+    <message>
+      <source>Informational</source>
+      <translation>معلوماتي</translation>
+    </message>
+    <message>
+      <source>International Morse for “%1”</source>
+      <translation>شفرة مورس الدولية لـ “%1”</translation>
+    </message>
+    <message>
+      <source>JWT payload decoded offline (Return to copy JSON)</source>
+      <translation>تم فك ترميز حمولة JWT محلياً (اضغط Return لنسخ JSON)</translation>
+    </message>
+    <message>
+      <source>Lowercase</source>
+      <translation>أحرف صغيرة</translation>
+    </message>
+    <message>
+      <source>MIDI note %1 · A4 = 440 Hz</source>
+      <translation>نغمة MIDI %1 · A4 = 440 Hz</translation>
+    </message>
+    <message>
+      <source>MIME type for .%1 (Return to copy)</source>
+      <translation>نوع MIME لـ .%1 (اضغط Return للنسخ)</translation>
+    </message>
+    <message>
+      <source>Mon–Fri</source>
+      <translation>الاثنين–الجمعة</translation>
+    </message>
+    <message>
+      <source>Morse decoded (%1)</source>
+      <translation>تم فك شفرة مورس (%1)</translation>
+    </message>
+    <message>
+      <source>NATO phonetic spelling for “%1”</source>
+      <translation>التهجئة الصوتية لحلف الناتو لـ “%1”</translation>
+    </message>
+    <message>
+      <source>Neutral Daylight</source>
+      <translation>ضوء نهار محايد</translation>
+    </message>
+    <message>
+      <source>Normal weight</source>
+      <translation>وزن طبيعي</translation>
+    </message>
+    <message>
+      <source>Obese</source>
+      <translation>سمنة</translation>
+    </message>
+    <message>
+      <source>Ohm’s Law: %1 V / %2 Ω = %3 · Power %4</source>
+      <translation>قانون أوم: %1 فولت / %2 أوم = %3 · القدرة %4</translation>
+    </message>
+    <message>
+      <source>Ohm’s Law: %1 V × %2 A = %3 · Resistance %4</source>
+      <translation>قانون أوم: %1 فولت × %2 أمبير = %3 · المقاومة %4</translation>
+    </message>
+    <message>
+      <source>Overweight</source>
+      <translation>وزن زائد</translation>
+    </message>
+    <message>
+      <source>Prime factorization of %1 · %2 divisors</source>
+      <translation>التحليل إلى عوامل أولية لـ %1 · %2 قواسم</translation>
+    </message>
+    <message>
+      <source>Prime number (divisors: 1, %1)</source>
+      <translation>عدد أولي (القواسم: 1، %1)</translation>
+    </message>
+    <message>
+      <source>RAID %1 (%2×%3 %4 raw = %5 %6) · %7</source>
+      <translation>RAID %1 (%2×%3 %4 خام = %5 %6) · %7</translation>
+    </message>
+    <message>
+      <source>Random integer in [%1, %2]</source>
+      <translation>عدد صحيح عشوائي ضمن [%1, %2]</translation>
+    </message>
+    <message>
+      <source>Redirection</source>
+      <translation>إعادة توجيه</translation>
+    </message>
+    <message>
+      <source>Reversed</source>
+      <translation>معكوس</translation>
+    </message>
+    <message>
+      <source>Roman numeral %1</source>
+      <translation>الرقم الروماني %1</translation>
+    </message>
+    <message>
+      <source>SHA-256 (%1… · Return to copy full 64 hex)</source>
+      <translation>SHA-256 (%1… · اضغط Return لنسخ 64 خانة ست عشرية كاملة)</translation>
+    </message>
+    <message>
+      <source>Save %1 (%2% off %3)</source>
+      <translation>توفير %1 (خصم %2% من %3)</translation>
+    </message>
+    <message>
+      <source>SemVer · %1</source>
+      <translation>SemVer · %1</translation>
+    </message>
+    <message>
+      <source>Server Error</source>
+      <translation>خطأ في الخادم</translation>
+    </message>
+    <message>
+      <source>Success</source>
+      <translation>نجاح</translation>
+    </message>
+    <message>
+      <source>Symbolic %1 -&gt; octal chmod %2</source>
+      <translation>رمزي %1 -&gt; ثماني chmod %2</translation>
+    </message>
+    <message>
+      <source>Tails</source>
+      <translation>كتابة</translation>
+    </message>
+    <message>
+      <source>Title Case</source>
+      <translation>حالة العنوان</translation>
+    </message>
+    <message>
+      <source>Total %1 · %2 interest (%3% · %4 mo)</source>
+      <translation>الإجمالي %1 · فائدة %2 (%3% · %4 شهراً)</translation>
+    </message>
+    <message>
+      <source>URL Slug</source>
+      <translation>معرف URL</translation>
+    </message>
+    <message>
+      <source>URL decoded</source>
+      <translation>تم فك ترميز URL</translation>
+    </message>
+    <message>
+      <source>URL encoded</source>
+      <translation>تم ترميز URL</translation>
+    </message>
+    <message>
+      <source>Underweight</source>
+      <translation>نقص الوزن</translation>
+    </message>
+    <message>
+      <source>Uppercase</source>
+      <translation>أحرف كبيرة</translation>
+    </message>
+    <message>
+      <source>Warm Incandescent</source>
+      <translation>توهج دافئ</translation>
+    </message>
+    <message>
+      <source>Warm White</source>
+      <translation>أبيض دافئ</translation>
+    </message>
+    <message>
+      <source>Weekends</source>
+      <translation>عطلة نهاية الأسبوع</translation>
+    </message>
+    <message>
+      <source>Word &amp; character count (Return to copy word count)</source>
+      <translation>عدد الكلمات والأحرف (اضغط Return لنسخ عدد الكلمات)</translation>
+    </message>
+    <message>
+      <source>day %1</source>
+      <translation>اليوم %1</translation>
+    </message>
+    <message>
+      <source>expired</source>
+      <translation>منتهي الصلاحية</translation>
+    </message>
+    <message>
+      <source>min %1, hr %2</source>
+      <translation>دقيقة %1، ساعة %2</translation>
+    </message>
+    <message>
+      <source>month %1</source>
+      <translation>الشهر %1</translation>
+    </message>
+    <message>
+      <source>umask 0%1 → file -%2 · dir d%3</source>
+      <translation>umask 0%1 → ملف -%2 · مجلد d%3</translation>
+    </message>
 </context>
 </TS>

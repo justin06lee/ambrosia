@@ -1085,7 +1085,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 : target.startsWith("hex") ? ("0x" + n.toString(16).toUpperCase())
                 : target.startsWith("bin") ? ("0b" + n.toString(2))
                 : ("0o" + n.toString(8));
-            return { answer: ans, copyValue: ans, detail: `${rawTok} in ${target}`, category: "Conversion", icon: "accessories-calculator" };
+            return { answer: ans, copyValue: ans, detail: quickFmt(tr, "%1 in %2", rawTok, target), category: "Conversion", icon: "accessories-calculator" };
         }
     }
 
@@ -1212,7 +1212,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const cp = parseInt(uniM[1], 16);
         if (cp >= 0x20 && cp <= 0x10FFFF && (cp < 0xD800 || cp > 0xDFFF)) {
             const ch = String.fromCodePoint(cp);
-            return { answer: ch, copyValue: ch, detail: `U+${cp.toString(16).toUpperCase().padStart(4, "0")} · decimal ${cp}`, category: "Character", icon: "accessories-character-map" };
+            return { answer: ch, copyValue: ch, detail: quickFmt(tr, "%1 · decimal %2", `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`, cp), category: "Character", icon: "accessories-character-map" };
         }
     }
     const asciiM = s.match(/^ascii\s+(.)$/iu);
@@ -1225,7 +1225,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const cp = Number(charM[1]);
         if (cp >= 32 && cp <= 0x10FFFF && (cp < 0xD800 || cp > 0xDFFF)) {
             const ch = String.fromCodePoint(cp);
-            return { answer: ch, copyValue: ch, detail: `Code point ${cp} · U+${cp.toString(16).toUpperCase().padStart(4, "0")}`, category: "Character", icon: "accessories-character-map" };
+            return { answer: ch, copyValue: ch, detail: quickFmt(tr, "Code point %1 · %2", cp, `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`), category: "Character", icon: "accessories-character-map" };
         }
     }
 
@@ -1272,7 +1272,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             for (const [v, sym] of tbl) {
                 while (n >= v) { out += sym; n -= v; }
             }
-            return { answer: out, copyValue: out, detail: `${toRomanM[1]} in Roman numerals`, category: "Conversion", icon: "accessories-calculator" };
+            return { answer: out, copyValue: out, detail: quickFmt(tr, "%1 in Roman numerals", toRomanM[1]), category: "Conversion", icon: "accessories-calculator" };
         }
     }
     const fromRomanM = low.match(/^(?:from\s+roman\s+([ivxlcdm]+)|([ivxlcdm]+)\s+(?:to|in)\s+(?:dec|decimal|number))$/);
@@ -1286,7 +1286,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             sum += cur < nxt ? -cur : cur;
         }
         if (valid && sum > 0)
-            return { answer: String(sum), copyValue: String(sum), detail: `Roman numeral ${r}`, category: "Conversion", icon: "accessories-calculator" };
+            return { answer: String(sum), copyValue: String(sum), detail: quickFmt(tr, "Roman numeral %1", r), category: "Conversion", icon: "accessories-calculator" };
     }
 
     // Tip & bill split calculator: "18% tip on 85", "tip 20% on 120", "split 120 by 4"
@@ -1300,7 +1300,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `$${total.toFixed(2)}`,
                 copyValue: total.toFixed(2),
-                detail: `${pct}% tip on $${bill.toFixed(2)} = $${tip.toFixed(2)} tip`,
+                detail: quickFmt(tr, "%1% tip on %2 = %3 tip", pct, `$${bill.toFixed(2)}`, `$${tip.toFixed(2)}`),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -1316,11 +1316,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const total = base + tip;
             const each = total / people;
             return {
-                answer: `$${each.toFixed(2)} each`,
+                answer: quickFmt(tr, "%1 each", `$${each.toFixed(2)}`),
                 copyValue: each.toFixed(2),
                 detail: tipPct > 0
-                    ? `$${total.toFixed(2)} total (incl. $${tip.toFixed(2)} ${tipPct}% tip) · ${people} ways`
-                    : `$${total.toFixed(2)} split ${people} ways`,
+                    ? quickFmt(tr, "%1 total (incl. %2 %3% tip) · %4 ways", `$${total.toFixed(2)}`, `$${tip.toFixed(2)}`, tipPct, people)
+                    : quickFmt(tr, "%1 split %2 ways", `$${total.toFixed(2)}`, people),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -1342,7 +1342,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: fmtMoney(finalVal),
                 copyValue: hasDollar ? finalVal.toFixed(2) : cleanNum(finalVal),
-                detail: `Save ${fmtMoney(saved)} (${pct}% off ${fmtMoney(orig)})`,
+                detail: quickFmt(tr, "Save %1 (%2% off %3)", fmtMoney(saved), pct, fmtMoney(orig)),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -1360,7 +1360,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: fmtVal(finalVal),
                 copyValue: hasDollar ? finalVal.toFixed(2) : cleanNum(finalVal),
-                detail: `+${fmtVal(delta)} (+${pct}% on ${fmtVal(orig)})`,
+                detail: quickFmt(tr, "+%1 (+%2% on %3)", fmtVal(delta), pct, fmtVal(orig)),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -1401,7 +1401,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: quickFmt(tr, usable === 1 ? "%1 host" : "%1 hosts", usable.toLocaleString("en-US")),
                 copyValue: `${toIp(net)}/${prefix} (${first} - ${last})`,
-                detail: `${first} – ${last} · mask ${toIp(mask)} · bcast ${toIp(bcast)}`,
+                detail: quickFmt(tr, "%1 – %2 · mask %3 · bcast %4", first, last, toIp(mask), toIp(bcast)),
                 category: "Network",
                 icon: "network-server",
             };
@@ -1432,7 +1432,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 out += b !== undefined ? alpha[((b & 15) << 2) | ((c ?? 0) >> 6)] : "=";
                 out += c !== undefined ? alpha[c & 63] : "=";
             }
-            return { answer: out, copyValue: out, detail: `Base64 encoded (${bytes.length} bytes)`, category: "Conversion", icon: "accessories-calculator" };
+            return { answer: out, copyValue: out, detail: quickFmt(tr, "Base64 encoded (%1 bytes)", bytes.length), category: "Conversion", icon: "accessories-calculator" };
         } else {
             const clean = payload.trim().replace(/\s+/g, "");
             if (clean.length > 0 && clean.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
@@ -1457,7 +1457,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                         out += (cp >= 0x10000 && cp <= 0x10FFFF) ? String.fromCodePoint(cp) : "?";
                     } else out += "?";
                 }
-                return { answer: out, copyValue: out, detail: `Base64 decoded (${bytes.length} bytes)`, category: "Conversion", icon: "accessories-calculator" };
+                return { answer: out, copyValue: out, detail: quickFmt(tr, "Base64 decoded (%1 bytes)", bytes.length), category: "Conversion", icon: "accessories-calculator" };
             }
         }
     }
@@ -1469,7 +1469,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const payload = urlM[2];
         try {
             const out = isDecode ? decodeURIComponent(payload) : encodeURIComponent(payload);
-            return { answer: out, copyValue: out, detail: isDecode ? "URL decoded" : "URL encoded", category: "Conversion", icon: "accessories-calculator" };
+            return { answer: out, copyValue: out, detail: quickTr(tr, isDecode ? "URL decoded" : "URL encoded"), category: "Conversion", icon: "accessories-calculator" };
         } catch (e) {
             return null;
         }
@@ -1497,7 +1497,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const parseTri = (a, b, c) => ((a === "r" ? 4 : 0) + (b === "w" ? 2 : 0) + (c === "x" || c === "s" || c === "t" ? 1 : 0));
         const sp = ((sym[2] === "s" || sym[2] === "S") ? 4 : 0) + ((sym[5] === "s" || sym[5] === "S") ? 2 : 0) + ((sym[8] === "t" || sym[8] === "T") ? 1 : 0);
         const oct = `${sp}${parseTri(sym[0], sym[1], sym[2])}${parseTri(sym[3], sym[4], sym[5])}${parseTri(sym[6], sym[7], sym[8])}`;
-        return { answer: oct, copyValue: oct, detail: `Symbolic ${sym} -> octal chmod ${oct}`, category: "Conversion", icon: "utilities-terminal" };
+        return { answer: oct, copyValue: oct, detail: quickFmt(tr, "Symbolic %1 -> octal chmod %2", sym, oct), category: "Conversion", icon: "utilities-terminal" };
     }
 
     // HTTP status code quick lookup (e.g. "http 418", "http 429", "http 502")
@@ -1514,7 +1514,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         });
         const info = HTTP_STATUS[httpM[1]];
         if (info) {
-            return { answer: `${httpM[1]} ${info[0]}`, copyValue: `${httpM[1]} ${info[0]}`, detail: `HTTP ${info[1]}`, category: "Reference", icon: "network-server" };
+            return { answer: `${httpM[1]} ${info[0]}`, copyValue: `${httpM[1]} ${info[0]}`, detail: quickFmt(tr, "HTTP %1", quickTr(tr, info[1])), category: "Reference", icon: "network-server" };
         }
     }
 
@@ -1551,7 +1551,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const portNum = /^\d+$/.test(q) ? q : (portAliases[q] || "");
         const pInfo = portNum ? WELL_KNOWN_PORTS[portNum] : null;
         if (pInfo) {
-            return { answer: `${portNum} · ${pInfo[0]}`, copyValue: `${portNum} ${pInfo[0]}`, detail: `${pInfo[1]} port ${portNum}`, category: "Network", icon: "network-server" };
+            return { answer: `${portNum} · ${pInfo[0]}`, copyValue: `${portNum} ${pInfo[0]}`, detail: quickFmt(tr, "%1 port %2", pInfo[1], portNum), category: "Network", icon: "network-server" };
         }
     }
 
@@ -1565,7 +1565,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const rw = w / a, rh = h / a;
             const dec = (w / h).toFixed(3).replace(/\.?0+$/, "");
             const alias = (rw === 8 && rh === 5) ? " · 16:10" : "";
-            return { answer: `${rw}:${rh}`, copyValue: `${rw}:${rh}`, detail: `${w} × ${h} · ${dec}:1${alias} (GCD ${a})`, category: "Conversion", icon: "accessories-calculator" };
+            return { answer: `${rw}:${rh}`, copyValue: `${rw}:${rh}`, detail: quickFmt(tr, "%1 × %2 · %3:1%4 (GCD %5)", w, h, dec, alias, a), category: "Conversion", icon: "accessories-calculator" };
         }
     }
 
@@ -1595,7 +1595,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 const hr = Math.floor(secs / 3600), m = Math.round((secs % 3600) / 60);
                 ans = m > 0 ? `${hr}h ${m}m` : `${hr}h`;
             }
-            return { answer: ans, copyValue: ans, detail: `${xferM[1]} ${sizeUnit} at ${xferM[3]} ${rateUnit}`, category: "Network", icon: "network-server" };
+            return { answer: ans, copyValue: ans, detail: quickFmt(tr, "%1 %2 at %3 %4", xferM[1], sizeUnit, xferM[3], rateUnit), category: "Network", icon: "network-server" };
         }
     }
 
@@ -1628,7 +1628,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const ms = dayMs + ((hh * 3600 + mm * 60 + ss) * 1000);
             const sec = String(Math.floor(ms / 1000));
             const iso = new Date(ms).toISOString().replace(".000Z", "Z");
-            return { answer: sec, copyValue: sec, detail: `${iso} -> Unix timestamp`, category: "Date", icon: "org.kde.kclock" };
+            return { answer: sec, copyValue: sec, detail: quickFmt(tr, "%1 -> Unix timestamp", iso), category: "Date", icon: "org.kde.kclock" };
         }
     }
 
@@ -1670,36 +1670,36 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const DOW = nullMap({ "0": "Sun", "1": "Mon", "2": "Tue", "3": "Wed", "4": "Thu", "5": "Fri", "6": "Sat", "7": "Sun" });
             const fmtDow = (v) => {
                 if (v === "*") return "";
-                if (v === "1-5") return "Mon–Fri";
-                if (v === "0,6" || v === "6,0" || v === "6-7") return "Weekends";
+                if (v === "1-5") return quickTr(tr, "Mon–Fri");
+                if (v === "0,6" || v === "6,0" || v === "6-7") return quickTr(tr, "Weekends");
                 if (v.includes("-")) {
                     const [a, b] = v.split("-");
-                    if (DOW[a] && DOW[b]) return `${DOW[a]}–${DOW[b]}`;
+                    if (DOW[a] && DOW[b]) return `${quickTr(tr, DOW[a])}–${quickTr(tr, DOW[b])}`;
                 }
-                if (DOW[v]) return DOW[v];
-                return `DOW ${v}`;
+                if (DOW[v]) return quickTr(tr, DOW[v]);
+                return quickFmt(tr, "DOW %1", v);
             };
             let timeStr = "";
             if (min.startsWith("*/") && hr === "*") {
                 const n = Number(min.slice(2));
-                timeStr = n === 1 ? "Every minute" : `Every ${n} minutes`;
+                timeStr = n === 1 ? quickTr(tr, "Every minute") : quickFmt(tr, "Every %1 minutes", n);
             } else if (min === "0" && hr.startsWith("*/")) {
                 const n = Number(hr.slice(2));
-                timeStr = n === 1 ? "Every hour" : `Every ${n} hours`;
+                timeStr = n === 1 ? quickTr(tr, "Every hour") : quickFmt(tr, "Every %1 hours", n);
             } else if (/^\d+$/.test(min) && /^\d+$/.test(hr)) {
-                timeStr = `At ${hr.padStart(2, "0")}:${min.padStart(2, "0")}`;
+                timeStr = quickFmt(tr, "At %1:%2", hr.padStart(2, "0"), min.padStart(2, "0"));
             } else if (min === "*" && hr === "*") {
-                timeStr = "Every minute";
+                timeStr = quickTr(tr, "Every minute");
             } else {
-                timeStr = `min ${min}, hr ${hr}`;
+                timeStr = quickFmt(tr, "min %1, hr %2", min, hr);
             }
             const extras = [];
-            if (dom !== "*") extras.push(`day ${dom}`);
-            if (mon !== "*") extras.push(`month ${mon}`);
+            if (dom !== "*") extras.push(quickFmt(tr, "day %1", dom));
+            if (mon !== "*") extras.push(quickFmt(tr, "month %1", mon));
             const dStr = fmtDow(dow);
             if (dStr) extras.push(dStr);
             const ans = extras.length > 0 ? `${timeStr} · ${extras.join(", ")}` : timeStr;
-            return { answer: ans, copyValue: ans, detail: `Cron: ${min} ${hr} ${dom} ${mon} ${dow}`, category: "Reference", icon: "org.kde.kclock" };
+            return { answer: ans, copyValue: ans, detail: quickFmt(tr, "Cron: %1", `${min} ${hr} ${dom} ${mon} ${dow}`), category: "Reference", icon: "org.kde.kclock" };
         }
     }
 
@@ -1756,7 +1756,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             picked[j] = tmp;
         }
         const out = picked.join("");
-        return { answer: out, copyValue: out, sensitive: true, detail: `Generated ${len}-character password (Return to copy)`, category: "Conversion", icon: "org.kde.kwalletmanager" };
+        return { answer: out, copyValue: out, sensitive: true, detail: quickFmt(tr, "Generated %1-character password (Return to copy)", len), category: "Conversion", icon: "org.kde.kwalletmanager" };
     }
 
     // Quick RFC 4122 UUID v4 generator
@@ -1768,17 +1768,19 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         bytes[8] = (bytes[8] & 0x3f) | 0x80;
         const hex = bytes.map(b => b.toString(16).padStart(2, "0")).join("");
         const out = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
-        return { answer: out, copyValue: out, detail: "Generated UUID v4 (Return to copy)", category: "Conversion", icon: "accessories-calculator" };
+        return { answer: out, copyValue: out, detail: quickTr(tr, "Generated UUID v4 (Return to copy)"), category: "Conversion", icon: "accessories-calculator" };
     }
 
     // Quick text utilities: wc, upper, lower, title, slug, camel, snake, reverse
-    const wcM = s.match(/^(?:wc|count|wordcount)\s+(.+)$/i);
+    const wcM = s.match(/^(?:wc|count|word\s*count)\s+(.+)$/i);
     if (wcM) {
         const payload = wcM[1];
         const words = payload.trim() ? payload.trim().split(/\s+/).length : 0;
         const chars = payload.length;
-        const ans = `${words} ${words === 1 ? "word" : "words"} · ${chars} ${chars === 1 ? "char" : "chars"}`;
-        return { answer: ans, copyValue: String(words), detail: "Word & character count (Return to copy word count)", category: "Text", icon: "accessories-text-editor" };
+        const wPart = quickFmt(tr, words === 1 ? "%1 word" : "%1 words", words);
+        const cPart = quickFmt(tr, chars === 1 ? "%1 char" : "%1 chars", chars);
+        const ans = `${wPart} · ${cPart}`;
+        return { answer: ans, copyValue: String(words), detail: quickTr(tr, "Word & character count (Return to copy word count)"), category: "Text", icon: "accessories-text-editor" };
     }
     const textOpM = s.match(/^(upper(?:case)?|lower(?:case)?|title(?:case)?|slug(?:ify)?|camel(?:case)?|snake(?:case)?|reverse)\s+(.+)$/i);
     if (textOpM) {
@@ -1788,16 +1790,16 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         let label = "";
         if (op.startsWith("upper")) {
             out = payload.toUpperCase();
-            label = "Uppercase";
+            label = quickTr(tr, "Uppercase");
         } else if (op.startsWith("lower")) {
             out = payload.toLowerCase();
-            label = "Lowercase";
+            label = quickTr(tr, "Lowercase");
         } else if (op.startsWith("title")) {
             out = payload.toLowerCase().replace(/(^|[\s\-_/])(\S)/g, (_, pre, ch) => pre + ch.toUpperCase());
-            label = "Title Case";
+            label = quickTr(tr, "Title Case");
         } else if (op.startsWith("slug")) {
             out = payload.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-            label = "URL Slug";
+            label = quickTr(tr, "URL Slug");
         } else if (op.startsWith("camel")) {
             const parts = payload.trim().split(/[^a-zA-Z0-9]+/).filter(Boolean);
             out = parts.map((w, idx) => idx === 0 ? w.toLowerCase() : (w[0].toUpperCase() + w.slice(1).toLowerCase())).join("");
@@ -1808,10 +1810,10 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             label = "snake_case";
         } else {
             out = Array.from(payload).reverse().join("");
-            label = "Reversed";
+            label = quickTr(tr, "Reversed");
         }
         if (out !== "")
-            return { answer: out, copyValue: out, detail: `${label} (Return to copy)`, category: "Text", icon: "accessories-text-editor" };
+            return { answer: out, copyValue: out, detail: quickFmt(tr, "%1 (Return to copy)", label), category: "Text", icon: "accessories-text-editor" };
     }
 
     // CSS & typography conversions: "24px to rem", "1.5rem to px", "16pt to px", "32px to pt"
@@ -1830,7 +1832,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ans,
                 copyValue: ans,
-                detail: `${cssM[1]}${fromU} = ${ans} (16px root · 72pt = 96px)`,
+                detail: quickFmt(tr, "%1 = %2 (16px root · 72pt = 96px)", `${cssM[1]}${fromU}`, ans),
                 category: "Conversion",
                 icon: "accessories-calculator",
             };
@@ -1850,7 +1852,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ans,
                 copyValue: ppi.toFixed(1),
-                detail: `${w}×${h} on ${diag}" (${mp.toFixed(2)} MP · 2× logical ${Math.round(w / 2)}×${Math.round(h / 2)})`,
+                detail: quickFmt(tr, "%1×%2 on %3\" (%4 MP · 2× logical %5×%6)", w, h, diag, mp.toFixed(2), Math.round(w / 2), Math.round(h / 2)),
                 category: "Conversion",
                 icon: "video-display",
             };
@@ -1880,7 +1882,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: hit,
                 copyValue: hit,
-                detail: `MIME type for .${ext} (Return to copy)`,
+                detail: quickFmt(tr, "MIME type for .%1 (Return to copy)", ext),
                 category: "Reference",
                 icon: "text-plain",
             };
@@ -1904,15 +1906,15 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const l1 = lum(parseHex(contrastM[1]));
         const l2 = lum(parseHex(contrastM[2]));
         const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-        const grade = ratio >= 7 ? "AAA Normal & Large"
+        const grade = quickTr(tr, ratio >= 7 ? "AAA Normal & Large"
             : ratio >= 4.5 ? "AA Normal · AAA Large"
             : ratio >= 3 ? "AA Large Only"
-            : "Fail WCAG AA";
+            : "Fail WCAG AA");
         const ans = `${ratio.toFixed(2)}:1`;
         return {
             answer: ans,
             copyValue: ans,
-            detail: `${grade} (#${contrastM[1].toUpperCase()} vs #${contrastM[2].toUpperCase()})`,
+            detail: quickFmt(tr, "%1 (#%2 vs #%3)", grade, contrastM[1].toUpperCase(), contrastM[2].toUpperCase()),
             category: "Color",
             icon: "org.kde.krita",
             swatch: `#${contrastM[1].length === 3 ? contrastM[1][0] + contrastM[1][0] + contrastM[1][1] + contrastM[1][1] + contrastM[1][2] + contrastM[1][2] : contrastM[1]}`,
@@ -1984,7 +1986,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         return {
             answer: digest.slice(0, 16) + "…",
             copyValue: digest,
-            detail: `SHA-256 (${digest.slice(0, 32)}… · Return to copy full 64 hex)`,
+            detail: quickFmt(tr, "SHA-256 (%1… · Return to copy full 64 hex)", digest.slice(0, 32)),
             category: "Conversion",
             icon: "org.kde.kwalletmanager",
         };
@@ -2020,14 +2022,14 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                     const expDate = new Date(expMs);
                     if (Number.isFinite(expDate.getTime())) {
                         const diffSec = Math.round((expMs - now.getTime()) / 1000);
-                        bits.push(diffSec < 0 ? "expired" : `exp ${expDate.toISOString().slice(0, 10)}`);
+                        bits.push(diffSec < 0 ? quickTr(tr, "expired") : `exp ${expDate.toISOString().slice(0, 10)}`);
                     }
                 }
-                const summary = bits.length > 0 ? bits.join(" · ") : `${Object.keys(payload).length} claims`;
+                const summary = bits.length > 0 ? bits.join(" · ") : quickFmt(tr, "%1 claims", Object.keys(payload).length);
                 return {
                     answer: summary,
                     copyValue: JSON.stringify(payload, null, 2),
-                    detail: "JWT payload decoded offline (Return to copy JSON)",
+                    detail: quickTr(tr, "JWT payload decoded offline (Return to copy JSON)"),
                     category: "Reference",
                     icon: "org.kde.kwalletmanager",
                 };
@@ -2051,7 +2053,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 return {
                     answer: ans,
                     copyValue: ans,
-                    detail: `+${fmtVal(gain)} interest (${compM[3]}% compounded annually for ${compM[4]}y)`,
+                    detail: quickFmt(tr, "+%1 interest (%2% compounded annually for %3y)", fmtVal(gain), compM[3], compM[4]),
                     category: "Calculator",
                     icon: "accessories-calculator",
                 };
@@ -2079,9 +2081,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             if (Number.isFinite(monthly) && Number.isFinite(totalPaid) && Number.isFinite(totalInterest)) {
                 const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
                 return {
-                    answer: `${fmtCur(monthly)}/mo`,
+                    answer: quickFmt(tr, "%1/mo", fmtCur(monthly)),
                     copyValue: monthly.toFixed(2),
-                    detail: `Total ${fmtCur(totalPaid)} · ${fmtCur(totalInterest)} interest (${loanM[4]}% · ${months} mo)`,
+                    detail: quickFmt(tr, "Total %1 · %2 interest (%3% · %4 mo)", fmtCur(totalPaid), fmtCur(totalInterest), loanM[4], months),
                     category: "Calculator",
                     icon: "accessories-calculator",
                 };
@@ -2105,7 +2107,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `${outW}×${outH}`,
                 copyValue: `${outW}x${outH}`,
-                detail: `${pct}% scale of ${w}×${h} (aspect preserved)`,
+                detail: quickFmt(tr, "%1% scale of %2×%3 (aspect preserved)", pct, w, h),
                 category: "Conversion",
                 icon: "video-display",
             };
@@ -2123,9 +2125,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const monthly = annual / 12;
             const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             return {
-                answer: `${fmtCur(hourly)}/hr`,
+                answer: quickFmt(tr, "%1/hr", fmtCur(hourly)),
                 copyValue: hourly.toFixed(2),
-                detail: `${fmtCur(monthly)}/mo · based on 40 hr/wk (2,080 hr/yr)`,
+                detail: quickFmt(tr, "%1/mo · based on 40 hr/wk (2,080 hr/yr)", fmtCur(monthly)),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -2140,9 +2142,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const monthly = annual / 12;
             const fmtCur = (n) => `${cur}${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             return {
-                answer: `${fmtCur(annual)}/yr`,
+                answer: quickFmt(tr, "%1/yr", fmtCur(annual)),
                 copyValue: annual.toFixed(2),
-                detail: `${fmtCur(monthly)}/mo · based on 40 hr/wk (2,080 hr/yr)`,
+                detail: quickFmt(tr, "%1/mo · based on 40 hr/wk (2,080 hr/yr)", fmtCur(monthly)),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -2151,11 +2153,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
 
     // Coin flip, dice roller ("roll 2d6", "roll d20+3"), and random integer ("random 1-100"):
     if (low === "flip coin" || low === "flip a coin" || low === "coin flip" || low === "toss coin") {
-        const side = Math.random() < 0.5 ? "Heads" : "Tails";
+        const side = quickTr(tr, Math.random() < 0.5 ? "Heads" : "Tails");
         return {
             answer: side,
             copyValue: side,
-            detail: "Fair 50/50 coin toss",
+            detail: quickTr(tr, "Fair 50/50 coin toss"),
             category: "Utility",
             icon: "accessories-calculator",
         };
@@ -2192,7 +2194,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: String(v),
                 copyValue: String(v),
-                detail: `Random integer in [${lo}, ${hi}]`,
+                detail: quickFmt(tr, "Random integer in [%1, %2]", lo, hi),
                 category: "Utility",
                 icon: "accessories-calculator",
             };
@@ -2217,15 +2219,15 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         }
         if (kg > 0 && meters > 0.3 && meters < 3.0) {
             const bmi = kg / (meters * meters);
-            const cat = bmi < 18.5 ? "Underweight"
+            const cat = quickTr(tr, bmi < 18.5 ? "Underweight"
                 : bmi < 25 ? "Normal weight"
                 : bmi < 30 ? "Overweight"
-                : "Obese";
+                : "Obese");
             const ans = bmi.toFixed(1);
             return {
                 answer: `${ans} (${cat})`,
                 copyValue: ans,
-                detail: `BMI · ${kg.toFixed(1)} kg, ${(meters * 100).toFixed(0)} cm`,
+                detail: quickFmt(tr, "BMI · %1 kg, %2 cm", kg.toFixed(1), (meters * 100).toFixed(0)),
                 category: "Calculator",
                 icon: "accessories-calculator",
             };
@@ -2299,12 +2301,12 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             else cmp = a.pre < b.pre ? -1 : 1;
         }
         const sym = cmp < 0 ? "<" : cmp > 0 ? ">" : "=";
-        const word = cmp < 0 ? `${semM[2]} is newer` : cmp > 0 ? `${semM[1]} is newer` : "Identical versions";
+        const word = cmp < 0 ? quickFmt(tr, "%1 is newer", semM[2]) : cmp > 0 ? quickFmt(tr, "%1 is newer", semM[1]) : quickTr(tr, "Identical versions");
         const ans = `${semM[1]} ${sym} ${semM[2]}`;
         return {
             answer: ans,
             copyValue: ans,
-            detail: `SemVer · ${word}`,
+            detail: quickFmt(tr, "SemVer · %1", word),
             category: "Reference",
             icon: "utilities-terminal",
         };
@@ -2330,7 +2332,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: decoded,
                 copyValue: decoded,
-                detail: `Morse decoded (${body})`,
+                detail: quickFmt(tr, "Morse decoded (%1)", body),
                 category: "Conversion",
                 icon: "utilities-terminal",
             };
@@ -2342,7 +2344,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: encoded,
                 copyValue: encoded,
-                detail: `International Morse for “${body}”`,
+                detail: quickFmt(tr, "International Morse for “%1”", body),
                 category: "Conversion",
                 icon: "utilities-terminal",
             };
@@ -2364,7 +2366,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: String(sum),
                 copyValue: String(sum),
-                detail: `Arabic value of Roman ${str}`,
+                detail: quickFmt(tr, "Arabic value of Roman %1", str),
                 category: "Conversion",
                 icon: "accessories-calculator",
             };
@@ -2381,7 +2383,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ch,
                 copyValue: ch,
-                detail: `${hex} · Decimal ${cp} · HTML &#${cp};`,
+                detail: quickFmt(tr, "%1 · Decimal %2 · HTML &#%3;", hex, cp, cp),
                 category: "Reference",
                 icon: "accessories-character-map",
             };
@@ -2411,7 +2413,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `${cp} (${hex})`,
                 copyValue: hex,
-                detail: `Character “${ch}” · 0x${cp.toString(16).toUpperCase()} · HTML &#${cp};`,
+                detail: quickFmt(tr, "Character “%1” · %2 · HTML &#%3;", ch, `0x${cp.toString(16).toUpperCase()}`, cp),
                 category: "Reference",
                 icon: "accessories-character-map",
             };
@@ -2443,7 +2445,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ip,
                 copyValue: ip,
-                detail: `Decimal ${val} · ${hex}`,
+                detail: quickFmt(tr, "Decimal %1 · %2", val, hex),
                 category: "Network",
                 icon: "network-server",
             };
@@ -2467,7 +2469,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ans,
                 copyValue: ans,
-                detail: `${brM[1]} ${brM[2].toUpperCase()} for ${brM[3]} ${brM[4]} (${(bytes / (1024 * 1024)).toFixed(1)} MiB)`,
+                detail: quickFmt(tr, "%1 %2 for %3 %4 (%5 MiB)", brM[1], brM[2].toUpperCase(), brM[3], brM[4], (bytes / (1024 * 1024)).toFixed(1)),
                 category: "Conversion",
                 icon: "accessories-calculator",
             };
@@ -2490,16 +2492,16 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 : lvl === "5" ? (n - 1) * cap
                 : lvl === "6" ? (n - 2) * cap
                 : (n / 2) * cap;
-            const tol = lvl === "0" ? "0 drive fault tolerance"
-                : lvl === "1" ? `${n - 1} drive fault tolerance`
-                : lvl === "5" ? "1 drive fault tolerance"
-                : lvl === "6" ? "2 drives fault tolerance"
-                : "1 drive per mirror fault tolerance";
+            const tol = lvl === "0" ? quickTr(tr, "0 drive fault tolerance")
+                : lvl === "1" ? quickFmt(tr, "%1 drive fault tolerance", n - 1)
+                : lvl === "5" ? quickTr(tr, "1 drive fault tolerance")
+                : lvl === "6" ? quickTr(tr, "2 drives fault tolerance")
+                : quickTr(tr, "1 drive per mirror fault tolerance");
             const uStr = `${Number(usable.toFixed(2))} ${unit}`;
             return {
-                answer: `${uStr} usable`,
+                answer: quickFmt(tr, "%1 usable", uStr),
                 copyValue: uStr,
-                detail: `RAID ${lvl} (${n}×${cap} ${unit} raw = ${Number((n * cap).toFixed(2))} ${unit}) · ${tol}`,
+                detail: quickFmt(tr, "RAID %1 (%2×%3 %4 raw = %5 %6) · %7", lvl, n, cap, unit, Number((n * cap).toFixed(2)), unit, tol),
                 category: "Storage",
                 icon: "drive-harddisk",
             };
@@ -2519,7 +2521,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: wStr,
                 copyValue: wStr,
-                detail: `Ohm’s Law: ${v} V × ${a} A = ${wStr} · Resistance ${rStr}`,
+                detail: quickFmt(tr, "Ohm’s Law: %1 V × %2 A = %3 · Resistance %4", v, a, wStr, rStr),
                 category: "Engineering",
                 icon: "accessories-calculator",
             };
@@ -2538,7 +2540,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: aStr,
                 copyValue: aStr,
-                detail: `Ohm’s Law: ${v} V / ${r} Ω = ${aStr} · Power ${wStr}`,
+                detail: quickFmt(tr, "Ohm’s Law: %1 V / %2 Ω = %3 · Power %4", v, r, aStr, wStr),
                 category: "Engineering",
                 icon: "accessories-calculator",
             };
@@ -2645,7 +2647,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const weekNo = Math.ceil((((tmp - yrStart) / 86400000) + 1) / 7);
             const isoYear = tmp.getUTCFullYear();
             return {
-                answer: `Week ${weekNo}`,
+                answer: quickFmt(tr, "Week %1", weekNo),
                 copyValue: `W${String(weekNo).padStart(2, "0")}`,
                 detail: `${isoWkDateM[1]}-${isoWkDateM[2]}-${isoWkDateM[3]} · ISO ${isoYear}-W${String(weekNo).padStart(2, "0")}`,
                 category: "Date",
@@ -2667,9 +2669,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
         const dirOct = dirMode.toString(8).padStart(3, "0");
         const fileOct = fileMode.toString(8).padStart(3, "0");
         return {
-            answer: `Files ${fileOct} · Dirs ${dirOct}`,
+            answer: quickFmt(tr, "Files %1 · Dirs %2", fileOct, dirOct),
             copyValue: `0${umaskM[1]}`,
-            detail: `umask 0${umaskM[1]} → file -${toSym(fileMode)} · dir d${toSym(dirMode)}`,
+            detail: quickFmt(tr, "umask 0%1 → file -%2 · dir d%3", umaskM[1], toSym(fileMode), toSym(dirMode)),
             category: "Permissions",
             icon: "utilities-terminal",
         };
@@ -2706,7 +2708,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `${canon} (${hz.toFixed(2)} Hz)`,
                 copyValue: canon,
-                detail: `MIDI note ${midi} · A4 = 440 Hz`,
+                detail: quickFmt(tr, "MIDI note %1 · A4 = 440 Hz", midi),
                 category: "Audio",
                 icon: "org.ambrosia.music",
             };
@@ -2720,7 +2722,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const midi = Math.round(exactMidi);
             const cents = Math.round((exactMidi - midi) * 100);
             const canon = `${noteNames[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
-            const centTxt = cents === 0 ? "0¢ (in tune)" : `${cents > 0 ? "+" : ""}${cents}¢`;
+            const centTxt = cents === 0 ? quickTr(tr, "0¢ (in tune)") : `${cents > 0 ? "+" : ""}${cents}¢`;
             return {
                 answer: `${canon} (${centTxt})`,
                 copyValue: canon,
@@ -2787,7 +2789,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `${found[2]} (${found[1]})`,
                 copyValue: found[1],
-                detail: `Atomic #${found[0]} · Atomic mass ${found[3]} u`,
+                detail: quickFmt(tr, "Atomic #%1 · Atomic mass %2 u", found[0], found[3]),
                 category: "Science",
                 icon: "accessories-dictionary",
             };
@@ -2904,7 +2906,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `${hit[3]} (${hit[2]})`,
                 copyValue: `${hit[3]} (${hit[2]})`,
-                detail: `${hit[0]} / ${hit[1]} · ${hit[4]} · Capital: ${hit[5]}`,
+                detail: quickFmt(tr, "%1 / %2 · %3 · Capital: %4", hit[0], hit[1], hit[4], hit[5]),
                 category: "Reference",
                 icon: "org.gnome.Maps",
             };
@@ -2924,12 +2926,12 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
                 : clamp(288.1221695283 * Math.pow(t - 60, -0.0755148492));
             const b = t >= 66 ? 255 : (t <= 19 ? 0 : clamp(138.5177312231 * Math.log(t - 10) - 305.0447927307));
             const hex = "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
-            const desc = k <= 2000 ? "Candlelight"
+            const desc = quickTr(tr, k <= 2000 ? "Candlelight"
                 : k <= 3000 ? "Warm Incandescent"
                 : k <= 4200 ? "Warm White"
                 : k <= 5500 ? "Neutral Daylight"
                 : k <= 6800 ? "Daylight D65"
-                : "Cool Blue Sky";
+                : "Cool Blue Sky");
             return {
                 answer: `${hex} · ${desc}`,
                 copyValue: hex,
@@ -2952,7 +2954,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ans,
                 copyValue: ans,
-                detail: `${mah} mAh @ ${v} V · ${wh <= 100 ? "FAA carry-on OK (≤100 Wh)" : "Exceeds 100 Wh FAA carry-on limit"}`,
+                detail: `${mah} mAh @ ${v} V · ${quickTr(tr, wh <= 100 ? "FAA carry-on OK (≤100 Wh)" : "Exceeds 100 Wh FAA carry-on limit")}`,
                 category: "Conversion",
                 icon: "org.ambrosia.calculator",
             };
@@ -2994,7 +2996,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: out,
                 copyValue: words.join(" "),
-                detail: `NATO phonetic spelling for “${natoM[1].trim()}”`,
+                detail: quickFmt(tr, "NATO phonetic spelling for “%1”", natoM[1].trim()),
                 category: "Reference",
                 icon: "accessories-dictionary",
             };
@@ -3010,11 +3012,11 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const pwr = Math.pow(10, db / 10);
             const fmt = (v) => v >= 100 ? v.toFixed(1) : v >= 1 ? v.toFixed(3).replace(/\.?0+$/, "") : v.toPrecision(3);
             const sign = db > 0 ? "+" : "";
-            const ans = `${fmt(amp)}× amplitude · ${fmt(pwr)}× power`;
+            const ans = quickFmt(tr, "%1× amplitude · %2× power", fmt(amp), fmt(pwr));
             return {
                 answer: ans,
                 copyValue: `${fmt(amp)}x`,
-                detail: `${sign}${db} dB gain (voltage/SPL ×${fmt(amp)}, power ×${fmt(pwr)})`,
+                detail: quickFmt(tr, "%1%2 dB gain (voltage/SPL ×%3, power ×%4)", sign, db, fmt(amp), fmt(pwr)),
                 category: "Science",
                 icon: "org.ambrosia.calculator",
             };
@@ -3074,9 +3076,9 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             const expr = counts.map(([p, e]) => e === 1 ? String(p) : `${p}${sup(e)}`).join(" × ");
             const divisors = counts.reduce((acc, [, e]) => acc * (e + 1), 1);
             return {
-                answer: isPrime ? `${orig} is prime` : expr,
+                answer: isPrime ? quickFmt(tr, "%1 is prime", orig) : expr,
                 copyValue: isPrime ? `${orig} is prime` : expr,
-                detail: isPrime ? `Prime number (divisors: 1, ${orig})` : `Prime factorization of ${orig} · ${divisors} divisors`,
+                detail: isPrime ? quickFmt(tr, "Prime number (divisors: 1, %1)", orig) : quickFmt(tr, "Prime factorization of %1 · %2 divisors", orig, divisors),
                 category: "Calculator",
                 icon: "org.ambrosia.calculator",
             };
@@ -3121,7 +3123,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: `${op.toUpperCase()} = ${ans}`,
                 copyValue: ans,
-                detail: `For (${nums.join(", ")}) · GCD = ${g} · LCM = ${lStr}`,
+                detail: quickFmt(tr, "For (%1) · GCD = %2 · LCM = %3", nums.join(", "), g, lStr),
                 category: "Calculator",
                 icon: "org.ambrosia.calculator",
             };
@@ -3172,7 +3174,7 @@ export function evaluateQuickInfo(raw, now = new Date(), prefs = null) {
             return {
                 answer: ans,
                 copyValue: ans,
-                detail: `${totalMin} min · ${rawSec.toLocaleString("en-US")} sec`,
+                detail: quickFmt(tr, "%1 min · %2 sec", totalMin, rawSec.toLocaleString("en-US")),
                 category: "Time",
                 icon: "org.kde.kclock",
             };

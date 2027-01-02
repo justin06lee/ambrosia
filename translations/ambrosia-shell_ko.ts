@@ -2687,5 +2687,481 @@ This can’t be undone.</source><translation>‘%1’(%2)이(가) 지워지고 %
       <source>%1 used (%2%) · Open Storage Settings</source>
       <translation>%1 사용됨(%2%) · 저장 공간 설정 열기</translation>
     </message>
+    <message>
+      <source>%1 %2 at %3 %4</source>
+      <translation>%1 %2 (%3 %4 속도)</translation>
+    </message>
+    <message>
+      <source>%1 %2 for %3 %4 (%5 MiB)</source>
+      <translation>%1 %2 · %3 %4 (%5 MiB)</translation>
+    </message>
+    <message>
+      <source>%1 (#%2 vs #%3)</source>
+      <translation>%1 (#%2 대 #%3)</translation>
+    </message>
+    <message>
+      <source>%1 (Return to copy)</source>
+      <translation>%1 (Return 키를 눌러 복사)</translation>
+    </message>
+    <message>
+      <source>%1 -&gt; Unix timestamp</source>
+      <translation>%1 -&gt; Unix 타임스탬프</translation>
+    </message>
+    <message>
+      <source>%1 / %2 · %3 · Capital: %4</source>
+      <translation>%1 / %2 · %3 · 수도: %4</translation>
+    </message>
+    <message>
+      <source>%1 = %2 (16px root · 72pt = 96px)</source>
+      <translation>%1 = %2 (기준 16px · 72pt = 96px)</translation>
+    </message>
+    <message>
+      <source>%1 claims</source>
+      <translation>클레임 %1개</translation>
+    </message>
+    <message>
+      <source>%1 drive fault tolerance</source>
+      <translation>드라이브 %1개 장애 허용</translation>
+    </message>
+    <message>
+      <source>%1 each</source>
+      <translation>1인당 %1</translation>
+    </message>
+    <message>
+      <source>%1 in %2</source>
+      <translation>%1 (%2 변환)</translation>
+    </message>
+    <message>
+      <source>%1 in Roman numerals</source>
+      <translation>%1의 로마 숫자</translation>
+    </message>
+    <message>
+      <source>%1 is newer</source>
+      <translation>%1이(가) 더 최신</translation>
+    </message>
+    <message>
+      <source>%1 is prime</source>
+      <translation>%1은(는) 소수</translation>
+    </message>
+    <message>
+      <source>%1 min · %2 sec</source>
+      <translation>%1분 · %2초</translation>
+    </message>
+    <message>
+      <source>%1 port %2</source>
+      <translation>%1 포트 %2</translation>
+    </message>
+    <message>
+      <source>%1 split %2 ways</source>
+      <translation>%1을(를) %2명으로 분할</translation>
+    </message>
+    <message>
+      <source>%1 total (incl. %2 %3% tip) · %4 ways</source>
+      <translation>합계 %1 (팁 %2, %3% 포함) · %4명 분할</translation>
+    </message>
+    <message>
+      <source>%1 usable</source>
+      <translation>%1 사용 가능</translation>
+    </message>
+    <message>
+      <source>%1 word</source>
+      <translation>%1단어</translation>
+    </message>
+    <message>
+      <source>%1 words</source>
+      <translation>%1단어</translation>
+    </message>
+    <message>
+      <source>%1 · Decimal %2 · HTML &amp;#%3;</source>
+      <translation>%1 · 10진수 %2 · HTML &amp;#%3;</translation>
+    </message>
+    <message>
+      <source>%1 · decimal %2</source>
+      <translation>%1 · 10진수 %2</translation>
+    </message>
+    <message>
+      <source>%1 × %2 · %3:1%4 (GCD %5)</source>
+      <translation>%1 × %2 · %3:1%4 (최대공약수 %5)</translation>
+    </message>
+    <message>
+      <source>%1 – %2 · mask %3 · bcast %4</source>
+      <translation>%1 – %2 · 마스크 %3 · 브로드캐스트 %4</translation>
+    </message>
+    <message>
+      <source>%1% scale of %2×%3 (aspect preserved)</source>
+      <translation>%2×%3의 %1% 배율 (비율 유지)</translation>
+    </message>
+    <message>
+      <source>%1% tip on %2 = %3 tip</source>
+      <translation>%2의 %1% 팁 = 팁 %3</translation>
+    </message>
+    <message>
+      <source>%1%2 dB gain (voltage/SPL ×%3, power ×%4)</source>
+      <translation>%1%2 dB 게인 (전압/SPL ×%3, 전력 ×%4)</translation>
+    </message>
+    <message>
+      <source>%1/hr</source>
+      <translation>시간당 %1</translation>
+    </message>
+    <message>
+      <source>%1/mo</source>
+      <translation>월 %1</translation>
+    </message>
+    <message>
+      <source>%1/mo · based on 40 hr/wk (2,080 hr/yr)</source>
+      <translation>월 %1 · 주 40시간 기준 (연 2,080시간)</translation>
+    </message>
+    <message>
+      <source>%1/yr</source>
+      <translation>연 %1</translation>
+    </message>
+    <message>
+      <source>%1× amplitude · %2× power</source>
+      <translation>진폭 %1× · 전력 %2×</translation>
+    </message>
+    <message>
+      <source>%1×%2 on %3" (%4 MP · 2× logical %5×%6)</source>
+      <translation>%3"에서 %1×%2 (%4 MP · 2× 논리 %5×%6)</translation>
+    </message>
+    <message>
+      <source>+%1 (+%2% on %3)</source>
+      <translation>+%1 (%3에서 +%2%)</translation>
+    </message>
+    <message>
+      <source>+%1 interest (%2% compounded annually for %3y)</source>
+      <translation>이자 +%1 (연 %2% 복리 · %3년)</translation>
+    </message>
+    <message>
+      <source>0 drive fault tolerance</source>
+      <translation>드라이브 장애 허용 없음</translation>
+    </message>
+    <message>
+      <source>0¢ (in tune)</source>
+      <translation>0¢ (정음)</translation>
+    </message>
+    <message>
+      <source>1 drive fault tolerance</source>
+      <translation>드라이브 1개 장애 허용</translation>
+    </message>
+    <message>
+      <source>1 drive per mirror fault tolerance</source>
+      <translation>미러당 드라이브 1개 장애 허용</translation>
+    </message>
+    <message>
+      <source>2 drives fault tolerance</source>
+      <translation>드라이브 2개 장애 허용</translation>
+    </message>
+    <message>
+      <source>AA Large Only</source>
+      <translation>AA 큰 텍스트만 통과</translation>
+    </message>
+    <message>
+      <source>AA Normal · AAA Large</source>
+      <translation>AA 일반 · AAA 큰 텍스트</translation>
+    </message>
+    <message>
+      <source>AAA Normal &amp; Large</source>
+      <translation>AAA 일반 및 큰 텍스트</translation>
+    </message>
+    <message>
+      <source>Arabic value of Roman %1</source>
+      <translation>로마 숫자 %1의 아라비아 숫자 값</translation>
+    </message>
+    <message>
+      <source>At %1:%2</source>
+      <translation>%1:%2에 실행</translation>
+    </message>
+    <message>
+      <source>Atomic #%1 · Atomic mass %2 u</source>
+      <translation>원자 번호 %1 · 원자량 %2 u</translation>
+    </message>
+    <message>
+      <source>BMI · %1 kg, %2 cm</source>
+      <translation>체질량지수(BMI) · %1 kg, %2 cm</translation>
+    </message>
+    <message>
+      <source>Base64 decoded (%1 bytes)</source>
+      <translation>Base64 디코딩됨 (%1바이트)</translation>
+    </message>
+    <message>
+      <source>Base64 encoded (%1 bytes)</source>
+      <translation>Base64 인코딩됨 (%1바이트)</translation>
+    </message>
+    <message>
+      <source>Candlelight</source>
+      <translation>촛불</translation>
+    </message>
+    <message>
+      <source>Character “%1” · %2 · HTML &amp;#%3;</source>
+      <translation>문자 ‘%1’ · %2 · HTML &amp;#%3;</translation>
+    </message>
+    <message>
+      <source>Client Error</source>
+      <translation>클라이언트 오류</translation>
+    </message>
+    <message>
+      <source>Code point %1 · %2</source>
+      <translation>코드 포인트 %1 · %2</translation>
+    </message>
+    <message>
+      <source>Cool Blue Sky</source>
+      <translation>차가운 푸른 하늘</translation>
+    </message>
+    <message>
+      <source>Cron: %1</source>
+      <translation>Cron: %1</translation>
+    </message>
+    <message>
+      <source>DOW %1</source>
+      <translation>요일 %1</translation>
+    </message>
+    <message>
+      <source>Daylight D65</source>
+      <translation>주광 D65</translation>
+    </message>
+    <message>
+      <source>Decimal %1 · %2</source>
+      <translation>10진수 %1 · %2</translation>
+    </message>
+    <message>
+      <source>Every %1 hours</source>
+      <translation>%1시간마다</translation>
+    </message>
+    <message>
+      <source>Every %1 minutes</source>
+      <translation>%1분마다</translation>
+    </message>
+    <message>
+      <source>Every hour</source>
+      <translation>매시간</translation>
+    </message>
+    <message>
+      <source>Every minute</source>
+      <translation>매분</translation>
+    </message>
+    <message>
+      <source>Exceeds 100 Wh FAA carry-on limit</source>
+      <translation>FAA 기내 반입 한도(100 Wh) 초과</translation>
+    </message>
+    <message>
+      <source>FAA carry-on OK (≤100 Wh)</source>
+      <translation>FAA 기내 반입 가능 (≤100 Wh)</translation>
+    </message>
+    <message>
+      <source>Fail WCAG AA</source>
+      <translation>WCAG AA 미달</translation>
+    </message>
+    <message>
+      <source>Fair 50/50 coin toss</source>
+      <translation>공정한 50/50 동전 던지기</translation>
+    </message>
+    <message>
+      <source>Files %1 · Dirs %2</source>
+      <translation>파일 %1 · 디렉토리 %2</translation>
+    </message>
+    <message>
+      <source>For (%1) · GCD = %2 · LCM = %3</source>
+      <translation>(%1)의 최대공약수 = %2 · 최소공배수 = %3</translation>
+    </message>
+    <message>
+      <source>Generated %1-character password (Return to copy)</source>
+      <translation>%1자 암호 생성됨 (Return 키를 눌러 복사)</translation>
+    </message>
+    <message>
+      <source>Generated UUID v4 (Return to copy)</source>
+      <translation>UUID v4 생성됨 (Return 키를 눌러 복사)</translation>
+    </message>
+    <message>
+      <source>HTTP %1</source>
+      <translation>HTTP %1</translation>
+    </message>
+    <message>
+      <source>Heads</source>
+      <translation>앞면</translation>
+    </message>
+    <message>
+      <source>Identical versions</source>
+      <translation>동일한 버전</translation>
+    </message>
+    <message>
+      <source>Informational</source>
+      <translation>정보 응답</translation>
+    </message>
+    <message>
+      <source>International Morse for “%1”</source>
+      <translation>‘%1’의 국제 모스 부호</translation>
+    </message>
+    <message>
+      <source>JWT payload decoded offline (Return to copy JSON)</source>
+      <translation>JWT 페이로드 오프라인 디코딩됨 (Return 키를 눌러 JSON 복사)</translation>
+    </message>
+    <message>
+      <source>Lowercase</source>
+      <translation>소문자</translation>
+    </message>
+    <message>
+      <source>MIDI note %1 · A4 = 440 Hz</source>
+      <translation>MIDI 노트 %1 · A4 = 440 Hz</translation>
+    </message>
+    <message>
+      <source>MIME type for .%1 (Return to copy)</source>
+      <translation>.%1의 MIME 타입 (Return 키를 눌러 복사)</translation>
+    </message>
+    <message>
+      <source>Mon–Fri</source>
+      <translation>월–금</translation>
+    </message>
+    <message>
+      <source>Morse decoded (%1)</source>
+      <translation>모스 부호 디코딩됨 (%1)</translation>
+    </message>
+    <message>
+      <source>NATO phonetic spelling for “%1”</source>
+      <translation>‘%1’의 NATO 음성 표기</translation>
+    </message>
+    <message>
+      <source>Neutral Daylight</source>
+      <translation>중성 주광</translation>
+    </message>
+    <message>
+      <source>Normal weight</source>
+      <translation>정상 체중</translation>
+    </message>
+    <message>
+      <source>Obese</source>
+      <translation>비만</translation>
+    </message>
+    <message>
+      <source>Ohm’s Law: %1 V / %2 Ω = %3 · Power %4</source>
+      <translation>옴의 법칙: %1 V / %2 Ω = %3 · 전력 %4</translation>
+    </message>
+    <message>
+      <source>Ohm’s Law: %1 V × %2 A = %3 · Resistance %4</source>
+      <translation>옴의 법칙: %1 V × %2 A = %3 · 저항 %4</translation>
+    </message>
+    <message>
+      <source>Overweight</source>
+      <translation>과체중</translation>
+    </message>
+    <message>
+      <source>Prime factorization of %1 · %2 divisors</source>
+      <translation>%1의 소인수분해 · 약수 %2개</translation>
+    </message>
+    <message>
+      <source>Prime number (divisors: 1, %1)</source>
+      <translation>소수 (약수: 1, %1)</translation>
+    </message>
+    <message>
+      <source>RAID %1 (%2×%3 %4 raw = %5 %6) · %7</source>
+      <translation>RAID %1 (%2×%3 %4 원시 = %5 %6) · %7</translation>
+    </message>
+    <message>
+      <source>Random integer in [%1, %2]</source>
+      <translation>[%1, %2] 범위의 무작위 정수</translation>
+    </message>
+    <message>
+      <source>Redirection</source>
+      <translation>리디렉션</translation>
+    </message>
+    <message>
+      <source>Reversed</source>
+      <translation>역순</translation>
+    </message>
+    <message>
+      <source>Roman numeral %1</source>
+      <translation>로마 숫자 %1</translation>
+    </message>
+    <message>
+      <source>SHA-256 (%1… · Return to copy full 64 hex)</source>
+      <translation>SHA-256 (%1… · Return 키를 눌러 64자리 16진수 전체 복사)</translation>
+    </message>
+    <message>
+      <source>Save %1 (%2% off %3)</source>
+      <translation>%1 절약 (%3에서 %2% 할인)</translation>
+    </message>
+    <message>
+      <source>SemVer · %1</source>
+      <translation>SemVer · %1</translation>
+    </message>
+    <message>
+      <source>Server Error</source>
+      <translation>서버 오류</translation>
+    </message>
+    <message>
+      <source>Success</source>
+      <translation>성공</translation>
+    </message>
+    <message>
+      <source>Symbolic %1 -&gt; octal chmod %2</source>
+      <translation>기호 %1 -&gt; 8진수 chmod %2</translation>
+    </message>
+    <message>
+      <source>Tails</source>
+      <translation>뒷면</translation>
+    </message>
+    <message>
+      <source>Title Case</source>
+      <translation>제목 대소문자</translation>
+    </message>
+    <message>
+      <source>Total %1 · %2 interest (%3% · %4 mo)</source>
+      <translation>총 %1 · 이자 %2 (%3% · %4개월)</translation>
+    </message>
+    <message>
+      <source>URL Slug</source>
+      <translation>URL 슬러그</translation>
+    </message>
+    <message>
+      <source>URL decoded</source>
+      <translation>URL 디코딩됨</translation>
+    </message>
+    <message>
+      <source>URL encoded</source>
+      <translation>URL 인코딩됨</translation>
+    </message>
+    <message>
+      <source>Underweight</source>
+      <translation>저체중</translation>
+    </message>
+    <message>
+      <source>Uppercase</source>
+      <translation>대문자</translation>
+    </message>
+    <message>
+      <source>Warm Incandescent</source>
+      <translation>따뜻한 백열등</translation>
+    </message>
+    <message>
+      <source>Warm White</source>
+      <translation>따뜻한 백색</translation>
+    </message>
+    <message>
+      <source>Weekends</source>
+      <translation>주말</translation>
+    </message>
+    <message>
+      <source>Word &amp; character count (Return to copy word count)</source>
+      <translation>단어 및 문자 수 (Return 키를 눌러 단어 수 복사)</translation>
+    </message>
+    <message>
+      <source>day %1</source>
+      <translation>%1일</translation>
+    </message>
+    <message>
+      <source>expired</source>
+      <translation>만료됨</translation>
+    </message>
+    <message>
+      <source>min %1, hr %2</source>
+      <translation>%1분, %2시</translation>
+    </message>
+    <message>
+      <source>month %1</source>
+      <translation>%1월</translation>
+    </message>
+    <message>
+      <source>umask 0%1 → file -%2 · dir d%3</source>
+      <translation>umask 0%1 → 파일 -%2 · 디렉토리 d%3</translation>
+    </message>
 </context>
 </TS>
