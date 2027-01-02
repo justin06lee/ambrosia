@@ -1036,5 +1036,17 @@
     <source>Preview</source>
     <translation>미리보기</translation>
   </message>
+  <message>
+    <source>Copied Subject</source>
+    <translation>대상이 복사됨</translation>
+  </message>
+  <message>
+    <source>Copied Live Text</source>
+    <translation>라이브 텍스트가 복사됨</translation>
+  </message>
+  <message>
+    <source>No text found in image</source>
+    <translation>이미지에서 텍스트를 찾을 수 없음</translation>
+  </message>
 </context>
 </TS>

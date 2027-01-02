@@ -1332,5 +1332,9 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>Opened unsubscribe page</source>
         <translation>تم فتح صفحة إلغاء الاشتراك</translation>
     </message>
+    <message>
+        <source>Couldn’t move all messages to Trash; custom mailbox was kept.</source>
+        <translation>تعذر نقل كل الرسائل إلى سلة المهملات؛ تم الاحتفاظ بصندوق البريد المخصص.</translation>
+    </message>
 </context>
 </TS>

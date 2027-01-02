@@ -884,5 +884,65 @@
       <source>Untitled</source>
       <translation>بلا عنوان</translation>
     </message>
+    <message>
+      <source>New Smart Folder</source>
+      <translation>مجلد ذكي جديد</translation>
+    </message>
+    <message>
+      <source>Couldn’t save note. Check that the Notes folder is writable.</source>
+      <translation>تعذر حفظ الملاحظة. تحقق من أن مجلد الملاحظات قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>Couldn’t undo delete into “%1”. The note remains in Recently Deleted.</source>
+      <translation>تعذر التراجع عن الحذف إلى “%1”. تظل الملاحظة في المحذوفة مؤخراً.</translation>
+    </message>
+    <message>
+      <source>Couldn’t move note to Recently Deleted. The original note was kept.</source>
+      <translation>تعذر نقل الملاحظة إلى المحذوفة مؤخراً. تم الاحتفاظ بالملاحظة الأصلية.</translation>
+    </message>
+    <message>
+      <source>Couldn’t delete note. Check that the folder is writable.</source>
+      <translation>تعذر حذف الملاحظة. تحقق من أن المجلد قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>Couldn’t recover note to “%1”. It remains in Recently Deleted.</source>
+      <translation>تعذر استرداد الملاحظة إلى “%1”. تظل في المحذوفة مؤخراً.</translation>
+    </message>
+    <message>
+      <source>Couldn’t move note to “%1”. The original note was kept.</source>
+      <translation>تعذر نقل الملاحظة إلى “%1”. تم الاحتفاظ بالملاحظة الأصلية.</translation>
+    </message>
+    <message>
+      <source>Couldn’t remove original note from “%1”. The move was rolled back.</source>
+      <translation>تعذرت إزالة الملاحظة الأصلية من “%1”. تم التراجع عن النقل.</translation>
+    </message>
+    <message>
+      <source>Couldn’t create folder “%1”. Check that the Notes folder is writable.</source>
+      <translation>تعذر إنشاء المجلد “%1”. تحقق من أن مجلد الملاحظات قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>Couldn’t create folder “%1”. Check that the parent folder is writable.</source>
+      <translation>تعذر إنشاء المجلد “%1”. تحقق من أن المجلد الأصلي قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>Couldn’t create folder “%1”. Check that your Notes folder is writable.</source>
+      <translation>تعذر إنشاء المجلد “%1”. تحقق من أن مجلد الملاحظات لديك قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.</source>
+      <translation>تعذر حفظ المجلدات الذكية: الملف .smart-folders.json تالف أو غير قابل للكتابة وتم تركه دون تغيير.</translation>
+    </message>
+    <message>
+      <source>Couldn’t rename folder “%1”. Check that the Notes folder is writable.</source>
+      <translation>تعذرت إعادة تسمية المجلد “%1”. تحقق من أن مجلد الملاحظات قابل للكتابة.</translation>
+    </message>
+    <message>
+      <source>Couldn’t move all notes out of “%1”; folder was kept.</source>
+      <translation>تعذر نقل كل الملاحظات خارج “%1”؛ تم الاحتفاظ بالمجلد.</translation>
+    </message>
+    <message>
+      <source>Couldn’t remove folder “%1”. Check folder permissions.</source>
+      <translation>تعذرت إزالة المجلد “%1”. تحقق من أذونات المجلد.</translation>
+    </message>
 </context>
 </TS>

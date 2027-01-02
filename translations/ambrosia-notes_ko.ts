@@ -884,5 +884,65 @@
       <source>Untitled</source>
       <translation>제목 없음</translation>
     </message>
+    <message>
+      <source>New Smart Folder</source>
+      <translation>새로운 스마트 폴더</translation>
+    </message>
+    <message>
+      <source>Couldn’t save note. Check that the Notes folder is writable.</source>
+      <translation>메모를 저장할 수 없습니다. 메모 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t undo delete into “%1”. The note remains in Recently Deleted.</source>
+      <translation>‘%1’(으)로 삭제를 실행 취소할 수 없습니다. 메모가 최근 삭제된 항목에 남아 있습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t move note to Recently Deleted. The original note was kept.</source>
+      <translation>메모를 최근 삭제된 항목으로 이동할 수 없습니다. 원본 메모가 유지되었습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t delete note. Check that the folder is writable.</source>
+      <translation>메모를 삭제할 수 없습니다. 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t recover note to “%1”. It remains in Recently Deleted.</source>
+      <translation>‘%1’(으)로 메모를 복구할 수 없습니다. 최근 삭제된 항목에 남아 있습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t move note to “%1”. The original note was kept.</source>
+      <translation>‘%1’(으)로 메모를 이동할 수 없습니다. 원본 메모가 유지되었습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t remove original note from “%1”. The move was rolled back.</source>
+      <translation>‘%1’에서 원본 메모를 제거할 수 없습니다. 이동이 되돌려졌습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t create folder “%1”. Check that the Notes folder is writable.</source>
+      <translation>‘%1’ 폴더를 생성할 수 없습니다. 메모 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t create folder “%1”. Check that the parent folder is writable.</source>
+      <translation>‘%1’ 폴더를 생성할 수 없습니다. 상위 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t create folder “%1”. Check that your Notes folder is writable.</source>
+      <translation>‘%1’ 폴더를 생성할 수 없습니다. 메모 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t save smart folders: .smart-folders.json is corrupt or unwritable and was left unchanged.</source>
+      <translation>스마트 폴더를 저장할 수 없습니다: .smart-folders.json이 손상되었거나 쓸 수 없어 변경되지 않은 상태로 유지되었습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t rename folder “%1”. Check that the Notes folder is writable.</source>
+      <translation>‘%1’ 폴더의 이름을 변경할 수 없습니다. 메모 폴더에 쓰기 권한이 있는지 확인하십시오.</translation>
+    </message>
+    <message>
+      <source>Couldn’t move all notes out of “%1”; folder was kept.</source>
+      <translation>‘%1’에서 모든 메모를 이동할 수 없어 폴더가 유지되었습니다.</translation>
+    </message>
+    <message>
+      <source>Couldn’t remove folder “%1”. Check folder permissions.</source>
+      <translation>‘%1’ 폴더를 제거할 수 없습니다. 폴더 권한을 확인하십시오.</translation>
+    </message>
 </context>
 </TS>

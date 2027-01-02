@@ -716,5 +716,13 @@
         <source>📷 Photo</source>
         <translation>📷 صورة</translation>
     </message>
+    <message>
+        <source>Conversation: %1</source>
+        <translation>المحادثة: %1</translation>
+    </message>
+    <message>
+        <source>Me</source>
+        <translation>أنا</translation>
+    </message>
 </context>
 </TS>

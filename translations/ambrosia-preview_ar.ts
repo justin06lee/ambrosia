@@ -1036,5 +1036,17 @@
     <source>Preview</source>
     <translation>المعاينة</translation>
   </message>
+  <message>
+    <source>Copied Subject</source>
+    <translation>تم نسخ العنصر</translation>
+  </message>
+  <message>
+    <source>Copied Live Text</source>
+    <translation>تم نسخ النص الحي</translation>
+  </message>
+  <message>
+    <source>No text found in image</source>
+    <translation>لم يتم العثور على نص في الصورة</translation>
+  </message>
 </context>
 </TS>

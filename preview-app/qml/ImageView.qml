@@ -283,7 +283,7 @@ Item {
             return;
         burn(index);
         if (App.copySubject(source, quarter)) {
-            liveTextToast = "Copied Subject";
+            liveTextToast = qsTr("Copied Subject");
             liveTextToastTimer.restart();
         }
     }
@@ -292,7 +292,7 @@ Item {
             return;
         burn(index);
         const recognized = App.copyLiveText(source, quarter);
-        liveTextToast = recognized !== "" ? "Copied Live Text" : "No text found in image";
+        liveTextToast = recognized !== "" ? qsTr("Copied Live Text") : qsTr("No text found in image");
         liveTextToastTimer.restart();
     }
     function resize(width, height, dpi, resample) {
