@@ -813,5 +813,41 @@
         <source>Process:</source>
         <translation>العملية:</translation>
     </message>
+    <message>
+        <source>Activity Monitor — %1</source>
+        <translation>مراقب النشاط — %1</translation>
+    </message>
+    <message>
+        <source>Activity Monitor %1</source>
+        <translation>مراقب النشاط %1</translation>
+    </message>
+    <message>
+        <source>1 process</source>
+        <translation>عملية واحدة</translation>
+    </message>
+    <message>
+        <source>%1 processes</source>
+        <translation>%1 عملية</translation>
+    </message>
+    <message>
+        <source>%1 · %2</source>
+        <translation>%1 · %2</translation>
+    </message>
+    <message>
+        <source>%1 · %2 · Filter: %3</source>
+        <translation>%1 · %2 · عامل التصفية: %3</translation>
+    </message>
+    <message>
+        <source>CSV Files (*.csv)</source>
+        <translation>ملفات CSV (*.csv)</translation>
+    </message>
+    <message>
+        <source>Tab-Separated Text (*.txt)</source>
+        <translation>نص مفصول بعلامات جدولة (*.txt)</translation>
+    </message>
+    <message>
+        <source>All Files (*)</source>
+        <translation>جميع الملفات (*)</translation>
+    </message>
 </context>
 </TS>

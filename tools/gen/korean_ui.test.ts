@@ -4343,4 +4343,48 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             }
         }
     });
+
+    test("Round AKJ: Activity Monitor formatProcessTable, printProcessList, copyAllRows & export localize cleanly while preserving EN defaults", async () => {
+        // @ts-expect-error untyped mjs module
+        const Monitor = await import("../../activity-monitor/qml/monitor.mjs");
+        const procs = [{ name: "Finder", cpu: 12.5, sleep: true, memory: 512 }];
+        const cols = [
+            { key: "cpu", title: "% CPU", kind: "percent" },
+            { key: "sleep", title: "Preventing Sleep", kind: "yesNo" },
+            { key: "memory", title: "Memory", kind: "bytes" },
+        ];
+        // Default EN behavior unchanged
+        const enTsv = Monitor.formatProcessTable(procs, cols, "tsv");
+        expect(enTsv).toBe("Process Name\t% CPU\tPreventing Sleep\tMemory\nFinder\t12.5\tYes\t512 bytes\n");
+
+        // Localized KO & AR via opts
+        const koCsv = Monitor.formatProcessTable(procs, cols, "csv", {
+            nameHeader: "프로세스 이름",
+            localizeHeader: (t: string) => ({ "% CPU": "% CPU", "Preventing Sleep": "잠자기 방지", "Memory": "메모리" }[t] ?? t),
+            localizeCell: (raw: string, c: any) => c.kind === "yesNo" ? (raw === "Yes" ? "예" : "아니요") : raw.replace(/^(\d+) bytes$/, "$1바이트"),
+        });
+        expect(koCsv).toBe("프로세스 이름,% CPU,잠자기 방지,메모리\nFinder,12.5,예,512바이트\n");
+
+        const arTsv = Monitor.formatProcessTable(procs, cols, "tsv", {
+            nameHeader: "اسم العملية",
+            localizeHeader: (t: string) => ({ "% CPU": "% المعالج", "Preventing Sleep": "منع الإسبات", "Memory": "الذاكرة" }[t] ?? t),
+            localizeCell: (raw: string, c: any) => c.kind === "yesNo" ? (raw === "Yes" ? "نعم" : "لا") : raw.replace(/^(\d+) bytes$/, "$1 بايت"),
+        });
+        expect(arTsv).toBe("اسم العملية\t% المعالج\tمنع الإسبات\tالذاكرة\nFinder\t12.5\tنعم\t512 بايت\n");
+
+        const monWin = readFileSync(join(ROOT, "activity-monitor/qml/MonitorWindow.qml"), "utf8");
+        expect(monWin).toContain("function tableFormatOpts(tabObj)");
+        expect(monWin).toContain('Monitor.formatProcessTable(rows, columns, "tsv", win.tableFormatOpts(tab))');
+        expect(monWin).toContain('qsTr("Activity Monitor — %1").arg(tabLabel)');
+        expect(monWin).toContain('qsTr("Activity Monitor %1").arg(tabLabel) + ".csv"');
+        expect(monWin).toContain('qsTr("%1 · %2 · Filter: %3")');
+        expect(monWin).toContain('qsTr("CSV Files (*.csv)")');
+
+        for (const lang of ["ko", "ar"]) {
+            const ts = readFileSync(join(ROOT, `translations/ambrosia-activity-monitor_${lang}.ts`), "utf8");
+            for (const key of ["Activity Monitor — %1", "Activity Monitor %1", "1 process", "%1 processes", "%1 · %2", "%1 · %2 · Filter: %3", "CSV Files (*.csv)", "Tab-Separated Text (*.txt)", "All Files (*)"]) {
+                expect(ts).toContain(`<source>${key}</source>`);
+            }
+        }
+    });
 });
