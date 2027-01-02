@@ -18,6 +18,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonParseError>
+#include <QLocale>
 #include <QMimeDatabase>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -284,7 +285,7 @@ QString MessagesClient::formatTimestamp(qint64 ms) const
     if (dt.date().daysTo(today) == 1)
         return QCoreApplication::translate("Ambrosia", "Yesterday");
     if (dt.date().daysTo(today) < 7)
-        return dt.toString(QStringLiteral("dddd"));
+        return QLocale().toString(dt.date(), QStringLiteral("dddd"));
     return kitFormatShortDate(dt.date());
 }
 

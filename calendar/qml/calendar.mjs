@@ -289,13 +289,18 @@ export function localeTime(time, hour24, loc) {
     return h12 + ":" + two(minute) + (hour < 12 ? "\u202FAM" : "\u202FPM");
 }
 
-// "Dec 10, 2026" (localized month in QML).
+// "Dec 10, 2026" / "2026년 12월 10일" / "10 ديسمبر 2026" (localized in QML / watch).
 export function dayLabel(day, loc) {
     if (typeof day !== "string")
         return "";
     const [year, month, date] = parts(day);
     if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(date) || month < 1 || month > 12)
         return "";
+    const code = localeCode(loc);
+    if (code.startsWith("ko"))
+        return year + "년 " + month + "월 " + date + "일";
+    if (code.startsWith("ar"))
+        return date + " " + localeMonth(month - 1, true, loc) + " " + year;
     return localeMonth(month - 1, true, loc) + " " + date + ", " + year;
 }
 
@@ -860,10 +865,27 @@ export function nextAlert(calendars, now) {
 
 // What a banner says under an event's title: "Today at 3:00 PM",
 // "Tomorrow", "Dec 24, 2026 at 09:00", and where it is.
-export function alertBody(found, now, hour24) {
+export function alertBody(found, now, hour24, labels) {
     const by = daysBetween(dayOf(now), found.start.date);
-    const day = by === 0 ? "Today" : by === 1 ? "Tomorrow" : by === -1 ? "Yesterday" : dayLabel(found.start.date);
-    const when = found.allDay ? day : day + " at " + timeText(found.start.time, hour24);
+    const lbl = labels || {};
+    const loc = lbl.locale
+        ? {
+            name: String(lbl.locale),
+            monthName: (i) => (Array.isArray(lbl.months) && lbl.months[i]) ? String(lbl.months[i]) : "",
+        }
+        : null;
+    const day = by === 0 ? (lbl.today || "Today")
+        : by === 1 ? (lbl.tomorrow || "Tomorrow")
+        : by === -1 ? (lbl.yesterday || "Yesterday")
+        : dayLabel(found.start.date, loc);
+    const tm = timeText(found.start.time, hour24, loc);
+    let when = day;
+    if (!found.allDay) {
+        if (lbl.atFormat)
+            when = String(lbl.atFormat).replace("%1", day).replace("%2", tm);
+        else
+            when = day + " at " + tm;
+    }
     return found.location === "" ? when : when + "\n" + found.location;
 }
 

@@ -2,6 +2,7 @@
 #include "../../kit/clock.h"
 #include "../../kit/zones.h"
 
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDateTime>
@@ -164,7 +165,20 @@ void Watcher::check()
             visibleFiles.append(entry);
     }
     const QJSValue read = m_engine.toScriptValue(visibleFiles);
-    const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour24});
+    const QString defaultTitle = QCoreApplication::translate("Ambrosia", "New Event");
+    const QLocale loc;
+    QVariantList months;
+    months.reserve(12);
+    for (int m = 1; m <= 12; ++m)
+        months.append(loc.monthName(m, QLocale::ShortFormat));
+    QVariantMap labels;
+    labels.insert(QStringLiteral("today"), QCoreApplication::translate("Ambrosia", "Today"));
+    labels.insert(QStringLiteral("tomorrow"), QCoreApplication::translate("Ambrosia", "Tomorrow"));
+    labels.insert(QStringLiteral("yesterday"), QCoreApplication::translate("Ambrosia", "Yesterday"));
+    labels.insert(QStringLiteral("atFormat"), QCoreApplication::translate("Ambrosia", "%1 at %2"));
+    labels.insert(QStringLiteral("locale"), loc.name());
+    labels.insert(QStringLiteral("months"), months);
+    const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour24, defaultTitle, m_engine.toScriptValue(labels)});
     bool told = !due.isError();
     // What came due, then what was put off until now.
     QList<QJsonObject> tell;

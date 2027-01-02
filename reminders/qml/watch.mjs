@@ -14,12 +14,13 @@ function read(files) {
 // earliest first; nothing older than a week (a computer back from a long
 // rest doesn't tell of everything it missed). `dayTime` is when a day's
 // reminders are told of ("09:00"; none: they aren't).
-export function due(files, after, until, dayTime) {
+export function due(files, after, until, dayTime, earlyLabels) {
     const from = Math.max(after, until - 7 * 86400000);
     return Logic.fallingDue(read(files), from, until, dayTime).map(each => {
         const first = each.notes.split("\n").find(line => line.trim() !== "");
         const baseBody = first === undefined ? each.list : first.trim();
-        return { key: each.key, title: each.title, body: each.early ? (each.earlyLabel + " · " + baseBody) : baseBody };
+        const label = (earlyLabels && each.earlyLabel && earlyLabels[each.earlyLabel]) ? String(earlyLabels[each.earlyLabel]) : each.earlyLabel;
+        return { key: each.key, title: each.title, body: each.early ? (label + " · " + baseBody) : baseBody };
     });
 }
 

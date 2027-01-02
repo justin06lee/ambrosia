@@ -1,5 +1,6 @@
 #include "watch.h"
 
+#include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDateTime>
@@ -106,7 +107,17 @@ void Watcher::check()
     const qint64 last = qMin(now, m_state.value(QStringLiteral("last"), now).toLongLong());
     const QString hour = dayTime();
     const QJSValue read = files();
-    const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour});
+    QVariantMap earlyLabels;
+    earlyLabels.insert(QStringLiteral("5 minutes before"), QCoreApplication::translate("Ambrosia", "5 minutes before"));
+    earlyLabels.insert(QStringLiteral("15 minutes before"), QCoreApplication::translate("Ambrosia", "15 minutes before"));
+    earlyLabels.insert(QStringLiteral("30 minutes before"), QCoreApplication::translate("Ambrosia", "30 minutes before"));
+    earlyLabels.insert(QStringLiteral("1 hour before"), QCoreApplication::translate("Ambrosia", "1 hour before"));
+    earlyLabels.insert(QStringLiteral("2 hours before"), QCoreApplication::translate("Ambrosia", "2 hours before"));
+    earlyLabels.insert(QStringLiteral("1 day before"), QCoreApplication::translate("Ambrosia", "1 day before"));
+    earlyLabels.insert(QStringLiteral("2 days before"), QCoreApplication::translate("Ambrosia", "2 days before"));
+    earlyLabels.insert(QStringLiteral("1 week before"), QCoreApplication::translate("Ambrosia", "1 week before"));
+    earlyLabels.insert(QStringLiteral("1 month before"), QCoreApplication::translate("Ambrosia", "1 month before"));
+    const QJSValue due = ask(QStringLiteral("due"), {read, double(last), double(now), hour, m_engine.toScriptValue(earlyLabels)});
     bool told = !due.isError();
     const int count = told ? due.property(QStringLiteral("length")).toInt() : 0;
     for (int i = 0; i < count; ++i) {

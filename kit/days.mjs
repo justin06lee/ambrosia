@@ -95,8 +95,8 @@ export function weekdayOf(day) {
     return noon(day).getDay();
 }
 
-// "9:30 AM", or "09:30" where the clock has twenty-four hours.
-export function timeText(time, hour24) {
+// "9:30 AM", "오전 9:30", "9:30 ص", or "09:30" where the clock has twenty-four hours.
+export function timeText(time, hour24, loc) {
     if (typeof time !== "string" || !time.includes(":"))
         return "";
     if (hour24)
@@ -104,7 +104,21 @@ export function timeText(time, hour24) {
     const [hour, minute] = time.split(":").map(Number);
     if (!Number.isFinite(hour) || !Number.isFinite(minute))
         return "";
-    return (hour % 12 === 0 ? 12 : hour % 12) + ":" + two(minute) + (hour < 12 ? "\u202FAM" : "\u202FPM");
+    const h12 = hour % 12 === 0 ? 12 : hour % 12;
+    let code = "";
+    if (loc && typeof loc.name === "string") {
+        code = loc.name.toLowerCase();
+    } else if (typeof Qt !== "undefined" && Qt && typeof Qt.locale === "function") {
+        try {
+            const ql = Qt.locale();
+            code = ql && typeof ql.name === "string" ? ql.name.toLowerCase() : "";
+        } catch (e) {}
+    }
+    if (code.startsWith("ko"))
+        return (hour < 12 ? "오전 " : "오후 ") + h12 + ":" + two(minute);
+    if (code.startsWith("ar"))
+        return h12 + ":" + two(minute) + (hour < 12 ? "\u202Fص" : "\u202Fم");
+    return h12 + ":" + two(minute) + (hour < 12 ? "\u202FAM" : "\u202FPM");
 }
 
 let made = 0;
