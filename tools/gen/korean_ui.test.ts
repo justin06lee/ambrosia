@@ -3984,4 +3984,25 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         const fbMain = readFileSync(join(ROOT, "fontbook/qml/Main.qml"), "utf8");
         expect(fbMain).toContain('qsTr("“%1” isn’t a font Font Book can read.").arg(told.name)');
     });
+
+    test("Round AKB: Disk Utility progress/log lines, Mail unsubscribe toasts & Files Accessible.name localize cleanly", () => {
+        const du = readFileSync(join(ROOT, "disk-utility/qml/DiskUtilityWindow.qml"), "utf8");
+        expect(du).not.toMatch(/sheets\.progress\([^,]+,\s*"/);
+        expect(du).not.toMatch(/sheets\.say\(\s*"/);
+        expect(du).toContain('qsTr("Creating “%1”")');
+        expect(du).toContain('qsTr("Running First Aid on “%1”")');
+        expect(du).toContain('qsTr("Encrypting “%1”")');
+        expect(du).toContain('qsTr("Changing password for “%1”")');
+        expect(du).toContain('qsTr("Resizing “%1”")');
+        expect(du).toContain('qsTr("Restoring from %1 to “%2”.")');
+
+        const mail = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        expect(mail).not.toMatch(/showToast\(\s*"/);
+        expect(mail).toContain('showToast(qsTr("Unsubscribe draft opened"))');
+        expect(mail).toContain('showToast(qsTr("Opened unsubscribe page"))');
+
+        const files = readFileSync(join(ROOT, "files/qml/FinderWindow.qml"), "utf8");
+        expect(files).not.toContain('Qt.locale("en_US")');
+        expect(files).toContain('folder.count.toLocaleString(Qt.locale(), "f", 0)');
+    });
 });

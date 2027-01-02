@@ -1631,5 +1631,37 @@
         <source>Enter a new password.</source>
         <translation>새로운 암호를 입력하십시오.</translation>
     </message>
+    <message>
+        <source>Creating “%1”</source>
+        <translation>“%1” 생성 중</translation>
+    </message>
+    <message>
+        <source>Running First Aid on “%1” (%2)</source>
+        <translation>“%1”(%2)에서 검사/복구 실행 중</translation>
+    </message>
+    <message>
+        <source>Encrypting “%1”</source>
+        <translation>“%1” 암호화 중</translation>
+    </message>
+    <message>
+        <source>Erasing “%1” (%2) with LUKS2 encryption (%3).</source>
+        <translation>LUKS2 암호화(%3)를 사용하여 “%1”(%2) 지우는 중.</translation>
+    </message>
+    <message>
+        <source>Changing password for “%1”</source>
+        <translation>“%1”의 암호 변경 중</translation>
+    </message>
+    <message>
+        <source>Updating LUKS passphrase for “%1” (%2)…</source>
+        <translation>“%1”(%2)의 LUKS 암호 업데이트 중…</translation>
+    </message>
+    <message>
+        <source>Resizing “%1”</source>
+        <translation>“%1” 크기 조절 중</translation>
+    </message>
+    <message>
+        <source>Restoring from %1 to “%2”.</source>
+        <translation>%1에서 “%2”(으)로 복원 중.</translation>
+    </message>
 </context>
 </TS>

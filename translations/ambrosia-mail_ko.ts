@@ -1324,5 +1324,13 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>You can save this message as a draft or discard your changes.</source>
         <translation>이 메시지를 임시 보관함으로 저장하거나 변경 사항을 폐기할 수 있습니다.</translation>
     </message>
+    <message>
+        <source>Unsubscribe draft opened</source>
+        <translation>구독 취소 임시 저장 메시지가 열림</translation>
+    </message>
+    <message>
+        <source>Opened unsubscribe page</source>
+        <translation>구독 취소 페이지가 열림</translation>
+    </message>
 </context>
 </TS>

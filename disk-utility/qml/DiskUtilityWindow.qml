@@ -251,13 +251,13 @@ Window {
             return;
         }
         const go = () => {
-            sheets.progress("image", "Creating “" + file + "”", "", "");
-            sheets.say("Creating “" + file + "”");
+            sheets.progress("image", qsTr("Creating “%1”").arg(file), "", "");
+            sheets.say(qsTr("Creating “%1”").arg(file));
             if (pw !== "")
-                sheets.say("Encryption: LUKS2.");
+                sheets.say(qsTr("Encryption: LUKS2."));
             if (scheme !== "")
-                sheets.say("Creating the partition map.");
-            sheets.say("Formatting as " + (Logic.eraseFormats(Disks.formats).find(entry => entry.type === format)?.name ?? format) + ".");
+                sheets.say(qsTr("Creating the partition map."));
+            sheets.say(qsTr("Formatting as %1.").arg(Logic.eraseFormats(Disks.formats).find(entry => entry.type === format)?.name ?? format));
             Disks.newImage(path, bytes, format, name, scheme, pw);
         };
         if (!App.exists(path)) {
@@ -285,8 +285,8 @@ Window {
         const volume = item;
         if (!volume || volume.kind !== "volume")
             return;
-        sheets.progress(iconOf, "Running First Aid on “" + volume.name + "”", "", "");
-        sheets.say("Running First Aid on “" + volume.name + "” (" + deviceOf(volume) + ")");
+        sheets.progress(iconOf, qsTr("Running First Aid on “%1”").arg(volume.name), "", "");
+        sheets.say(qsTr("Running First Aid on “%1” (%2)").arg(volume.name).arg(deviceOf(volume)));
         Disks.firstAid(volume.fs.path, volume.mounted);
     }
     function askEncrypt() {
@@ -314,8 +314,8 @@ Window {
                 passwordEntrySheet.open(thing.name, (pw) => {
                     const fmt = (thing.kind === "volume" && thing.fs && ["ext4", "btrfs", "xfs"].includes(thing.fs.type)) ? thing.fs.type : "ext4";
                     const scheme = thing.kind === "disk" ? "gpt" : "";
-                    sheets.progress(iconOf, "Encrypting “" + thing.name + "”", "", "");
-                    sheets.say("Erasing “" + thing.name + "” (" + deviceOf(thing) + ") with LUKS2 encryption (" + fmt + ").");
+                    sheets.progress(iconOf, qsTr("Encrypting “%1”").arg(thing.name), "", "");
+                    sheets.say(qsTr("Erasing “%1” (%2) with LUKS2 encryption (%3).").arg(thing.name).arg(deviceOf(thing)).arg(fmt));
                     Disks.erase(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), fmt, thing.name, scheme, 0, pw);
                 });
             });
@@ -331,8 +331,8 @@ Window {
             return;
         }
         changePasswordSheet.open(thing.name, (oldPw, newPw) => {
-            sheets.progress(iconOf, "Changing password for “" + thing.name + "”", "", "");
-            sheets.say("Updating LUKS passphrase for “" + thing.name + "” (" + deviceOf(thing) + ")…");
+            sheets.progress(iconOf, qsTr("Changing password for “%1”").arg(thing.name), "", "");
+            sheets.say(qsTr("Updating LUKS passphrase for “%1” (%2)…").arg(thing.name).arg(deviceOf(thing)));
             Disks.changePassphrase(encPath, oldPw, newPw);
         });
     }
@@ -375,7 +375,7 @@ Window {
         const curText = bytes > 0 ? (bytes / div).toFixed(2).replace(/\.?0+$/, "") : "";
         resizeImageSheet.open(curText, unit, (sizeVal, chosenUnit) => {
             const targetBytes = Logic.resizeBytes(sizeVal, chosenUnit);
-            sheets.progress(iconOf, "Resizing “" + (labelName || App.folderName(imagePath)) + "”", "", "");
+            sheets.progress(iconOf, qsTr("Resizing “%1”").arg(labelName || App.folderName(imagePath)), "", "");
             Disks.resizeImage(imagePath, targetBytes);
         }, bytes);
     }
@@ -439,7 +439,7 @@ Window {
                 return;
             }
             sheets.progress(iconOf, qsTr("Restoring “%1”").arg(thing.name), qsTr("Restore process is complete."), qsTr("Click Done to continue."));
-            sheets.say("Restoring from " + srcPath + " to “" + thing.name + "”.");
+            sheets.say(qsTr("Restoring from %1 to “%2”.").arg(srcPath).arg(thing.name));
             Disks.restore(thing.block.path, Logic.mountedOn(all, thing), Logic.unlockedOn(all, thing), srcPath);
         });
     }

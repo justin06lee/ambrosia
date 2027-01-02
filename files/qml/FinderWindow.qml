@@ -2105,7 +2105,7 @@ Window {
         // What Finder's status bar says, for screen readers, and for
         // files/bench/probe.py, which times every app by when it says it.
         Accessible.role: Accessible.Pane
-        Accessible.name: folder.loading ? "" : qsTr("%1 items").arg(folder.count.toLocaleString(Qt.locale("en_US"), "f", 0))
+        Accessible.name: folder.loading ? "" : qsTr("%1 items").arg(folder.count.toLocaleString(Qt.locale(), "f", 0))
 
         // The window moves by its toolbar's empty space.
         DragHandler {
