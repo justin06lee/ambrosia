@@ -20,15 +20,24 @@ function parseStamp(raw) {
     return { date, time };
 }
 
+function trText(tr, s) {
+    return (tr && typeof tr.t === "function") ? tr.t(s) : s;
+}
+
+function isKoreanTr(tr) {
+    return Boolean(tr && (tr.isKorean || trText(tr, "AM") === "오전"));
+}
+
 export function formatClock12(hhmm, tr = null) {
-    if (!hhmm || typeof hhmm !== "string") return (tr && typeof tr.t === "function") ? tr.t("All day") : "All day";
+    if (!hhmm || typeof hhmm !== "string") return trText(tr, "All day");
     const [hStr, mStr] = hhmm.split(":");
     const h = Number(hStr);
     const m = Number(mStr);
     if (!Number.isFinite(h) || !Number.isFinite(m)) return hhmm;
-    const suffix = h >= 12 ? "PM" : "AM";
+    const period = trText(tr, h >= 12 ? "PM" : "AM");
     const h12 = h % 12 === 0 ? 12 : h % 12;
-    return `${h12}:${String(m).padStart(2, "0")} ${suffix}`;
+    const hm = `${h12}:${String(m).padStart(2, "0")}`;
+    return isKoreanTr(tr) ? `${period} ${hm}` : `${hm} ${period}`;
 }
 
 function daysBetweenIso(a, b) {
@@ -273,7 +282,7 @@ export function parseTodayEvents(icsTexts, todayIso, clock24 = false, hiddenIds 
 }
 
 // Parse a list of raw reminders .ics strings and return incomplete reminders due today or overdue.
-export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
+export function parseDueReminders(icsTexts, todayIso, clock24 = false, tr = null) {
     const out = [];
     if (!Array.isArray(icsTexts)) return out;
     for (const raw of icsTexts) {
@@ -299,10 +308,10 @@ export function parseDueReminders(icsTexts, todayIso, clock24 = false) {
                 alarmDepth = 0;
                 if (cur && !cur.completed && cur.due && cur.due.date <= todayIso) {
                     const entry = {
-                        title: cur.title || "Reminder",
+                        title: cur.title || trText(tr, "Reminder"),
                         dueDate: cur.due.date,
                         overdue: cur.due.date < todayIso,
-                        timeLabel: cur.due.time ? (clock24 ? cur.due.time : formatClock12(cur.due.time)) : (cur.due.date < todayIso ? "Overdue" : "Today"),
+                        timeLabel: cur.due.time ? (clock24 ? cur.due.time : formatClock12(cur.due.time, tr)) : trText(tr, cur.due.date < todayIso ? "Overdue" : "Today"),
                         color: cur.color,
                     };
                     if (cur.uid) entry.uid = cur.uid;
