@@ -833,5 +833,13 @@
       <source>“%1” Info</source>
       <translation>‘%1’ 정보</translation>
     </message>
+    <message>
+      <source>Yesterday</source>
+      <translation>어제</translation>
+    </message>
+    <message>
+      <source>%1 at %2</source>
+      <translation>%1 %2</translation>
+    </message>
 </context>
 </TS>

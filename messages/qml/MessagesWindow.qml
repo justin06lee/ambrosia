@@ -43,8 +43,15 @@ Window {
         const d = new Date(ms);
         const now = new Date();
         const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-        const tm = Qt.formatTime(d, App.hour24 ? "HH:mm" : "h:mm\u202FAP");
-        return sameDay ? tm : (Qt.formatDate(d, "MMM d") + ", " + tm);
+        const loc = Qt.locale();
+        const name = String(loc.name || "");
+        const isKo = /^ko(?:$|[_-])/i.test(name);
+        const isAr = /^ar(?:$|[_-])/i.test(name);
+        const tm = loc.toString(d, App.hour24 ? "HH:mm" : (isKo ? "AP h:mm" : "h:mm\u202FAP"));
+        if (sameDay) return tm;
+        if (isKo) return loc.toString(d, "M월 d일") + " " + tm;
+        if (isAr) return loc.toString(d, "d MMM") + "، " + tm;
+        return loc.toString(d, "MMM d") + ", " + tm;
     }
     function schedulePreset(kind) {
         const now = new Date();

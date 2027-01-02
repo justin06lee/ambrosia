@@ -3807,4 +3807,40 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
         expect(readFileSync(join(ROOT, "shell/StatusPopover.qml"), "utf8")).toContain("Tr.formatTime(ms");
         expect(readFileSync(join(ROOT, "shell/NotificationCard.qml"), "utf8")).toContain("Tr.formatShortDate(then)");
     });
+
+    test("Round AJW: kit/days.mjs timeText, Calendar/Reminders watch notifications & Messages schedule/timestamp localize cleanly", async () => {
+        const Days = await import(join(ROOT, "kit/days.mjs"));
+        expect(Days.timeText("09:30", false)).toBe("9:30\u202FAM");
+        expect(Days.timeText("15:00", false)).toBe("3:00\u202FPM");
+        expect(Days.timeText("09:30", false, { name: "ko_KR" })).toBe("오전 9:30");
+        expect(Days.timeText("15:00", false, { name: "ko_KR" })).toBe("오후 3:00");
+        expect(Days.timeText("09:30", false, { name: "ar_SA" })).toBe("9:30\u202Fص");
+        expect(Days.timeText("15:00", false, { name: "ar_SA" })).toBe("3:00\u202Fم");
+        expect(Days.timeText("15:00", true, { name: "ko_KR" })).toBe("15:00");
+
+        const Cal = await import(join(ROOT, "calendar/qml/calendar.mjs"));
+        expect(Cal.dayLabel("2027-01-02")).toBe("Jan 2, 2027");
+        expect(Cal.dayLabel("2027-01-02", { name: "ko_KR" })).toBe("2027년 1월 2일");
+        expect(Cal.dayLabel("2027-01-02", { name: "ar_SA", monthName: (i: number) => i === 0 ? "يناير" : "" })).toBe("2 يناير 2027");
+
+        const nowMs = new Date(2027, 0, 2, 8, 0, 0).getTime();
+        const ev = { start: { date: "2027-01-02", time: "15:00" }, allDay: false, location: "" };
+        expect(Cal.alertBody(ev, nowMs, false)).toBe("Today at 3:00\u202FPM");
+        expect(Cal.alertBody(ev, nowMs, false, { today: "오늘", atFormat: "%1 %2", locale: "ko_KR" })).toBe("오늘 오후 3:00");
+        expect(Cal.alertBody(ev, nowMs, false, { today: "اليوم", atFormat: "%1، %2", locale: "ar_SA" })).toBe("اليوم، 3:00\u202Fم");
+
+        const calWatch = readFileSync(join(ROOT, "calendar/src/watch.cpp"), "utf8");
+        expect(calWatch).toContain('QCoreApplication::translate("Ambrosia", "New Event")');
+        expect(calWatch).toContain('QCoreApplication::translate("Ambrosia", "Yesterday")');
+        expect(calWatch).toContain('QCoreApplication::translate("Ambrosia", "%1 at %2")');
+
+        const remWatch = readFileSync(join(ROOT, "reminders/src/watch.cpp"), "utf8");
+        expect(remWatch).toContain('QCoreApplication::translate("Ambrosia", "5 minutes before")');
+        expect(remWatch).toContain('QCoreApplication::translate("Ambrosia", "1 hour before")');
+
+        const msgWin = readFileSync(join(ROOT, "messages/qml/MessagesWindow.qml"), "utf8");
+        expect(msgWin).not.toMatch(/Qt\.format(?:Time|Date|DateTime)\(/);
+        const msgCli = readFileSync(join(ROOT, "messages/src/client.cpp"), "utf8");
+        expect(msgCli).toContain('QLocale().toString(dt.date(), QStringLiteral("dddd"))');
+    });
 });
