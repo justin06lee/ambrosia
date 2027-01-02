@@ -1336,5 +1336,37 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>Couldn’t move all messages to Trash; custom mailbox was kept.</source>
         <translation>모든 메시지를 휴지통으로 이동할 수 없어 사용자 지정 메일 상자가 유지되었습니다.</translation>
     </message>
+    <message>
+        <source>This message is from a mailing list.</source>
+        <translation>이 메시지는 메일링 리스트에서 보낸 메시지입니다.</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>무시</translation>
+    </message>
+    <message>
+        <source>Unsubscribe</source>
+        <translation>구독 취소</translation>
+    </message>
+    <message>
+        <source>Move to Inbox</source>
+        <translation>받은 편지함으로 이동</translation>
+    </message>
+    <message>
+        <source>Enter a header name (for example, X-Mailer).</source>
+        <translation>헤더 이름을 입력하십시오(예: X-Mailer).</translation>
+    </message>
+    <message>
+        <source>Header names cannot contain spaces or colons.</source>
+        <translation>헤더 이름에는 공백이나 콜론을 포함할 수 없습니다.</translation>
+    </message>
+    <message>
+        <source>Email Message (*.eml)</source>
+        <translation>이메일 메시지 (*.eml)</translation>
+    </message>
+    <message>
+        <source>Plain Text (*.txt)</source>
+        <translation>일반 텍스트 (*.txt)</translation>
+    </message>
 </context>
 </TS>

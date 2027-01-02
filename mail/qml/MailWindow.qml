@@ -1455,12 +1455,12 @@ Window {
         dragAborted = false;
         if (aborted || id === "" || target === "") return false;
         if (!canDropMessageOn(target, id)) return false;
-        const label = target === "flagged" ? "Flag"
-            : target === "archive" ? "Archive"
-            : target === "junk" ? "Move to Junk"
-            : target === "trash" ? "Delete"
-            : target === "inbox" ? "Move to Inbox"
-            : "Move";
+        const label = target === "flagged" ? qsTr("Flag")
+            : target === "archive" ? qsTr("Archive")
+            : target === "junk" ? qsTr("Move to Junk")
+            : target === "trash" ? qsTr("Delete")
+            : target === "inbox" ? qsTr("Move to Inbox")
+            : qsTr("Move");
         return moveMessageTo(id, target, label);
     }
     function cancelMessageDrag() {
@@ -1475,7 +1475,7 @@ Window {
         const before = MailStore.messageById(id);
         const fromBox = before && before.mailbox ? String(before.mailbox) : mailbox;
         if (Prefs.discardTarget === "archive" && fromBox !== "trash" && fromBox !== "archive") {
-            moveSelectedTo("archive", "Archive");
+            moveSelectedTo("archive", qsTr("Archive"));
             return;
         }
         if (fromBox !== "trash") {
@@ -1671,7 +1671,7 @@ Window {
         id: saveDialog
         title: qsTr("Save Message")
         fileMode: Platform.FileDialog.SaveFile
-        nameFilters: ["Email Message (*.eml)", "Plain Text (*.txt)", "All Files (*)"]
+        nameFilters: [qsTr("Email Message (*.eml)"), qsTr("Plain Text (*.txt)"), qsTr("All Files (*)")]
         onAccepted: {
             if (!win.pendingSaveMsg) return;
             const path = String(file).toLowerCase();
@@ -2211,7 +2211,7 @@ Window {
                     id: moveMsgMenu
                     title: qsTr("Move to")
                     enabled: win.selectedId !== ""
-                    Platform.MenuItem { text: qsTr("Inbox"); enabled: win.mailbox !== "inbox"; onTriggered: win.moveSelectedTo("inbox", "Move to Inbox") }
+                    Platform.MenuItem { text: qsTr("Inbox"); enabled: win.mailbox !== "inbox"; onTriggered: win.moveSelectedTo("inbox", qsTr("Move to Inbox")) }
                     Platform.MenuItem { text: qsTr("Archive"); enabled: win.mailbox !== "archive"; onTriggered: win.archiveSelected() }
                     Platform.MenuItem { text: qsTr("Junk"); enabled: win.mailbox !== "junk"; onTriggered: win.junkSelected() }
                     Platform.MenuItem { text: qsTr("Trash"); enabled: win.mailbox !== "trash"; onTriggered: win.deleteSelected() }
@@ -2223,7 +2223,7 @@ Window {
                             readonly property string targetKey: "custom:" + modelData.id
                             text: String(modelData.name || qsTr("Mailbox")).replace(/&/g, "&&")
                             enabled: win.mailbox !== targetKey
-                            onTriggered: win.moveSelectedTo(targetKey, "Move")
+                            onTriggered: win.moveSelectedTo(targetKey, qsTr("Move"))
                         }
                         onObjectAdded: (idx, item) => moveMsgMenu.addItem(item)
                         onObjectRemoved: (idx, item) => moveMsgMenu.removeItem(item)

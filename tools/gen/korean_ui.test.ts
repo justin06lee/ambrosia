@@ -4631,4 +4631,43 @@ describe("Korean interface text catalogs and wiring (Round AEY)", () => {
             expect(kitAr).toContain(`<source>${key}</source>`);
         }
     });
+
+    test("Round AKO: Mail UnsubscribeSuggestionPopover, drag-drop undo labels, MessageHeadersSheet errors & FileDialog filters localize in KO and AR", () => {
+        const unsubQml = readFileSync(join(ROOT, "mail/qml/UnsubscribeSuggestionPopover.qml"), "utf8");
+        const mailQml = readFileSync(join(ROOT, "mail/qml/MailWindow.qml"), "utf8");
+        const hdrQml = readFileSync(join(ROOT, "mail/qml/MessageHeadersSheet.qml"), "utf8");
+        const mailKo = readFileSync(join(ROOT, "translations/ambrosia-mail_ko.ts"), "utf8");
+        const mailAr = readFileSync(join(ROOT, "translations/ambrosia-mail_ar.ts"), "utf8");
+
+        expect(unsubQml).toContain('property string messageText: qsTr("This message is from a mailing list.")');
+        expect(unsubQml).toContain('property string ignoreLabel: qsTr("Ignore")');
+        expect(unsubQml).toContain('property string unsubscribeLabel: qsTr("Unsubscribe")');
+        expect(unsubQml).toContain("Math.max(100.5,");
+        expect(unsubQml).toContain("Math.max(62.5,");
+
+        expect(mailQml).toContain('target === "flagged" ? qsTr("Flag")');
+        expect(mailQml).toContain('target === "archive" ? qsTr("Archive")');
+        expect(mailQml).toContain('target === "junk" ? qsTr("Move to Junk")');
+        expect(mailQml).toContain('target === "trash" ? qsTr("Delete")');
+        expect(mailQml).toContain('target === "inbox" ? qsTr("Move to Inbox")');
+        expect(mailQml).toContain(': qsTr("Move");');
+        expect(mailQml).toContain('nameFilters: [qsTr("Email Message (*.eml)"), qsTr("Plain Text (*.txt)"), qsTr("All Files (*)")]');
+
+        expect(hdrQml).toContain('qsTr("Enter a header name (for example, X-Mailer).")');
+        expect(hdrQml).toContain('qsTr("Header names cannot contain spaces or colons.")');
+
+        for (const key of [
+            "This message is from a mailing list.",
+            "Ignore",
+            "Unsubscribe",
+            "Move to Inbox",
+            "Enter a header name (for example, X-Mailer).",
+            "Header names cannot contain spaces or colons.",
+            "Email Message (*.eml)",
+            "Plain Text (*.txt)",
+        ]) {
+            expect(mailKo).toContain(`<source>${key}</source>`);
+            expect(mailAr).toContain(`<source>${key}</source>`);
+        }
+    });
 });

@@ -1336,5 +1336,37 @@ Messages are automatically sorted into Primary, Transactions, Updates, and Promo
         <source>Couldn’t move all messages to Trash; custom mailbox was kept.</source>
         <translation>تعذر نقل كل الرسائل إلى سلة المهملات؛ تم الاحتفاظ بصندوق البريد المخصص.</translation>
     </message>
+    <message>
+        <source>This message is from a mailing list.</source>
+        <translation>هذه الرسالة من قائمة بريدية.</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>تجاهل</translation>
+    </message>
+    <message>
+        <source>Unsubscribe</source>
+        <translation>إلغاء الاشتراك</translation>
+    </message>
+    <message>
+        <source>Move to Inbox</source>
+        <translation>نقل إلى الوارد</translation>
+    </message>
+    <message>
+        <source>Enter a header name (for example, X-Mailer).</source>
+        <translation>أدخل اسم ترويسة (مثل X-Mailer).</translation>
+    </message>
+    <message>
+        <source>Header names cannot contain spaces or colons.</source>
+        <translation>لا يمكن أن تحتوي أسماء الترويسات على مسافات أو نقطتين.</translation>
+    </message>
+    <message>
+        <source>Email Message (*.eml)</source>
+        <translation>رسالة بريد إلكتروني (*.eml)</translation>
+    </message>
+    <message>
+        <source>Plain Text (*.txt)</source>
+        <translation>نص عادي (*.txt)</translation>
+    </message>
 </context>
 </TS>
