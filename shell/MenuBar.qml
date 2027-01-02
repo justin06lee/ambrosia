@@ -28,6 +28,7 @@ PanelWindow {
     // don't get a Window menu of ours.
     readonly property var appEntries: appMenu.item?.entries ?? []
     readonly property bool hasAppMenu: Apps.activeName !== "" && appEntries.length > 0
+    readonly property string displayAppName: Tr.t(Apps.activeName || "Files")
     // Match canonical menu titles across languages so per-app AMBROSIA_LANG overrides
     // never cause duplicate Window/Help entries or skip Edit/Window composition.
     function isKnownMenuTitle(text, canonical) {
@@ -193,7 +194,7 @@ PanelWindow {
             item.service = Qt.binding(() => Apps.menuService);
             item.path = Qt.binding(() => Apps.menuPath);
             item.appName = Qt.binding(() => Apps.activeName);
-            item.appNameAlt = Qt.binding(() => Tr.t(Apps.activeName));
+            item.appNameAlt = Qt.binding(() => Tr.t(Apps.canonicalAppName(Apps.activeId) || Apps.activeName));
             item.appNameCanonical = Qt.binding(() => Apps.canonicalAppName(Apps.activeId));
         }
     }
@@ -286,7 +287,7 @@ PanelWindow {
             },
             { separator: true },
             alt && activeApp !== "" && activeRow >= 0
-                ? { text: Tr.fmt("Force Quit %1", activeApp), shortcut: "⇧⌥⌘⎋", action: () => Apps.forceQuit(activeRow) }
+                ? { text: Tr.fmt("Force Quit %1", Tr.t(activeApp)), shortcut: "⇧⌥⌘⎋", action: () => Apps.forceQuit(activeRow) }
                 : { text: Tr.t("Force Quit…"), shortcut: "⌥⌘⎋", action: () => Popups.toggleForceQuit(bar.screen) },
             { separator: true },
             { text: Tr.t("Sleep"), action: () => Session.sleep() },
@@ -348,7 +349,7 @@ PanelWindow {
         }
         if (list.length > 0) list.push({ separator: true });
         if (own.about) list.push(
-            { text: Tr.fmt("About %1", Apps.activeName), enabled: own.about.enabled, action: () => own.about.triggered() },
+            { text: Tr.fmt("About %1", bar.displayAppName), enabled: own.about.enabled, action: () => own.about.triggered() },
             { separator: true });
         if (own.settings) list.push(
             { text: Tr.t("Settings…"), shortcut: own.settings.shortcut, enabled: own.settings.enabled, action: () => own.settings.triggered() },
@@ -356,13 +357,13 @@ PanelWindow {
         return list.concat([
             { text: Tr.t("Services"), submenu: () => bar.servicesMenu() },
             { separator: true },
-            { text: Tr.fmt("Hide %1", Apps.activeName), shortcut: "⌘H", action: () => Apps.hideFront() },
+            { text: Tr.fmt("Hide %1", bar.displayAppName), shortcut: "⌘H", action: () => Apps.hideFront() },
             { text: Tr.t("Hide Others"), shortcut: "⌥⌘H", action: () => Apps.hideOthers() },
             { text: Tr.t("Show All"), action: () => Apps.showAll() },
             { separator: true },
             Popups.optionHeld
-                ? { text: Tr.fmt("Force Quit %1", Apps.activeName), shortcut: "⌥⌘Q", action: () => Apps.forceQuit(row) }
-                : { text: Tr.fmt("Quit %1", Apps.activeName), shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
+                ? { text: Tr.fmt("Force Quit %1", bar.displayAppName), shortcut: "⌥⌘Q", action: () => Apps.forceQuit(row) }
+                : { text: Tr.fmt("Quit %1", bar.displayAppName), shortcut: "⌘Q", action: () => own.quit ? own.quit.triggered() : Apps.quit(row) },
         ]);
     }
 
@@ -579,9 +580,9 @@ PanelWindow {
             const base = Array.from(own ?? []).filter(item => item);
             const hasOwnHelp = base.some(item => !item.isSeparator && !item.separator && /help$/i.test(String(item.text ?? "").trim()));
             if (hasOwnHelp) return base;
-            const appName = Apps.activeName || Tr.t("Files");
+            const canonicalApp = Apps.canonicalAppName(Apps.activeId) || Apps.activeName || "Files";
             const extra = [
-                { text: Tr.fmt("%1 Help", Tr.t(appName)), icon: "lightbulb", action: () => bar.showAppHelp(appName) },
+                { text: Tr.fmt("%1 Help", Tr.t(canonicalApp)), icon: "lightbulb", action: () => bar.showAppHelp(canonicalApp) },
                 { text: Tr.t("Ambrosia Keyboard Shortcuts"), icon: "lightbulb", action: () => bar.showHelpTopic(bar.helpTopics[0]) },
             ];
             return base.length > 0 ? base.concat([{ separator: true }], extra) : extra;
@@ -623,7 +624,7 @@ PanelWindow {
                 }
             }
         };
-        walk(bar.appNameMenu(), [Apps.activeName || Tr.t("Files")]);
+        walk(bar.appNameMenu(), [bar.displayAppName]);
         for (const top of bar.appTitles) {
             if (bar.isKnownMenuTitle(top.text, "Window")) walk(bar.appWindowMenu(top.loadedChildren?.values ?? []), [top.text]);
             else if (bar.isKnownMenuTitle(top.text, "Edit")) walk(bar.appEditMenu(top.loadedChildren?.values ?? []), [top.text]);
@@ -674,7 +675,7 @@ PanelWindow {
     function helpTargetFor(path) {
         if (!Array.isArray(path) || path.length === 0) return null;
         const top = path[0];
-        if (top === (Apps.activeName || Tr.t("Files"))) return appName;
+        if (top === bar.displayAppName) return appName;
         for (let i = 0; i < titles.count; i++) {
             const item = titles.itemAt(i);
             if (item && item.text === top) return item;
@@ -1058,7 +1059,7 @@ PanelWindow {
         Accessible.name: Tr.t("Application menu bar")
 
         MenuBarItem { id: logo; owner: "ambrosia"; accessibleName: Tr.t("Ambrosia"); icon: "scoop"; iconSize: 18; padding: 12; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.ambrosiaMenu }
-        MenuBarItem { id: appName; owner: "app"; text: (!Apps.activeName || Apps.activeName === "Files" || Apps.activeName === "System Settings") ? Tr.t(Apps.activeName || "Files") : Apps.activeName; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
+        MenuBarItem { id: appName; owner: "app"; text: bar.displayAppName; bold: true; leftPadding: 6; lightInk: bar.lightInk; inkColor: bar.inkColor; menu: bar.appNameMenu }
         Repeater {
             id: titles
             model: bar.appTitles

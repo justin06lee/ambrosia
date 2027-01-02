@@ -3,7 +3,7 @@
 <TS version="2.1" language="ko_KR">
 <context>
     <name>Ambrosia</name>
-    <message><source>About TextEdit</source><translation>TextEdit에 관하여</translation></message>
+    <message><source>About TextEdit</source><translation>텍스트 편집기에 관하여</translation></message>
     <message><source>Accent</source><translation>강조</translation></message>
     <message><source>Actual Size</source><translation>실제 크기</translation></message>
     <message><source>Align Left</source><translation>왼쪽 정렬</translation></message>
@@ -671,6 +671,10 @@
     <message>
       <source>times</source>
       <translation>배</translation>
+    </message>
+    <message>
+      <source>TextEdit</source>
+      <translation>텍스트 편집기</translation>
     </message>
 </context>
 </TS>

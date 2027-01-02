@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Notes</source><translation>حول Notes</translation></message>
+    <message><source>About Notes</source><translation>حول الملاحظات</translation></message>
     <message><source>Add Link…</source><translation>إضافة رابط…</translation></message>
     <message><source>All Notes</source><translation>كل الملاحظات</translation></message>
     <message><source>All Tags</source><translation>كافة العلامات</translation></message>

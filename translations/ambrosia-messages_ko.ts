@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Messages</source>
-        <translation>Messages에 관하여</translation>
+        <translation>메시지에 관하여</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -17,7 +17,7 @@
     </message>
     <message>
         <source>Quit Messages</source>
-        <translation>Messages 종료</translation>
+        <translation>메시지 종료</translation>
     </message>
     <message>
         <source>File</source>

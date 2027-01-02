@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Preview</source><translation>حول Preview</translation></message>
+    <message><source>About Preview</source><translation>حول المعاينة</translation></message>
     <message><source>Actual Size</source><translation>الحجم الفعلي</translation></message>
     <message><source>Add Bookmark</source><translation>إضافة إشارة مرجعية</translation></message>
     <message><source>Add to Photos</source><translation>إضافة إلى Photos</translation></message>
@@ -1031,6 +1031,10 @@
   <message>
     <source>Text Style</source>
     <translation>نمط النص</translation>
+  </message>
+  <message>
+    <source>Preview</source>
+    <translation>المعاينة</translation>
   </message>
 </context>
 </TS>

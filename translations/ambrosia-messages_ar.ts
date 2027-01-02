@@ -5,7 +5,7 @@
     <name>Ambrosia</name>
     <message>
         <source>About Messages</source>
-        <translation>حول Messages</translation>
+        <translation>حول الرسائل</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -17,7 +17,7 @@
     </message>
     <message>
         <source>Quit Messages</source>
-        <translation>إنهاء Messages</translation>
+        <translation>إنهاء الرسائل</translation>
     </message>
     <message>
         <source>File</source>

@@ -21,7 +21,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.notes.shellOpen = true
         onAboutToHide: bar.notes.shellOpen = false
-        title: "Notes"
+        title: qsTr("Notes")
         Platform.MenuItem { text: qsTr("About Notes"); onTriggered: About.show("Notes", "org.ambrosia.notes") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: bar.notes.act("settings", bar.notes.showSettings) }

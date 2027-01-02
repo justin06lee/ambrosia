@@ -26,7 +26,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.doc.shellOpen = true
         onAboutToHide: bar.doc.shellOpen = false
-        title: "TextEdit"
+        title: qsTr("TextEdit")
         Platform.MenuItem { text: qsTr("About TextEdit"); onTriggered: About.show("TextEdit", "org.ambrosia.textedit") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: bar.doc.act("settings", () => Preferences.show("TextEditor", "SettingsWindow")) }

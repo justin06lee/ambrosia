@@ -20,7 +20,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.preview.shellOpen = true
         onAboutToHide: bar.preview.shellOpen = false
-        title: "Preview"
+        title: qsTr("Preview")
         Platform.MenuItem { text: qsTr("About Preview"); onTriggered: About.show("Preview", "org.ambrosia.preview") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: bar.preview.act("settings", () => Preferences.show("Preview", "SettingsWindow")) }

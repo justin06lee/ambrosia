@@ -3,7 +3,7 @@
 <TS version="2.1" language="ko_KR">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Calculator</source><translation>Calculator에 관하여</translation></message>
+    <message><source>About Calculator</source><translation>계산기에 관하여</translation></message>
     <message><source>Basic</source><translation>기본</translation></message>
     <message><source>Clear</source><translation>지우기</translation></message>
     <message><source>Clear History…</source><translation>기록 지우기…</translation></message>

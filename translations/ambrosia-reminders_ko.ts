@@ -3,7 +3,7 @@
 <TS version="2.1" language="ko_KR">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Reminders</source><translation>Reminders에 관하여</translation></message>
+    <message><source>About Reminders</source><translation>미리 알림에 관하여</translation></message>
     <message><source>Add List</source><translation>목록 추가</translation></message>
     <message><source>Add Tag…</source><translation>태그 추가…</translation></message>
     <message><source>All</source><translation>모두</translation></message>

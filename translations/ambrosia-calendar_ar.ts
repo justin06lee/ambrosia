@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Calendar</source><translation>حول Calendar</translation></message>
+    <message><source>About Calendar</source><translation>حول التقويم</translation></message>
     <message><source>Accept</source><translation>قبول</translation></message>
     <message><source>Add Holiday Calendar…</source><translation>إضافة تقويم العطلات…</translation></message>
     <message><source>Birthdays</source><translation>أعياد الميلاد</translation></message>

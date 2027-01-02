@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About TextEdit</source><translation>حول TextEdit</translation></message>
+    <message><source>About TextEdit</source><translation>حول محرر النصوص</translation></message>
     <message><source>Accent</source><translation>لون التمييز</translation></message>
     <message><source>Actual Size</source><translation>الحجم الفعلي</translation></message>
     <message><source>Align Left</source><translation>محاذاة إلى اليسار</translation></message>
@@ -671,6 +671,10 @@
     <message>
       <source>times</source>
       <translation>مرات</translation>
+    </message>
+    <message>
+      <source>TextEdit</source>
+      <translation>محرر النصوص</translation>
     </message>
 </context>
 </TS>

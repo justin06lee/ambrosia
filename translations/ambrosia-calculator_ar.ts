@@ -3,7 +3,7 @@
 <TS version="2.1" language="ar_SA">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Calculator</source><translation>حول Calculator</translation></message>
+    <message><source>About Calculator</source><translation>حول الحاسبة</translation></message>
     <message><source>Basic</source><translation>أساسية</translation></message>
     <message><source>Clear</source><translation>مسح</translation></message>
     <message><source>Clear History…</source><translation>مسح السجل…</translation></message>

@@ -19,7 +19,7 @@ Platform.MenuBar {
         // is (the app menu, Window, the control center): the window stays lit.
         onAboutToShow: bar.book.shellOpen = true
         onAboutToHide: bar.book.shellOpen = false
-        title: "Font Book"
+        title: qsTr("Font Book")
         Platform.MenuItem { text: qsTr("About Font Book"); onTriggered: About.show("Font Book", "org.ambrosia.fontbook") }
         Platform.MenuSeparator {}
         Platform.MenuItem { text: qsTr("Settings…"); shortcut: "Ctrl+,"; onTriggered: Preferences.show("FontBook", "SettingsWindow") }

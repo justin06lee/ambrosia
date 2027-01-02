@@ -14,7 +14,7 @@ Platform.MenuBar {
     Platform.Menu {
         onAboutToShow: bar.win.shellOpen = true
         onAboutToHide: bar.win.shellOpen = false
-        title: "Messages"
+        title: qsTr("Messages")
         Platform.MenuItem {
             text: qsTr("About Messages")
             onTriggered: About.show("Messages", "org.ambrosia.messages")

@@ -3,7 +3,7 @@
 <TS version="2.1" language="ko_KR">
 <context>
     <name>Ambrosia</name>
-    <message><source>About Preview</source><translation>Preview에 관하여</translation></message>
+    <message><source>About Preview</source><translation>미리보기에 관하여</translation></message>
     <message><source>Actual Size</source><translation>실제 크기</translation></message>
     <message><source>Add Bookmark</source><translation>책갈피 추가</translation></message>
     <message><source>Add to Photos</source><translation>Photos에 추가</translation></message>
@@ -1031,6 +1031,10 @@
   <message>
     <source>Text Style</source>
     <translation>텍스트 스타일</translation>
+  </message>
+  <message>
+    <source>Preview</source>
+    <translation>미리보기</translation>
   </message>
 </context>
 </TS>
